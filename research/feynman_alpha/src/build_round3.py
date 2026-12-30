@@ -120,10 +120,13 @@ FIVEMIN = ["SPY", "QQQ", "IWM", "TQQQ", "SQQQ", "SOXL", "SOXS", "XLK", "XLF", "X
 # underlying's, then the daily ratio around the break); the 2020-03 dates are +-1-2 days because of the March 2020 noise.
 LEV_CHANGES = {
     "UVXY": ("2018-02-28", 2.0, 1.5), "SVXY": ("2018-02-28", -1.0, -0.5),
-    "GUSH": ("2020-03-09", 3.0, 2.0), "DRIP": ("2020-03-10", -3.0, -2.0),
-    "JNUG": ("2020-03-17", 3.0, 2.0), "JDST": ("2020-03-18", -3.0, -2.0),
-    "NUGT": [("2011-12-02", 2.0, 3.0), ("2020-03-18", 3.0, 2.0)],
-    "DUST": [("2011-12-02", -2.0, -3.0), ("2020-03-18", -3.0, -2.0)],
+    # Direxion moved these from 3x to 2x after the 2020-03-31 close (release of 2020-03-27; first planned for
+    # 2020-05-19). From the 2020-03-09 crash to 03-31 they were under-exposed (daily beta about 2-2.4, NUGT ~2.1x
+    # intraday on 03-31): see MARCH2020_UNDEREXPOSED. Change-point fits put the switch at 03-09..03-18 for that reason.
+    "GUSH": ("2020-04-01", 3.0, 2.0), "DRIP": ("2020-04-01", -3.0, -2.0),
+    "JNUG": ("2020-04-01", 3.0, 2.0), "JDST": ("2020-04-01", -3.0, -2.0),
+    "NUGT": [("2011-12-02", 2.0, 3.0), ("2020-04-01", 3.0, 2.0)],
+    "DUST": [("2011-12-02", -2.0, -3.0), ("2020-04-01", -3.0, -2.0)],
     "ERX": ("2020-04-01", 3.0, 2.0), "ERY": ("2020-04-01", -3.0, -2.0),
     "NVDL": ("2024-01-22", 1.5, 2.0), "CONL": ("2024-01-22", 1.5, 2.0), "NVD": ("2024-01-22", -1.5, -2.0),
     "TSLR": ("2024-01-22", 1.75, 2.0),
@@ -131,6 +134,10 @@ LEV_CHANGES = {
     "MSFU": ("2024-04-02", 1.5, 2.0), "GGLL": ("2024-04-02", 1.5, 2.0), "NVDU": ("2024-04-02", 1.5, 2.0),
     "TSLQ": ("2024-07-16", -1.0, -2.0), "MSTX": ("2024-10-30", 1.75, 2.0),
 }
+
+# Nominal leverage is 3x here, but realised exposure was lower and erratic: do not trust L(L-1) flows or
+# drag fits for these funds on these days. 2020-03-09: XOP fell 36.9%, so 3x would have meant -110%.
+MARCH2020_UNDEREXPOSED = {t: ("2020-03-09", "2020-03-31") for t in ["GUSH", "DRIP", "NUGT", "DUST", "JNUG", "JDST"]}
 
 
 def lev_changes(t):
@@ -162,7 +169,7 @@ PROXY_CAVEATS = {
     "DDM": "beta ~1.65 on DIA in 2008-09..12", "DXD": "beta ~-1.7 on DIA in 2008-09..11",
     "SPXL": "beta ~2.7 on SPY in the first months after the 2008-11 launch",
     "TBT": "beta ~-1.5 on TLT in 2020-01..05 (Treasury market dislocation)",
-    "ERX": "beta ~2.7 on XLE in the 2020-Q1 crash, before the 2x change",
+    "ERX": "beta ~2.7 on XLE in the 2020-Q1 crash, before the 2x change", "ERY": "see ERX",
     "3TSL.L": "LSE listing, closes 11:30 ET: not synchronous with TSLA", "3NVD.L": "LSE listing, closes 11:30 ET",
 }
 
@@ -171,6 +178,9 @@ def lev_note(t, base):
     parts = [base] if base else []
     for d, a, b in lev_changes(t):
         parts.append(f"{a:g}x until the day before {d}, {b:g}x from {d}")
+    if t in MARCH2020_UNDEREXPOSED:
+        a, b = MARCH2020_UNDEREXPOSED[t]
+        parts.append(f"under-exposed {a}..{b} (realised daily beta about 2, nominal 3x)")
     if t in PROXY_CAVEATS:
         parts.append(PROXY_CAVEATS[t])
     return "; ".join(parts)
@@ -190,7 +200,13 @@ def leverage_history(meta):
         last = lev_changes(t)[-1][2] if lev_changes(t) else m.leverage
         assert last == m.leverage, f"{t}: current leverage {m.leverage} != last change {last}"
         rows.append({"ticker": t, "start": start, "end": m.last_date, "leverage": last, "underlying": m.underlying})
-    return pd.DataFrame(rows)
+    h = pd.DataFrame(rows)
+    # days on which the nominal leverage is not the realised exposure (see MARCH2020_UNDEREXPOSED)
+    h["unreliable_start"], h["unreliable_end"] = None, None
+    for t, (a, b) in MARCH2020_UNDEREXPOSED.items():
+        k = (h.ticker == t) & (pd.to_datetime(h.start) <= a) & (pd.to_datetime(h.end) >= b)
+        h.loc[k, ["unreliable_start", "unreliable_end"]] = [a, b]
+    return h
 
 
 def category(t):
