@@ -26,6 +26,19 @@ ETFs in their first years (e.g. DPST/NAIL 2016, UTSL 2017, WANT 2018), many dail
 previous close. Overnight / intraday splits (ret_on, ret_id) are only meaningful where opens are real; for
 crypto, open = previous close by construction (24h market).
 
+Found by the round-3 audits (results/OPENA_audit.json, SCANA_audit.json, N9A_audit.json):
+  * Stale opens (open == previous close) are common in early ETF and stock data: SPY 14% of 1993 days and 4%
+    in 1994-99, SPDRs 2-8% in 1999-2006, NYSE-listed stocks 8-23% in 2000-07, and a SPY cluster in 2016-17
+    (4.6% of days). ^NDX has open == previous close on about a quarter of all days.
+  * Filled opens (open == same-day close) occur on some big days, e.g. 2008-12-16 (FOMC rate cut) for SPY, DIA,
+    TLT and all nine SPDRs; the "overnight" return then holds the whole day. On 27% of post-2008 days at least
+    one SPDR open equals the previous or same-day close.
+  * Yahoo clamps daily high/low to include the open, so "open outside [low, high]" filters catch almost nothing.
+  * Daily data cannot separate open-print noise from a genuine same-day night-to-day reversal:
+    var(oo) - var(cc) = 2[cov(id_{t-1}, on_t) - cov(on_t, id_t)].
+  * Hourly volume is in raw shares while hourly prices are split-adjusted (matters for reverse-split LETFs).
+    Hourly BTC-USD starts only on 2024-12-31.
+
     python3 src/build_round3.py --returns-only   # rebuild the daily return files from the saved prices
     python3 src/build_round3.py --meta-only      # rebuild y3_meta.csv and y3_leverage_history.csv
 """
@@ -121,8 +134,8 @@ FIVEMIN = ["SPY", "QQQ", "IWM", "TQQQ", "SQQQ", "SOXL", "SOXS", "XLK", "XLF", "X
 LEV_CHANGES = {
     "UVXY": ("2018-02-28", 2.0, 1.5), "SVXY": ("2018-02-28", -1.0, -0.5),
     # Direxion moved these from 3x to 2x after the 2020-03-31 close (release of 2020-03-27; first planned for
-    # 2020-05-19). From the 2020-03-09 crash to 03-31 they were under-exposed (daily beta about 2-2.4, NUGT ~2.1x
-    # intraday on 03-31): see MARCH2020_UNDEREXPOSED. Change-point fits put the switch at 03-09..03-18 for that reason.
+    # 2020-05-19). Change-point fits on daily betas put the switch at 03-09..03-18 because crash-day betas were
+    # about 2; see EXPOSURE_FLAGS for the days whose realised exposure really differed.
     "GUSH": ("2020-04-01", 3.0, 2.0), "DRIP": ("2020-04-01", -3.0, -2.0),
     "JNUG": ("2020-04-01", 3.0, 2.0), "JDST": ("2020-04-01", -3.0, -2.0),
     "NUGT": [("2011-12-02", 2.0, 3.0), ("2020-04-01", 3.0, 2.0)],
@@ -135,9 +148,12 @@ LEV_CHANGES = {
     "TSLQ": ("2024-07-16", -1.0, -2.0), "MSTX": ("2024-10-30", 1.75, 2.0),
 }
 
-# Nominal leverage is 3x here, but realised exposure was lower and erratic: do not trust L(L-1) flows or
-# drag fits for these funds on these days. 2020-03-09: XOP fell 36.9%, so 3x would have meant -110%.
-MARCH2020_UNDEREXPOSED = {t: ("2020-03-09", "2020-03-31") for t in ["GUSH", "DRIP", "NUGT", "DUST", "JNUG", "JDST"]}
+# Days on which realised exposure differed from the nominal leverage. GUSH/DRIP: XOP fell 36.9% on 2020-03-09,
+# so 3x was impossible, and their exposure stayed erratic to the switch. The others tracked 3x within about 2 pp
+# over March 2020, but on 2020-03-31 they were already near 2x at the open (Direxion "Ten Funds Underexposed at
+# Market Open": NUGT ~2.1x, JNUG ~2.2x, the rest ~2.3x). Do not trust L(L-1) flows or drag fits on these days.
+EXPOSURE_FLAGS = {"GUSH": ("2020-03-09", "2020-03-31"), "DRIP": ("2020-03-09", "2020-03-31")}
+EXPOSURE_FLAGS.update({t: ("2020-03-31", "2020-03-31") for t in ["NUGT", "DUST", "JNUG", "JDST", "ERX", "ERY"]})
 
 
 def lev_changes(t):
@@ -178,9 +194,9 @@ def lev_note(t, base):
     parts = [base] if base else []
     for d, a, b in lev_changes(t):
         parts.append(f"{a:g}x until the day before {d}, {b:g}x from {d}")
-    if t in MARCH2020_UNDEREXPOSED:
-        a, b = MARCH2020_UNDEREXPOSED[t]
-        parts.append(f"under-exposed {a}..{b} (realised daily beta about 2, nominal 3x)")
+    if t in EXPOSURE_FLAGS:
+        a, b = EXPOSURE_FLAGS[t]
+        parts.append(f"realised exposure below nominal on {a}" + (f"..{b}" if b != a else ""))
     if t in PROXY_CAVEATS:
         parts.append(PROXY_CAVEATS[t])
     return "; ".join(parts)
@@ -201,9 +217,9 @@ def leverage_history(meta):
         assert last == m.leverage, f"{t}: current leverage {m.leverage} != last change {last}"
         rows.append({"ticker": t, "start": start, "end": m.last_date, "leverage": last, "underlying": m.underlying})
     h = pd.DataFrame(rows)
-    # days on which the nominal leverage is not the realised exposure (see MARCH2020_UNDEREXPOSED)
+    # days on which the nominal leverage is not the realised exposure (see EXPOSURE_FLAGS)
     h["unreliable_start"], h["unreliable_end"] = None, None
-    for t, (a, b) in MARCH2020_UNDEREXPOSED.items():
+    for t, (a, b) in EXPOSURE_FLAGS.items():
         k = (h.ticker == t) & (pd.to_datetime(h.start) <= a) & (pd.to_datetime(h.end) >= b)
         h.loc[k, ["unreliable_start", "unreliable_end"]] = [a, b]
     return h
