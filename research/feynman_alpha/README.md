@@ -47,6 +47,11 @@ report/              write-up
 * `io_ff49_flows.npz`: keys `industries` and `y1997`..`y2023`; `F[a,b]` = $ of FF industry a's output used by FF industry b. Coarse hand crosswalk; use table for year Y-2 when forming signals in year Y (Y-2 clipped to [1997, 2023]; pre-1999 use of 1997 table is a mild look-ahead on *fundamentals*, flag it).
 * `stk_ret_d` (8050 x 1486, 1995-01-04..2026-12-29), `stk_dollarvol_d`, `stk_close_d`, `stk_hlrange_d`, `stk_universe.csv` (ticker, name, GICS sector, sub-industry, index). **Survivorship-biased** (current S&P 1500 members only; no delisted firms; membership is look-ahead). Treat all stock-level results as exploratory; they need CRSP validation.
 
+* `jkp_m`, `jkp_d` (date x 153 JKP US factors, capped value-weighted long-short returns, signed so the original paper's predicted direction is long; monthly 1926-01..2025-12, daily 1926-01-02..2025-12-31), `jkp_meta.csv` (direction), `jkp_themes_m` (13 theme portfolios). Source: jkpfactors.com.
+* `osap_ls_m` (date x 212 Open Source Asset Pricing predictors, monthly long-short returns, original-paper method, decimal), `osap_ls_hold{1,3,6,12}_m` (holding-period variants), `osap_ls_liq20_m` (ME > NYSE 20th pct screen), `osap_signaldoc.csv` (SampleStartYear, SampleEndYear, publication Year, category, sign, original t-stat). Source: huggingface.co/datasets/OpenSourceAP/CrossSection (release 2026.10).
+* `mom10_vw_d`, `mom10_vw_m`: French 10 momentum (prior 12-2) decile portfolios.
+* `etf_ret_d`, `etf_dollarvol_d`: daily returns of 38 tradable sector/industry/size ETFs (SPDR XL* sectors since 1998-12, SPDR/iShares industry ETFs since 2001-2011, SPY, IWM, QQQ, MDY, IJR). Tradable twins for industry-level signals.
+
 ## Evaluation protocol (pre-registered)
 
 1. **Past-only estimation.** Any parameter estimated from returns uses data strictly before the forecast date (rolling/expanding windows; `diagrams.rolling_propagator_forecast` refits every `refit` periods on the trailing `window`).
