@@ -81,7 +81,7 @@ LEV = {
     "UVXY": ("vol_etp", 1.5, "VIXY", ""), "SVXY": ("vol_etp", -0.5, "VIXY", ""),
     "UVIX": ("vol_etp", 2, "VIXY", ""), "SVIX": ("vol_etp", -1, "VIXY", ""),
     # single-stock leveraged ETFs
-    "TSLL": ("letf_stock", 2, "TSLA", "Direxion"), "TSLQ": ("letf_stock", -1, "TSLA", "AXS/Tradr"), "TSLT": ("letf_stock", 2, "TSLA", "T-Rex"),
+    "TSLL": ("letf_stock", 2, "TSLA", "Direxion"), "TSLQ": ("letf_stock", -2, "TSLA", "AXS/Tradr"), "TSLT": ("letf_stock", 2, "TSLA", "T-Rex"),
     "TSLR": ("letf_stock", 2, "TSLA", "GraniteShares"), "TSLZ": ("letf_stock", -2, "TSLA", "T-Rex"), "TSLS": ("letf_stock", -1, "TSLA", "Direxion"),
     "NVDL": ("letf_stock", 2, "NVDA", "GraniteShares"), "NVDU": ("letf_stock", 2, "NVDA", "Direxion"), "NVDX": ("letf_stock", 2, "NVDA", "T-Rex"),
     "NVDQ": ("letf_stock", -2, "NVDA", "T-Rex"), "NVDD": ("letf_stock", -1, "NVDA", "Direxion"), "NVD": ("letf_stock", -2, "NVDA", "GraniteShares"),
@@ -121,14 +121,24 @@ FIVEMIN = ["SPY", "QQQ", "IWM", "TQQQ", "SQQQ", "SOXL", "SOXS", "XLK", "XLF", "X
 LEV_CHANGES = {
     "UVXY": ("2018-02-28", 2.0, 1.5), "SVXY": ("2018-02-28", -1.0, -0.5),
     "GUSH": ("2020-03-09", 3.0, 2.0), "DRIP": ("2020-03-10", -3.0, -2.0),
-    "JNUG": ("2020-03-17", 3.0, 2.0), "NUGT": ("2020-03-18", 3.0, 2.0), "DUST": ("2020-03-18", -3.0, -2.0),
-    "JDST": ("2020-03-18", -3.0, -2.0), "ERX": ("2020-04-01", 3.0, 2.0), "ERY": ("2020-04-01", -3.0, -2.0),
+    "JNUG": ("2020-03-17", 3.0, 2.0), "JDST": ("2020-03-18", -3.0, -2.0),
+    "NUGT": [("2011-12-02", 2.0, 3.0), ("2020-03-18", 3.0, 2.0)],
+    "DUST": [("2011-12-02", -2.0, -3.0), ("2020-03-18", -3.0, -2.0)],
+    "ERX": ("2020-04-01", 3.0, 2.0), "ERY": ("2020-04-01", -3.0, -2.0),
     "NVDL": ("2024-01-22", 1.5, 2.0), "CONL": ("2024-01-22", 1.5, 2.0), "NVD": ("2024-01-22", -1.5, -2.0),
     "TSLR": ("2024-01-22", 1.75, 2.0),
     "TSLL": ("2024-04-02", 1.5, 2.0), "AAPU": ("2024-04-02", 1.5, 2.0), "AMZU": ("2024-04-02", 1.5, 2.0),
     "MSFU": ("2024-04-02", 1.5, 2.0), "GGLL": ("2024-04-02", 1.5, 2.0), "NVDU": ("2024-04-02", 1.5, 2.0),
     "TSLQ": ("2024-07-16", -1.0, -2.0), "MSTX": ("2024-10-30", 1.75, 2.0),
 }
+
+
+def lev_changes(t):
+    """List of (first day at new leverage, old, new) for ticker t, oldest first."""
+    c = LEV_CHANGES.get(t, [])
+    return [c] if isinstance(c, tuple) else list(c)
+
+
 # Funds whose index is not the listed underlying proxy: the beta on the proxy is not the leverage. For flow
 # calculations use the fund's own return divided by its leverage as the index return.
 PROXY_CAVEATS = {
@@ -140,15 +150,26 @@ PROXY_CAVEATS = {
     "UCO": "Bloomberg WTI subindex; USO holds a maturity mix since 2020 and futures settle 14:30 ET (beta 0.6-1.8 on USO)",
     "SCO": "Bloomberg WTI subindex; see UCO", "RETL": "different retail index before 2016-11 (beta ~1.6 on XRT before)",
     "YINN": "FTSE China 50, FXI was FTSE China 25 before 2013 (beta ~2.5 on FXI then)", "YANG": "see YINN",
-    "CURE": "first two months after the 2011-06 launch have stale prices",
+    "CURE": "first two months after the 2011-06 launch have stale prices; beta 2.5-2.6 on XLV in 2011-10..2013-01",
+    "DRN": "index differs from XLRE (beta 2.1-3.4 on XLRE in 2015-10..2020-06)", "DRV": "see DRN (beta -2.1 to -3.4)",
+    "ROM": "tracks a different technology index (beta 1.6-2.3 on XLK in a few quarters)",
+    "TECL": "beta ~3.3 on XLK in 2012-03..06 (different index then)", "TECS": "see TECL",
+    "TMF": "beta 3.3-3.4 on TLT in 2009 (longer-duration index)", "TMV": "see TMF",
+    "MIDU": "beta 2.6-2.7 on MDY in 2011-03..2012-05 (stale early prices)",
+    "DPST": "beta 2.3-2.7 on KRE in 2016 (thin trading)", "NAIL": "beta 2.4-2.7 on ITB in some quarters 2016-2020 (thin trading)",
+    "AGQ": "silver futures vs SLV: beta ~2.3 in a few quarters after 2020-04", "ZSL": "see AGQ",
+    "VXX": "issuer suspended creations in 2022-03; price traded away from VIXY (beta ~0.6 in 2022-02..07)",
+    "DDM": "beta ~1.65 on DIA in 2008-09..12", "DXD": "beta ~-1.7 on DIA in 2008-09..11",
+    "SPXL": "beta ~2.7 on SPY in the first months after the 2008-11 launch",
+    "TBT": "beta ~-1.5 on TLT in 2020-01..05 (Treasury market dislocation)",
+    "ERX": "beta ~2.7 on XLE in the 2020-Q1 crash, before the 2x change",
     "3TSL.L": "LSE listing, closes 11:30 ET: not synchronous with TSLA", "3NVD.L": "LSE listing, closes 11:30 ET",
 }
 
 
 def lev_note(t, base):
     parts = [base] if base else []
-    if t in LEV_CHANGES:
-        d, a, b = LEV_CHANGES[t]
+    for d, a, b in lev_changes(t):
         parts.append(f"{a:g}x until the day before {d}, {b:g}x from {d}")
     if t in PROXY_CAVEATS:
         parts.append(PROXY_CAVEATS[t])
@@ -161,13 +182,14 @@ def leverage_history(meta):
     for t, m in meta.iterrows():
         if not (str(m.category).startswith("letf") or m.category == "vol_etp") or not m.first_date:
             continue
-        if t in LEV_CHANGES:
-            d, a, b = LEV_CHANGES[t]
+        start = m.first_date
+        for d, a, b in lev_changes(t):
             prev = (pd.Timestamp(d) - pd.Timedelta(days=1)).date()
-            rows += [{"ticker": t, "start": m.first_date, "end": prev, "leverage": a, "underlying": m.underlying},
-                     {"ticker": t, "start": pd.Timestamp(d).date(), "end": m.last_date, "leverage": b, "underlying": m.underlying}]
-        else:
-            rows.append({"ticker": t, "start": m.first_date, "end": m.last_date, "leverage": m.leverage, "underlying": m.underlying})
+            rows.append({"ticker": t, "start": start, "end": prev, "leverage": a, "underlying": m.underlying})
+            start = pd.Timestamp(d).date()
+        last = lev_changes(t)[-1][2] if lev_changes(t) else m.leverage
+        assert last == m.leverage, f"{t}: current leverage {m.leverage} != last change {last}"
+        rows.append({"ticker": t, "start": start, "end": m.last_date, "leverage": last, "underlying": m.underlying})
     return pd.DataFrame(rows)
 
 
