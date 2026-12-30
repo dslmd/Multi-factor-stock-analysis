@@ -13,6 +13,9 @@ What it pulls (priority order; each block is skipped gracefully if your subscrip
   3. Compustat segment CUSTOMER file (supplier -> customer links, Cohen-Frazzini style).
   4. IBES detail EPS estimates reduced to (analyst, firm, year) pairs -> analyst co-coverage network.
   5. (optional, --optionm) OptionMetrics standardized 30-day ATM implied vol + 25-delta skew.
+  6. (optional, --etf or --etf-only) daily price and shares outstanding of ~175 ETFs and leveraged ETFs, for
+     leveraged-ETF AUM / rebalancing demand and ETF flows:
+         python3 src/wrds_pull.py --user YOUR_WRDS_USERNAME --out ./wrds_data --etf-only
 """
 from __future__ import annotations
 
@@ -20,6 +23,18 @@ import argparse
 from pathlib import Path
 
 import pandas as pd
+
+
+ETF_TICKERS = """
+    AAPD AAPU AGQ AMDL AMZD AMZU ARKK AVL BITO BOIL CONL CURE DBC DDM DFEN DIA DPST DRIP DRN DRV DUST DXD EEM
+    EFA EMB ERX ERY ETHA EWG EWJ EWZ FAS FAZ FBTC FXB FXE FXI FXY GBTC GDX GDXJ GGLL GGLS GLD GLL GUSH HYG IBB
+    IBIT IEF IGV IJR INDA ITA ITB IWM JDST JNK JNUG KBE KOLD KRE KWEB LABD LABU LQD MDY METD METU MIDU MSFD
+    MSFU MSTU MSTX MSTZ MTUM MVV NAIL NFXL NUGT NVD NVDD NVDL NVDQ NVDU NVDX OIH PLTU PSQ QID QLD QQQ QUAL RETL
+    ROM RSP RWM SCO SDOW SDS SH SHY SKF SLV SMH SOXL SOXS SOXX SPHB SPLV SPXL SPXS SPXU SPY SQQQ SSG SSO SVIX
+    SVXY TBT TECL TECS TIP TLT TMF TMV TNA TQQQ TSLL TSLQ TSLR TSLS TSLT TSLZ TWM TZA UBT UCO UDOW UGL UNG UPRO
+    USD USMV USO UTSL UUP UVIX UVXY UWM UYG VIXM VIXY VLUE VNQ VXX WANT XBI XHB XLB XLC XLE XLF XLI XLK XLP
+    XLRE XLU XLV XLY XOP XRT YANG YINN ZSL
+""".split()
 
 
 def cols_of(db, lib, table):
@@ -90,6 +105,31 @@ def pull_crsp(db, out: Path, start: str, end: str):
         print("msf", dm.shape)
 
 
+def pull_etfs(db, out: Path, start: str, end: str):
+    """Daily price, return, volume and shares outstanding of the ETFs and leveraged ETFs used in round 3.
+
+    AUM = |price| x shares outstanding gives the leveraged-ETF rebalancing demand L(L-1) AUM r_t and ETF
+    creations/redemptions (changes in shares outstanding). Rows are selected by ticker, so check the permno
+    history for reused tickers. Legacy shrout is in thousands of shares.
+    """
+    start = max(start, "1993-01-01")
+    tick = ", ".join(f"'{t}'" for t in ETF_TICKERS)
+    if has_table(db, "crsp", "dsf_v2"):
+        c = cols_of(db, "crsp", "dsf_v2")
+        want = ["permno", "dlycaldt", "ticker", "dlyprc", "dlyret", "dlyvol", "shrout", "dlycap",
+                "securitytype", "securitysubtype", "primaryexch"]
+        sel = ", ".join(x for x in want if x in c)
+        df = db.raw_sql(f"select {sel} from crsp.dsf_v2 where ticker in ({tick}) "
+                        f"and dlycaldt between '{start}' and '{end}'", date_cols=["dlycaldt"])
+    else:
+        df = db.raw_sql("select a.permno, a.date, b.ticker, b.shrcd, a.prc, a.ret, a.vol, a.shrout "
+                        "from crsp.dsf a join crsp.dsenames b on a.permno=b.permno "
+                        "and a.date between b.namedt and b.nameendt "
+                        f"where b.ticker in ({tick}) and a.date between '{start}' and '{end}'", date_cols=["date"])
+    df.to_parquet(out / "crsp_etf_daily.parquet")
+    print("etf daily", df.shape)
+
+
 def pull_links(db, out: Path):
     try:
         lk = db.raw_sql("select gvkey, lpermno as permno, linktype, linkprim, linkdt, linkenddt "
@@ -155,17 +195,22 @@ def main():
     ap.add_argument("--start", default="1963-01-01")
     ap.add_argument("--end", default="2025-12-31")
     ap.add_argument("--optionm", action="store_true")
+    ap.add_argument("--etf", action="store_true", help="also pull daily ETF / leveraged-ETF shares outstanding (AUM, flows)")
+    ap.add_argument("--etf-only", action="store_true", help="pull only the ETF file")
     a = ap.parse_args()
     import wrds  # noqa: import here so --help works without it
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     db = wrds.Connection(wrds_username=a.user)
-    pull_crsp(db, out, a.start, a.end)
-    pull_links(db, out)
-    pull_customers(db, out)
-    pull_ibes(db, out, a.start)
-    if a.optionm:
-        pull_optionm(db, out, a.start)
+    if a.etf or a.etf_only:
+        pull_etfs(db, out, a.start, a.end)
+    if not a.etf_only:
+        pull_crsp(db, out, a.start, a.end)
+        pull_links(db, out)
+        pull_customers(db, out)
+        pull_ibes(db, out, a.start)
+        if a.optionm:
+            pull_optionm(db, out, a.start)
     db.close()
     print("done ->", out.resolve())
 
