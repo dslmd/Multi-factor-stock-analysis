@@ -36,7 +36,8 @@ def load(name: str) -> pd.DataFrame:
 
 
 def factors(freq: str = "d") -> pd.DataFrame:
-    f = load("factors_d" if freq == "d" else "factors_m")
+    # weekly factors are compounded from DAILY factors (bug fix: previously compounded the monthly file)
+    f = load("factors_m" if freq == "m" else "factors_d")
     if freq == "w":
         f = compound(f, "W-FRI")
     return f

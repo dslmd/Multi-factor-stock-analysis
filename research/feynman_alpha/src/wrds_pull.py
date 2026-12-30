@@ -1,0 +1,174 @@
+"""Pull the WRDS data needed for stock-level validation of the diagrammatic signals.
+
+Run this on YOUR machine (laptop or the DGX Spark), not in a shared cloud box, so licensed data stays
+under your WRDS terms. It needs the `wrds` package (pip install wrds) and your WRDS login (it will
+prompt once and can save a ~/.pgpass). Output: parquet files in --out (default ./wrds_data).
+
+    python3 src/wrds_pull.py --user YOUR_WRDS_USERNAME --out ./wrds_data --start 1963-01-01
+
+What it pulls (priority order; each block is skipped gracefully if your subscription lacks it):
+  1. CRSP daily + monthly stock files, US common stocks on NYSE/AMEX/NASDAQ, with price, shares,
+     volume, returns INCLUDING delisting returns, SIC code.  (CIZ "_v2" tables if present, else legacy SIZ.)
+  2. CRSP-Compustat link table (ccmxpf_lnkhist).
+  3. Compustat segment CUSTOMER file (supplier -> customer links, Cohen-Frazzini style).
+  4. IBES detail EPS estimates reduced to (analyst, firm, year) pairs -> analyst co-coverage network.
+  5. (optional, --optionm) OptionMetrics standardized 30-day ATM implied vol + 25-delta skew.
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+
+def cols_of(db, lib, table):
+    try:
+        d = db.describe_table(lib, table)
+        return set(d["name"].str.lower())
+    except Exception:
+        return set()
+
+
+def has_table(db, lib, table):
+    try:
+        return table in db.list_tables(library=lib)
+    except Exception:
+        return False
+
+
+def pull_crsp(db, out: Path, start: str, end: str):
+    if has_table(db, "crsp", "dsf_v2"):
+        c = cols_of(db, "crsp", "dsf_v2")
+        want = ["permno", "permco", "dlycaldt", "dlyret", "dlyretx", "dlyprc", "dlyvol", "shrout", "dlycap",
+                "siccd", "naics", "primaryexch", "ticker", "dlydelflg"]
+        sel = ", ".join(x for x in want if x in c)
+        filt = []
+        for col, cond in [("sharetype", "= 'NS'"), ("securitytype", "= 'EQTY'"), ("securitysubtype", "= 'COM'"),
+                          ("usincflg", "= 'Y'"), ("issuertype", "in ('ACOR','CORP')"),
+                          ("primaryexch", "in ('N','A','Q')"), ("conditionaltype", "in ('RW','NW')"),
+                          ("tradingstatusflg", "in ('A','D','H','S')")]:
+            if col in c:
+                filt.append(f"{col} {cond}")
+        where = " and ".join(filt + [f"dlycaldt between '{start}' and '{end}'"])
+        for y0 in range(int(start[:4]), int(end[:4]) + 1, 5):
+            y1 = min(y0 + 4, int(end[:4]))
+            q = (f"select {sel} from crsp.dsf_v2 where {where} "
+                 f"and dlycaldt between '{y0}-01-01' and '{y1}-12-31'")
+            df = db.raw_sql(q, date_cols=["dlycaldt"])
+            df.to_parquet(out / f"crsp_dsf_{y0}_{y1}.parquet")
+            print("dsf_v2", y0, y1, df.shape)
+        if has_table(db, "crsp", "msf_v2"):
+            cm = cols_of(db, "crsp", "msf_v2")
+            wantm = ["permno", "permco", "mthcaldt", "mthret", "mthretx", "mthprc", "mthvol", "shrout", "mthcap",
+                     "siccd", "primaryexch", "ticker"]
+            selm = ", ".join(x for x in wantm if x in cm)
+            wherem = " and ".join([f.replace("dlycaldt", "mthcaldt") for f in filt] +
+                                  [f"mthcaldt between '{start}' and '{end}'"])
+            dm = db.raw_sql(f"select {selm} from crsp.msf_v2 where {wherem}", date_cols=["mthcaldt"])
+            dm.to_parquet(out / "crsp_msf.parquet")
+            print("msf_v2", dm.shape)
+    else:  # legacy SIZ tables
+        names = db.raw_sql("select permno, namedt, nameendt, shrcd, exchcd, siccd, ticker from crsp.dsenames",
+                           date_cols=["namedt", "nameendt"])
+        names.to_parquet(out / "crsp_dsenames.parquet")
+        dl = db.raw_sql("select permno, dlstdt, dlret, dlstcd from crsp.dsedelist", date_cols=["dlstdt"])
+        dl.to_parquet(out / "crsp_dsedelist.parquet")
+        for y0 in range(int(start[:4]), int(end[:4]) + 1, 5):
+            y1 = min(y0 + 4, int(end[:4]))
+            q = (f"select a.permno, a.date, a.ret, a.retx, a.prc, a.vol, a.shrout, a.cfacpr, a.cfacshr "
+                 f"from crsp.dsf a join crsp.dsenames b on a.permno=b.permno "
+                 f"and a.date between b.namedt and b.nameendt "
+                 f"where b.shrcd in (10,11) and b.exchcd in (1,2,3) "
+                 f"and a.date between '{y0}-01-01' and '{y1}-12-31'")
+            df = db.raw_sql(q, date_cols=["date"])
+            df.to_parquet(out / f"crsp_dsf_{y0}_{y1}.parquet")
+            print("dsf", y0, y1, df.shape)
+        dm = db.raw_sql(f"select a.permno, a.date, a.ret, a.retx, a.prc, a.vol, a.shrout from crsp.msf a "
+                        f"where a.date between '{start}' and '{end}'", date_cols=["date"])
+        dm.to_parquet(out / "crsp_msf.parquet")
+        print("msf", dm.shape)
+
+
+def pull_links(db, out: Path):
+    try:
+        lk = db.raw_sql("select gvkey, lpermno as permno, linktype, linkprim, linkdt, linkenddt "
+                        "from crsp.ccmxpf_lnkhist where linktype in ('LU','LC') and linkprim in ('P','C')",
+                        date_cols=["linkdt", "linkenddt"])
+        lk.to_parquet(out / "ccm_link.parquet")
+        print("ccm link", lk.shape)
+    except Exception as e:
+        print("ccm link skipped:", e)
+
+
+def pull_customers(db, out: Path):
+    for lib, tab in [("compseg", "seg_customer"), ("compsegd", "seg_customer")]:
+        if has_table(db, lib, tab):
+            c = cols_of(db, lib, tab)
+            want = ["gvkey", "srcdate", "datadate", "cid", "cnms", "ctype", "salecs", "sid", "stype", "gareac", "gareat"]
+            sel = ", ".join(x for x in want if x in c)
+            df = db.raw_sql(f"select {sel} from {lib}.{tab}")
+            df.to_parquet(out / "comp_seg_customer.parquet")
+            print("segment customers", df.shape)
+            # company names for fuzzy-matching customer names -> gvkey
+            nm = db.raw_sql("select gvkey, conm, conml, tic, cusip, sic, naics from comp.company")
+            nm.to_parquet(out / "comp_company.parquet")
+            print("comp.company", nm.shape)
+            return
+    print("Compustat segment customer table not found (ask WRDS support for 'Compustat Segments')")
+
+
+def pull_ibes(db, out: Path, start: str):
+    if not has_table(db, "ibes", "det_epsus"):
+        print("IBES det_epsus not found; skipped")
+        return
+    q = (f"select distinct ticker, analys, extract(year from anndats) as yr from ibes.det_epsus "
+         f"where measure='EPS' and fpi in ('1','2') and anndats >= '{max(start, '1983-01-01')}' and analys is not null")
+    df = db.raw_sql(q)
+    df.to_parquet(out / "ibes_coverage_pairs.parquet")
+    print("ibes coverage pairs", df.shape)
+    for lib, tab in [("wrdsapps_link_crsp_ibes", "ibcrsphist"), ("wrdsapps", "ibcrsphist")]:
+        if has_table(db, lib, tab):
+            lk = db.raw_sql(f"select * from {lib}.{tab}")
+            lk.to_parquet(out / "ibes_crsp_link.parquet")
+            print("ibes-crsp link", lk.shape)
+            return
+    print("IBES-CRSP link not found; can be built from CUSIP via ibes.idsum + crsp names")
+
+
+def pull_optionm(db, out: Path, start: str):
+    if not has_table(db, "optionm", "stdopd"):
+        # table names are by year in some installs (vsurfdYYYY); keep it simple and report
+        print("OptionMetrics std option table not found under that name; skipped")
+        return
+    q = (f"select secid, date, days, delta, cp_flag, impl_volatility from optionm.stdopd "
+         f"where days=30 and date >= '{max(start, '1996-01-01')}'")
+    df = db.raw_sql(q, date_cols=["date"])
+    df.to_parquet(out / "optionm_std30.parquet")
+    print("optionm", df.shape)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--user", required=True)
+    ap.add_argument("--out", default="./wrds_data")
+    ap.add_argument("--start", default="1963-01-01")
+    ap.add_argument("--end", default="2025-12-31")
+    ap.add_argument("--optionm", action="store_true")
+    a = ap.parse_args()
+    import wrds  # noqa: import here so --help works without it
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    db = wrds.Connection(wrds_username=a.user)
+    pull_crsp(db, out, a.start, a.end)
+    pull_links(db, out)
+    pull_customers(db, out)
+    pull_ibes(db, out, a.start)
+    if a.optionm:
+        pull_optionm(db, out, a.start)
+    db.close()
+    print("done ->", out.resolve())
+
+
+if __name__ == "__main__":
+    main()
