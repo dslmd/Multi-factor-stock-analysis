@@ -1,0 +1,57 @@
+# Feynman-diagram alpha: a diagrammatic expansion of expected returns
+
+Research code for "use Feynman-diagram thinking to find stock-market alpha".
+Everything here runs on free data; WRDS (CRSP/Compustat/IBES/TAQ) is only needed for the
+stock-level validation step (see `report/` for the exact data request).
+
+## The dictionary
+
+We expand the conditional mean `E[r_i(t+1) | past of all fields]` order by order, like a
+perturbative series:
+
+| QFT object | Market object | Example signal |
+|---|---|---|
+| propagator `G_ij(τ)` (2-point function) | lagged cross-covariance / impulse response | lead-lag between industries |
+| self-propagator `G_ii` | own autocorrelation | reversal / momentum |
+| Dyson resummation `(1-λA)^{-1}` | multi-hop shock propagation on an economic network A | 2-hop supply-chain momentum |
+| retarded propagator with finite speed | n-hop shock arrives after n periods ("light cone") | `A^n r(t-n+1)` |
+| 3-point vertex (connected) | genuinely nonlinear interaction, orthogonalized to main effects (Wick normal ordering) | lead-lag x volatility state, return x volume |
+| amputated legs | pre-whitened / factor-residualized inputs | peer idiosyncratic return |
+| tadpole (loop correction to the 1-point function) | fluctuations shifting the mean | idiosyncratic volatility, MAX |
+| self-energy | "dressing" of own propagator by the bath (market, industry) | residual reversal vs industry momentum |
+| RG flow / running coupling | how a predictive coefficient changes under coarse-graining in time or cross-section | horizon & aggregation scaling |
+| broken detailed balance / entropy production | antisymmetric part of the lagged covariance `C(1) - C(1)'` | irreversibility as an efficiency thermometer; antisymmetric (beta-neutral) lead-lag |
+
+## Layout
+
+```
+src/core.py          data loaders, rank/linear long-short weights, perf / factor alpha (NW t), turnover, IC, OOS R2
+src/diagrams.py      rolling ridge propagator (parts: full/diag/offdiag/sym/anti), Dyson sum, Gaussian entropy production
+src/french.py        Ken French CSV parser            src/build_french.py   -> data/clean/*.parquet
+src/build_yahoo.py   S&P1500 daily OHLCV (Yahoo)       src/build_stocks.py   -> data/clean/stk_*.parquet
+src/build_io_network.py  FF49 x FF49 supplier->customer flows from BEA Use tables 1997-2023
+experiments/         one script per experiment (E1..E8), each writes results/<name>.json
+results/             JSON outputs + figures
+report/              write-up
+```
+
+`data/` is not committed (re-create with the build scripts: `python3 src/build_french.py && python3 src/build_yahoo.py && python3 src/build_stocks.py && python3 src/build_io_network.py`).
+
+## Data inventory (`data/clean/`)
+
+* `ind{49,30,17,12}_vw_d`, `ind49_ew_d`, `ind49_{vw,ew}_m`: French industry portfolio returns (decimal), daily 1926-07-01..2026-10-30, monthly to 2026-10. Use `core.industries(n, weight, freq, excess=True)`; `freq='w'` compounds to weekly (W-FRI).
+* `ind49_nfirms_m`, `ind49_size_m`: number of firms and average firm size ($M) per industry (monthly). Industry market cap = product.
+* `me_{vw,ew}_d` (size-sorted portfolios: deciles + quintiles + terciles), `sbm25_vw_d`, `sbm100_vw_d`, `sbm25_{nfirms,size}_d`.
+* `factors_d`, `factors_m`: MKT(=Mkt-RF), SMB, HML, RMW, CMA (from 1963-07), UMD, STR, LTR, RF.
+* `core.vix()`: CBOE VIX close 1990-01-02..2026-12-29. Also VIX3M/VIX9D/VVIX/SKEW raw CSVs in `data/raw/other/`.
+* `io_ff49_flows.npz`: keys `industries` and `y1997`..`y2023`; `F[a,b]` = $ of FF industry a's output used by FF industry b. Coarse hand crosswalk; use table for year Y-2 when forming signals in year Y (Y-2 clipped to [1997, 2023]; pre-1999 use of 1997 table is a mild look-ahead on *fundamentals*, flag it).
+* `stk_ret_d` (8050 x 1486, 1995-01-04..2026-12-29), `stk_dollarvol_d`, `stk_close_d`, `stk_hlrange_d`, `stk_universe.csv` (ticker, name, GICS sector, sub-industry, index). **Survivorship-biased** (current S&P 1500 members only; no delisted firms; membership is look-ahead). Treat all stock-level results as exploratory; they need CRSP validation.
+
+## Evaluation protocol (pre-registered)
+
+1. **Past-only estimation.** Any parameter estimated from returns uses data strictly before the forecast date (rolling/expanding windows; `diagrams.rolling_propagator_forecast` refits every `refit` periods on the trailing `window`).
+2. **Hyper-parameters** (window, ridge λ, network λ, horizons) are fixed a priori or chosen on the **design period ≤ 1989** only. 1990-2026 is validation; 2015-2026 is "recent" and the most relevant for whether alpha exists *today*.
+3. **Daily portfolio data has stale-price lead-lag.** Every daily result is reported with `skip=0` and `skip=1` (one-day implementation lag). Only `skip=1` or weekly/monthly results count as evidence.
+4. **Report**: Sharpe, NW t-stat, factor alpha vs MKT, SMB, HML, RMW, CMA, UMD, STR (NW t), turnover and break-even one-way cost in bps (`core.perf(pr, freq, W=W, R=R)`), by subperiod (`core.subperiod_perf`).
+5. **Incremental value**: a new diagram must add alpha over the lower-order diagrams (regress its returns on the baseline strategies' returns + factors).
+6. **Multiple testing**: every experiment logs how many variants it tried. A finding needs t > 3 (Harvey-Liu-Zhu) on the validation period, a positive recent period, and break-even cost above a realistic cost (≈5-10 bp one-way for industry/sector ETFs; 10-30 bp for mid/small stocks).
