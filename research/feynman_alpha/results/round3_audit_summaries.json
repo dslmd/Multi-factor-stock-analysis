@@ -1,0 +1,1338 @@
+[
+ {
+  "id": "N11A",
+  "result": {
+   "id": "N11A",
+   "scripts": [
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N11A_audit.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N11A_leverage.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N11A_parts.py"
+   ],
+   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N11A_audit.json",
+   "n_variants_tried": 1203,
+   "checks": [
+    {
+     "claim": "I_gam is built with the right leverage (input error flagged by the task)",
+     "original": "Constant current leverage: 2x for TSLL, AAPU, AMZU, GGLL, MSFU, NVDU, NVDL, CONL, TSLR and MSTX; -2x for NVD; -1x for TSLQ over the whole sample. Extra Yahoo funds took leverage from a full-sample beta.",
+     "reproduced_or_corrected": "12 y3 funds were wrong for part of the sample. A change-point estimator (sup-F binary segmentation, rounded to 0.25) recovers all 30 y3 single-stock funds exactly, with break dates within 6 days. Applied to the extra funds it finds 6 regime changes N11 missed: AAPB 1.75->2 (2024-01-22), FBL 1.5->2 (2024-01-22), CONI -1->-2 (2025-05-05; N11 used -1.5), NVDS -1.25->-1.5 (2024-07-16; N11 -1.5), SMST -1.5->-2 (2024-10-29; N11 -2), TSDD -1.5->-2 (2024-01-22; N11 -2). METW is a weekly-reset 1.2x fund. Corrected vs original smoothed I_gam: correlation 0.998. Main changes: TSLA 2025 I_gam 0.227 -> 0.286, TSLA 2023 0.022 -> 0.014, MSTR 2024 0.139 -> 0.131.",
+     "status": "changed_minor",
+     "explanation": "The error is real but has little effect. Identification comes from 2024-26, when almost all funds were already at 2x, and the 1.5x period (2022 to 2024Q1) had little LETF volume."
+    },
+    {
+     "claim": "Primary daily dose-response, z_on(t+1) on I_dv x z_cc(t)",
+     "original": "c = -0.579 (t_date -4.16, t_stock -4.73)",
+     "reproduced_or_corrected": "Reproduced exactly: -0.5786 (t_date -4.16). This regression does not depend on leverage.",
+     "status": "confirmed",
+     "explanation": "Exact reproduction from N11's cached panel."
+    },
+    {
+     "claim": "Daily dose-response with gamma-weighted I_gam",
+     "original": "y_on: -0.192 (t -4.41); y_cc: -0.239 (t -3.12)",
+     "reproduced_or_corrected": "Corrected leverage: y_on -0.190 (t -4.45); y_cc -0.234 (t -3.13). Drop-MSTR changes more: -0.418 -> -0.368 (t -4.49).",
+     "status": "changed_minor",
+     "explanation": "The coefficient moves by about 1%."
+    },
+    {
+     "claim": "Four observables move with I_gam in stock-quarter two-way FE",
+     "original": "slope -0.143 (t_stock -4.15), AC1 -0.180 (-5.51), log Var(cc)/Var(oo) +0.347 (3.01), VR5 -0.311 (-4.58)",
+     "reproduced_or_corrected": "Corrected: -0.142 (-4.39), -0.178 (-5.71), +0.356 (3.13), -0.312 (-4.59). Within 2024Q1+ only: slope -0.126 (t_stock -2.5, t_quarter -1.5), AC1 +0.103 (+1.8, wrong sign), lvr +0.30 (3.0 / 0.9), VR5 -0.09 (-0.85). Pre-2024 quarters: slope +4.2 (t 2.8) and lvr -8.1 (t -2.9), both opposite in sign.",
+     "status": "weakened",
+     "explanation": "The full-sample numbers hold after the fix. Inside the high-intensity era, AC1 and VR5 do not move with intensity, and pre-2024 signs are reversed. The fit comes from contrasting eras."
+    },
+    {
+     "claim": "One coupling kappa ~0.19 fits all four observables (MA(1) transient-close vertex)",
+     "original": "kappa 0.143 / 0.180 / 0.174 / 0.194 (quarterly), 0.192 / 0.239 (daily)",
+     "reproduced_or_corrected": "Corrected: 0.142 / 0.178 / 0.178 / 0.195 and 0.190 / 0.234. Joint Wald test of equal kappas: chi2(3) = 4.32, p = 0.23. The four kappa estimates are correlated 0.47 to 0.87 (stock-clustered joint covariance).",
+     "status": "weakened",
+     "explanation": "The 1:1:2:1.6 ratios are accounting identities: cc = o + i and oo = i(t-1) + o, so changing cov(o(t+1), i(t)) moves all four by these ratios whatever the mechanism. In simulation (3000 quarters, k = 0.1), an MA(1) close push gives (-0.087, -0.082, +0.200, -0.118). Plain iid close noise gives the same pattern (-0.082, -0.076, +0.181, -0.104). Vol doubling, an overnight-share shift and GARCH(-trend) all give about 0. Bad opens move only lvr (-0.19). 'Open displacement' (overnight reverses the day's move, undone next day) gives (-0.098, +0.004, +0.128, +0.012), which is the 2024-26 pattern. So the consistency rules out a pure vol-regime change. It is not independent evidence for an LETF closing vertex."
+    },
+    {
+     "claim": "DiD: the 4 high-intensity names vs controls change, low-intensity launches do not",
+     "original": "daily high -0.056 (t_date -3.22), low -0.010 (t -0.71); quarterly high -0.048 / -0.064 / +0.081 / -0.113",
+     "reproduced_or_corrected": "Reproduced exactly (does not depend on leverage).",
+     "status": "confirmed",
+     "explanation": "Exact reproduction."
+    },
+    {
+     "claim": "Permutation, time-shift and pseudo-launch placebos reject",
+     "original": "I_dv: label z -3.0, shift z -5.0; pseudo-launch y_on +0.23 (t 0.9)",
+     "reproduced_or_corrected": "Corrected I_gam: label z -2.93 (y_on) and -2.80 (y_cc); shift z -5.57 and -4.83; pseudo-launch -3y y_on +0.07 (t 0.85), y_cc -0.13 (t_date -1.6, t_stock -2.9).",
+     "status": "confirmed",
+     "explanation": "Stock-clustered t-stats remain optimistic, as N11 itself noted."
+    },
+    {
+     "claim": "The dose effect is not explained by the stock's own volatility, attention or size, or by index inclusion",
+     "original": "Not tested; listed as a caveat",
+     "reproduced_or_corrected": "Nine controls, each lagged to t-1 and interacted with z_cc: log vol, abnormal volume, overnight variance share, |gap|, dollar-volume share, market-cap rank, log market cap, as-traded log price, post S&P/NDX inclusion. With all of them: -0.590 (t -3.68); I_gam -0.192 (t -3.99). Clipping z at 3: -0.546 (t -3.95). Dose bins are monotone: I_dv <= 0.02 about 0, 0.02-0.10 about -0.042 (t -2.1), > 0.10 -0.10 (t -4.5), similar without MSTR.",
+     "status": "confirmed",
+     "explanation": "Lagged attention and vol controls do not absorb it. Options volume could not be controlled (no history)."
+    },
+    {
+     "claim": "Robust to earnings days and sector-specific time variation",
+     "original": "Not tested (N11 had sector x date FE -0.33, t -3.0)",
+     "reproduced_or_corrected": "Excluding t-1..t+1 around earnings reaction days (yfinance dates): -0.428 (t -2.99), I_gam -0.140 (t -3.20); with all controls -0.392 (t -2.44). Sector x half-year slopes: -0.402 (t -3.10); with controls -0.395 (t -2.79). Quarterly with contemporaneous quarter controls: slope -0.161 per I_gam (t_stock -4.3, t_quarter -2.6) and VR5 -0.283 (-3.1 / -2.1) survive; AC1 -0.127 (t_quarter -1.6) weakens; lvr +0.055 (t 0.30) dies, killed by realised vol (t 4.8) and overnight share (t -4.9), which may partly be mediators.",
+     "status": "weakened",
+     "explanation": "Earnings days carry about a quarter of the effect. Sector-time slopes remove about a third."
+    },
+    {
+     "claim": "Identification from the timing of LETF growth within stocks",
+     "original": "Circular time-shift null z -5.0; 2024-02..2026-12 alone -0.68 (t -2.8)",
+     "reproduced_or_corrected": "Stock x year slopes: -0.292 (t -0.83); I_gam -0.174 (t -1.57). Single years: 2024 -0.60 (t -1.48), 2025 +0.33 (t 0.52), 2026 +0.03 (t 0.03). 2025-26 pooled +0.20 (t 0.38, SE 0.51), when intensity is highest. 2016-2024 -0.33 (t -1.16). 2024-08..2026-12 -0.49 (t -1.56). With BTC overnight and day controls (hourly BTC exists only from 2024-12-31): +0.05 (t 0.10).",
+     "status": "weakened",
+     "explanation": "No within-year dose-response. Significance needs the contrast between the zero-intensity era and 2025-26 for a few names, so any name-specific change between eras could produce it."
+    },
+    {
+     "claim": "Not driven by one name or one quarter",
+     "original": "drop MSTR -0.82 (t -4.1); drop MSTR+COIN+TSLA -0.83 (t -2.6)",
+     "reproduced_or_corrected": "Leave-one-name-out (I_dv): range -0.82 to -0.53, min |t| 3.77 (dropping COIN). Leave-one-quarter-out: min |t| 3.53. I_gam: min |t| 4.06 and 3.66. Quarterly: min |t_stock| 3.0-3.6 for slope, AC1 and lvr; VR5 1.83 (dropping MSTR). Dropping the top-k intensity names in turn: top-3 -0.83 (t -2.59), top-4 -0.76 (t -2.0), top-5 -0.60 (t -1.32), top-8 -0.68 (t -0.82).",
+     "status": "confirmed",
+     "explanation": "No single name or quarter drives it. Without the 4-5 most intense names the sign survives but significance does not."
+    },
+    {
+     "claim": "Pseudo-launch placebo on matched never-LETF stocks",
+     "original": "Not tested",
+     "reproduced_or_corrected": "Each of 34 LETF stocks was replaced by one of its 6 nearest S&P1500 names with no single-stock LETF. Matching used pre-period vol, vol trend, dollar-volume-share trend and pre-period overnight share. 38 of 192 candidates had their own 2025-26 LETFs (Yahoo search) and were dropped. Each replacement inherits the intensity path and launch date. Over 100 draws, primary y_on: placebo mean -0.092 (sd 0.115) vs real -0.579, z -4.24, 0/100 as extreme. I_gam z -4.50, y_cc z -3.7, quarterly z -2.8 to -4.0. Placebos reproduce 0-29% of the effects (16% for the primary). Cross-section of 1,379 stocks: change in overnight slope (2024-08..2026-12 minus 2019..2022H1) on post intensity -0.61 (t -4.9); with vol/volume trends -0.60 (t -6.2); adding the pre-period slope -0.37 (t -4.4). Among high-intensity names, only MSTR (-2.9) and NVDA (-2.7) stand out in the residual z; TSLA -0.75, SMCI -0.37.",
+     "status": "confirmed",
+     "explanation": "The association is specific to the LETF names. Vol- and volume-trend-matched names do not reproduce it."
+    },
+    {
+     "claim": "Overnight measures are not contaminated by bad opens",
+     "original": "Not tested",
+     "reproduced_or_corrected": "Flags (open == close or open == previous close on >1% days, open outside the range, H == L): 838 / 177 / 0 / 443 in 2016-23 vs 160 / 26 / 0 / 1 in 2024-26, mostly MARA, RIOT, CLSK and SMCI early years. Excluding flagged days at t and t+1: -0.588 (t -4.22). Also excluding days where the daily open differs from the 09:30 hourly-bar open by >50 bp: -0.620 (t -4.24). 2024-26 overnight rebuilt from the 09:30 bar open: -0.635 vs -0.638.",
+     "status": "confirmed",
+     "explanation": "Not an artifact of bad opens. Bad opens would push lvr the opposite way."
+    },
+    {
+     "claim": "The predicted closing push is absent within stocks",
+     "original": "r(15:30->close) on r_pre x I_dv: -0.271 (t -3.20); auction jump +0.007 (t 1.25)",
+     "reproduced_or_corrected": "Reproduced exactly. With corrected I_gam: push -0.082 (t -3.08), auction +0.002 (t 1.21), next overnight -0.217 (t -2.82), next intraday +0.239 (t 2.38). Daily 2025-26 next intraday on I_gam: +0.28 (t 1.74).",
+     "status": "confirmed",
+     "explanation": "In 2024-26 the overnight reversal is undone the next day. This fits open displacement, not a transient close."
+    },
+    {
+     "claim": "Nothing tradable",
+     "original": "best net Sharpe about 0; fade gross -0.32 / net -0.76; front-run gross 0.32 / net -1.24",
+     "reproduced_or_corrected": "Reproduced exactly. Corrected I_gam weights: fade -0.26 / -0.68; front-run 0.47 / -1.02; dollar-neutral front-run gross 1.11 (t 1.52), break-even 1.07 bp, net -1.42; high-intensity-only fade 0.30 / -0.12. Daily fade that peeks at the close, 2024-08+: gross 0.49, net 0.05, break-even 3.0 bp. Best net Sharpe 0.05.",
+     "status": "confirmed",
+     "explanation": "Break-evens of 0.5-3 bp are at or below the 1.5-3.5 bp one-way costs (before borrow), and no gross Sharpe is significant."
+    }
+   ],
+   "data_issues": [
+    "N11's letf_map used current or constant leverage. 12 y3 single-stock funds were wrong for part of the sample: TSLL, AAPU, AMZU, GGLL, MSFU and NVDU were 1.5x to 2024-04-01; NVDL and CONL 1.5x and NVD -1.5x to 2024-01-21; TSLR 1.75x to 2024-01-21; MSTX 1.75x to 2024-10-29; TSLQ -1x to 2024-07-15 then -2x (N11 used -1x throughout). Effect on results: under 3% on all I_gam coefficients.",
+    "Full-sample betas mixed regimes for 6 extra Yahoo funds: AAPB 1.75->2, FBL 1.5->2, CONI -1->-2 (N11 -1.5), NVDS -1.25->-1.5 (N11 -1.5), SMST -1.5->-2 (N11 -2), TSDD -1.5->-2 (N11 -2). METW is a weekly-reset 1.2x fund, so its daily L(L-1) weight is not meaningful. Its intensity is tiny.",
+    "N11's fund list misses about 32 single-stock LETFs on its own 38 names, mostly launched 2025-06 to 2026-08 (Corgi, Leverage Shares, GraniteShares QCML, PLTG, TSMG, BOEG). They add under 0.0005 to I_dv, except QCML (+0.003 for QCOM). COST, used as a zero-intensity control, has had COTG since 2025-09 (+0.0005). Immaterial.",
+    "Hourly BTC-USD in y3_hourly starts only on 2024-12-31, not 2024-02 like the stock hourly data. BTC controls are therefore possible only for 2025-26.",
+    "Early-sample bad prints: open == previous close on >1% days 838 times in 2016-23 (MARA 184, RIOT 107, CLSK 89, SMCI 85). CLSK has 435 high == low days and 32 days with zero 60-day volatility in 2017 (x then clipped at +-5). Excluding them changes nothing.",
+    "Daily open vs the 09:30 hourly-bar open (2024-02..2026-12): median deviation 0-6.6 bp; >50 bp on 5-58 of 729 days per name, most often crypto miners and high-vol names.",
+    "Stock-clustered t-stats in the quarter regressions are optimistic. 27% of the matched placebos show slope t_stock < -2, against 8% with date-clustered daily t. Prefer date-clustered and permutation inference.",
+    "The Yahoo-search screen for LETFs on matched controls is imperfect (it missed a known case in testing), so a few placebo controls may have small 2025-26 LETFs. That would bias the placebo toward finding an effect, not against it.",
+    "data/clean/y3_leverage_history.csv and y3_meta.csv were rewritten by another process at 21:22, after this audit built its corrected panel. None of the 30 single-stock fund regimes changed; new columns unreliable_start/unreliable_end were added."
+   ],
+   "recommended_verdicts": [
+    {
+     "exp_id": "N11",
+     "finding_name": "dose_response_overnight_reversal_daily",
+     "verdict": "descriptive",
+     "reason": "The association reproduces exactly (-0.579, t -4.16) and survives the leverage fix (I_gam -0.190, t -4.45), bad-open exclusion, nine lagged vol, attention and size controls (-0.590, t -3.68), leave-one-name/quarter-out (min |t| 3.5) and a matched never-LETF pseudo-launch placebo (z -4.2). It is identified only between the pre-2024 and 2024-26 eras: stock x year slopes give t -0.83, 2025-26 alone +0.20 (t 0.38). Earnings exclusion removes a quarter of it, and it is insignificant without the top 4-5 names. Not causal, not a strategy."
+    },
+    {
+     "exp_id": "N11",
+     "finding_name": "four_observable_consistency_transient_vertex",
+     "verdict": "weak",
+     "reason": "Kappas reproduce after the fix (0.142 / 0.178 / 0.178 / 0.195; equality p 0.23). But the 1:1:2:1.6 ratios are accounting identities, plain iid close noise gives the same pattern, and the estimates are correlated 0.47-0.87. Within 2024Q1+, AC1 flips sign (+0.10) and VR5 vanishes, which fits open displacement rather than an MA(1) close. lvr dies under quarter vol and overnight-share controls, and pre-2024 signs are reversed."
+    },
+    {
+     "exp_id": "N11",
+     "finding_name": "closing_push_1530_to_close",
+     "verdict": "dead",
+     "reason": "Reproduced -0.271 (t -3.20). Corrected I_gam -0.082 (t -3.08): wrong sign for a push. Auction jump about 0."
+    },
+    {
+     "exp_id": "N11",
+     "finding_name": "overnight_reversal_clean_1530_signal",
+     "verdict": "weak",
+     "reason": "Reproduced -0.564 (t -2.18); corrected I_gam -0.217 (t -2.82). Undone by next-day intraday continuation (+0.239, t 2.38). Only 2.9 years."
+    },
+    {
+     "exp_id": "N11",
+     "finding_name": "fade_MOC_to_next_open_I_weighted_1530_signal",
+     "verdict": "dead",
+     "reason": "Reproduced gross Sharpe -0.32, net -0.76. Corrected I_gam weights -0.26 / -0.68. Best net in any fade variant 0.05 (close-peeking daily, break-even 3.0 bp)."
+    },
+    {
+     "exp_id": "N11",
+     "finding_name": "frontrun_1530_to_close_I_weighted",
+     "verdict": "dead",
+     "reason": "Reproduced gross 0.32, net -1.24. Best corrected variant gross 1.11 (t 1.52), break-even 1.07 bp, net -1.42."
+    }
+   ],
+   "overall": "The leverage error in N11 is real but immaterial. 12 y3 single-stock funds and 6 extra Yahoo funds had time-varying leverage that N11 held constant. A change-point estimator recovers all 30 y3 funds exactly. Corrected and original I_gam correlate at 0.998, and every coefficient moves by under 3%: daily I_gam -0.192 -> -0.190 (t -4.45); quarterly kappas 0.142 / 0.178 / 0.178 / 0.195, daily 0.190 / 0.234. I_dv results and the DiD reproduce exactly.\n\nThe association is not an artifact:\n- It survives bad-open exclusion (-0.588, t -4.22) and nine lagged vol, attention, size and index controls (-0.590, t -3.68).\n- No single name or quarter drives it (leave-one-out min |t| 3.5).\n- Matched never-LETF stocks given the same intensity paths reproduce only 16% of it (z -4.2, 0 of 100 draws as extreme).\n- In a 1,379-stock cross-section it holds: -0.60 (t -6.2).\n\nThe descriptive claim as stated is weak:\n- It is identified only by contrasting the pre-2024 near-zero-intensity era with 2024-26. Stock x year slopes give -0.29 (t -0.83), and 2025-26, the peak-intensity period, gives +0.20 (t 0.38).\n- Excluding earnings days removes 26%. Dropping the top 4-5 intensity names removes significance.\n- The 'four observables, one kappa' consistency is an accounting identity for any close-side transient. Plain close noise reproduces it, while vol-regime changes and bad opens do not.\n- Within 2024-26 the four observables do not move together (AC1 +0.10, VR5 n.s.). The pattern is an overnight reversal undone the next day (next intraday +0.24 per I_gam, t 2.4), not an MA(1) transient at the close. The closing push stays absent (-0.08, t -3.1).\n\nFinal verdict on N11's descriptive claim: weak, not an artifact. The narrower statement, that high-LETF-intensity names show more overnight reversal of the day's move after 2024 than matched names, is a robust description.\n\n'Not tradable' is confirmed. Every trade reproduces; corrected-intensity variants are no better. The best net Sharpe is 0.05, and break-evens of 0.5-3 bp are at or below costs."
+  }
+ },
+ {
+  "id": "N3A",
+  "result": {
+   "id": "N3A",
+   "scripts": [
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N3A_audit.py"
+   ],
+   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N3A_audit.json",
+   "n_variants_tried": 274,
+   "checks": [
+    {
+     "claim": "N3's fund-year drag table and its pair-strategy numbers reproduce from its own code.",
+     "original": "1663-row theory CSV and the strategy metrics in N3's JSON.",
+     "reproduced_or_corrected": "Exact match: 1663 rows, max abs diff 0.0, same row order. The N3 engine run with N3's own leverage gives max abs diff 0.0 on every saved strategy number.",
+     "status": "confirmed",
+     "explanation": "Same code and inputs give the same outputs. So every difference below comes only from the leverage input."
+    },
+    {
+     "claim": "The one-loop drag fits 638 proxy fund-years: slope 1.08, R2 0.98.",
+     "original": "Slope 1.077 (se 0.006), intercept -1.32%/yr, R2 0.981.",
+     "reproduced_or_corrected": "With file leverage: slope 1.108 (se 0.010), intercept -0.96%/yr, R2 0.952. Dropping 2020-03-09..03-31 under either dating: slope 1.068 (se 0.004), intercept -1.36%/yr, R2 0.989.",
+     "status": "changed_minor",
+     "explanation": "The fit stays strong. The file's dating lowers R2 by 0.03 because six Direxion 2020 fund-years get worse. Without the March 2020 crash weeks the fit is the best of all specs."
+    },
+    {
+     "claim": "The pair-implied fit holds (918 fund-years).",
+     "original": "Slope 1.149, R2 0.977. Exact drag: 1.102 / 0.986.",
+     "reproduced_or_corrected": "File: 1.143 / 0.974 (exact 1.103 / 0.982). Without the March weeks: 1.112 / 0.989 (exact 1.086 / 0.991).",
+     "status": "confirmed",
+     "explanation": "For symmetric pairs the pair-implied underlying hardly depends on leverage dating."
+    },
+    {
+     "claim": "Category fits for index, rates, commodities and single-stock funds.",
+     "original": "d2 slope / intercept / R2: index 1.084 / -0.78 / 0.989; rates 1.079 / -1.17 / 0.925; commodities 0.944 / -2.54 / 0.912 (N3 printed 0.913); single-stock 1.115 / -3.24 / 0.993.",
+     "reproduced_or_corrected": "Identical under the file's leverage. The only change is the single-stock intercept, -3.23.",
+     "status": "confirmed",
+     "explanation": "None of these categories contains a 2020 Direxion fund. The 2024 single-stock date differences touch only days with |x| < 1%."
+    },
+    {
+     "claim": "Sector category fit.",
+     "original": "1.062 / -1.45 / R2 0.972 (d2+d3 R2 0.981; exact drag 1.008 / 0.974).",
+     "reproduced_or_corrected": "File: 1.106 / -0.79 / R2 0.918 (d2+d3 0.925; exact 1.080 / 0.953). Without the March weeks: 1.038 / -1.76 / 0.989 (exact 1.015 / 0.990).",
+     "status": "changed_material",
+     "explanation": "The whole change comes from GUSH, DRIP, NUGT, DUST, JNUG and JDST in March 2020. R2 falls by 0.054 under the file's dating."
+    },
+    {
+     "claim": "The cubic (third-cumulant) term matters only in crash years, e.g. GUSH 2020.",
+     "original": "GUSH 2020 cubic -29.7% (DRIP +29.7%). Adding d3 lifts pooled R2 from 0.981 to 0.986. The free d3 coefficient is 1.32 (HC3 t 5.3).",
+     "reproduced_or_corrected": "The cubic comes from one day, 2020-03-09: XOP fell 36.9%, so |L x| = 1.11 and the series diverges. That day alone gives -40.1% / +40.1%. Under the file's dating, GUSH 2020's cubic is -6.7% against a -116.7% residual. The cubic helps in 11 of 23 fund-years with |d3| > 2% (mean |resid| 16.23 to 16.17). Its free coefficient is 1.15 (HC3 t 0.55). Without the March weeks all six Direxion funds have |cubic| < 1%, pooled R2 moves 0.9891 to 0.9892, and the free coefficient is 0.60 (HC3 t 1.6).",
+     "status": "refuted",
+     "explanation": "The cubic effect is one day on which the expansion is invalid, plus a NaN that was dropped. With corrected leverage, or without that window, the cubic term adds nothing measurable."
+    },
+    {
+     "claim": "With corrected leverage, the 2020 residuals for GUSH, DRIP, NUGT, DUST, JNUG and JDST become small. (This is the task's hypothesis, not N3's claim.)",
+     "original": "N3 dating, realized minus exact (proxy): GUSH -90.9 (NaN-corrupted), DRIP +27.6, NUGT -8.7, DUST +0.9, JNUG -16.8, JDST -9.8 pp.",
+     "reproduced_or_corrected": "File dating: GUSH -116.7, DRIP -32.5, NUGT -54.1, DUST -16.2, JNUG -66.0, JDST -32.9. March 9-31 alone: -114.3, -25.8, -48.3, -15.9, -61.1, -33.1. Rest of 2020: -6.7 to +0.2. ERX/ERY: -6.3 / -2.9 under both datings.",
+     "status": "refuted",
+     "explanation": "The residuals get larger, not smaller. In the disputed windows the daily OLS beta is about 2 (1.89-2.36). But the leverage that matches each fund's cumulative return is 2.4-3.5x, and the median daily ratio is 2.3-2.9. No constant leverage fits these closes."
+    },
+    {
+     "claim": "The exact daily-compounding drag fit.",
+     "original": "Slope 1.030, intercept -2.01%/yr, R2 0.982.",
+     "reproduced_or_corrected": "File: 1.076 / -1.22 / 0.972. Without the March weeks: 1.039 / -1.71 / 0.990.",
+     "status": "changed_minor",
+     "explanation": "The exact drag still beats d2 in every spec. The R2 change is the same March 2020 effect."
+    },
+    {
+     "claim": "GUSH 2020's exact drag and fees+tracking, and GUSH's mean fees+tracking.",
+     "original": "Exact -77.0%, fees+tracking -90.9%. GUSH mean fees+tracking -9.76%/yr.",
+     "reproduced_or_corrected": "log1p(rf + 3x) is NaN on 2020-03-09 (1 + 3x < 0), and pandas sum() silently skips it. The exact value is undefined at 3x. Under the file's dating (no NaN): exact -95.4%, residual -116.7%. GUSH mean fees+tracking without 2020 is -1.65%/yr.",
+     "status": "refuted",
+     "explanation": "This is a method error, so the numbers are not valid."
+    },
+    {
+     "claim": "The slope is 1.08 because fund costs scale with sigma^2.",
+     "original": "Slope 1.077, attributed to costs.",
+     "reproduced_or_corrected": "1.077 = 1.041 (higher-order drag terms, exact on d2) x 1.030 (costs, realized on exact). File: 1.108 = 1.037 x 1.076. Without the March weeks: 1.068 = 1.027 x 1.039.",
+     "status": "weakened",
+     "explanation": "Costs explain about 40-60% of the excess slope, and higher-order drag terms explain the rest. The file-dating split puts more on costs only because the March misfit lands in the cost term."
+    },
+    {
+     "claim": "N3's input: the 2020 Direxion funds went from 3x to 2x on 2020-04-01. (The task called this a known input error.)",
+     "original": "N3 uses 2020-04-01 for all eight funds. The file has GUSH 03-09, DRIP 03-10, JNUG 03-17, NUGT/DUST/JDST 03-18 and ERX/ERY 04-01.",
+     "reproduced_or_corrected": "The SEC 497 supplement dated 2020-03-27 says 'Effective after market close on March 31, 2020' for GUSH, DRIP, NUGT, DUST, JNUG, JDST, ERX and ERY. That is N3's date. The file's dates are least-squares change points. They beat 3x on daily SSE for all six funds, but not on cumulative return.",
+     "status": "confirmed",
+     "explanation": "N3 used the official date, so it is not an error. The file records effective exposure during the crash, not the official regime."
+    },
+    {
+     "claim": "N3's single-stock 2024 leverage-change dates.",
+     "original": "NVD 2024-01-24, AMZU 04-01, MSFU 03-27. TSLL, TSLQ, NVDL, AAPU, GGLL and CONL match the file.",
+     "reproduced_or_corrected": "File: NVD 01-22, AMZU 04-02, MSFU 04-02. Six fund-days differ, all with |x| < 1%. Fund-year drag moves by at most 0.3 pp.",
+     "status": "changed_minor",
+     "explanation": "The differences are too small to matter."
+    },
+    {
+     "claim": "NUGT/DUST were 2x from launch until 2011-12.",
+     "original": "N3 uses 2x before 2011-12-02.",
+     "reproduced_or_corrected": "Betas are 1.997 / -1.991 for 2010-12-09..2011-12-01 and 2.93 / -2.96 after. The file agrees. N3's NUGT/DUST pair series is identical under both inputs.",
+     "status": "confirmed",
+     "explanation": "N3 was already right here."
+    },
+    {
+     "claim": "N3's pair-short basket numbers (core11, index4, other7 at D/W/M, plus lag-1 and band variants).",
+     "original": "For example, core11_D validation carry 2.93%/yr (t 4.6), net Sharpe -2.15. core11_M net 0.36. other7_M net 0.34.",
+     "reproduced_or_corrected": "With the file's leverage every basket is identical (0 days differ). The NUGT/DUST and ERX/ERY pairs are identical too.",
+     "status": "confirmed",
+     "explanation": "The baskets either leave out the six funds or the dates fall outside the windows that change P&L."
+    },
+    {
+     "claim": "N3's per-pair numbers for GUSH/DRIP, JNUG/JDST and the single-stock pairs.",
+     "original": "Validation Sharpe: GUSH/DRIP_D 0.499 (mean 4.97%/yr), JNUG/JDST_D 0.698 (7.87%/yr), single10_D 8.05 (break-even 5.77%/yr), MSFU/MSFD_M 1.21.",
+     "reproduced_or_corrected": "File: 0.481 (4.67), 0.676 (8.71), 8.00 (5.74), 1.32. GUSH/DRIP and JNUG/JDST each differ on 2 days (max 2.9% and 8.4% per day). With next-day weight timing, GUSH/DRIP moves to 0.678 on one 18% day. No stop-out count changes.",
+     "status": "changed_minor",
+     "explanation": "These are small moves driven by 2 days each. No verdict changes."
+    },
+    {
+     "claim": "N3V's verification numbers.",
+     "original": "core11_D mid -2.653. core11_M 0.308 / 0.216. other7_M 0.264 / 0.15. GUSH/DRIP_D 4.52%/yr. JNUG/JDST_D 8.55%/yr. 16-pair D mid -1.95. 25-pair D mid -2.91.",
+     "reproduced_or_corrected": "The current file reproduces every saved number. With the official dating: GUSH/DRIP_D 4.81, JNUG/JDST_D 7.70, 16-pair D mid -2.03, 25-pair D mid -3.02. Weekly and monthly numbers do not change.",
+     "status": "confirmed",
+     "explanation": "N3V already ran on the file's dates, and switching to the official dates changes only daily pair numbers, slightly."
+    },
+    {
+     "claim": "The pooled fit uses 638 fund-years.",
+     "original": "638.",
+     "reproduced_or_corrected": "There are 638 rows but only 630 distinct fund-years. TSLL and NVDL for 2023-2026 each appear twice (16 rows). The slope is 1.0773 either way.",
+     "status": "changed_minor",
+     "explanation": "This is a bookkeeping issue and has no effect on the result."
+    }
+   ],
+   "data_issues": [
+    "y3_leverage_history.csv dates the 2020 Direxion 3x-to-2x change earlier than the issuer did: GUSH 03-09, DRIP 03-10, JNUG 03-17, NUGT/DUST/JDST 03-18. The SEC 497 supplement of 2020-03-27 says after the 2020-03-31 close. The file's dates track days of under-exposure (GUSH beta 2.2 on 03-09, when 3x would have meant -110%), not the official regime. Suggest a separate effective-exposure flag, and treat 2020-03-09..03-31 as unreliable for these funds.",
+    "N3 drag_rows: log1p(rf + L x) is NaN when 1 + L x <= 0 (GUSH on 2020-03-09 at 3x), and pandas sum() silently skips it. So GUSH 2020's exact drag (-77.0%) and fees+tracking (-90.9%) are wrong. GUSH's mean fees+tracking is -9.76%/yr with 2020 and -1.65%/yr without it.",
+    "The loop expansion diverges when |L x| >= 1. This happens for GUSH and DRIP on 2020-03-09 under N3's dating, and for DRIP under the file's dating. Those days alone give cubic terms of +-40%.",
+    "TSLL and NVDL proxy fund-years for 2023-2026 are counted twice in N3's pooled fit. So 638 rows hold 630 distinct fund-years. The slope is 1.0773 either way.",
+    "N3's pair_targets sets weights at the close of day t using L[t], not L[t+1]. This is harmless under the official dating. Under the file's asymmetric GUSH/DRIP dates it moves the 2020-03-09 pair P&L by up to 18%.",
+    "The largest residuals outside 2020 are TECL/TECS 2009 (+17.7 / -35.3 pp vs exact, likely a first-year proxy mismatch) and MSTU/MSTZ 2025-26 (-15 to -31 pp/yr). They are unrelated to leverage.",
+    "TSLR and MSTX, which N3's assumptions mis-date, are not in N3's panel. NVDU appears only in N3's change-date table.",
+    "N3V ran at 20:17, before the leverage file was rewritten at 20:47. Rerunning N3V on the current file still reproduces all of N3V's saved numbers."
+   ],
+   "recommended_verdicts": [
+    {
+     "exp_id": "N3",
+     "finding_name": "One-loop volatility-drag check across LETF fund-years",
+     "verdict": "descriptive",
+     "reason": "Without the March 2020 crash weeks: R2 0.989, slope 1.068, intercept -1.36%/yr. With the file's dating: R2 0.952. Costs explain only about half of the slope above 1. It is a description, not a trade."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "Cubic (third-cumulant) term matters in crash years, e.g. GUSH 2020",
+     "verdict": "artifact",
+     "reason": "It comes from one divergent day (2020-03-09, |L x| = 1.11) plus a NaN that pandas dropped. Under the file's dating GUSH 2020's cubic is -6.7% against a -117% residual. Without the March weeks the cubic adds 0.0001 to R2 (free coefficient 0.60, HC3 t 1.6)."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "core11 daily-reset pair short (fee/swap carry)",
+     "verdict": "untradable",
+     "reason": "The series is identical under corrected leverage. The carry is real (2.93%/yr validation, t 4.6) but equals the break-even borrow (2.93%). Net Sharpe is -2.15 (N3) and -2.65 (N3V)."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "index4 daily-reset pair short",
+     "verdict": "untradable",
+     "reason": "Unchanged. Break-even borrow is 2.2-2.3%/yr, against 1-5% index borrow. Net Sharpe is -0.8 to -1.0 at 3% borrow."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "core11 weekly-reset pair short",
+     "verdict": "dead",
+     "reason": "Unchanged. Net Sharpe is -0.04 (N3) and -0.09 to -0.14 (N3V). The gamma part is the known lag-1 reversal."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "core11 monthly-reset pair short",
+     "verdict": "weak",
+     "reason": "Unchanged. Net Sharpe is 0.36 (t 1.33) in N3 and 0.22-0.31 in N3V. Without COVID it is 0.065. Below the t > 3 bar."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "index4 monthly-reset pair short",
+     "verdict": "weak",
+     "reason": "Unchanged. Net Sharpe is 0.35 (t 1.48) in N3 and 0.27 in N3V. Without COVID it is 0.20."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "other7 monthly-reset pair short (sector, rates, China; includes NUGT/DUST)",
+     "verdict": "weak",
+     "reason": "Unchanged, including NUGT/DUST. Net Sharpe is 0.34 (t 1.19) in N3 and 0.15 in N3V. Without COVID it is 0.00."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "Single-stock LETF pair shorts (single10)",
+     "verdict": "untradable",
+     "reason": "The corrected dates move the daily Sharpe from 8.05 to 8.00 and break-even borrow from 5.77 to 5.74%/yr. Single-stock LETF borrow runs 10-50%/yr. Net Sharpe at realistic borrow is -26.8 (D), -3.2 (W) and -1.0 (M)."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "Underlying-only replication of the weekly pair gamma",
+     "verdict": "known",
+     "reason": "It does not depend on leverage. It is the published lag-1 index reversal, and it needs same-close execution (N3V: lag-1 version 0.02)."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "Synthetic S&P 500 +-3x pair short, monthly reset, 1928-2026",
+     "verdict": "descriptive",
+     "reason": "It is synthetic and involves no fund leverage, so the audit does not touch it."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "DIY 3x vs fund (long synthetic, short LETF)",
+     "verdict": "descriptive",
+     "reason": "It uses constant-leverage funds only and is unaffected."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "Baseline: short VIXY and option-index proxies",
+     "verdict": "descriptive",
+     "reason": "It is a baseline and is unaffected."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "Lag-1 reversal baseline (rev1)",
+     "verdict": "known",
+     "reason": "It is the published lag-1 index reversal and is unaffected."
+    }
+   ],
+   "overall": "The leverage correction changes no strategy verdict, and the official dates show N3's 2020 inputs were right. But N3's cubic-term claim is an artifact. Main numbers: N3's own code reproduces exactly (max diff 0.0). With the file's leverage, the pooled fit over 638 proxy fund-years is slope 1.108, R2 0.952 (N3: 1.077, 0.981). Only sector funds move (R2 0.972 to 0.918). Without 2020-03-09..03-31 the fit is slope 1.068, R2 0.989. The 'known input error' is not an error. The SEC 497 supplement of 2020-03-27 makes 2x effective after the 2020-03-31 close, which is N3's 2020-04-01 (https://www.sec.gov/Archives/edgar/data/1424958/000119312520088772/d904715d497.htm; Direxion press releases of 2020-03-20 and 2020-03-27). The file's earlier dates are least-squares change points. They describe crash-time under-exposure: daily beta is about 2, but the cumulative-return-matching leverage is 2.4-3.5x. Neither 2x nor 3x fits March 2020. With the file's dates the six 2020 Direxion residuals get larger: GUSH -117, JNUG -66, NUGT -54, JDST -33, DRIP -33, DUST -16 pp vs exact. Almost all of it falls in the March weeks; the rest of 2020 is -6.7 to +0.2 pp. The cubic claim ('matters only in crash years, e.g. GUSH 2020') is an artifact. GUSH's -29.7% comes from one day (2020-03-09, |L x| = 1.11) on which the series diverges, and from a NaN that pandas silently dropped. That NaN also corrupts GUSH 2020's exact drag (-77%) and fees (-91%). Under the file's dating GUSH's cubic is -6.7%. Without the March weeks the cubic adds 0.0001 to R2. N3's 'slope 1.08 because costs scale with sigma^2' is only half right: 1.068 = 1.027 higher-order x 1.039 costs. The pair shorts are unchanged: every basket is identical (0 days differ), as are NUGT/DUST (2010-12..2011-12 was already 2x) and ERX/ERY. Only GUSH/DRIP_D (Sharpe 0.499 to 0.481), JNUG/JDST_D (0.698 to 0.676) and single10_D (8.05 to 8.00, break-even borrow 5.77 to 5.74%) move, on 1-3 days each. N3V reproduces on the current file. Its official-dating changes are at most 0.85%/yr per pair, with no verdict change. Nothing qualifies as promising: the daily carry is untradable, the weekly short is dead, and the monthly shorts are weak (net Sharpe 0.15-0.36, t < 1.5, carried by COVID)."
+  }
+ },
+ {
+  "id": "N1A",
+  "result": {
+   "id": "N1A",
+   "scripts": [
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N1A_audit.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N1A_assemble.py"
+   ],
+   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N1A_audit.json",
+   "n_variants_tried": 334,
+   "checks": [
+    {
+     "claim": "N1's code and cache reproduce its result JSON.",
+     "original": "results/N1_letf_rebalancing_vertex.json",
+     "reproduced_or_corrected": "0 mismatched numeric leaves across the whole tree. The reproduction is exact. A full end-to-end rerun of the audit gives an identical N1A JSON.",
+     "status": "confirmed",
+     "explanation": "N1.main() was rerun in-process with core.save_json and N1.FIG redirected to data/cache_N1A/. The md5 of N1's JSON, figure and both scripts is unchanged."
+    },
+    {
+     "claim": "The pre-registered f-scaled MOC reversal is dead (validation net SR -0.13, incremental alpha t -0.95).",
+     "original": "Validation gross 0.235, net -0.131. Alpha t 0.48, incremental t -0.95. Full 0.341, 2015-26 0.364. Break-even 1.04 bp. Max DD -38.3%.",
+     "reproduced_or_corrected": "Corrected leverage: validation gross 0.236, net -0.130. Alpha t 0.48, incremental t -0.94. Full 0.342, 2015-26 0.365. Break-even 1.05 bp. Max DD -38.2%. At half the assumed costs (the protocol's low end): validation net 0.04.",
+     "status": "confirmed",
+     "explanation": "Among the 10 underlyings the leverage fix touches only GDX, so changes appear in the third decimal."
+    },
+    {
+     "claim": "The pooled daily vertex r_t*f_t does not predict next-day reversal (DK t +0.21 full, +1.41 validation, wrong sign).",
+     "original": "Full t +0.21, design +0.68, validation +1.41. Vol-scaled validation +1.46. Design overnight -2.12, offset by intraday +2.16.",
+     "reproduced_or_corrected": "Full t +0.29, design +0.69, validation +1.47. Vol-scaled validation +1.48. Design overnight -2.19 and intraday +2.20; these are unchanged without the 2010-03-19 glitch day. The largest per-unit |t| is still SOXX +1.62. GDX moves from +0.42 to +0.50.",
+     "status": "confirmed",
+     "explanation": "The null is unchanged."
+    },
+    {
+     "claim": "The null is robust to the AUM source: issuer AUM vs an LETF dollar-volume proxy.",
+     "original": "Not tested in N1.",
+     "reproduced_or_corrected": "Proxy = 20-day median of each LETF's dollar volume. Vertex t: full -0.55, validation +2.02 (wrong sign); with a 60-day median, validation +1.82. Strategy validation: gross 0.38, net 0.06, vs plain reversal 0.38. Incremental t +0.25.",
+     "status": "confirmed",
+     "explanation": "f_DV and f_AUM are quite different measures: within-year correlation 0.03-0.64. Neither gives a right-signed vertex."
+    },
+    {
+     "claim": "The null is robust to dropping 2020.",
+     "original": "Not tested in N1.",
+     "reproduced_or_corrected": "Without 2020: vertex t full +0.65, validation +1.14. Strategy validation gross 0.26, net -0.13, incremental t -0.54. Dollar-volume proxy without 2020: validation t +1.89.",
+     "status": "confirmed",
+     "explanation": "2020 does not drive the null."
+    },
+    {
+     "claim": "The null is robust to the 15:30-signal version.",
+     "original": "Strategy 2024-26: 15:30 signal SR -0.034 vs close signal 0.115.",
+     "reproduced_or_corrected": "Strategy: -0.034 vs 0.115; -0.015 with lagged-vol sizing. Vertex panel 2024-26 using f*r_pre: next-close b +0.070 (t +1.05), next-overnight t +2.12, 15:30-to-next-close t +0.85. All have the wrong sign.",
+     "status": "confirmed",
+     "explanation": "Only 720 days. Bootstrap CIs are about +-1 Sharpe."
+    },
+    {
+     "claim": "The null is not an artefact of interpolating AUM towards future quarterly anchors.",
+     "original": "N1 argued that interpolation reconstructs public daily shares outstanding.",
+     "reproduced_or_corrected": "Non-interpolated AUM (step from the last anchor): vertex t full -0.93, validation +0.72. Strategy validation gross 0.31, net -0.07, incremental t -0.24. Replacing ProShares' exact AUM with quarterly interpolation: validation t +1.44 (vs +1.47 exact).",
+     "status": "confirmed",
+     "explanation": "Measurement error between anchors does not hide a vertex."
+    },
+    {
+     "claim": "N1's return construction has no look-ahead or union-calendar error.",
+     "original": "Implicit.",
+     "reproduced_or_corrected": "Returns equal own-calendar adjclose returns (max diff 0). Overnight x intraday equals close-to-close exactly. No SPY-day gaps. An own-calendar re-implementation of the primary strategy matches N1's P&L on all 4245 days (max abs diff 0). Hourly bars are New York time, on the same raw-close basis as the daily close (median gap under 1.2 bp). Gamma uses AUM_{t-1}; ADV runs through t-1. clean_aum's next-day test never fires. VIX is complete.",
+     "status": "confirmed",
+     "explanation": "Minor items only. The 15:30 variant sizes with EWMA vol that includes r_t (immaterial). The factors file ends 2026-10-30."
+    },
+    {
+     "claim": "The ADV250-normalised vertex is the one right-signed variant (full -0.031, t -2.06; design period only).",
+     "original": "b -0.0306, t -2.06. Validation t +0.15.",
+     "reproduced_or_corrected": "Corrected: b -0.0278, t -1.78. Original without the GDX days 2020-03-16..04-03: t -1.71. Corrected without the March 2020 crash window: t -1.40. Corrected validation t +0.29.",
+     "status": "weakened",
+     "explanation": "Part of the original t -2.06 came from about 10 GDX days in March 2020 that N1 levered at 3x instead of 2x."
+    },
+    {
+     "claim": "The within-year part of f has the wrong sign (t +3.4), and the placebos do at least as well as the real f.",
+     "original": "Within-year t +3.40. Within-year-permuted t -2.76. Strategy placebos validation 0.175 / 0.338.",
+     "reproduced_or_corrected": "Within-year t +3.23. Permuted t -2.74. Strategy placebos 0.174 / 0.338. The 20-seed permutation mean is -1.75 both before and after.",
+     "status": "confirmed",
+     "explanation": "Unchanged."
+    },
+    {
+     "claim": "Plain one-day index/sector reversal is weak and not tradable (validation gross 0.38, net -0.02, break-even 1.5 bp).",
+     "original": "Validation gross 0.377, t 1.35, net -0.024.",
+     "reproduced_or_corrected": "Unchanged. At half costs: validation net 0.16. 15:30 signal, 2024-26: gross 0.39, net -0.01.",
+     "status": "confirmed",
+     "explanation": "This is the known effect. It fails the promising bar even at the low end of the cost range."
+    },
+    {
+     "claim": "Slow, between-period LETF footprint lines up with stronger reversal but fails out of sample.",
+     "original": "LETF-era cell slope -0.0379 (t -6.76); detrended t -2.21. Previous-year-f validation vertex t -0.61. Strategy validation gross 0.415, net 0.074; incremental t 0.49.",
+     "reproduced_or_corrected": "Corrected: slope -0.0378 (t -6.77); detrended t -2.22. Dollar-volume proxy: -0.0497 (t -7.79; detrended -2.66). Real-time AUM: -0.0368 (t -6.95). Tradable version, validation net: 0.08 corrected, 0.11 proxy, 0.12 real-time. Incremental t: 0.51 corrected, 0.88 proxy, 1.11 real-time.",
+     "status": "confirmed",
+     "explanation": "The cell association survives other footprint measures, but it is post hoc and has only 12 clusters. Under the proxy it no longer runs through Gamma rather than ADV (t -1.01 vs -0.81). The tradable version stays weak."
+    },
+    {
+     "claim": "Last-half-hour moves reverse overnight, and the effect is not LETF-specific.",
+     "original": "Next-close b_lh -0.318 (t -2.46). Spearman(response, f) 0.03.",
+     "reproduced_or_corrected": "Identical: b_lh -0.318 (t -2.46). Overnight -0.248 (t -2.61). Spearman 0.03.",
+     "status": "confirmed",
+     "explanation": "The hourly ETF part does not depend on Gamma."
+    },
+    {
+     "claim": "The single-stock LETF vertex is dead (pooled f-scaled SR -0.36; panel t 0.46; natural experiment t -1.4; MSTR overnight +0.20, t +2.3).",
+     "original": "Pooled 4-stock SR -0.364 gross / -0.512 net. Panel t 0.46. Natural experiment t -1.41. MSTR overnight vertex 0.201 (t 2.33). TSLA f-scaled -0.695.",
+     "reproduced_or_corrected": "Pooled SR -0.315 gross / -0.462 net; alpha t -0.59. Panel t 0.48. Natural experiment t -1.41. MSTR overnight 0.198 (t 2.32). TSLA f-scaled -0.549. 15:30 stock panel 2024-26: b +0.055 (t +1.96), wrong sign.",
+     "status": "changed_minor",
+     "explanation": "The leverage errors overstated pre-2024 Gamma by 1.1-2.7x for 8 stocks; corrected/original ratios are 0.375-0.9. The numbers move; the conclusion does not."
+    },
+    {
+     "claim": "Contrarian investor flows offset 3-14% of rebalancing demand on the same day (ProShares exact AUM).",
+     "original": "QQQ same-day -0.13.",
+     "reproduced_or_corrected": "QQQ same-day -0.13.",
+     "status": "confirmed",
+     "explanation": "ProShares leverage is constant, so the fix does not touch this."
+    }
+   ],
+   "data_issues": [
+    "The leverage errors in N1_fetch_aum.py are real. The fix changes Gamma only for: GDX (258 days; 2x not 3x on 2010-12-09..2011-12-01 and 2020-03-18..03-31; corrected/original 0.39-0.42); GDXJ (11 days, March 2020); and 8 single-stock underlyings (TSLA, NVDA, COIN, AAPL, AMZN, MSFT, GOOGL, MSTR). For those stocks, pre-2024 Gamma falls to 0.375-0.9x of N1's. TSLA rises 1.06-1.11x after TSLQ became -2x. All other underlyings are untouched.",
+    "Seven N1 ProShares funds are missing from y3_leverage_history.csv and from y3 prices: DOG, URTY, SRTY, DIG, DUG, TTT, REW. They have constant leverage, so N1's value was kept. Their Yahoo volumes are cached in data/cache_N1A/ for the dollar-volume proxy.",
+    "Some funds track a different index than their proxy, so part of their forced trading hits a different but overlapping basket. Affected: FAS/FAZ before 2020, UYG/SKF, USD/SSG, DIG/DUG and ROM/REW (proxies XLF, SOXX, XLE, XLK). This is a caveat, not an error.",
+    "Heavily reverse-split LETFs have integer-rounded adjusted volumes and steps at split dates. Example: SQQQ shows 4-65 adjusted shares per day in 2012. Example: SRTY dollar volume steps about 4x at its 2017-01-12 reverse split. This affects only the dollar-volume proxy, and a rolling median is used.",
+    "AUM interpolation between quarterly anchors uses future anchors, a look-ahead in principle. The step (last-anchor) version gives the same null.",
+    "clean_aum() flags spikes using the next day's AUM, a look-ahead in principle. It never fires on this data.",
+    "The 15:30-signal variant sizes positions with EWMA vol that includes r_t. Lagging the vol moves the 2024-26 Sharpe from -0.03 to -0.02.",
+    "On 2010-03-19 Yahoo's open equals the close for 8 of 10 underlyings. This affects only overnight/intraday splits and exit-at-open variants. The design-period overnight vertex t is -2.19 with or without that day.",
+    "The Fama-French factors end 2026-10-30, so alpha and incremental-alpha regressions omit Nov-Dec 2026. RF is set to 0 there."
+   ],
+   "recommended_verdicts": [
+    {
+     "exp_id": "N1",
+     "finding_name": "letf_vertex_moc_reversal (pre-registered primary)",
+     "verdict": "dead",
+     "reason": "Corrected validation: gross SR 0.24, net -0.13 (0.04 at half costs), alpha t 0.48, incremental t vs plain reversal -0.94. Same picture under the dollar-volume proxy (net 0.06, incremental +0.25), real-time AUM (net -0.07), without 2020 (net -0.13) and with the 15:30 signal (gross -0.03)."
+    },
+    {
+     "exp_id": "N1",
+     "finding_name": "daily_vertex_coefficient_panel",
+     "verdict": "dead",
+     "reason": "Corrected Driscoll-Kraay t: +0.29 full, +1.47 validation (wrong sign). Validation t under the alternatives: dollar-volume proxy +2.02, without 2020 +1.14, real-time AUM +0.72, 15:30 signal +1.05. The only right-signed variant, ADV250 (post hoc), weakens to t -1.78, and to -1.40 without March 2020."
+    },
+    {
+     "exp_id": "N1",
+     "finding_name": "plain_one_day_reversal_moc (lower-order baseline)",
+     "verdict": "known",
+     "reason": "This is the published daily index reversal, which is stronger when VIX is high. Validation gross 0.38, t 1.35, net -0.02 (0.16 at half costs), break-even 1.5 bp. The leverage fix does not touch it. It also fails the promising bar (call it weak if 'known' is not preferred)."
+    },
+    {
+     "exp_id": "N1",
+     "finding_name": "slow_letf_footprint_dose_response (post hoc)",
+     "verdict": "weak",
+     "reason": "The cell slope (-0.038, t -6.8) survives the dollar-volume proxy (-0.050) and real-time AUM (-0.037), and detrended t stays -2.2 to -2.7. But it is post hoc, rests on 12 clusters and fails daily validation (previous-year-f t -0.61). The tradable version gives validation net 0.08-0.12 and incremental t 0.5-1.1."
+    },
+    {
+     "exp_id": "N1",
+     "finding_name": "closing_window_relaxation_fdt (fluctuation-dissipation check)",
+     "verdict": "descriptive",
+     "reason": "Unchanged: next-close response to the last half hour -0.32 (t -2.46), overnight -0.25 (t -2.61). Not LETF-specific: ETFs -0.36 vs control stocks -0.39, Spearman with f 0.03. It is the known closing-auction reversal, and an MOC order cannot harvest it."
+    },
+    {
+     "exp_id": "N1",
+     "finding_name": "single_stock_letf_vertex (exploratory)",
+     "verdict": "dead",
+     "reason": "Corrected: pooled f-scaled SR -0.32 gross, -0.46 net. Panel 2022+ t 0.48. Natural experiment t -1.41. The MSTR overnight vertex (t 2.32) and the 2024-26 15:30 stock panel (t 1.96) both have the wrong sign. f-sizing shifts per-stock Sharpe by at most 0.05 either way."
+    },
+    {
+     "exp_id": "N1",
+     "finding_name": "investor_flow_offset (ProShares exact AUM)",
+     "verdict": "descriptive",
+     "reason": "Uses exact ProShares AUM at constant leverage, so the fix does not touch it. QQQ same-day offset is 13% (t -13). The offset is real (Ivanov-Lenkey) but partial."
+    }
+   ],
+   "overall": "N1 survives the audit. Its code and cache reproduce its JSON exactly: 0 mismatches across the whole tree. The leverage errors in N1_fetch_aum.py are real. Among the ETFs they touch only GDX (2011 and late March 2020) and GDXJ (11 days), so ETF numbers move in the third decimal. Primary strategy validation gross SR goes from 0.235 to 0.236, net stays -0.13, and incremental t goes from -0.95 to -0.94. The pooled vertex t goes from +0.21 to +0.29 (full) and from +1.41 to +1.47 (validation). In the single-stock section the pooled f-scaled SR goes from -0.36 to -0.32 (gross) and from -0.51 to -0.46 (net). The natural experiment stays at t -1.41. The null holds with a dollar-volume AUM proxy, without 2020, with non-interpolated AUM and with the 15:30 signal; every alternative gives a wrong-signed or insignificant vertex. I found no look-ahead or calendar error in N1's return construction. An independent own-calendar re-implementation matches its P&L exactly, and the hourly data are New York time on the daily-close basis. One post-hoc number weakens: the ADV250 vertex goes from t -2.06 to -1.78 (-1.40 without March 2020). Nothing in N1 is tradable. Recommended verdicts: primary strategy dead, vertex panel dead, plain reversal known, slow dose-response weak, closing-window relaxation descriptive, single-stock vertex dead, flow offset descriptive. Variants: 150 N1 specifications rerun with corrected Gamma plus 184 new ones, 334 in total. Cache and per-stage outputs are in data/cache_N1A/."
+  }
+ },
+ {
+  "id": "N9A",
+  "result": {
+   "id": "N9A",
+   "scripts": [
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N9A_audit.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N9A_audit_data.py"
+   ],
+   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N9A_audit.json",
+   "n_variants_tried": 177,
+   "checks": [
+    {
+     "claim": "Held peers co-move +86 bp on the shock day (full sample, t 14.7).",
+     "original": "+85.9 bp (t 14.7) full; +79.4 (t 11.5) validation; +78.4 (t 12.3) 2015-2026.",
+     "reproduced_or_corrected": "+85.9 bp (t 14.8) full; +79.3 (t 11.6) validation; +78.4 in 2015-2026. Same 1,644 events. Point-in-time membership gives about the same. A plain SPY market model gives +67 bp, because SPY absorbs part of the shock.",
+     "status": "confirmed",
+     "explanation": "Independent code. My stock returns equal N9's wherever both exist (max diff 0). My abnormal returns correlate 0.99994 with N9's."
+    },
+    {
+     "claim": "Not-held same-sector S&P 400/600 stocks co-move +68 bp.",
+     "original": "+68.4 bp full; +70 validation; +74 in 2015-2026.",
+     "reproduced_or_corrected": "+68.4 bp full; +70.0 validation; +74.2 in 2015-2026.",
+     "status": "confirmed",
+     "explanation": "Matches to 0.1 bp. Not-held stocks get about 80% of the held co-move."
+    },
+    {
+     "claim": "Held-peer CAR(+1..+5) is small and insignificant. Reversal fraction is 0.11 (90% CI -0.03 to 0.23).",
+     "original": "CAR -9.1 bp (t -1.27) full, -7.0 (t -0.99) validation, -4.8 (t -0.58) 2015-2026. Reversal 0.106 (CI -0.03 to 0.23) full, 0.088 validation, 0.061 recent.",
+     "reproduced_or_corrected": "CAR -9.0 (t -1.26) full, -6.9 (t -0.98) validation, -4.8 (t -0.58) 2015-2026. Reversal 0.105 (CI -0.03 to 0.24) full, 0.087 (CI -0.06 to 0.22) validation, 0.061 recent. Point-in-time membership: 0.124 (CI -0.01 to 0.25) full, 0.108 validation.",
+     "status": "confirmed",
+     "explanation": "Matches. Not-held CAR(+1..+5) is -8.7 bp full and -11.2 validation, so not-held stocks revert at least as much as held stocks."
+    },
+    {
+     "claim": "The co-move does not revert.",
+     "original": "Reversal 0.11 with a CI that includes 0, using the 12 current mega-caps.",
+     "reproduced_or_corrected": "I picked mega-caps point-in-time instead: the top 2 per SPDR by trailing dollar volume, chosen each January (40 stocks, 1,792 events). Held validation CAR(+1..+5) is -11.6 bp (t -2.0). Reversal is 0.13 (90% CI 0.02 to 0.26). 2015-2026 CAR is -14.8 (t -2.0). Not-held stocks revert more: 0.18, with 2015-2026 CAR -27.9 (t -3.5). The held-minus-not-held CAR(+1..+5) in 2015-2026 is +13.0 (t 2.5).",
+     "status": "changed_minor",
+     "explanation": "Removing the hindsight in mega-cap selection shows a small 13% partial reversal. Not-held stocks revert more, so this is a sector-wide event-day effect, not ETF price pressure. 'No ETF-driven reversal' holds. 'No reversal at all' is slightly too strong."
+    },
+    {
+     "claim": "The held-minus-not-held day-0 gap is +17.5 bp (t 5.4) in the full sample.",
+     "original": "+17.5 (t 5.4) full; +47.2 (t 6.8) in the 1999-2007 design period.",
+     "reproduced_or_corrected": "+17.5 (t 5.5) full; +47.5 (t 6.8) design. Point-in-time membership: +19.0 (t 5.8). SPY-model abnormal returns: +15.4 (t 5.1).",
+     "status": "confirmed",
+     "explanation": "Matches. Most of the full-sample gap comes from 1999-2007."
+    },
+    {
+     "claim": "The validation held-minus-not-held day-0 gap is +9.5 bp (t 2.6). It shrinks to +4.7 (t 1.0) in 2015-2026.",
+     "original": "+9.49 (t 2.58) validation; +4.74 (t 1.02) 2015-2026.",
+     "reproduced_or_corrected": "+9.35 (t 2.63) validation; +4.26 (t 0.96) 2015-2026. Point-in-time membership: +10.5 (t 2.86) and +2.9 (t 0.75). Point-in-time membership without 2008, 2009 and 2020: +3.1 (t 1.47). Same stock in vs out of the S&P 500 (stock fixed effects, 224 switcher stocks in validation): +4.0 bp (t 0.69). Full sample: +5.1 (t 1.07).",
+     "status": "weakened",
+     "explanation": "The numbers match, but the validation gap rests on three crisis years and on differences between stocks. The same stock co-moves only 4 bp more, and insignificantly, when its SPDR holds it. So even this small gap is not clearly caused by ETF holding. That supports N9's 'no ETF self-energy' conclusion."
+    },
+    {
+     "claim": "The held-minus-not-held gap is permanent: its CAR(+1..+5) does not revert.",
+     "original": "-0.6 (t -0.1) full; +4.5 (t 0.75) validation; +9.4 (t 1.3) 2015-2026.",
+     "reproduced_or_corrected": "-0.4 (t -0.06) full; +4.3 (t 0.69) validation; +8.9 (t 1.16) 2015-2026. Point-in-time membership: -2.9 / +1.8 / +6.3. Within-stock: -22.8 (t -2.0) full, -8.4 (t -0.7) validation, -13.4 (t -0.8) 2015-2026.",
+     "status": "confirmed",
+     "explanation": "No ETF-specific reversal after 2008 under any membership rule. The one significant within-stock number is full-sample and is driven by pre-2008 events (validation -8.4, t -0.7)."
+    },
+    {
+     "claim": "Earnings-day shocks give +34 bp on day 0 and no reversal (fraction -0.02, CI -0.41 to 0.35).",
+     "original": "+34 bp (t 7.3); CAR(+1..+5) +0.5; reversal -0.02; validation gap +2.5 (t 0.75).",
+     "reproduced_or_corrected": "With point-in-time membership: +36.1 bp (t 7.3); CAR +0.3; reversal -0.01 (CI -0.38 to 0.36). Using only the exact clock-time reaction day: +32.8, CAR -0.4. Validation gap +4.1 (t 1.3).",
+     "status": "confirmed",
+     "explanation": "The clean idiosyncratic subset shows a permanent co-move and no ETF gap."
+    },
+    {
+     "claim": "The mega-cap shock definition is past-only.",
+     "original": "Market-model residual vs SPY over a past 252-day window, with sigma lagged one day; event when |z| > 2.5.",
+     "reproduced_or_corrected": "An independent rebuild gives the same 1,644 events, with 100% agreement on sign and earnings flag. Cutting the data at the event date changes z by 0.0 (25 events tested). The selection is not past-only: the 12 names are 2026's mega-caps. Point-in-time selection (40 stocks, 1,792 events) keeps the day-0 results: held +96 bp (t 16.0), not-held +74, gap +22.3 (t 5.7) full, +13.4 (t 2.9) validation, +6.2 (t 1.0) 2015-2026.",
+     "status": "confirmed",
+     "explanation": "The shock formula is clean. Hindsight in picking the mega-caps does not change the day-0 picture."
+    },
+    {
+     "claim": "Historical S&P 500/400/600 membership and SPDR composition are adequate. N9 disclosed that it uses current members after their Wikipedia date-added.",
+     "original": "Held = current S&P 500 members after Wikipedia date-added. Not held = current S&P 400/600 members, with no dates. Current GICS plus 3 hand-coded changes.",
+     "reproduced_or_corrected": "Not point-in-time. True S&P 500 vs point-in-time members with data vs N9's held universe: 2000: 500 / 228 / 171. 2008: 500 / 302 / 239. 2016: 505 / 404 / 338. 2024: 503 / 478 / 455. On average 4.7% of the not-held control (4.0 of 85.6 stocks) were S&P 500 members, and so SPDR holdings, on the event date (XLY 10.9%, XLE 10.6%). Rebuilt with point-in-time membership (fja05680 ticker intervals, with name checks): validation gap +10.5 (t 2.9), CAR gap +1.8. T1 validation SR is 0.40 vs 0.44.",
+     "status": "changed_minor",
+     "explanation": "Survivorship and control contamination are real, as N9 disclosed. Fixing what can be fixed moves numbers by 1-2 bp and changes no conclusion. Delisted firms stay missing from both groups without CRSP."
+    },
+    {
+     "claim": "Returns use each ticker's own calendar.",
+     "original": "Yahoo stock panel; SPDR returns from the own-calendar y3 files.",
+     "reproduced_or_corrected": "The stock panel is on the NYSE calendar: 8,051 rows, 0 weekend rows, 1 interior gap. SPDR returns equal my own calculation from y3 prices (diff 0). Every SPDR trading day is in the stock calendar. N9's cache was built at 19:13 UTC, after the 19:10 y3 rebuild.",
+     "status": "confirmed",
+     "explanation": "No union-calendar contamination."
+    },
+    {
+     "claim": "Earnings-day classification uses only information available at the time.",
+     "original": "Yahoo earnings calendar (2002+), flagged on D and D+1; right about 90% of the time.",
+     "reproduced_or_corrected": "Only announcement dates and times are used; no EPS or surprise data. 479 earnings-window events; 90.2% fall on the clock-implied reaction day.",
+     "status": "confirmed",
+     "explanation": "The flag is ex ante. About 10% of flags point at the wrong day, which only blurs the earnings vs non-earnings split."
+    },
+    {
+     "claim": "T1 primary trade: validation gross SR 0.45 (alpha t 2.1), break-even 1.0 bp, net SR -0.54.",
+     "original": "Gross 0.446 (t 1.99); alpha 2.3%/yr (t 2.10); break-even 1.02 bp; net -0.54 at 3/1.5 bp. 2015-2026: gross 0.28, net -0.80. 1,283 positions at 4.3 bp each (t 1.87).",
+     "reproduced_or_corrected": "Gross 0.442 (t 1.96); alpha 2.32%/yr (t 2.08); break-even 1.02 bp; net -0.54. 2015-2026: gross 0.28, net -0.80. 1,283 positions at 4.35 bp each (t 1.88). Net SR at 2/1 bp: -0.21 validation, -0.44 2015-2026. At 5/2 bp: -1.08. Point-in-time membership: gross 0.40, net -0.57. Point-in-time mega-caps: gross 0.45 (alpha t 2.26), net -0.46 (-0.16 at 2/1 bp).",
+     "status": "confirmed",
+     "explanation": "Net Sharpe is negative at every protocol cost and in every membership variant."
+    },
+    {
+     "claim": "75% of T1's validation P&L comes from 2008, 2009 and 2020.",
+     "original": "Share 0.749: 2008 +2,042 bp, 2009 +54, 2020 +997. Ex-crisis SR 0.17 (t 0.65).",
+     "reproduced_or_corrected": "Share 0.749: 2008 +2,114 bp, 2009 -18, 2020 +997, out of +4,129 total. Ex-crisis SR 0.168 (t 0.65). 2008 and 2020 alone give 75%. The top three years (2008, 2020, 2011) give 93%. Point-in-time membership: 70% (ex-crisis SR 0.19). Point-in-time mega-caps: 53% (ex-crisis SR 0.34).",
+     "status": "confirmed",
+     "explanation": "Accurate, but 2009 contributes about zero. The share is lower with point-in-time mega-caps, but that is still not enough to survive costs."
+    },
+    {
+     "claim": "T1 random-sign placebo p = 0.02. Entering one day late gives SR -0.44. Incremental alpha t over all-days sector reversal is 1.64.",
+     "original": "p 0.02 (p95 0.30); entry at close t+1: -0.44; next open: 0.20; SPY hedge: 0.16; incremental t 1.64.",
+     "reproduced_or_corrected": "p 0.02 (200 draws, p95 0.39); close t+1: -0.45; next open: 0.195 (break-even 0.39 bp); SPY hedge: 0.165; incremental t 1.63 validation, 0.96 2015-2026.",
+     "status": "confirmed",
+     "explanation": "The sign carries a small, fragile signal that disappears with a one-day delay."
+    },
+    {
+     "claim": "T1b (5-day hold) has validation SR of about 0.",
+     "original": "Gross -0.03, net -0.53.",
+     "reproduced_or_corrected": "Gross -0.03, net -0.54. Point-in-time membership: gross +0.07, net -0.42.",
+     "status": "confirmed",
+     "explanation": "There is no reversal to harvest over 5 days."
+    },
+    {
+     "claim": "The F1 flow proxy adds nothing: the design interaction has the wrong sign, incremental t is -1.1, placebo p is 0.26.",
+     "original": "c +0.026 (t 1.77) in design; validation skip-1 -0.039 (t -1.35). Strategy validation gross -0.11, net -0.76. Incremental t -1.12. Placebo p 0.26.",
+     "reproduced_or_corrected": "c +0.0256 (t 1.77). Validation next close +0.018 (t 0.44); skip-1 -0.039 (t -1.35). Validation gross -0.107; net -0.76 at 1.5 bp and -0.54 at 1 bp. 2015-2026 gross -0.005. Incremental t -1.10. Shifted-volume placebo (100 draws): 5/50/95% = -1.76 / -0.17 / +1.12, p 0.24.",
+     "status": "confirmed",
+     "explanation": "Matches exactly."
+    },
+    {
+     "claim": "The F2 plain next-open SPDR reversal is dead after costs: break-even 1.0 bp, net validation SR -0.35.",
+     "original": "Validation gross 0.71 (t 2.89); alpha t 2.67; break-even 1.0 bp; net -0.35 at 1.5 bp. 71% of P&L from 2008-09; ex-crisis SR 0.28 (t 1.1). 2015-2026 gross 0.28 (t 0.96).",
+     "reproduced_or_corrected": "Validation gross 0.714 (t 2.89); alpha 9.4%/yr (t 2.67); break-even 1.0 bp. Net SR: 0.00 at 1 bp, -0.35 at 1.5 bp, -0.71 at 2 bp. 2015-2026: gross 0.28, break-even 0.36 bp, net -0.50 at 1 bp. 2008-09 share 71%; ex-crisis SR 0.28 (t 1.1). Dropping the 27% of post-2008 days with a suspicious SPDR open: gross 0.66 (t 2.32), break-even 0.97 bp.",
+     "status": "confirmed",
+     "explanation": "The gross edge is real and is not caused by bad opens, but costs take all of it. Untradable (a known sector reversal) fits better than dead."
+    },
+    {
+     "claim": "Natural experiments (TSLA before index inclusion, GOOGL/META leaving XLK) change nothing.",
+     "original": "TSLA before inclusion: +18 bp (t 0.96, n 76). GOOGL/META on core IT: +21 (t 1.9) while in XLK, +30 (t 1.9) after; gap +7 (t 1.1) then +1 (t 0.1).",
+     "reproduced_or_corrected": "TSLA: +17.9 (t 0.96, n 76). GOOGL/META: +20.9 (t 1.9) then +29.9 (t 1.9); gap +6.7 (t 1.06) then +0.9 (t 0.13).",
+     "status": "confirmed",
+     "explanation": "Matches. N9 moves GOOGL/META to XLC at its launch on 2018-06-19, about three months before XLK actually dropped them. Two events are assigned to the wrong SPDR. Immaterial."
+    },
+    {
+     "claim": "E2 propagator: G(0) is 0.19 for held vs 0.18 for not held. Response is sub-linear on big shocks, with nothing after day 0.",
+     "original": "G(0) 0.194 (t 48) vs 0.177. e x D -0.088 (t -9). e x Earn -0.12 (t -10). Days 1-5: e x D +0.005 (t 0.4), e x Earn +0.018 (t 1.1).",
+     "reproduced_or_corrected": "0.194 (t 48.4) vs 0.177 (t 43.4). e x D -0.088 (t -9.4). e x Earn -0.123 (t -10.2). Days 1-5: +0.005 (t 0.4) and +0.017 (t 1.1). Point-in-time membership gives nearly identical numbers.",
+     "status": "confirmed",
+     "explanation": "Matches exactly."
+    },
+    {
+     "claim": "Co-move rises with SPDR dollar volume equally for held and not-held stocks. The gap is 8-13 bp in every validation tercile.",
+     "original": "Gap 8-13 bp per tercile.",
+     "reproduced_or_corrected": "Validation terciles of SPDR abnormal dollar volume (point-in-time): held 45 / 72 / 122 bp; not held 38 / 62 / 108; gap 7.6 (t 1.1) / 10.1 (t 2.0) / 13.8 (t 2.75). CAR(+1..+5) gaps are insignificant.",
+     "status": "confirmed",
+     "explanation": "Both groups rise about 2.7x. The gap rises mildly with volume but does not revert, so it is not a flow push."
+    },
+    {
+     "claim": "By mega-cap: TSLA and AMZN shocks move XLY peers by about 0. NVDA gives the largest reversal.",
+     "original": "TSLA -11 bp, AMZN -4; NVDA CAR(+1..+5) -49 (t -3.5).",
+     "reproduced_or_corrected": "TSLA -15 (t -1.0), AMZN -8 (t -0.5); NVDA -52 (t -3.7). Day 0: XOM +289 and JPM +138 (oil and rate factor days).",
+     "status": "confirmed",
+     "explanation": "Matches. NVDA is one of 24 cells, and not-held IT stocks also revert."
+    }
+   ],
+   "data_issues": [
+    "Survivorship: the shared panel holds only current S&P 1500 names. N9's held universe covers 171 of 500 S&P 500 names in 2000, 239 in 2008, 338 in 2016 and 455 in 2024. Point-in-time members with data number 228 / 302 / 404 / 478. Delisted and acquired firms are missing from both groups. Only CRSP can fix this.",
+    "Membership dates: N9 uses the Wikipedia 'date added', which is the latest addition, so earlier membership spells are dropped. The S&P 400/600 control has no dates at all.",
+    "Control contamination: on each event date, 4.7% of the not-held control (4.0 of 85.6 stocks) were S&P 500 members and so SPDR holdings. By SPDR: XLY 10.9%, XLE 10.6%, XLC 5.7%, XLF 3.6%, XLK 3.4%, XLV 3.3%.",
+    "Mega-cap selection hindsight: the 12 mega-caps are 2026's largest firms, and NVDA, AVGO, TSLA and META were small for much of the sample. The shock formula itself is past-only (truncation test 0.0).",
+    "GICS look-ahead: sectors are current, apart from 3 hand-coded changes. GOOGL/META move to XLC on 2018-06-19, but XLK held them until the September 2018 rebalance. Two events (GOOGL 2018-07-24, META 2018-07-26) are assigned to the wrong SPDR.",
+    "Earnings flags come from the Yahoo calendar only, from 2002. 9.8% of flagged events are not on the clock-implied reaction day. There is no surprise data.",
+    "Bad-print filters: N9's filters and mine disagree on 205 stock-day cells (135 kept only by me, 70 only by N9). Immaterial: abnormal returns correlate 0.99994.",
+    "SPDR opens: on 27.4% of post-2008 days, at least one sector SPDR open equals the prior close or the same-day close. F2 survives dropping those days (gross SR 0.66 vs 0.71). My stock next-open variants start in 2008.",
+    "Flows are proxied by abnormal dollar volume. There are no creation/redemption, shares-outstanding or NAV data; N9 disclosed this.",
+    "Another job rewrote the shared files data/clean/y3_meta.csv and y3_leverage_history.csv at 21:22 UTC during this audit. N9A neither wrote nor uses them. No file under data/clean, experiments/ or results/ from N9 was modified."
+   ],
+   "recommended_verdicts": [
+    {
+     "exp_id": "N9",
+     "finding_name": "T1 event trade, primary pre-registered: next-day non-shocked peers vs sector SPDR",
+     "verdict": "dead",
+     "reason": "Validation gross SR 0.44 (t 1.96, alpha t 2.08). Break-even 1.02 bp. Net SR -0.54 at 3/1.5 bp and -0.21 at 2/1 bp; 2015-2026 net -0.80. 75% of validation P&L comes from 2008 and 2020; ex-crisis SR 0.17 (t 0.65). Design SR -0.11. One-day-late entry gives -0.45. Point-in-time membership (net -0.57) and point-in-time mega-caps (net -0.46) do not rescue it."
+    },
+    {
+     "exp_id": "N9",
+     "finding_name": "T1b event trade, 5-day hold (pre-registered second horizon)",
+     "verdict": "dead",
+     "reason": "Validation gross SR -0.03 (+0.07 with point-in-time membership). Net -0.54 (-0.42). There is no ETF-specific reversal to harvest."
+    },
+    {
+     "exp_id": "N9",
+     "finding_name": "E1 response function of sector peers to mega-cap shocks (event study, descriptive)",
+     "verdict": "descriptive",
+     "reason": "Reproduced to 0.1 bp. Robust to point-in-time membership, an SPY market model and point-in-time mega-caps. The held-minus-not-held gap is mostly crisis years and between-stock differences (within-stock +4.0 bp, t 0.7). With point-in-time mega-caps a small 13% sector-wide reversal appears, but not-held stocks revert more."
+    },
+    {
+     "exp_id": "N9",
+     "finding_name": "E2 mega-cap-to-peer propagator per unit shock: event days vs non-event days, and two natural experiments (descriptive)",
+     "verdict": "descriptive",
+     "reason": "G(0) 0.194 vs 0.177. e x D -0.088 (t -9.4). Days 1-5 about 0. The TSLA and GOOGL/META experiments match exactly. Two mid-2018 GOOGL/META events are placed in XLC too early; immaterial."
+    },
+    {
+     "exp_id": "N9",
+     "finding_name": "F1 sector-SPDR flow proxy (abnormal dollar volume x return): volume-conditioned cross-sector reversal",
+     "verdict": "dead",
+     "reason": "The design interaction has the wrong sign (+0.026, t 1.77). Validation gross SR -0.11, net -0.76 at 1.5 bp. Incremental t -1.1. Shifted-volume placebo p 0.24."
+    },
+    {
+     "exp_id": "N9",
+     "finding_name": "F2 plain next-open cross-sector SPDR reversal (the lower-order effect underlying part 2)",
+     "verdict": "untradable",
+     "reason": "A known daily sector reversal with a real gross edge: validation SR 0.71 (t 2.89, alpha t 2.67), still 0.66 after dropping suspicious opens. But break-even is 1.0 bp: net SR 0.00 at 1 bp and -0.35 at 1.5 bp. 2015-2026 gross SR 0.28 (t 0.96), break-even 0.36 bp. 71% of validation P&L comes from 2008-09. N9 said dead; untradable is more precise."
+    }
+   ],
+   "overall": "N9 reproduces almost to the decimal, and its main conclusion holds. My independent code gives the same 1,644 events. Held peers co-move +85.9 bp on day 0 (t 14.8); not-held peers +68.4. Held CAR(+1..+5) is -9.0 bp (t -1.3). The reversal fraction is 0.105 (90% CI -0.03 to 0.24). The validation held-minus-not-held gap is +9.35 bp (t 2.6) and does not revert (+4.3, t 0.7). The shock rule is past-only, the calendars are clean, and the earnings flag is ex ante. Membership is not point-in-time. N9 covers 171 of 500 S&P 500 names in 2000, and 4.7% of its control stocks were really SPDR holdings. Fixing this moves numbers by 1-2 bp. Picking mega-caps point-in-time leaves day 0 intact but shows a small 13% reversal, which not-held stocks share (18%). The ETF gap itself is weaker than N9 says: +3.1 bp (t 1.5) without 2008, 2009 and 2020, and +4.0 bp (t 0.7) within the same stock. So there is no evidence of an ETF-flow self-energy. T1 reproduces: validation gross SR 0.44 (alpha t 2.1), break-even 1.0 bp, net -0.54, and still -0.21 at 2/1 bp. Its crisis share is 75%, but 2009 adds nothing; 2008 and 2020 carry it. F1 is dead (incremental t -1.1, placebo p 0.24). F2 has a real gross sector-reversal edge (t 2.9) but nets 0.00 at 1 bp and is weak since 2015: untradable. No N9 finding is promising."
+  }
+ },
+ {
+  "id": "OPENA",
+  "result": {
+   "id": "OPENA",
+   "scripts": [
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_mask.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n6.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n8.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n15.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n11.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n7.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n13.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n2.py",
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n12.py"
+   ],
+   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/OPENA_audit.json",
+   "n_variants_tried": 1005,
+   "checks": [
+    {
+     "claim": "N6 ON_only SPY, validation 2008-2026",
+     "original": "ON gross Sharpe 0.553, net 0.134, incremental t vs buy-and-hold -1.28",
+     "reproduced_or_corrected": "Reproduced exactly. Primary mask: 0.531, net 0.111, t -1.34. Broad mask: 0.523, net 0.105, t -1.32.",
+     "status": "changed_minor",
+     "explanation": "Few SPY opens are flagged after 2008. Removing them trims the overnight premium slightly. It was already not tradable net of costs."
+    },
+    {
+     "claim": "N6 ON_only IWM, validation",
+     "original": "ON 0.743 vs buy-and-hold 0.387, net 0.389, incremental t 0.99",
+     "reproduced_or_corrected": "Primary: 0.745 vs 0.366, net 0.392, t 1.07. Broad: 0.735 vs 0.361, net 0.382, t 1.04.",
+     "status": "confirmed",
+     "explanation": "Opens do not drive it. It is still not significant against buy-and-hold."
+    },
+    {
+     "claim": "N6 TOP_ON overnight rotation, ETF_ALL, design 1993-2007",
+     "original": "TOP minus EW overnight +10.39%/yr (t 6.58), gross Sharpe 2.11, net 0.79",
+     "reproduced_or_corrected": "Primary: +7.86% (t 4.85), gross 1.67, net 0.42. Broad: +7.16% (t 3.99), gross 1.54, net 0.27.",
+     "status": "changed_material",
+     "explanation": "Design-period ETF opens are often stale (SPDR9 at 4.7-7.6% of 2000-06 days). Stale opens inflated the persistence of overnight winners by about a third."
+    },
+    {
+     "claim": "N6 TOP_ON, ETF_ALL, validation 2008-2026",
+     "original": "+5.78%/yr (t 5.20), gross 1.30, net -0.13",
+     "reproduced_or_corrected": "Primary: +5.49% (t 4.98), net -0.16. Broad: +5.36% (t 4.86), net -0.16.",
+     "status": "changed_minor",
+     "explanation": "The validation effect survives the mask. It was never tradable net of costs."
+    },
+    {
+     "claim": "N6 TOP_ON, SPDR-only universe",
+     "original": "TOP-EW t 5.70 (design), 2.28 (validation)",
+     "reproduced_or_corrected": "Primary: 5.34 / 2.46. Broad: 2.83 / 1.43.",
+     "status": "changed_material",
+     "explanation": "When every exact open==close and open==previous close print is removed, the SPDR-only effect halves in design and is no longer significant in validation."
+    },
+    {
+     "claim": "N6 TOP_ON, 38 stocks, validation",
+     "original": "+8.26%/yr (t 4.45), net 0.73",
+     "reproduced_or_corrected": "Primary: +8.28% (t 4.34), net 0.72. Broad: +9.16% (t 4.74), net 0.79.",
+     "status": "confirmed",
+     "explanation": "Opens are not the problem. The hindsight-selected names and the costs remain the issues N6V raised."
+    },
+    {
+     "claim": "N6 DD_rev, EW index4, validation",
+     "original": "gross 0.756 (t 3.45), net 0.526",
+     "reproduced_or_corrected": "Primary: 0.757 (t 3.45), net 0.526. Broad: 0.749 (t 3.41), net 0.517.",
+     "status": "confirmed",
+     "explanation": "Only 87 of 19,116 SPY/QQQ/IWM/DIA validation observations are flagged."
+    },
+    {
+     "claim": "N6 pooled SPDR night-to-same-day product G_ND, design (pre-2008)",
+     "original": "-0.160 (t -9.63)",
+     "reproduced_or_corrected": "Primary: -0.163 (t -9.57). Broad: -0.164 (t -9.78).",
+     "status": "confirmed",
+     "explanation": "Exact stale or filled opens do not produce it. Non-exact open noise is a separate question; see the open-print noise check."
+    },
+    {
+     "claim": "N6 tug-of-war, SPDR ON21 sort, design legs",
+     "original": "Overnight-leg Sharpe 2.345, intraday leg -1.721; full-sample overnight leg 1.219",
+     "reproduced_or_corrected": "Primary: 1.371 / -0.676, full 0.853. Broad: 1.413 / -0.586, full 0.818.",
+     "status": "changed_material",
+     "explanation": "A stale open moves the gap into the intraday leg, which inflates both legs with opposite signs. The SPDR_IND validation legs hold up (1.037 -> 1.005 / 0.985)."
+    },
+    {
+     "claim": "N6 LETF overnight and intraday residuals vs L x underlying",
+     "original": "TQQQ e_on -0.43% (t -0.55), e_id -2.57% (t -3.64); SQQQ +7.63% / -5.93%; SOXS +24.6% / -25.7%; UPRO +2.88% / -2.65%, corr(e_on, e_id) -0.446",
+     "reproduced_or_corrected": "Primary: TQQQ -0.04% / -3.15% (t -4.65); SQQQ +7.38% / -5.55% (t 8.57 / -7.26); SOXS +23.3% / -23.8%; UPRO +2.28% / -2.24%, corr -0.180.",
+     "status": "changed_minor",
+     "explanation": "Residual means move by about 1 point a year or less, and up to 2 points for SOXS. Flagged days produced most of UPRO's residual correlation."
+    },
+    {
+     "claim": "N8 FOMC night QQQ, 2008-2026",
+     "original": "151 events, 25.77 bp (t 4.66), net Sharpe 0.936, FF alpha t 4.12, placebo p 0.000",
+     "reproduced_or_corrected": "Primary: no QQQ FOMC night is flagged, so the result is unchanged (net 0.939). Broad: 150 events, 25.47 bp (t 4.58), net 0.928, FF t 4.04, placebo p 0.001.",
+     "status": "confirmed",
+     "explanation": "QQQ opens on FOMC nights are clean. The broad mask drops only 2013-03-20 (open==close). 2015-26 is unchanged at 25.6 bp (t 3.94)."
+    },
+    {
+     "claim": "N8 FOMC night TQQQ_x, 2008-2026",
+     "original": "77.0 bp (t 4.67), net 0.96",
+     "reproduced_or_corrected": "Primary: 77.4 bp, 147 events (t 4.57), net 0.95. Broad: 77.5 bp, 146 events (t 4.55), net 0.95.",
+     "status": "confirmed",
+     "explanation": "4 TQQQ FOMC nights are flagged, 2 of them in its first 60 trading days. No effect."
+    },
+    {
+     "claim": "N8 FOMC night SPY, 2008-2026",
+     "original": "19.2 bp (t 3.42), net 0.704, FF t 3.00",
+     "reproduced_or_corrected": "Primary: 16.3 bp, 149 events (t 3.39), net 0.689, FF t 2.91. Broad: 16.7 bp, 145 events (t 3.37), net 0.690.",
+     "status": "changed_minor",
+     "explanation": "Two flagged FOMC nights (2008-12-16, 2014-06-18) raised the mean by 15%. The t-stat barely moves."
+    },
+    {
+     "claim": "N8 FOMC-night breadth across SPY, DIA, SPDRs and TLT, 2008-2026",
+     "original": "SPY 17.1 bp (t 2.98), DIA 12.1 (2.35), XLF 23.3 (1.93), XLB 15.0 (2.06), XLU 10.6 (2.45), XLV 6.7 (1.42), TLT 7.9 (1.59); 5 of 9 SPDRs with t > 2",
+     "reproduced_or_corrected": "Primary: SPY 14.3 (2.89), DIA 9.4 (2.13), XLF 16.8 (1.68), XLB 11.3 (1.78), XLU 8.8 (2.25), XLV 4.3 (1.03), TLT 6.3 (1.31); 4 of 9 SPDRs with t > 2. QQQ, IWM and XLK are unchanged.",
+     "status": "weakened",
+     "explanation": "2008-12-16 is flagged on SPY, DIA, TLT and all 9 SPDRs, and XLF has 11 flagged FOMC nights. Outside QQQ, IWM and XLK, breadth is about 15-35% smaller than reported (XLV about 37%)."
+    },
+    {
+     "claim": "N15 XS_ATT_id_U10",
+     "original": "Validation gross 1.292 (t 4.07), net 0.382, incremental t 3.82; design 0.455 (t 1.94)",
+     "reproduced_or_corrected": "Primary: validation 1.316 (t 4.14), net 0.409, incremental t 3.88; design 0.341 (t 1.43). Broad: 1.305, net 0.399, incremental t 3.89; design 0.337.",
+     "status": "confirmed",
+     "explanation": "The validation result is robust to opens. The design period, already weak, gets weaker."
+    },
+    {
+     "claim": "N15 XS_GAPF gap fade, design 2000-2017",
+     "original": "Gross 1.756 (t 7.33), FM gap slope t -7.51; validation 0.066",
+     "reproduced_or_corrected": "Primary: 1.838 (t 7.62), FM t -7.59. Broad: 1.853 (t 7.57), FM t -7.46. Validation 0.078 / 0.093.",
+     "status": "confirmed",
+     "explanation": "Removing exact stale or filled opens makes it slightly stronger, so those prints do not explain it. Non-exact open noise would look exactly like this. It stays dead after 2018."
+    },
+    {
+     "claim": "N15 XS_NIGHT_LPS, validation",
+     "original": "Gross 1.456, net 0.057",
+     "reproduced_or_corrected": "Primary: 1.445, net 0.055. Broad: 1.441, net 0.050.",
+     "status": "confirmed",
+     "explanation": "Unchanged. Still not tradable net of costs."
+    },
+    {
+     "claim": "N11 dose-response, daily (y_on on I_dv x z_cc, date FE)",
+     "original": "c = -0.579 (t_date -4.16, t_stock -4.73); I_gam -0.192 (t -4.41); DiD high -0.056 (t -3.22)",
+     "reproduced_or_corrected": "Primary: -0.591 (t_date -4.25, t_stock -4.96); I_gam -0.196 (-4.51); DiD high -0.057 (-3.27). Broad: -0.593 (-4.27).",
+     "status": "confirmed",
+     "explanation": "The primary mask removes 1,978 overnight observations (MARA 295, CLSK 180, RIOT 176, SMCI 167). The coefficient grows slightly."
+    },
+    {
+     "claim": "N11 quarter TWFE, variance-ratio outcomes",
+     "original": "log Var(cc)/Var(oo) +1.128 (t 3.39); VR5 -0.914 (t -3.58); slope_on -0.433 (t -5.42)",
+     "reproduced_or_corrected": "Primary: +1.033 (t 3.12); VR5 -0.834 (t -3.19); slope_on -0.438 (t -5.60). Broad: +1.044 (t 3.24); VR5 -0.838 (t -3.14).",
+     "status": "changed_minor",
+     "explanation": "The outcomes built on open-to-open returns shrink by 7-9% and stay significant."
+    },
+    {
+     "claim": "N7 S1 basket BTC gap continuation",
+     "original": "Gross 0.784 (t 2.25), net -0.016; 2018-21 1.228; 2022-26 0.464",
+     "reproduced_or_corrected": "Primary: 0.821 (t 2.36), net 0.048; 2018-21 1.307; 2022-26 0.470. Broad: 0.820, net 0.051.",
+     "status": "confirmed",
+     "explanation": "55 more basket name-days are removed in 2018-21 (MARA 33, RIOT 21, MSTR 1). Still not tradable."
+    },
+    {
+     "claim": "N7 S4 numbers do not depend on flagged opens",
+     "original": "N7V: refuted, net -0.83",
+     "reproduced_or_corrected": "0 primary-flagged SPY/QQQ opens in the S4 window; 1 under the broad mask.",
+     "status": "confirmed",
+     "explanation": "The open audit cannot change S4, and N7V's refutation stands. Exact-equality flags would not catch Yahoo opens that differ from the first trade."
+    },
+    {
+     "claim": "N13 QQQ/TQQQ MOC strategy (15:30 signal) uses no daily open",
+     "original": "N13V: weakened, net -0.8",
+     "reproduced_or_corrected": "Checked in code: it uses a close-to-close panel plus the 15:30 hourly price.",
+     "status": "confirmed",
+     "explanation": "Open quality does not affect it."
+    },
+    {
+     "claim": "N13 close transition, QQQ/TQQQ (MOC to MOO)",
+     "original": "Gross 1.711 (t 4.14), break-even 0.442 bp",
+     "reproduced_or_corrected": "Dropping flagged sessions: 1.492 (t 3.60, 1,839 sessions). Zeroing flagged legs: 1.270 (t 3.13). Broad, zeroed: 1.229 (t 3.02). Break-even 0.48-0.52 bp.",
+     "status": "weakened",
+     "explanation": "10 flagged QQQ/TQQQ opens account for 13-28% of the gross Sharpe. Break-even stays far below any realistic cost."
+    },
+    {
+     "claim": "N13 open transition, core21",
+     "original": "Gross 0.959 (t 2.38)",
+     "reproduced_or_corrected": "Drop: 1.040 (t 2.38). Zero: 0.792 (t 1.92). Broad, zeroed: 0.780 (t 1.88).",
+     "status": "weakened",
+     "explanation": "The result depends on how flagged legs are handled. Not tradable in any version."
+    },
+    {
+     "claim": "N2 P3 next-day overnight reversal, 2024-26",
+     "original": "Pooled ALL slope -0.234 (t_boot -2.25)",
+     "reproduced_or_corrected": "Primary: -0.235 (-2.28). Broad: -0.236 (-2.28). 160 flagged member-days.",
+     "status": "confirmed",
+     "explanation": "Unchanged. The bootstrap t differs slightly from the original -2.258 because the RNG stream differs."
+    },
+    {
+     "claim": "N12 EM ETF overnight reversal book",
+     "original": "Validation gross 1.015 (t 4.61), net 0.643; 2015-26 0.741",
+     "reproduced_or_corrected": "Primary: 1.021 (t 4.64), net 0.648; 2015-26 0.752. Broad: 1.013 (t 4.59), net 0.639; 2015-26 0.754.",
+     "status": "confirmed",
+     "explanation": "36 EEM and 51 FXI opens are flagged in 2008-26. No effect."
+    },
+    {
+     "claim": "N5 VIXY next-open fills",
+     "original": "N5's main strategy fills on the next VIXY open on 197 switch days (2011-26)",
+     "reproduced_or_corrected": "3 of 197 fill days carry a flagged VIXY open (2015-10-01, 2018-12-13, 2026-11-18). VIXY has 80 primary flags in total.",
+     "status": "confirmed",
+     "explanation": "Immaterial to N5."
+    },
+    {
+     "claim": "No headline uses opens from an unreliable era",
+     "original": "The task asks whether any headline used index, futures or early-era opens",
+     "reproduced_or_corrected": "Checked in code for N6, N8, N16, N2, N5, N7 and N13: no headline uses index or futures daily opens. Early ETF opens enter only N6's design-period numbers. Early stock opens (N15 from 2000) and LETF first-60-day opens are immaterial (N6 TQQQ 1.13 -> 1.16; N8 TQQQ 77.0 -> 77.4 bp).",
+     "status": "confirmed",
+     "explanation": "The only material era exposures are N6's design-period TOP_ON and its SPDR tug-of-war legs."
+    },
+    {
+     "claim": "Open-print noise vs a genuine same-day reversal (N6 pre-2008 G_ND, N15 XS_GAPF)",
+     "original": "N6 and N15 read the pre-2008 night-to-day reversal as a market effect",
+     "reproduced_or_corrected": "Equivalent open-noise sd: 35-43 bp for SPDR9 in 1999-2007, 26-31 bp in 2008-17, 0 in 2018-26. Noise-implied corr(on, id) is -0.214 / -0.151 vs a measured -0.133 (1999-2007).",
+     "status": "unverifiable",
+     "explanation": "var(oo) - var(cc) = 2[cov(id_t-1, on_t) - cov(on_t, id_t)], which is an identity, not a test. Daily open and close data cannot separate noisy open prints from a real reversal. Trade-level opening data would be needed."
+    }
+   ],
+   "data_issues": [
+    "Flag (b) almost never fires. Yahoo clamps daily high and low to include the open, so 'open outside [low, high] by more than 0.2%' hits only 39 of 1,184,933 ticker-days (30 of them GC=F). Bad-open filters of this form in N15, N5_lib and N14 do almost nothing.",
+    "All masks catch only exact stale or filled prints, so they are a lower bound. N7V found Yahoo's open differs from the first trade on about 12% of SPY days. No mask here catches non-exact bad prints.",
+    "Stale opens (open == previous close) are common in early data. SPY: 14.1% of 1993 days, 4.2% in 1994-99. SPDR9: 2.4-8.3% of 1999 days, 4.7-7.6% in 2000-06. STK38 names in 2000-07: 8-23% for names then listed on NYSE (BA 22.6%), 1.6-4.2% for Nasdaq names.",
+    "SPY has a cluster of stale opens in 2016-17: 4.6% of days, vs 0.6% in 2007-15 and 0.2% in 2018-26.",
+    "2008-12-16 (an FOMC day) has flagged opens on SPY, DIA, TLT and all 9 SPDRs. XLF has 11 flagged FOMC nights in total. Part of N8's reported breadth came from these days.",
+    "Some stocks carry heavy flag counts in N11's sample (overnight observations removed: MARA 295, CLSK 180, RIOT 176, SMCI 167). After masking, CLSK 2017Q1 has zero variance, so its log variance ratio is -inf. N11's twfe drops NaN but not inf, so a masked rerun needs an inf-to-NaN guard (added in OPENA_audit_n11.py only).",
+    "Index opens are unreliable even inside the task's 'reliable' eras. ^NDX has open == previous close on 2,486 of 10,392 days and no era rule covers it. ^GSPC has 7,228 large-range stale days. ^IRX, ^TNX and ^VVIX have open == close on thousands of days. No round-3 headline uses them, but future work should avoid index daily opens.",
+    "Under the identity var(oo) - var(cc) = 2[cov(id_t-1, on_t) - cov(on_t, id_t)], daily open and close data cannot tell open-print noise from a real same-day reversal.",
+    "Masking convention: a flagged day's overnight and intraday returns are set to NaN, and an open-to-open return is dropped if either of its opens is flagged. N13 is also reported with flagged legs set to zero, which moves its numbers more than dropping whole sessions.",
+    "On rerun, N8's placebo draws and N2's bootstrap draws differ slightly from the originals because the RNG stream differs (N2 t_boot -2.254 vs -2.258 originally). Every other unmasked rerun reproduces the original JSON."
+   ],
+   "recommended_verdicts": [
+    {
+     "exp_id": "N8",
+     "finding_name": "FOMC_night_QQQ (POST HOC)",
+     "verdict": "weak",
+     "reason": "The opens change nothing (at most 25.8 -> 25.5 bp, net 0.94 -> 0.93, placebo p <= 0.001). It stays weak because of N8V's downgrade: a published effect, found post hoc, with 2015-26 t 1.92 once the cancelled 2020-03-18 night is included."
+    },
+    {
+     "exp_id": "N8",
+     "finding_name": "FOMC_night_TQQQ (POST HOC)",
+     "verdict": "weak",
+     "reason": "The same signal at 3x leverage. The opens change nothing: 77.0 -> 77.4 bp, t 4.67 -> 4.57, net 0.96 -> 0.95."
+    },
+    {
+     "exp_id": "N8",
+     "finding_name": "FOMC-night breadth (SPY, DIA, SPDRs, TLT)",
+     "verdict": "descriptive",
+     "reason": "Breadth shrinks once 2008-12-16 and other flagged opens are removed: SPY 17.1 -> 14.3 bp, DIA 12.1 -> 9.4, XLF 23.3 -> 16.8, TLT 7.9 -> 6.3. SPDRs with t > 2 fall from 5 to 4 of 9. Quote the corrected numbers."
+    },
+    {
+     "exp_id": "N15",
+     "finding_name": "XS_ATT_id_U10",
+     "verdict": "weak",
+     "reason": "Robust to opens: validation 1.29 -> 1.32, net 0.38 -> 0.41, incremental t 3.82 -> 3.88. The design period weakens (0.45 -> 0.34). It stays weak per N15V (net about 0.3 against its wider set of baselines)."
+    },
+    {
+     "exp_id": "N15",
+     "finding_name": "XS_GAPF (night-to-day gap fade, 2000-2017)",
+     "verdict": "dead",
+     "reason": "Not an artifact of exact stale or filled opens (design 1.76 -> 1.84). Dead after 2018 (0.07). Non-exact open noise looks the same in daily data, so the 2000-17 effect remains unexplained rather than confirmed."
+    },
+    {
+     "exp_id": "N15",
+     "finding_name": "XS_NIGHT_LPS",
+     "verdict": "weak",
+     "reason": "Unchanged: validation gross 1.46 -> 1.44, net 0.06 -> 0.05."
+    },
+    {
+     "exp_id": "N6",
+     "finding_name": "ON_only_IWM",
+     "verdict": "weak",
+     "reason": "Unchanged: net 0.39, incremental t vs buy-and-hold 0.99 -> 1.07."
+    },
+    {
+     "exp_id": "N6",
+     "finding_name": "TOP_ON_overnight_rotation_ETFs",
+     "verdict": "weak",
+     "reason": "Validation survives (TOP-EW t 5.2 -> 5.0), but net is -0.16. Bad opens inflated the design evidence: t 6.6 -> 4.9 (primary) / 4.0 (broad). SPDR-only validation t falls 2.3 -> 1.4 under the broad mask."
+    },
+    {
+     "exp_id": "N6",
+     "finding_name": "TOP_ON_overnight_rotation_38_stocks",
+     "verdict": "weak",
+     "reason": "Robust to opens (t 4.45 -> 4.34 / 4.74, net 0.73 -> 0.72 / 0.79). It stays weak because of the hindsight-selected names and the costs N6V raised."
+    },
+    {
+     "exp_id": "N6",
+     "finding_name": "DD_rev_day_session_reversal_EW_index4",
+     "verdict": "weak",
+     "reason": "Unchanged: validation 0.756 (t 3.45) -> 0.757 / 0.749, net 0.53 -> 0.53 / 0.52. It stays weak per N6V."
+    },
+    {
+     "exp_id": "N6",
+     "finding_name": "Halfstep_propagators_and_entropy_production (pre-2008 SPDR G_ND)",
+     "verdict": "descriptive",
+     "reason": "Exact bad opens do not produce it (t -9.6 -> -9.6 / -9.8). It is equivalent to open noise with sd 35-43 bp in 1999-2007, which daily data cannot separate from a real reversal. Flag it as possible microstructure."
+    },
+    {
+     "exp_id": "N6",
+     "finding_name": "Tug_of_war_overnight_vs_intraday_legs_of_ON21_sort",
+     "verdict": "descriptive",
+     "reason": "The SPDR design legs roughly halve (2.35 -> 1.37 and -1.72 -> -0.68). The SPDR_IND validation legs hold (1.04 -> 1.01). Drop the design-period SPDR numbers."
+    },
+    {
+     "exp_id": "N6",
+     "finding_name": "LETF_overnight_intraday_split_vs_L_x_underlying",
+     "verdict": "descriptive",
+     "reason": "Residual means are mostly robust (SQQQ +7.6% / -5.9% -> +7.4% / -5.6%). UPRO's residual correlation (-0.45 -> -0.18) came mainly from flagged days."
+    },
+    {
+     "exp_id": "N11",
+     "finding_name": "dose-response c (y_on on I_dv x z_cc, date FE)",
+     "verdict": "descriptive",
+     "reason": "Robust: c -0.579 (t -4.16) -> -0.591 (t -4.25). The quarter variance-ratio outcomes shrink 7-9% and stay significant."
+    },
+    {
+     "exp_id": "N7",
+     "finding_name": "S1_basket_btc_gap_continuation_PRIMARY",
+     "verdict": "weak",
+     "reason": "The mask makes it slightly better (0.78 -> 0.82, net -0.02 -> 0.05). Still not tradable."
+    },
+    {
+     "exp_id": "N7",
+     "finding_name": "S4_futures_gap_continuation_SPY_QQQ",
+     "verdict": "dead",
+     "reason": "No flagged opens in its window. N7V's refutation (net -0.83) stands."
+    },
+    {
+     "exp_id": "N13",
+     "finding_name": "QQQ/TQQQ closing-print mode (MOC, 15:30 signal)",
+     "verdict": "dead",
+     "reason": "Uses no daily open. N13V's net -0.8 at the shared costs stands."
+    },
+    {
+     "exp_id": "N13",
+     "finding_name": "QQQ/TQQQ close transition (MOC to MOO, theoretical)",
+     "verdict": "dead",
+     "reason": "10 flagged QQQ/TQQQ opens cut the gross Sharpe from 1.71 to 1.27-1.49. Break-even is 0.48-0.52 bp, far below costs."
+    },
+    {
+     "exp_id": "N2",
+     "finding_name": "P3 next-day overnight reversal (2024-26)",
+     "verdict": "dead",
+     "reason": "Unchanged: -0.234 (t -2.25) -> -0.235 (-2.28)."
+    },
+    {
+     "exp_id": "N12",
+     "finding_name": "EM_ETF_overnight_reversal_to_US_session",
+     "verdict": "weak",
+     "reason": "The opens change nothing (validation 1.015 -> 1.021, net 0.64 -> 0.65). It stays weak per N12V: a known effect (Levy-Lieberman 2013), much of the edge sits in the last hour, and implementable net is about 0.25."
+    }
+   ],
+   "overall": "Bad opens did not create any round-3 headline result. They did inflate some design-period and breadth numbers. No verdict moves up, and none moves down because of the opens alone.\n\nWhat I ran:\n- A suspect-open mask for all 237 tickers.\n- The primary mask flags 1.5% of ETF days (5,699 of 377,957), 39,530 stock days outside the unreliable eras, and no crypto days.\n- Flag (b) is nearly inactive (39 days) because Yahoo clamps high and low to include the open.\n- 1,005 specification x mask variants in total. Every unmasked rerun reproduces the original numbers, apart from small random-draw differences in N8 and N2.\n\nRobust to the mask:\n- N8 QQQ FOMC night: 25.8 bp, t 4.66, unchanged under the primary mask.\n- N8 TQQQ FOMC night: 77.0 -> 77.4 bp.\n- N15 XS_ATT_id_U10 validation: 1.29 -> 1.32.\n- N15 XS_NIGHT_LPS, N6 IWM overnight, N6 DD_rev, N6 TOP_ON on 38 stocks.\n- N11 dose-response: c -0.579 -> -0.591.\n- N2 P3, the N12 EM book, N7 S1 and N5.\n\nMaterial changes:\n- N6 TOP_ON ETFs, design period: t 6.6 -> 4.9 (primary) and 4.0 (broad). The SPDR-only version falls from t 2.3 to 1.4 in validation under the broad mask.\n- N6 SPDR tug-of-war, design legs: roughly halved (2.35 -> 1.37 and -1.72 -> -0.68).\n- N8 breadth: 15-35% smaller outside QQQ, IWM and XLK, mostly because 2008-12-16 and other FOMC days carry filled or stale opens. SPY 17.1 -> 14.3 bp; SPDRs with t > 2 drop from 5 to 4 of 9.\n- N13 close transition: gross Sharpe 1.71 -> 1.27-1.49.\n\nUnreliable eras: no headline uses index or futures daily opens. Early ETF opens matter only for N6's design period.\n\nCaveat: the masks catch only exact stale or filled prints. In daily data, a noisy but non-exact open looks exactly like a same-day night-to-day reversal; this follows from an identity. So N6's pre-2008 G_ND and N15's 2000-17 gap fade could still be microstructure.\n\nRecommended changes: quote the corrected N8 breadth numbers, and drop or footnote N6's design-period TOP_ON and SPDR tug-of-war numbers. All other verdicts stay as the round-3 verifiers left them."
+  }
+ },
+ {
+  "id": "SCANA",
+  "result": {
+   "id": "SCANA",
+   "scripts": [
+    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/SCANA_audit.py"
+   ],
+   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/SCANA_audit.json",
+   "n_variants_tried": 831,
+   "checks": [
+    {
+     "claim": "N16 long-history Russell table (^RUT minus ^GSPC, 38 June reconstitutions, 1989-2026): pre-window -4..0 is 63 bp (t 2.94), post-window +1..+5 is -66 bp (t -2.28), pre minus post is 129 bp (t 3.59). For 2013-2026 alone, pre minus post is 63 bp (t 0.97).",
+     "original": "Pre -4..0, by period (1989-99 / 2000-12 / 2013-26 / all): 19 / 139 / 28 (t 0.90) / 63 (t 2.94). Post +1..+5: -99 (t -3.26) / -71 / -35 (t -0.65) / -66 (t -2.28). Pre minus post: 118 (t 3.83) / 210 (t 2.92) / 63 (t 0.97) / 129 (t 3.59). Day 0: 51 bp (t 4.59).",
+     "reproduced_or_corrected": "I reproduced the table exactly (max difference 0.0 bp). The bug: x_rut was differenced with pct_change(fill_method=None) on the union index, which includes crypto weekend rows. That dropped 802 of 9,568 joint trading days: 673 since 2014-09, 86% of them Mondays, or 21.8% of all 2015-2026 days. Recomputed on the indices' own trading days: pre 73 bp (t 3.51), post -94 bp (t -3.47), pre minus post 167 bp (t 4.62). For 2013-2026: pre 55 bp (t 1.86), post -71 bp (t -1.93), pre minus post 127 bp (t 2.02). Day 0 is unchanged. The post window changed in 28 of 38 events (median change 44 bp, max 567 bp). The joint-calendar and own-calendar versions are identical.",
+     "status": "changed_material",
+     "explanation": "This is a calendar bug in a diagnostic table, and the figure fig_N16_russell_longhistory.png is built from the same series. The tradable IWM-SPY claim uses clean returns and does not change. After the fix, the index data agree with IWM-SPY for 2013-2026: the post window is -71 bp in both. So the window pattern about halved after 2012 (233 bp to 127 bp); it did not vanish. Only the day-0 closing effect vanished. N16V had already flagged this series as diagnostic-only."
+    },
+    {
+     "claim": "N16 Russell IWM-SPY strategy: validation 124 bp per event (t 1.72), daily net Sharpe 0.57. The day-0 note reads '+51 bp (t 4.6)'.",
+     "original": "IWM-SPY pre 53 bp (t 1.52), post -71 bp (t -1.76) in 2013-2026. Day 0 51 bp (t 4.59) over all years.",
+     "reproduced_or_corrected": "The IWM-SPY event table reproduces exactly (max difference 0.0 bp) from adjusted closes on the joint calendar. The day-0 values are the same after the calendar fix.",
+     "status": "confirmed",
+     "explanation": "N16 computed the IWM-SPY returns per ticker, so the union-calendar bug does not reach the claim."
+    },
+    {
+     "claim": "N14 LETF forced-flow results. Pooled flow t is -3.65 for close-to-close 2008-2026 and -3.44 for intraday. The fixed-effects flow t is -0.81 for intraday 2008-2026 and -0.22 for 2015-2026. D_XSletf_flow_rev|ID_s0: Sharpe 1.07, t 3.63, incremental t 2.61, net -2.24. D_XSletf_share|ON_s0: Sharpe 1.28, t 4.49, incremental t 3.93, net -6.82. Both are rated artifact.",
+     "original": "Leverage came from y3_meta at 19:20 plus a hand-coded rule for before 2020-04-01. That meant TSLQ -1, single-stock LETFs at 2x from launch and NUGT/DUST at 3x in 2010-12..2011-12.",
+     "reproduced_or_corrected": "The as-run panel reproduces (share max difference 3e-8). 4,160 fund-days had the wrong leverage, and 3,579 of 325,174 panel rows change (3,334 in 2015-2026). TSLA's mean LETF share moves from 0.142 to 0.171 in 2024-07..2026-12 and from 0.021 to 0.014 in 2022-08..2024-04. Rerun with the true daily leverage: pooled flow t -3.66 (close-to-close) and -3.44 (intraday). Fixed-effects flow t -0.80 (intraday 2008-2026) and -0.22 (2015-2026), placebo percentile 0.80 (was 0.775). D_XSletf_flow_rev|ID_s0: Sharpe 1.07, t 3.63, incremental t 2.61, net -2.24. D_XSletf_share|ON_s0: Sharpe 1.27, t 4.48, incremental t 3.93, net -6.82. The 20:47 history-file version gives the same numbers within 0.05 t.",
+     "status": "confirmed",
+     "explanation": "The leverage errors touch about 1% of panel rows. No N14 LETF statistic moves by more than 0.05 t."
+    },
+    {
+     "claim": "N2 support for P2. Spearman(per-stock slope, Gamma) is +0.52 (p 0.03). Time-varying Gamma is 0.815 for TSLA and 0.479 for MSTR after launch. The panel interaction day-so-far x Gamma has t 0.79.",
+     "original": "letf_intensity used y3_meta leverage (TSLQ -1) with no regime changes.",
+     "reproduced_or_corrected": "The as-run numbers reproduce exactly. With the true regimes (TSLQ -2 from 2024-07-16, which is 85% of its sample days; the 1.5x funds until 2024-04-01; MSTX 1.75x until 2024-10-29): TSLA Gamma 0.837 (snapshot 0.329), MSTR after launch 0.477. The ranks do not change, so all four Spearman values are identical (0.516, 0.538, 0.464, 0.481). The panel interaction t is 0.77.",
+     "status": "changed_minor",
+     "explanation": "P1, P2 and P3 use fixed pre-registered groups and are unaffected. The Gamma-based supporting statistics barely move."
+    },
+    {
+     "claim": "N15 single-stock LETF opening prints. The median deviation SD is 34 bp and about 62% reverts by the close (median slope -0.62). N15 says 'The liquid ones show none': TSLL -0.05 (t -0.7), NVDL -0.26 (t -1.7).",
+     "original": "Uses N15's hard-coded LETF_PAIRS: constant 2x, TSLQ -1.",
+     "reproduced_or_corrected": "The hard-coded version reproduces exactly. 12 of 30 pairs had the wrong leverage on 53 to 617 days each. With the true daily leverage, the medians are SD 26 bp, slope -0.73 and beta/L 0.993. Per pair (SD, then slope with t), old to new:\n- TSLL: 63 to 12 bp; -0.05 (t -0.7) to -0.45 (t -7.9).\n- NVDL: 59 to 33 bp; -0.26 (t -1.7) to -0.78 (t -11.1).\n- TSLQ: 164 to 13.5 bp; +0.13 (t 1.6) to -0.57 (t -4.7).\n- AAPU: slope -0.24 to -0.76 (t -20.4).\n- GGLL: slope -0.29 to -0.91 (t -22.1).\n- CONL: SD 105 to 56 bp.",
+     "status": "changed_material",
+     "explanation": "N15 applied the leverage fix to its intraday beta check but not to the opening-print check. The statement that liquid LETFs show no catch-up is wrong: they catch up 45-78%, with t between -8 and -11. The finding stays descriptive because no cost-aware strategy was tested here."
+    },
+    {
+     "claim": "N13 closing-print regressions. Next-day TQQQ tracking error on the closing-print tracking error: -1.207 (t -12.37). On the QQQ return: 0.0404 (t 7.58). Last-trade version: 0.0170 (t 3.46).",
+     "original": "shift(-1) and diff() were taken on the hourly-session index, which skips early-close days.",
+     "reproduced_or_corrected": "9 of 719 hourly days had their 'next day' skip a trading day. Aligned to the next trading day: -1.214 (t -12.47), 0.0400 (t 7.50), and 0.0172 (t 3.42) for the last-trade version.",
+     "status": "changed_minor",
+     "explanation": "The changes are negligible. The mechanism finding stands."
+    },
+    {
+     "claim": "N5 SVXY_1X (2x the actual SVXY after the de-leveraging) is a validation robustness row.",
+     "original": "k = 2 from 2018-02-27, inclusive.",
+     "reproduced_or_corrected": "SVXY was still -1x on 2018-02-27, when it returned -9.23%. The first -0.5x day was 2018-02-28 (-1.29%). One day is doubled, an extra -9.23% if the filter was on. That costs about -1.0%/yr on the 2018-2026 mean, a Sharpe effect of about 0.02.",
+     "status": "changed_minor",
+     "explanation": "Only the variant row is affected. The primary short-VIXY result is untouched."
+    },
+    {
+     "claim": "N3V: 'In March 2020 NUGT returned -70.6% against a -52.6% daily-compounded target, and DUST -57.3% against -50.1%. Both legs were far below target, a one-off gain for anyone short both.' Elsewhere N3V says the two legs missed by about 18 and 7 points, and that N3's 2020-04-01 dates differ from the data file.",
+     "original": "N3V's targets used 3x until 2020-03-17 and 2x from 2020-03-18, the history file's switch date.",
+     "reproduced_or_corrected": "Direxion's releases put the change after the 2020-03-31 close. The 2020-03-27 release moved ten funds from 3x to 2x; on 2020-03-31 the funds opened under-exposed, e.g. NUGT 210% and DUST -230%. With that leverage the targets are NUGT -68.7% (actual -70.6%, miss -1.8 pp) and DUST -59.0% (actual -57.3%, +1.6 pp). The two misses cancel for a short of both legs: the monthly-reset pair made +64.0% against a +63.9% target (N3V's target was +51.3%). JNUG and JDST miss by -1.4 and -1.2 pp. The daily-reset pair did make +26.8% on NUGT/DUST in March 2020. That came from a few days when both legs fell together (2020-03-19: NUGT -15.0%, DUST -9.5%), not from a monthly shortfall.",
+     "status": "refuted",
+     "explanation": "The 18- and 7-point misses come from the wrong switch date in the history file. N3's 2020-04-01 dates were right. N3V's broader point, that March-2020 prints drive part of the daily carry, still holds."
+    },
+    {
+     "claim": "y3_leverage_history.csv (20:47 build) switches GUSH to 2x on 2020-03-09, DRIP on 03-10, JNUG on 03-17, and NUGT, DUST and JDST on 03-18.",
+     "original": "These were change points fitted to March-2020 daily returns.",
+     "reproduced_or_corrected": "The Direxion releases of 2020-03-27 and 2020-03-31 say all ten funds stayed 3x through 2020-03-31 (210-230% exposure on 03-31 only) and were 2x from 2020-04-01. Cumulative returns from the old switch date to 03-30 match 3x, not 2x (actual vs 3x prediction vs 2x prediction):\n- NUGT: -49.7% vs -48.5% vs -22.3%.\n- DUST: -33.5% vs -29.6% vs -13.5%.\n- JNUG: -48.0% vs -38.3% vs -2.8%.\n- JDST: -46.0% vs -31.0% vs -10.4%.\nThe 21:22 rebuild (commit f5fe245) moved the switch to 2020-04-01. NUGT and DUST at 2x before 2011-12-02 is confirmed: beta 2.00, daily RMSE 32 bp at 2x vs 208 bp at 3x.",
+     "status": "refuted",
+     "explanation": "The 20:47 dates were wrong; the current file is fixed. It still lacks the one-day 2020-03-31 exposures."
+    },
+    {
+     "claim": "N3V and N13V pair and replication results that read the 19:30 history file.",
+     "original": "The 19:30 file had NUGT/DUST at 3x before 2011-12-02 and the 2020 switch dates 03-09..03-18.",
+     "reproduced_or_corrected": "574 fund-days have the wrong leverage. N3V's pair weights are symmetric in |L|, so only 4 pair-days get a wrong hedge ratio. GUSH/DRIP on 2020-03-09 and JNUG/JDST on 2020-03-17 got 0.6 instead of 0.5. NUGT/DUST and JNUG/JDST on 2020-03-31 got 0.50 instead of 0.52 and 0.51. N13V's 2024+ cross pairs use the correct single-stock regimes.",
+     "status": "confirmed",
+     "explanation": "Apart from the March-2020 note above, the effect is negligible."
+    },
+    {
+     "claim": "N1 LETF leverage (cache_N1/letf_meta_n1.csv). List only: N1A is re-running N1.",
+     "original": "One change date per fund; current leverage otherwise.",
+     "reproduced_or_corrected": "4,160 fund-days are wrong:\n- NUGT and DUST: +-3 instead of +-2 on 249 days, 2010-12-08..2011-12-01 (L(L-1) 6 vs 2 and 12 vs 6).\n- TSLL, AAPU, AMZU, MSFU, GGLL and NVDU: 2 instead of 1.5 until 2024-04-01.\n- NVDL and CONL 2 instead of 1.5, NVD -2 instead of -1.5, TSLR 2 instead of 1.75, all until 2024-01-19.\n- MSTX: 2 instead of 1.75 on 53 days.\n- TSLQ: -1 instead of -2 from 2024-07-16, 617 days (L(L-1) 2 vs 6).\n- 2020-03-31: one-day partial exposure.\nN1's 2020-04-01 switch is correct.",
+     "status": "unverifiable",
+     "explanation": "Listed for the N1 re-run. I did not recompute N1."
+    },
+    {
+     "claim": "N3 leverage handling. List only: N3A is re-running N3.",
+     "original": "Single-stock switch dates come from a change-point search. The Direxion dates are hard-coded.",
+     "reproduced_or_corrected": "The Direxion dates (2011-12-02 and 2020-04-01) are correct. Change-point dates that differ from the history file: NVD 2024-01-24 (true 01-22), NVDU and AMZU 2024-04-01 (true 04-02), MSFU 2024-03-27 (true 04-02). TSLR and MSTX have no regime change and use 2x from launch (true 1.75x until 2024-01-19 and 2024-10-29). The GUSH 2020 cubic-term outlier and the March-2020 pair P&L fall in the 2020-03-09..03-31 window. In that window XOP fell 36.9% on 03-09, so 3x would have meant -110%. On 2020-03-16 GUSH fell 21.2% and DRIP fell 29.7%.",
+     "status": "unverifiable",
+     "explanation": "Listed for the N3 re-run."
+    },
+    {
+     "claim": "N11 LL1 weighting. List only: N11A is re-running N11.",
+     "original": "Uses y3_meta current leverage (TSLQ -1) from 2016.",
+     "reproduced_or_corrected": "3,656 fund-days are wrong: the same single-stock errors as N1, plus TSLQ L(L-1) of 2 instead of 6 on 617 days.",
+     "status": "unverifiable",
+     "explanation": "Listed for the N11 re-run."
+    },
+    {
+     "claim": "All other round-3 scripts compute returns, lags and rolling windows on each ticker's own calendar or on SPY trading days.",
+     "original": "Not stated explicitly.",
+     "reproduced_or_corrected": "I checked every pct_change, shift, diff and rolling on y3 daily, hourly and 5m frames in N1-N16 and the verifiers. All other scripts reindex to SPY days or drop NaNs first: N3, N3V, N4, N4V, N5_lib, N6V, N8, N8V, N9, N12, N12V, N14, N14V, N15, N15V and N16V. Only N16 line 573 is affected.",
+     "status": "confirmed",
+     "explanation": "There is one union-calendar bug, in N16."
+    },
+    {
+     "claim": "Hourly bars are labelled by start time in New York time, and the close of the 15:30 bar is the last trade before 16:00. Other leverage uses are correct.",
+     "original": "Not stated explicitly.",
+     "reproduced_or_corrected": "No timezone or bar-label errors in N1, N2, N6, N7, N11, N12, N13 or N15. The 15:30 signals use the close of the 14:30 bar. The hourly data have no split-like jumps; the only large gaps are real (2026-11-23, NVDA +33% overnight; 2024-08-05, VIX). N12's hourly 15:30 return is not dividend-adjusted on ex-dates, which affects a few days a year and is small. N4, N6, N8, N2V, N13 and N14's lev feature use only index LETFs with constant leverage (TQQQ, UPRO, SOXL, TNA, the QQQ and SPY families). None of those funds has a regime change.",
+     "status": "confirmed",
+     "explanation": "No look-ahead, timezone or split errors found beyond those already reported."
+    }
+   ],
+   "data_issues": [
+    "y3_leverage_history.csv, 20:47 build: the 2020 Direxion switch dates were wrong (GUSH 03-09, DRIP 03-10, JNUG 03-17, NUGT/DUST/JDST 03-18). The 21:22 rebuild (commit f5fe245) fixed them to 2020-04-01. N3V and N13V read the file before the fix.",
+    "y3_leverage_history.csv still lacks the one-day exposures on 2020-03-31 from Direxion's 'Ten Funds Underexposed' release: NUGT 2.1, DUST -2.3, JNUG 2.2, JDST -2.3, ERX 2.3, ERY -2.3, GUSH 2.3, DRIP -2.3.",
+    "y3_meta leverage for TSLQ was -1 until 20:47; the truth is -2 from 2024-07-16. Scripts that read y3_meta before then (N2, N11, N14) used -1.",
+    "y3_meta leverage is current leverage only. Single-stock LETFs launched at 1.5x (TSLR and MSTX at 1.75x, NVD at -1.5x), and NUGT/DUST were 2x before 2011-12-02. Any script that applies y3_meta leverage historically is wrong on those days: 4,160 fund-days in the N1/N14 universe.",
+    "The 21:22 file flags 2020-03-09..03-31 as under-exposed for six funds. Over the whole month NUGT, DUST, JNUG and JDST tracked 3x within 2 pp. GUSH and DRIP were genuinely off: XOP fell 36.9% on 03-09, so 3x was impossible, and DRIP made +60% against a 3x target of +16%.",
+    "In March 2020 bull and bear legs sometimes fell on the same day: 2020-03-19 NUGT -15.0% and DUST -9.5%; JNUG -18.5% and JDST -8.6%; 2020-03-16 GUSH -21.2% and DRIP -29.7%. These days drive daily-reset pair-short P&L of +27% to +43% in that month. They are either fund dislocations or bad prints.",
+    "The union calendar in y3_daily_close and y3_daily_adjclose includes crypto weekend rows from 2014-09 and holiday rows of other assets. pct_change or shift without dropna drops every post-gap day: 21.8% of 2015-2026 trading days for ^RUT/^GSPC. My own first quick open-to-close check fell into the same trap.",
+    "N16 figure fig_N16_russell_longhistory.png is built from the bad ^RUT/^GSPC series.",
+    "N13: early-close days are missing from the hourly sessions, so 9 of 719 'next day' values skip a trading day.",
+    "Survivorship: the universes of N9, N14 and N15, and the N1/N11 LETF lists, contain only funds that survived. N16 could price only 324 of 550 S&P 500 additions.",
+    "Proxy caveats in the build: DDM/DXD beta about 1.65-1.7 in late 2008, SPXL beta about 2.7 just after launch, TBT -1.5 in 2020-H1, ERX/ERY about 2.7 in 2020-Q1. LSE LETF listings close at 11:30 ET.",
+    "N8's FOMC open==close issue was already corrected by N8V. I made no further change."
+   ],
+   "recommended_verdicts": [
+    {
+     "exp_id": "N16",
+     "finding_name": "Russell reconstitution: IWM vs SPY around recon day",
+     "verdict": "weak",
+     "reason": "The tradable IWM-SPY numbers are unaffected. The corrected index table gives pre minus post of 127 bp (t 2.02) for 2013-2026, in line with IWM's 124 bp (t 1.72). That is still below t 3. Fix the long-history table and figure, and limit the 'vanished' wording to the day-0 effect."
+    },
+    {
+     "exp_id": "N14",
+     "finding_name": "LETF forced-flow intraday reversal (one-loop vertex test)",
+     "verdict": "artifact",
+     "reason": "Rerun with the true leverage: pooled t -3.44, fixed-effects t -0.80 (2008-2026) and -0.22 (2015-2026), drill-down Sharpe 1.07 (t 3.63), net -2.24. All of these are unchanged."
+    },
+    {
+     "exp_id": "N14",
+     "finding_name": "LETF share overnight drill-down",
+     "verdict": "artifact",
+     "reason": "With the true leverage: Sharpe 1.27, t 4.48, incremental t 3.93, net -6.82. Unchanged."
+    },
+    {
+     "exp_id": "N2",
+     "finding_name": "P2 (pre-registered): LETF-intensity contrast across single stocks",
+     "verdict": "weak",
+     "reason": "The pre-registered groups are fixed. The Gamma supports are unchanged under the true regimes: all Spearman values are identical and the panel interaction t is 0.77."
+    },
+    {
+     "exp_id": "N15",
+     "finding_name": "Single-stock LETF opening-print catch-up (implementation check)",
+     "verdict": "descriptive",
+     "reason": "Keep it descriptive but correct the numbers: median SD 26 bp (not 34), median slope -0.73 (not -0.62). Liquid TSLL and NVDL do catch up (t -7.9 and -11.1); they do not 'show none'."
+    },
+    {
+     "exp_id": "N13",
+     "finding_name": "Closing-print mechanism (official close vs last trade before 16:00)",
+     "verdict": "descriptive",
+     "reason": "After the next-trading-day alignment fix, t is -12.47 (was -12.37). No change."
+    },
+    {
+     "exp_id": "N5",
+     "finding_name": "Primary: VIX/VIX3M<1 contango filter on short VIXY (synthetic -1x, next open)",
+     "verdict": "weak",
+     "reason": "The one-day SVXY_1X error affects only a variant, by about 0.02 Sharpe."
+    },
+    {
+     "exp_id": "N3",
+     "finding_name": "core11 daily-reset pair short (fee/swap carry)",
+     "verdict": "weak",
+     "reason": "SCANA makes no change; the N3A re-run decides. N3V's March-2020 'missed targets by 18 and 7 points' is refuted: the misses are -1.8 and +1.6 pp. The March-2020 daily gain comes from same-day prints where both legs fell."
+    }
+   ],
+   "overall": "One calendar bug and several leverage errors change reported numbers. None of them changes a verdict.\n\n**Calendar.** Only one union-calendar bug reaches a reported number: N16's ^RUT minus ^GSPC long-history Russell table. It dropped 802 of 9,568 trading days, mostly Mondays since 2014-09. After the fix, pre minus post is 167 bp (t 4.62) instead of 129 bp (t 3.59). For 2013-2026 it is 127 bp (t 2.02) instead of 63 bp (t 0.97). N16's tradable IWM-SPY claim is unaffected and stays weak.\n\n**Leverage, by experiment:**\n- **N14:** 4,160 fund-days had the wrong leverage (1.1% of panel rows). A rerun with the true daily leverage moves no statistic by more than 0.05 t, so both LETF findings stay artifact.\n- **N2:** TSLA's Gamma rises 2.7%. The ranks do not change, so the Spearman values are identical; P2 stays weak.\n- **N15:** the opening-print medians change (SD 34 to 26 bp, slope -0.62 to -0.73). The claim that liquid LETFs show no catch-up is wrong: TSLL -0.45 (t -7.9), NVDL -0.78 (t -11.1). The finding stays descriptive.\n- **N13:** negligible change (t -12.37 to -12.47).\n- **N5:** the 2x switch for SVXY_1X is one day early: -9.2% once, about 0.02 Sharpe.\n- **N3V:** the March-2020 claim that NUGT and DUST were far below target is refuted. With the press-release leverage the misses are -1.8 and +1.6 pp.\n\n**Data.** The 20:47 leverage history had wrong 2020 switch dates; they were fixed at 21:22. The file still lacks the one-day 2020-03-31 exposures.\n\n**Listed only.** N1, N3 and N11 issues are listed for the auditors re-running them.\n\n**Other checks.** No timezone, bar-label, split or look-ahead errors beyond those already reported.\n\n**Variants.** 831 in total: 231 specifications plus 600 fixed-effects placebo refits.\n\n**Files** (cache in /home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/cache_SCANA/):\n- /home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/SCANA_audit.py\n- /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/SCANA_audit.json"
+  }
+ }
+]
