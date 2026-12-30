@@ -1,0 +1,346 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+  .fa-page { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .fa-page p { margin: 0; }
+  .fa-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .fa-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0; }
+  .fa-lede { font-size: var(--cds-font-size-body); color: var(--color-fg); max-width: 760px; }
+  .fa-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .fa-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+  .fa-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; line-height: 1.3; }
+  .fa-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .fa-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 820px; }
+  .fa-text { max-width: 820px; }
+  .fa-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .fa-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); }
+  .fa-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .fa-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .fa-sw-band { width: 14px; height: 10px; border-radius: 2px; display: inline-block; background: var(--cds-chart-grid); border: 1px solid var(--cds-chart-axis); }
+  .fa-sw-dash { width: 14px; height: 0; border-top: 2px dashed; display: inline-block; }
+  .fa-chart-box { position: relative; width: 100%; min-height: 300px; }
+  .fa-chart-box svg { display: block; width: 100%; overflow: visible; }
+  .fa-chart-box text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .fa-chart-box .domain, .fa-chart-box .tick line { stroke: var(--cds-chart-axis); }
+  .fa-chart-box .fa-grid line { stroke: var(--cds-chart-grid); }
+  .fa-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; }
+  .fa-tip b { font-weight: var(--cds-font-weight-medium); }
+  .fa-tip .fa-tip-row { display: flex; gap: var(--cds-gap-sm); align-items: center; }
+  .fa-table-wrap { width: 100%; overflow-x: auto; }
+  .fa-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .fa-table th, .fa-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .fa-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+  .fa-table td.fa-r, .fa-table th.fa-r { text-align: right; white-space: nowrap; }
+  .fa-table td.fa-diag { font-weight: var(--cds-font-weight-medium); min-width: 180px; max-width: 260px; }
+  .fa-table td.fa-diag .fa-why { font-weight: var(--cds-font-weight-regular, 400); min-width: 0; }
+  .fa-table td.fa-final { min-width: 200px; max-width: 280px; }
+  .fa-table td.fa-nw { white-space: nowrap; }
+  .fa-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; white-space: nowrap; }
+  .fa-tag-promising { color: var(--color-ok); }
+  .fa-tag-weak { color: var(--color-warn); }
+  .fa-tag-dead, .fa-tag-artifact, .fa-tag-descriptive, .fa-tag-untradable { color: var(--color-fg-muted); }
+  .fa-tag-known { color: var(--color-fg); }
+  .fa-why { display: block; color: var(--color-fg-muted); margin-top: 4px; white-space: normal; }
+  .fa-table tr.fa-round td { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); background: var(--color-bg); padding-top: 12px; }
+  .fa-sw-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .fa-neg { color: var(--color-fg-muted); }
+  .fa-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+  .fa-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--cds-gap-xs); max-width: 820px; }
+  .fa-details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .fa-details > div { display: flex; flex-direction: column; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); }
+  .fa-error { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  .fa-card { container-type: inline-size; }
+  .fa-table td:first-child { white-space: nowrap; }
+  .fa-table td.fa-diag { white-space: normal; }
+  @container (max-width: 600px) { .fa-table .fa-test { display: none; } .fa-table td.fa-diag { min-width: 110px; } .fa-table td.fa-final { min-width: 150px; } }
+</style>
+
+<div class="fa-page" data-read lang="zh-CN">
+
+<header class="fa-head" id="top">
+  <h1 class="fa-title">用 Feynman 图找股票 alpha</h1>
+  <p class="fa-lede" id="takeaway">TAKEAWAY</p>
+  <p class="fa-sub">免费数据（Ken French、JKP、Open Source Asset Pricing、BEA、CBOE、Yahoo、ETF）。参数只用 1989 年以前的数据选，1990-2026 年验证。一共试了 <b class="fa-num" data-draw="num" data-source="variant_counts" data-field="n_variants" data-where="exp=total_all" data-fmt=",d">—</b> 个变体，每个看起来有用的结果都交给一个独立的 agent 重新实现、反驳。</p>
+</header>
+
+<section class="fa-card" id="thermometer" data-embeddable>
+  <h2>熵产生温度计：日度行业 lead-lag 在 2000 年后归零</h2>
+  <p class="fa-text">把收益白化以后，一阶滞后矩阵的反对称部分 A 衡量时间反演对称性的破缺，熵产生 σ ≈ 2‖A‖²。理论上它也是 beta 中性 lead-lag 策略的 Sharpe 上限（√(σ/2)）。12 个行业在 1970 年代是 <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="ep_ind12" data-where="decade=1970s" data-fmt=".3f">—</b>（z = <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="z_ind12" data-where="decade=1970s" data-fmt=".0f">—</b>），2010 年代是 <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="ep_ind12" data-where="decade=2010s" data-fmt=".3f">—</b>（z = <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="z_ind12" data-where="decade=2010s" data-fmt=".1f">—</b>）。小盘股落后大盘股的那部分晚了十年才消失。</p>
+  <div class="fa-legend" aria-hidden="true">
+    <span><i class="fa-sw" data-color="0"></i>12 个行业</span>
+    <span><i class="fa-sw" data-color="1"></i>10 个 size 分组</span>
+    <span><i class="fa-sw-dash" data-color="2" data-dash="1"></i>12 个行业，Dimson 校正 stale price 后</span>
+    <span><i class="fa-sw-band"></i>时间反演代理数据 ±2σ</span>
+  </div>
+  <div class="fa-chart-box dash-skeleton" data-source="ep_decades" data-draw="ep-chart"></div>
+  <p class="fa-note">每个点是一个十年窗口内的日度数据，cross-fitted 估计（两半样本的 A 做内积，无偏，可以为负）。1990 年以前的大部分熵产生来自 stale price 造成的市场 lead-lag：Dimson 校正后只剩一小部分。</p>
+</section>
+
+<section class="fa-card" id="identity" data-embeddable>
+  <h2>熵产生给出 lead-lag 能赚多少：在 33 个历史窗口上成立</h2>
+  <p class="fa-text">每个点是一个十年窗口（12 行业、10 个 size 分组、49 行业）。横轴是用前半段估计的熵产生算出的单日 Sharpe，加了有限样本和波动聚集修正；纵轴是在后半段实际跑出来的单日 Sharpe。按波动率缩放的收益上，相关 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="pearson" data-where="series=volscaled|half&amp;predictor=P3_kappa_oos" data-fmt=".2f">—</b>，斜率 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="slope_through_origin" data-where="series=volscaled|half&amp;predictor=P3_kappa_oos" data-fmt=".2f">—</b>。不做修正的 √(σ/2) 在原始日收益上只有斜率 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="slope_through_origin" data-where="series=raw|half&amp;predictor=P1_sqrt_EPhalf" data-fmt=".2f">—</b>，也就是高估一倍多。</p>
+  <div class="fa-legend" aria-hidden="true">
+    <span><i class="fa-sw-dot" data-color="0"></i>按波动率缩放</span>
+    <span><i class="fa-sw-dot" data-color="3"></i>原始日收益</span>
+    <span><i class="fa-sw-dash" style="border-top-color: var(--cds-chart-reference)"></i>y = x</span>
+  </div>
+  <div class="fa-chart-box dash-skeleton" data-source="identity_windows" data-draw="identity-chart"></div>
+  <p class="fa-note">这是描述性的：同一个十年里成立，不能预测下一个十年（153 个 JKP 因子上，本窗口的熵产生和下一窗口的 Sharpe 相关在 −0.59 到 0.23 之间）。窗口内、不隔天、含 stale price，不能交易。</p>
+</section>
+
+<section class="fa-card" id="results" data-embeddable>
+  <h2>每一类图的样本外结果：核验以后没有新的、能交易的 alpha</h2>
+  <p class="fa-text">Sharpe 是年化值，验证期是选参数以后的样本（† 个股样本只有现在的 S&amp;P 1500 成分股，有幸存者偏差）。alpha t 相对 MKT、SMB、HML、RMW、CMA、UMD、STR（Newey-West）。break-even 是单边成本，超过它策略就亏钱；ETF 现实成本约 2-5 bp，大盘股 5-15 bp，小盘股更高。"首轮"是做实验的 agent 的判断，"核验后"是独立 agent 重新实现、加执行延迟和成本以后的结论。</p>
+  <div class="fa-table-wrap">
+    <table class="fa-table" data-source="results" data-row-key="key">
+      <thead><tr>
+        <th data-field="diagram">图和检验</th>
+        <th data-field="freq">频率</th>
+        <th data-field="valid">验证期</th>
+        <th class="fa-r" data-field="sr_valid">Sharpe<br>验证期</th>
+        <th class="fa-r" data-field="sr_recent">Sharpe<br>2015-26</th>
+        <th class="fa-r" data-field="alpha_t">alpha t</th>
+        <th class="fa-r" data-field="breakeven_bps">break-even<br>(bp)</th>
+        <th data-field="verdict">首轮</th>
+        <th data-field="final">核验后</th>
+      </tr></thead>
+      <tbody data-draw="results-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="fa-card" id="rg" data-embeddable>
+  <h2>RG flow：市场从正自相关变成负自相关</h2>
+  <p class="fa-text">市场本身的 variance ratio 在 1990 年前后从大于 1 变成小于 1，这一点是确定的。对 49 个行业的相对收益做时间粗粒化（h 天为一块），看自相关在哪个 h 由负变正：点估计看起来在往长尺度跑，但 bootstrap 区间很宽，只有 1926-1962 年的约 10 天是确定的。</p>
+  <div class="fa-table-wrap">
+    <table class="fa-table" data-source="rg_flow" data-row-key="era">
+      <thead><tr>
+        <th data-field="era">时期</th>
+        <th class="fa-r" data-field="crossover_days">反转→动量（天）</th>
+        <th class="fa-r" data-field="own_rel_h1">自相关 h=1</th>
+        <th class="fa-r" data-field="own_rel_h21">h=21</th>
+        <th class="fa-r" data-field="vr_mkt_2">市场 VR(2)</th>
+        <th class="fa-r" data-field="vr_mkt_21">VR(21)</th>
+        <th class="fa-r" data-field="vr_mkt_252">VR(252)</th>
+      </tr></thead>
+      <tbody data-draw="rg-body"></tbody>
+    </table>
+  </div>
+  <p class="fa-note">1963-1989 年每个尺度都是正自相关（没有转折点），主要也是 stale price。转折点的 90% bootstrap 区间：1926-1962 年 6-88 天，1990-2026 年 10-123 天；2015-2026 年只有 16% 的重抽样找得到转折点。1990 年以后 VR 只在 10 天以内显著。</p>
+</section>
+
+</div>
+
+<script>
+window.faFmt = function (v, f) {
+  if (v === null || v === undefined || v === '') return '—';
+  const n = Number(v);
+  if (!isFinite(n)) return String(v);
+  return d3.format(f || '.2f')(n).replace('-', '−');
+};
+window.faRow = function (rows, where) {
+  if (!where) return rows[0];
+  const conds = where.split('&').map((c) => c.split('=').map(decodeURIComponent));
+  return rows.find((r) => conds.every(([k, v]) => String(r[k]) === v));
+};
+dash.draw('num', (el) => {
+  const d = dash.data(el.dataset.source);
+  if (d.status !== 'ok') { el.textContent = '—'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; }
+  const row = el.dataset.row !== undefined ? d.data[+el.dataset.row] : window.faRow(d.data, el.dataset.where);
+  el.textContent = row ? window.faFmt(row[el.dataset.field], el.dataset.fmt) : '—';
+  el.classList.remove('dash-skeleton');
+});
+</script>
+
+<script>
+(function () {
+  const SERIES = [
+    { key: 'ep_ind12', z: 'z_ind12', label: '12 个行业', color: 0 },
+    { key: 'ep_size10', z: 'z_size10', label: '10 个 size 分组', color: 1 },
+    { key: 'ep_ind12_dimson', z: 'z_ind12_dimson', label: '12 个行业（Dimson 校正）', color: 2, dashed: true },
+  ];
+  document.querySelectorAll('[data-color]').forEach((el) => {
+    const c = dash.colors[+el.dataset.color] || 'currentColor';
+    if (el.dataset.dash) el.style.borderTopColor = c; else el.style.background = c;
+  });
+  dash.draw('ep-chart', (el) => {
+    const d = dash.data('ep_decades');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') {
+      el.replaceChildren();
+      if (d.status === 'error') { const p = document.createElement('p'); p.className = 'fa-error'; p.textContent = '数据没有加载出来。'; el.append(p); }
+      return;
+    }
+    const rows = d.data;
+    const W = Math.max(280, el.clientWidth), H = 300;
+    const m = { top: 12, right: 16, bottom: 28, left: 48 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('class', 'fa-chart').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', '每十年的熵产生：12 个行业和 10 个 size 分组，1930 年代到 2020 年代');
+    const x = d3.scalePoint().domain(rows.map((r) => r.decade)).range([m.left, W - m.right]).padding(0.3);
+    const vals = rows.flatMap((r) => SERIES.map((s) => r[s.key])).concat(rows.map((r) => 2 * r.null_sd_ind12)).filter((v) => v != null);
+    const y = d3.scaleLinear().domain([Math.min(-0.03, d3.min(vals)), d3.max(vals) * 1.08]).nice(5).range([H - m.bottom, m.top]);
+    const narrow = W < 520;
+    svg.append('g').attr('class', 'fa-grid').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(''))
+      .call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).tickFormat((t) => (narrow ? t.slice(2) : t)).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')))
+      .call((g) => g.select('.domain').remove());
+    svg.append('path').datum(rows)
+      .attr('d', d3.area().x((r) => x(r.decade)).y0((r) => y(-2 * r.null_sd_ind12)).y1((r) => y(2 * r.null_sd_ind12)))
+      .style('fill', 'var(--cds-chart-grid)').style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 0.5);
+    svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(0)).attr('y2', y(0))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1);
+    SERIES.forEach((s) => {
+      const pts = rows.filter((r) => r[s.key] != null);
+      svg.append('path').datum(pts).attr('d', d3.line().x((r) => x(r.decade)).y((r) => y(r[s.key])))
+        .style('fill', 'none').style('stroke', dash.colors[s.color]).style('stroke-width', 2)
+        .style('stroke-dasharray', s.dashed ? '5 4' : null);
+      svg.append('g').selectAll('circle').data(pts).join('circle')
+        .attr('cx', (r) => x(r.decade)).attr('cy', (r) => y(r[s.key])).attr('r', 3)
+        .style('fill', dash.colors[s.color]);
+    });
+    const tip = d3.select(el).append('div').attr('class', 'fa-tip').style('display', 'none');
+    const guide = svg.append('line').attr('y1', m.top).attr('y2', H - m.bottom).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '2 3').style('display', 'none');
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const r = rows.reduce((a, b) => (Math.abs(x(b.decade) - px) < Math.abs(x(a.decade) - px) ? b : a));
+        guide.attr('x1', x(r.decade)).attr('x2', x(r.decade)).style('display', null);
+        tip.node().replaceChildren();
+        tip.append('div').append('b').text(r.decade);
+        SERIES.forEach((s) => {
+          const row = tip.append('div').attr('class', 'fa-tip-row');
+          row.append('i').attr('class', s.dashed ? 'fa-sw-dash' : 'fa-sw').style(s.dashed ? 'border-top-color' : 'background', dash.colors[s.color]);
+          row.append('span').text(`${s.label}：${window.faFmt(r[s.key], '.3f')}（z ${window.faFmt(r[s.z], '.1f')}）`);
+        });
+        tip.append('div').text(`代理数据 2σ：${window.faFmt(2 * r.null_sd_ind12, '.3f')}`);
+        const tw = tip.node().offsetWidth;
+        let left = x(r.decade) + 12; if (left + tw > W) left = x(r.decade) - tw - 12;
+        tip.style('left', `${Math.max(0, left)}px`).style('top', `${m.top}px`).style('display', null);
+      })
+      .on('pointerleave', () => { tip.style('display', 'none'); guide.style('display', 'none'); });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const TAG = { '有希望': 'promising', '弱': 'weak', '无效': 'dead', '假象': 'artifact', '已知效应': 'known', '不可交易': 'untradable', '描述性': 'descriptive' };
+  const FREQ = { m: '月', w: '周', d: '日', '10d': '10 天', event: '事件', h: '小时', '5m': '5 分钟' };
+  const NCOL = 9;
+  function cell(tr, text, cls) { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; }
+  function tag(td, v) { const t = document.createElement('span'); t.className = `fa-tag fa-tag-${TAG[v] || 'dead'}`; t.textContent = v || '—'; td.append(t); }
+  dash.draw('results-body', (tb) => {
+    const d = dash.data('results');
+    tb.replaceChildren();
+    if (d.status !== 'ok') {
+      if (d.status === 'error') { const tr = document.createElement('tr'); const td = cell(tr, '数据没有加载出来。', 'fa-error'); td.colSpan = NCOL; tb.append(tr); }
+      return;
+    }
+    let round = null;
+    d.data.forEach((r) => {
+      if (r.round !== round) {
+        round = r.round;
+        const hr = document.createElement('tr'); hr.className = 'fa-round';
+        const td = cell(hr, round); td.colSpan = NCOL; tb.append(hr);
+      }
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.key);
+      const dg = cell(tr, r.diagram, 'fa-diag');
+      if (r.test) { const t = document.createElement('span'); t.className = 'fa-why fa-test'; t.textContent = r.test; dg.append(t); }
+      cell(tr, FREQ[r.freq] || r.freq, 'fa-nw');
+      cell(tr, r.valid, 'fa-nw');
+      [['sr_valid', '.2f'], ['sr_recent', '.2f'], ['alpha_t', '.1f'], ['breakeven_bps', '.1f']].forEach(([k, f]) => {
+        const td = cell(tr, window.faFmt(r[k], f), 'fa-r');
+        if (r[k] != null && r[k] < 0) td.classList.add('fa-neg');
+      });
+      const v = document.createElement('td'); tag(v, r.verdict); tr.append(v);
+      const fin = document.createElement('td'); fin.className = 'fa-final'; tag(fin, r.final);
+      if (r.final_why) { const w = document.createElement('span'); w.className = 'fa-why'; w.textContent = r.final_why; fin.append(w); }
+      tr.append(fin);
+      tb.append(tr);
+    });
+  });
+  dash.draw('rg-body', (tb) => {
+    const d = dash.data('rg_flow');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.era);
+      cell(tr, r.era);
+      cell(tr, r.crossover_days == null ? '无' : window.faFmt(r.crossover_days, '.0f'), 'fa-r');
+      ['own_rel_h1', 'own_rel_h21'].forEach((k) => cell(tr, window.faFmt(r[k], '.3f'), 'fa-r'));
+      ['vr_mkt_2', 'vr_mkt_21', 'vr_mkt_252'].forEach((k) => cell(tr, window.faFmt(r[k], '.2f'), 'fa-r'));
+      tb.append(tr);
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const SER = [
+    { name: '按波动率缩放', color: 0 },
+    { name: '原始日收益', color: 3 },
+  ];
+  dash.draw('identity-chart', (el) => {
+    const d = dash.data('identity_windows');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (d.status !== 'ok') {
+      if (d.status === 'error') { const p = document.createElement('p'); p.className = 'fa-error'; p.textContent = '数据没有加载出来。'; el.append(p); }
+      return;
+    }
+    const rows = d.data.filter((r) => r.pred_kappa != null && r.realised != null);
+    const W = Math.max(280, el.clientWidth), H = 320;
+    const m = { top: 12, right: 16, bottom: 40, left: 52 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', '33 个十年窗口：熵产生预测的单日 Sharpe 对实际单日 Sharpe');
+    const ext = d3.extent(rows.flatMap((r) => [r.pred_kappa, r.realised]));
+    const lo = Math.min(-0.05, ext[0]), hi = ext[1] * 1.05;
+    const x = d3.scaleLinear().domain([lo, hi]).nice(5).range([m.left, W - m.right]);
+    const y = d3.scaleLinear().domain([lo, hi]).nice(5).range([H - m.bottom, m.top]);
+    svg.append('g').attr('class', 'fa-grid').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(''))
+      .call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format('.2f')).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')))
+      .call((g) => g.select('.domain').remove());
+    svg.append('text').attr('x', W - m.right).attr('y', H - 6).attr('text-anchor', 'end').text('预测的单日 Sharpe（熵产生 + 修正）');
+    svg.append('text').attr('x', m.left).attr('y', m.top - 2).attr('dy', '0.8em').attr('dx', 6).text('实际单日 Sharpe');
+    const a = Math.max(x.domain()[0], y.domain()[0]), b = Math.min(x.domain()[1], y.domain()[1]);
+    svg.append('line').attr('x1', x(a)).attr('y1', y(a)).attr('x2', x(b)).attr('y2', y(b))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4').style('stroke-width', 1);
+    const col = (r) => dash.colors[(SER.find((s) => s.name === r.series) || SER[0]).color];
+    const dots = svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.pred_kappa)).attr('cy', (r) => y(r.realised)).attr('r', 4)
+      .style('fill', col).style('fill-opacity', 0.85).style('stroke', 'var(--color-panel)').style('stroke-width', 1);
+    const tip = d3.select(el).append('div').attr('class', 'fa-tip').style('display', 'none');
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        let best = null, bd = Infinity;
+        rows.forEach((r) => { const dd = (x(r.pred_kappa) - px) ** 2 + (y(r.realised) - py) ** 2; if (dd < bd) { bd = dd; best = r; } });
+        if (!best || bd > 900) { tip.style('display', 'none'); dots.attr('r', 4); return; }
+        dots.attr('r', (r) => (r === best ? 6 : 4));
+        tip.node().replaceChildren();
+        tip.append('div').append('b').text(`${best.set}，${best.decade}`);
+        tip.append('div').text(best.series);
+        tip.append('div').text(`预测 ${window.faFmt(best.pred_kappa, '.3f')}，实际 ${window.faFmt(best.realised, '.3f')}`);
+        tip.append('div').text(`不修正的 √(σ/2)：${window.faFmt(best.pred_sqrt_ep, '.3f')}`);
+        const tw = tip.node().offsetWidth;
+        let left = x(best.pred_kappa) + 12; if (left + tw > W) left = x(best.pred_kappa) - tw - 12;
+        tip.style('left', `${Math.max(0, left)}px`).style('top', `${Math.max(0, y(best.realised) - 40)}px`).style('display', null);
+      })
+      .on('pointerleave', () => { tip.style('display', 'none'); dots.attr('r', 4); });
+  });
+})();
+</script>
