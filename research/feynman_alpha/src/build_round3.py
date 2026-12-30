@@ -8,10 +8,23 @@ Writes data/clean/:
   y3_daily_ret.parquet      close-to-close total return (from adjusted close)
   y3_daily_ret_on.parquet   overnight return  adj_open_t / adjclose_{t-1} - 1, adj_open = open * adjclose/close
   y3_daily_ret_id.parquet   intraday return   close_t / open_t - 1
+                            (ret and ret_on are differenced on each ticker's own trading days; see own_calendar_returns)
   y3_hourly_{open,high,low,close,volume}.parquet   (tz America/New_York; bar start times; regular hours for equities,
                                                     24h for crypto and futures)
   y3_5m_{open,high,low,close,volume}.parquet
   y3_meta.csv               ticker, category, leverage, underlying, notes, first_date, last_date, n_days
+
+The shared index of every file is the union of all calendars (crypto has weekend rows; equity hourly bars
+start at :30, crypto and futures bars on the hour). Before differencing any price column yourself, drop
+that column's NaN rows first, e.g. close["SPY"].dropna().pct_change().
+
+Open prices are not always real opening trades. For indexes (^GSPC, ^DJI until 2013, ^VIX until 2009,
+^RUT/^SOX until 2006), futures before ~2012, single stocks before the late 1990s and thinly traded leveraged
+ETFs in their first years (e.g. DPST/NAIL 2016, UTSL 2017, WANT 2018), many daily opens equal the close or the
+previous close. Overnight / intraday splits (ret_on, ret_id) are only meaningful where opens are real; for
+crypto, open = previous close by construction (24h market).
+
+    python3 src/build_round3.py --returns-only   # rebuild the daily return files from the saved prices
 """
 from __future__ import annotations
 
@@ -133,24 +146,55 @@ def save_fields(df, prefix, fields):
     return out
 
 
+def own_calendar_returns(close, adj, opn):
+    """Close-to-close and overnight returns, each ticker differenced on its OWN trading days.
+
+    The shared date index is the union of all calendars: crypto trades on weekends, and some
+    indexes and foreign listings trade on US holidays. A plain pct_change / shift(1) on that index
+    makes the first US trading day after every weekend or holiday NaN (it divides by the NaN row
+    of the day before). So each column is differenced on the dates where its own adjusted close
+    is valid and then put back on the shared index.
+    """
+    ret = pd.DataFrame(np.nan, index=adj.index, columns=adj.columns)
+    ret_on = ret.copy()
+    for t in adj.columns:
+        a = adj[t].where(adj[t] > 0).dropna()  # Yahoo sometimes returns stale zeros
+        if len(a) < 2:
+            continue
+        c = close[t].reindex(a.index)
+        o = opn[t].reindex(a.index)
+        prev = a.shift(1)
+        ret.loc[a.index, t] = (a / prev - 1).to_numpy()
+        fac = (a / c).where(c > 0)
+        ret_on.loc[a.index, t] = (o * fac / prev - 1).to_numpy()  # adj_open_t / adjclose_{previous own day}
+    return ret, ret_on
+
+
+def write_daily_returns(close, adj, opn):
+    ret, ret_on = own_calendar_returns(close, adj, opn)
+    ret_id = close / opn - 1
+    # mask absurd values (bad ticks); leveraged ETFs can legitimately move 50%+, so only mask > 300% / < -95%
+    for name, x in [("ret", ret), ("ret_on", ret_on), ("ret_id", ret_id)]:
+        x = x.where((x > -0.95) & (x < 3.0))
+        tmp = CLEAN / f".y3_daily_{name}.parquet.tmp"
+        x.to_parquet(tmp)
+        tmp.replace(CLEAN / f"y3_daily_{name}.parquet")  # atomic, so a reader never sees a half-written file
+
+
 def main():
+    import sys
+    if "--returns-only" in sys.argv:  # recompute the return files from the saved price files, no download
+        rd = lambda f: pd.read_parquet(CLEAN / f"y3_daily_{f}.parquet")  # noqa: E731
+        write_daily_returns(rd("close"), rd("adjclose"), rd("open"))
+        return
     daily_list = sorted(set(LEV) | set(STOCKS) | set(ETFS) | set(CRYPTO) | set(INDEX))
     print("daily tickers:", len(daily_list))
     d = dl(daily_list, period="max", interval="1d", auto_adjust=False, actions=False)
     d.index = pd.DatetimeIndex(d.index).tz_localize(None).normalize()
     F = save_fields(d, "y3_daily", ["Open", "High", "Low", "Close", "Adj Close", "Volume"])
     close, adj, opn = F["Close"], F["Adj Close"], F["Open"]
-    # Yahoo sometimes returns adj close with stale zeros; guard
     adj = adj.where(adj > 0)
-    ret = adj.pct_change(fill_method=None)
-    fac = (adj / close).where(close > 0)
-    adj_open = opn * fac
-    ret_on = adj_open / adj.shift(1) - 1
-    ret_id = close / opn - 1
-    # mask absurd values (bad ticks); leveraged ETFs can legitimately move 50%+, so only mask > 300% / < -95%
-    for name, x in [("ret", ret), ("ret_on", ret_on), ("ret_id", ret_id)]:
-        x = x.where((x > -0.95) & (x < 3.0))
-        x.to_parquet(CLEAN / f"y3_daily_{name}.parquet")
+    write_daily_returns(close, adj, opn)
     rows = []
     for t in daily_list:
         cat, lev, und, note = category(t)
