@@ -12,7 +12,9 @@ Writes data/clean/:
   y3_hourly_{open,high,low,close,volume}.parquet   (tz America/New_York; bar start times; regular hours for equities,
                                                     24h for crypto and futures)
   y3_5m_{open,high,low,close,volume}.parquet
-  y3_meta.csv               ticker, category, leverage, underlying, notes, first_date, last_date, n_days
+  y3_meta.csv               ticker, category, leverage (CURRENT), underlying proxy, notes, first_date, last_date, n_days
+  y3_leverage_history.csv   ticker, start, end, leverage, underlying: one row per leverage regime (see LEV_CHANGES;
+                            several single-stock LETFs were 1.5x before 2024, the 2020 energy/miners funds 3x)
 
 The shared index of every file is the union of all calendars (crypto has weekend rows; equity hourly bars
 start at :30, crypto and futures bars on the hour). Before differencing any price column yourself, drop
@@ -25,6 +27,7 @@ previous close. Overnight / intraday splits (ret_on, ret_id) are only meaningful
 crypto, open = previous close by construction (24h market).
 
     python3 src/build_round3.py --returns-only   # rebuild the daily return files from the saved prices
+    python3 src/build_round3.py --meta-only      # rebuild y3_meta.csv and y3_leverage_history.csv
 """
 from __future__ import annotations
 
@@ -58,14 +61,14 @@ LEV = {
     "TECL": ("letf_sector", 3, "XLK", ""), "TECS": ("letf_sector", -3, "XLK", ""), "ROM": ("letf_sector", 2, "XLK", "DJ US Tech"),
     "FAS": ("letf_sector", 3, "XLF", ""), "FAZ": ("letf_sector", -3, "XLF", ""), "UYG": ("letf_sector", 2, "XLF", ""),
     "SKF": ("letf_sector", -2, "XLF", ""),
-    "ERX": ("letf_sector", 2, "XLE", "3x until 2020-04, then 2x"), "ERY": ("letf_sector", -2, "XLE", "-3x until 2020-04"),
-    "GUSH": ("letf_sector", 2, "XOP", "3x until 2020-04"), "DRIP": ("letf_sector", -2, "XOP", "-3x until 2020-04"),
+    "ERX": ("letf_sector", 2, "XLE", ""), "ERY": ("letf_sector", -2, "XLE", ""),
+    "GUSH": ("letf_sector", 2, "XOP", ""), "DRIP": ("letf_sector", -2, "XOP", ""),
     "LABU": ("letf_sector", 3, "XBI", ""), "LABD": ("letf_sector", -3, "XBI", ""), "CURE": ("letf_sector", 3, "XLV", ""),
     "DRN": ("letf_sector", 3, "XLRE", "tracked MSCI US REIT before 2016"), "DRV": ("letf_sector", -3, "XLRE", ""),
     "NAIL": ("letf_sector", 3, "ITB", ""), "DFEN": ("letf_sector", 3, "ITA", ""), "DPST": ("letf_sector", 3, "KRE", ""),
     "RETL": ("letf_sector", 3, "XRT", ""), "UTSL": ("letf_sector", 3, "XLU", ""), "WANT": ("letf_sector", 3, "XLY", ""),
-    "NUGT": ("letf_sector", 2, "GDX", "3x until 2020-04"), "DUST": ("letf_sector", -2, "GDX", "-3x until 2020-04"),
-    "JNUG": ("letf_sector", 2, "GDXJ", "3x until 2020-04"), "JDST": ("letf_sector", -2, "GDXJ", ""),
+    "NUGT": ("letf_sector", 2, "GDX", ""), "DUST": ("letf_sector", -2, "GDX", ""),
+    "JNUG": ("letf_sector", 2, "GDXJ", ""), "JDST": ("letf_sector", -2, "GDXJ", ""),
     "YINN": ("letf_sector", 3, "FXI", ""), "YANG": ("letf_sector", -3, "FXI", ""),
     "TMF": ("letf_rates", 3, "TLT", ""), "TMV": ("letf_rates", -3, "TLT", ""), "UBT": ("letf_rates", 2, "TLT", ""),
     "TBT": ("letf_rates", -2, "TLT", ""),
@@ -75,7 +78,7 @@ LEV = {
     # volatility ETPs (leverage relative to short-term VIX futures; VIXY ~ 1x)
     "VXX": ("vol_etp", 1, "VIXY", "ETN; series relaunched 2019"), "VIXY": ("vol_etp", 1, "VIXY", ""),
     "VIXM": ("vol_etp", 1, "VIXM", "mid-term VIX futures"),
-    "UVXY": ("vol_etp", 1.5, "VIXY", "2x until 2018-02-27, then 1.5x"), "SVXY": ("vol_etp", -0.5, "VIXY", "-1x until 2018-02-27, then -0.5x"),
+    "UVXY": ("vol_etp", 1.5, "VIXY", ""), "SVXY": ("vol_etp", -0.5, "VIXY", ""),
     "UVIX": ("vol_etp", 2, "VIXY", ""), "SVIX": ("vol_etp", -1, "VIXY", ""),
     # single-stock leveraged ETFs
     "TSLL": ("letf_stock", 2, "TSLA", "Direxion"), "TSLQ": ("letf_stock", -1, "TSLA", "AXS/Tradr"), "TSLT": ("letf_stock", 2, "TSLA", "T-Rex"),
@@ -112,9 +115,66 @@ FIVEMIN = ["SPY", "QQQ", "IWM", "TQQQ", "SQQQ", "SOXL", "SOXS", "XLK", "XLF", "X
            "TSLL", "NVDL", "MSTU", "BTC-USD", "ES=F", "NQ=F", "UVXY", "TLT"]
 
 
+# Leverage changes: ticker -> (first trading day at the new leverage, old leverage, new leverage). LEV above holds the
+# CURRENT leverage. Dates were located in the data (two-regime least squares of the fund's daily return on the
+# underlying's, then the daily ratio around the break); the 2020-03 dates are +-1-2 days because of the March 2020 noise.
+LEV_CHANGES = {
+    "UVXY": ("2018-02-28", 2.0, 1.5), "SVXY": ("2018-02-28", -1.0, -0.5),
+    "GUSH": ("2020-03-09", 3.0, 2.0), "DRIP": ("2020-03-10", -3.0, -2.0),
+    "JNUG": ("2020-03-17", 3.0, 2.0), "NUGT": ("2020-03-18", 3.0, 2.0), "DUST": ("2020-03-18", -3.0, -2.0),
+    "JDST": ("2020-03-18", -3.0, -2.0), "ERX": ("2020-04-01", 3.0, 2.0), "ERY": ("2020-04-01", -3.0, -2.0),
+    "NVDL": ("2024-01-22", 1.5, 2.0), "CONL": ("2024-01-22", 1.5, 2.0), "NVD": ("2024-01-22", -1.5, -2.0),
+    "TSLR": ("2024-01-22", 1.75, 2.0),
+    "TSLL": ("2024-04-02", 1.5, 2.0), "AAPU": ("2024-04-02", 1.5, 2.0), "AMZU": ("2024-04-02", 1.5, 2.0),
+    "MSFU": ("2024-04-02", 1.5, 2.0), "GGLL": ("2024-04-02", 1.5, 2.0), "NVDU": ("2024-04-02", 1.5, 2.0),
+    "TSLQ": ("2024-07-16", -1.0, -2.0), "MSTX": ("2024-10-30", 1.75, 2.0),
+}
+# Funds whose index is not the listed underlying proxy: the beta on the proxy is not the leverage. For flow
+# calculations use the fund's own return divided by its leverage as the index return.
+PROXY_CAVEATS = {
+    "FAS": "index was Russell 1000 Financial Services until 2020 (beta ~2.65 on XLF before)",
+    "FAZ": "index was Russell 1000 Financial Services until 2020 (beta ~-2.65 on XLF before)",
+    "UYG": "tracks DJ US Financials, not XLF (beta ~1.6-1.8 on XLF)", "SKF": "tracks DJ US Financials (beta ~-1.6 to -1.8 on XLF)",
+    "USD": "tracks DJ US Semiconductors (beta ~1.7 on SOXX)", "SSG": "tracks DJ US Semiconductors (beta ~-1.7 on SOXX)",
+    "BOIL": "Bloomberg natural gas subindex; UNG rolls differently (beta ~1.8 on UNG)", "KOLD": "Bloomberg natural gas subindex (beta ~-1.8 on UNG)",
+    "UCO": "Bloomberg WTI subindex; USO holds a maturity mix since 2020 and futures settle 14:30 ET (beta 0.6-1.8 on USO)",
+    "SCO": "Bloomberg WTI subindex; see UCO", "RETL": "different retail index before 2016-11 (beta ~1.6 on XRT before)",
+    "YINN": "FTSE China 50, FXI was FTSE China 25 before 2013 (beta ~2.5 on FXI then)", "YANG": "see YINN",
+    "CURE": "first two months after the 2011-06 launch have stale prices",
+    "3TSL.L": "LSE listing, closes 11:30 ET: not synchronous with TSLA", "3NVD.L": "LSE listing, closes 11:30 ET",
+}
+
+
+def lev_note(t, base):
+    parts = [base] if base else []
+    if t in LEV_CHANGES:
+        d, a, b = LEV_CHANGES[t]
+        parts.append(f"{a:g}x until the day before {d}, {b:g}x from {d}")
+    if t in PROXY_CAVEATS:
+        parts.append(PROXY_CAVEATS[t])
+    return "; ".join(parts)
+
+
+def leverage_history(meta):
+    """One row per (ticker, leverage regime) for every leveraged or inverse product."""
+    rows = []
+    for t, m in meta.iterrows():
+        if not (str(m.category).startswith("letf") or m.category == "vol_etp") or not m.first_date:
+            continue
+        if t in LEV_CHANGES:
+            d, a, b = LEV_CHANGES[t]
+            prev = (pd.Timestamp(d) - pd.Timedelta(days=1)).date()
+            rows += [{"ticker": t, "start": m.first_date, "end": prev, "leverage": a, "underlying": m.underlying},
+                     {"ticker": t, "start": pd.Timestamp(d).date(), "end": m.last_date, "leverage": b, "underlying": m.underlying}]
+        else:
+            rows.append({"ticker": t, "start": m.first_date, "end": m.last_date, "leverage": m.leverage, "underlying": m.underlying})
+    return pd.DataFrame(rows)
+
+
 def category(t):
     if t in LEV:
-        return LEV[t]
+        cat, lev, und, note = LEV[t]
+        return (cat, lev, und, lev_note(t, note))
     if t in STOCKS:
         return ("stock", 1, t, "")
     if t in CRYPTO:
@@ -181,13 +241,33 @@ def write_daily_returns(close, adj, opn):
         tmp.replace(CLEAN / f"y3_daily_{name}.parquet")  # atomic, so a reader never sees a half-written file
 
 
+def write_meta(adj, daily_list):
+    rows = []
+    for t in daily_list:
+        cat, lev, und, note = category(t)
+        x = adj[t].where(adj[t] > 0).dropna() if t in adj.columns else pd.Series(dtype=float)
+        rows.append({"ticker": t, "category": cat, "leverage": lev, "underlying": und, "notes": note,
+                     "first_date": x.index.min().date() if len(x) else None,
+                     "last_date": x.index.max().date() if len(x) else None, "n_days": len(x)})
+    meta = pd.DataFrame(rows).set_index("ticker")
+    for name, df, idx in [("y3_meta.csv", meta, True), ("y3_leverage_history.csv", leverage_history(meta), False)]:
+        tmp = CLEAN / f".{name}.tmp"
+        df.to_csv(tmp, index=idx)
+        tmp.replace(CLEAN / name)
+    print(meta.groupby("category").n_days.agg(["count", lambda v: (v > 0).sum()]))
+    print("missing:", meta.index[meta.n_days == 0].tolist())
+
+
 def main():
     import sys
+    daily_list = sorted(set(LEV) | set(STOCKS) | set(ETFS) | set(CRYPTO) | set(INDEX))
+    rd = lambda f: pd.read_parquet(CLEAN / f"y3_daily_{f}.parquet")  # noqa: E731
     if "--returns-only" in sys.argv:  # recompute the return files from the saved price files, no download
-        rd = lambda f: pd.read_parquet(CLEAN / f"y3_daily_{f}.parquet")  # noqa: E731
         write_daily_returns(rd("close"), rd("adjclose"), rd("open"))
         return
-    daily_list = sorted(set(LEV) | set(STOCKS) | set(ETFS) | set(CRYPTO) | set(INDEX))
+    if "--meta-only" in sys.argv:  # rewrite y3_meta.csv and y3_leverage_history.csv from the saved prices
+        write_meta(rd("adjclose"), daily_list)
+        return
     print("daily tickers:", len(daily_list))
     d = dl(daily_list, period="max", interval="1d", auto_adjust=False, actions=False)
     d.index = pd.DatetimeIndex(d.index).tz_localize(None).normalize()
@@ -195,18 +275,7 @@ def main():
     close, adj, opn = F["Close"], F["Adj Close"], F["Open"]
     adj = adj.where(adj > 0)
     write_daily_returns(close, adj, opn)
-    rows = []
-    for t in daily_list:
-        cat, lev, und, note = category(t)
-        s = adj[t].dropna() if t in adj.columns else pd.Series(dtype=float)
-        rows.append({"ticker": t, "category": cat, "leverage": lev, "underlying": und, "notes": note,
-                     "first_date": s.index.min().date() if len(s) else None,
-                     "last_date": s.index.max().date() if len(s) else None, "n_days": len(s)})
-    meta = pd.DataFrame(rows).set_index("ticker")
-    meta.to_csv(CLEAN / "y3_meta.csv")
-    print(meta.groupby("category").n_days.agg(["count", lambda s: (s > 0).sum()]))
-    missing = meta.index[meta.n_days == 0].tolist()
-    print("missing:", missing)
+    write_meta(adj, daily_list)
 
     h = dl(HOURLY, period="730d", interval="1h", auto_adjust=True, prepost=False)
     h.index = pd.DatetimeIndex(h.index).tz_convert("America/New_York")
