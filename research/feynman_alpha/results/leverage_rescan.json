@@ -1,0 +1,2210 @@
+{
+ "method": "Rescan every leveraged / inverse product for days where its realised beta is far from its nominal leverage.",
+ "block_days": 63,
+ "tolerance": 0.3,
+ "min_abs_corr": 0.8,
+ "n_products": 106,
+ "n_regimes": 130,
+ "n_products_scanned": 104,
+ "skipped": [
+  {
+   "ticker": "VIXM",
+   "underlying": "VIXM",
+   "why": "self"
+  },
+  {
+   "ticker": "VIXY",
+   "underlying": "VIXY",
+   "why": "self"
+  }
+ ],
+ "n_blocks": 5128,
+ "n_flagged": 218,
+ "flagged_by_cause": {
+  "proxy_caveat": 218
+ },
+ "unexplained": [],
+ "flagged": [
+  {
+   "ticker": "3NVD.L",
+   "underlying": "NVDA",
+   "start": "2024-01-05",
+   "end": "2024-04-08",
+   "nominal": 3.0,
+   "beta": 2.265,
+   "corr": 0.823,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "3NVD.L",
+   "underlying": "NVDA",
+   "start": "2026-07-30",
+   "end": "2026-10-28",
+   "nominal": 3.0,
+   "beta": 2.3,
+   "corr": 0.828,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "3TSL.L",
+   "underlying": "TSLA",
+   "start": "2024-08-02",
+   "end": "2024-10-31",
+   "nominal": 3.0,
+   "beta": 2.139,
+   "corr": 0.85,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "3TSL.L",
+   "underlying": "TSLA",
+   "start": "2025-11-11",
+   "end": "2026-02-12",
+   "nominal": 3.0,
+   "beta": 2.504,
+   "corr": 0.801,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "3TSL.L",
+   "underlying": "TSLA",
+   "start": "2026-05-20",
+   "end": "2026-08-19",
+   "nominal": 3.0,
+   "beta": 2.317,
+   "corr": 0.841,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "3TSL.L",
+   "underlying": "TSLA",
+   "start": "2026-08-20",
+   "end": "2026-11-18",
+   "nominal": 3.0,
+   "beta": 2.548,
+   "corr": 0.894,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2015-10-12",
+   "end": "2016-01-11",
+   "nominal": 2.0,
+   "beta": 1.684,
+   "corr": 0.982,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2018-01-11",
+   "end": "2018-04-12",
+   "nominal": 2.0,
+   "beta": 1.669,
+   "corr": 0.967,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2019-01-14",
+   "end": "2019-04-12",
+   "nominal": 2.0,
+   "beta": 1.686,
+   "corr": 0.985,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2020-04-15",
+   "end": "2020-07-14",
+   "nominal": 2.0,
+   "beta": 1.689,
+   "corr": 0.978,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2023-07-18",
+   "end": "2023-10-13",
+   "nominal": 2.0,
+   "beta": 1.663,
+   "corr": 0.961,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2023-10-16",
+   "end": "2024-01-16",
+   "nominal": 2.0,
+   "beta": 1.451,
+   "corr": 0.941,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2024-07-18",
+   "end": "2024-10-15",
+   "nominal": 2.0,
+   "beta": 1.646,
+   "corr": 0.965,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "BOIL",
+   "underlying": "UNG",
+   "start": "2024-10-16",
+   "end": "2025-01-16",
+   "nominal": 2.0,
+   "beta": 1.515,
+   "corr": 0.967,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DDM",
+   "underlying": "DIA",
+   "start": "2008-09-23",
+   "end": "2008-12-19",
+   "nominal": 2.0,
+   "beta": 1.686,
+   "corr": 0.977,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DPST",
+   "underlying": "KRE",
+   "start": "2016-05-23",
+   "end": "2016-08-19",
+   "nominal": 3.0,
+   "beta": 2.542,
+   "corr": 0.892,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DRN",
+   "underlying": "XLRE",
+   "start": "2015-10-09",
+   "end": "2016-01-08",
+   "nominal": 3.0,
+   "beta": 2.211,
+   "corr": 0.82,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DRN",
+   "underlying": "XLRE",
+   "start": "2017-04-11",
+   "end": "2017-07-11",
+   "nominal": 3.0,
+   "beta": 3.361,
+   "corr": 0.96,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DRN",
+   "underlying": "XLRE",
+   "start": "2017-10-10",
+   "end": "2018-01-09",
+   "nominal": 3.0,
+   "beta": 2.697,
+   "corr": 0.904,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DRN",
+   "underlying": "XLRE",
+   "start": "2020-01-13",
+   "end": "2020-04-13",
+   "nominal": 3.0,
+   "beta": 2.671,
+   "corr": 0.937,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DRV",
+   "underlying": "XLRE",
+   "start": "2015-10-09",
+   "end": "2016-01-08",
+   "nominal": -3.0,
+   "beta": -2.228,
+   "corr": -0.827,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "DRV",
+   "underlying": "XLRE",
+   "start": "2017-04-11",
+   "end": "2017-07-11",
+   "nominal": -3.0,
+   "beta": -3.383,
+   "corr": -0.959,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2008-11-20",
+   "end": "2009-02-23",
+   "nominal": 3.0,
+   "beta": 2.47,
+   "corr": 0.99,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2009-02-24",
+   "end": "2009-05-22",
+   "nominal": 3.0,
+   "beta": 2.6,
+   "corr": 0.996,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2009-11-20",
+   "end": "2010-02-23",
+   "nominal": 3.0,
+   "beta": 2.67,
+   "corr": 0.995,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2010-08-24",
+   "end": "2010-11-19",
+   "nominal": 3.0,
+   "beta": 2.683,
+   "corr": 0.995,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2010-11-22",
+   "end": "2011-02-22",
+   "nominal": 3.0,
+   "beta": 2.659,
+   "corr": 0.993,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2012-08-22",
+   "end": "2012-11-21",
+   "nominal": 3.0,
+   "beta": 2.668,
+   "corr": 0.995,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2014-05-28",
+   "end": "2014-08-25",
+   "nominal": 3.0,
+   "beta": 2.68,
+   "corr": 0.991,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2015-02-26",
+   "end": "2015-05-27",
+   "nominal": 3.0,
+   "beta": 2.696,
+   "corr": 0.993,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2015-05-28",
+   "end": "2015-08-25",
+   "nominal": 3.0,
+   "beta": 2.692,
+   "corr": 0.978,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2016-05-26",
+   "end": "2016-08-24",
+   "nominal": 3.0,
+   "beta": 2.691,
+   "corr": 0.994,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2016-08-25",
+   "end": "2016-11-22",
+   "nominal": 3.0,
+   "beta": 2.071,
+   "corr": 0.932,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2016-11-23",
+   "end": "2017-02-24",
+   "nominal": 3.0,
+   "beta": 2.033,
+   "corr": 0.943,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2017-02-27",
+   "end": "2017-05-25",
+   "nominal": 3.0,
+   "beta": 2.13,
+   "corr": 0.974,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2017-05-26",
+   "end": "2017-08-24",
+   "nominal": 3.0,
+   "beta": 2.226,
+   "corr": 0.962,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2017-08-25",
+   "end": "2017-11-22",
+   "nominal": 3.0,
+   "beta": 2.006,
+   "corr": 0.957,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2017-11-24",
+   "end": "2018-02-26",
+   "nominal": 3.0,
+   "beta": 2.383,
+   "corr": 0.976,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2018-02-27",
+   "end": "2018-05-25",
+   "nominal": 3.0,
+   "beta": 2.46,
+   "corr": 0.984,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2018-05-29",
+   "end": "2018-08-24",
+   "nominal": 3.0,
+   "beta": 2.112,
+   "corr": 0.95,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2018-08-27",
+   "end": "2018-11-23",
+   "nominal": 3.0,
+   "beta": 2.479,
+   "corr": 0.964,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2018-11-26",
+   "end": "2019-02-27",
+   "nominal": 3.0,
+   "beta": 2.639,
+   "corr": 0.97,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2019-02-28",
+   "end": "2019-05-29",
+   "nominal": 3.0,
+   "beta": 2.28,
+   "corr": 0.964,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2019-05-30",
+   "end": "2019-08-27",
+   "nominal": 3.0,
+   "beta": 2.396,
+   "corr": 0.963,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2019-08-28",
+   "end": "2019-11-25",
+   "nominal": 3.0,
+   "beta": 2.111,
+   "corr": 0.907,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2019-11-26",
+   "end": "2020-02-27",
+   "nominal": 3.0,
+   "beta": 2.641,
+   "corr": 0.962,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2020-02-28",
+   "end": "2020-05-28",
+   "nominal": 3.0,
+   "beta": 2.684,
+   "corr": 0.987,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAS",
+   "underlying": "XLF",
+   "start": "2020-05-29",
+   "end": "2020-08-26",
+   "nominal": 3.0,
+   "beta": 2.386,
+   "corr": 0.964,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2008-11-20",
+   "end": "2009-02-23",
+   "nominal": -3.0,
+   "beta": -2.555,
+   "corr": -0.996,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2009-02-24",
+   "end": "2009-05-22",
+   "nominal": -3.0,
+   "beta": -2.614,
+   "corr": -0.995,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2009-05-26",
+   "end": "2009-08-21",
+   "nominal": -3.0,
+   "beta": -2.681,
+   "corr": -0.994,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2009-11-20",
+   "end": "2010-02-23",
+   "nominal": -3.0,
+   "beta": -2.687,
+   "corr": -0.995,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2010-08-24",
+   "end": "2010-11-19",
+   "nominal": -3.0,
+   "beta": -2.697,
+   "corr": -0.995,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2010-11-22",
+   "end": "2011-02-22",
+   "nominal": -3.0,
+   "beta": -2.643,
+   "corr": -0.993,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2012-08-22",
+   "end": "2012-11-21",
+   "nominal": -3.0,
+   "beta": -2.658,
+   "corr": -0.996,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2012-11-23",
+   "end": "2013-02-25",
+   "nominal": -3.0,
+   "beta": -2.622,
+   "corr": -0.993,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2014-05-28",
+   "end": "2014-08-25",
+   "nominal": -3.0,
+   "beta": -2.662,
+   "corr": -0.99,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2016-08-25",
+   "end": "2016-11-22",
+   "nominal": -3.0,
+   "beta": -2.061,
+   "corr": -0.93,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2016-11-23",
+   "end": "2017-02-24",
+   "nominal": -3.0,
+   "beta": -2.042,
+   "corr": -0.941,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2017-02-27",
+   "end": "2017-05-25",
+   "nominal": -3.0,
+   "beta": -2.12,
+   "corr": -0.973,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2017-05-26",
+   "end": "2017-08-24",
+   "nominal": -3.0,
+   "beta": -2.242,
+   "corr": -0.961,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2017-08-25",
+   "end": "2017-11-22",
+   "nominal": -3.0,
+   "beta": -1.985,
+   "corr": -0.951,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2017-11-24",
+   "end": "2018-02-26",
+   "nominal": -3.0,
+   "beta": -2.491,
+   "corr": -0.976,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2018-02-27",
+   "end": "2018-05-25",
+   "nominal": -3.0,
+   "beta": -2.42,
+   "corr": -0.982,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2018-05-29",
+   "end": "2018-08-24",
+   "nominal": -3.0,
+   "beta": -2.082,
+   "corr": -0.948,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2018-08-27",
+   "end": "2018-11-23",
+   "nominal": -3.0,
+   "beta": -2.494,
+   "corr": -0.963,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2018-11-26",
+   "end": "2019-02-27",
+   "nominal": -3.0,
+   "beta": -2.633,
+   "corr": -0.967,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2019-02-28",
+   "end": "2019-05-29",
+   "nominal": -3.0,
+   "beta": -2.289,
+   "corr": -0.962,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2019-05-30",
+   "end": "2019-08-27",
+   "nominal": -3.0,
+   "beta": -2.409,
+   "corr": -0.963,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2019-08-28",
+   "end": "2019-11-25",
+   "nominal": -3.0,
+   "beta": -2.115,
+   "corr": -0.908,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2019-11-26",
+   "end": "2020-02-27",
+   "nominal": -3.0,
+   "beta": -2.664,
+   "corr": -0.964,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "FAZ",
+   "underlying": "XLF",
+   "start": "2020-05-29",
+   "end": "2020-08-26",
+   "nominal": -3.0,
+   "beta": -2.38,
+   "corr": -0.962,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "KOLD",
+   "underlying": "UNG",
+   "start": "2018-01-11",
+   "end": "2018-04-12",
+   "nominal": -2.0,
+   "beta": -1.669,
+   "corr": -0.972,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "KOLD",
+   "underlying": "UNG",
+   "start": "2020-04-15",
+   "end": "2020-07-14",
+   "nominal": -2.0,
+   "beta": -1.688,
+   "corr": -0.979,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "KOLD",
+   "underlying": "UNG",
+   "start": "2020-10-13",
+   "end": "2021-01-12",
+   "nominal": -2.0,
+   "beta": -1.688,
+   "corr": -0.959,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "KOLD",
+   "underlying": "UNG",
+   "start": "2023-07-18",
+   "end": "2023-10-13",
+   "nominal": -2.0,
+   "beta": -1.669,
+   "corr": -0.959,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "KOLD",
+   "underlying": "UNG",
+   "start": "2023-10-16",
+   "end": "2024-01-16",
+   "nominal": -2.0,
+   "beta": -1.465,
+   "corr": -0.945,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "KOLD",
+   "underlying": "UNG",
+   "start": "2024-07-18",
+   "end": "2024-10-15",
+   "nominal": -2.0,
+   "beta": -1.681,
+   "corr": -0.966,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "KOLD",
+   "underlying": "UNG",
+   "start": "2024-10-16",
+   "end": "2025-01-16",
+   "nominal": -2.0,
+   "beta": -1.526,
+   "corr": -0.968,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "MIDU",
+   "underlying": "MDY",
+   "start": "2012-01-10",
+   "end": "2012-04-10",
+   "nominal": 3.0,
+   "beta": 2.61,
+   "corr": 0.982,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "NAIL",
+   "underlying": "ITB",
+   "start": "2016-05-20",
+   "end": "2016-08-18",
+   "nominal": 3.0,
+   "beta": 2.468,
+   "corr": 0.805,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "NAIL",
+   "underlying": "ITB",
+   "start": "2020-02-24",
+   "end": "2020-05-21",
+   "nominal": 3.0,
+   "beta": 2.601,
+   "corr": 0.895,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2010-07-15",
+   "end": "2010-10-12",
+   "nominal": 3.0,
+   "beta": 1.354,
+   "corr": 0.847,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2011-10-12",
+   "end": "2012-01-11",
+   "nominal": 3.0,
+   "beta": 1.287,
+   "corr": 0.84,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2012-04-13",
+   "end": "2012-07-12",
+   "nominal": 3.0,
+   "beta": 2.154,
+   "corr": 0.878,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2012-07-13",
+   "end": "2012-10-10",
+   "nominal": 3.0,
+   "beta": 2.274,
+   "corr": 0.843,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2012-10-11",
+   "end": "2013-01-14",
+   "nominal": 3.0,
+   "beta": 2.139,
+   "corr": 0.819,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2013-04-17",
+   "end": "2013-07-16",
+   "nominal": 3.0,
+   "beta": 2.314,
+   "corr": 0.907,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2013-07-17",
+   "end": "2013-10-14",
+   "nominal": 3.0,
+   "beta": 2.225,
+   "corr": 0.893,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2014-01-15",
+   "end": "2014-04-15",
+   "nominal": 3.0,
+   "beta": 2.422,
+   "corr": 0.872,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2014-04-16",
+   "end": "2014-07-16",
+   "nominal": 3.0,
+   "beta": 2.151,
+   "corr": 0.819,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2014-07-17",
+   "end": "2014-10-14",
+   "nominal": 3.0,
+   "beta": 2.236,
+   "corr": 0.829,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2015-01-15",
+   "end": "2015-04-16",
+   "nominal": 3.0,
+   "beta": 2.439,
+   "corr": 0.822,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2015-04-17",
+   "end": "2015-07-16",
+   "nominal": 3.0,
+   "beta": 2.662,
+   "corr": 0.885,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2015-07-17",
+   "end": "2015-10-14",
+   "nominal": 3.0,
+   "beta": 2.467,
+   "corr": 0.869,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2015-10-15",
+   "end": "2016-01-14",
+   "nominal": 3.0,
+   "beta": 2.138,
+   "corr": 0.823,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "RETL",
+   "underlying": "XRT",
+   "start": "2016-10-14",
+   "end": "2017-01-13",
+   "nominal": 3.0,
+   "beta": 2.21,
+   "corr": 0.833,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "ROM",
+   "underlying": "XLK",
+   "start": "2007-02-02",
+   "end": "2007-05-03",
+   "nominal": 2.0,
+   "beta": 1.648,
+   "corr": 0.828,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "ROM",
+   "underlying": "XLK",
+   "start": "2017-05-08",
+   "end": "2017-08-04",
+   "nominal": 2.0,
+   "beta": 2.307,
+   "corr": 0.983,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2022-03-04",
+   "end": "2022-06-02",
+   "nominal": -2.0,
+   "beta": -1.697,
+   "corr": -0.991,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2023-09-06",
+   "end": "2023-12-04",
+   "nominal": -2.0,
+   "beta": -1.67,
+   "corr": -0.986,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2024-03-07",
+   "end": "2024-06-05",
+   "nominal": -2.0,
+   "beta": -1.599,
+   "corr": -0.977,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2024-06-06",
+   "end": "2024-09-05",
+   "nominal": -2.0,
+   "beta": -1.663,
+   "corr": -0.988,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2024-09-06",
+   "end": "2024-12-04",
+   "nominal": -2.0,
+   "beta": -1.657,
+   "corr": -0.991,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2024-12-05",
+   "end": "2025-03-10",
+   "nominal": -2.0,
+   "beta": -1.483,
+   "corr": -0.954,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2025-03-11",
+   "end": "2025-06-09",
+   "nominal": -2.0,
+   "beta": -1.662,
+   "corr": -0.988,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2025-06-10",
+   "end": "2025-09-09",
+   "nominal": -2.0,
+   "beta": -1.498,
+   "corr": -0.977,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2025-09-10",
+   "end": "2025-12-08",
+   "nominal": -2.0,
+   "beta": -1.555,
+   "corr": -0.971,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2025-12-09",
+   "end": "2026-03-11",
+   "nominal": -2.0,
+   "beta": -1.219,
+   "corr": -0.915,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2026-03-12",
+   "end": "2026-06-10",
+   "nominal": -2.0,
+   "beta": -0.979,
+   "corr": -0.88,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2026-06-11",
+   "end": "2026-09-10",
+   "nominal": -2.0,
+   "beta": -1.274,
+   "corr": -0.964,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SCO",
+   "underlying": "USO",
+   "start": "2026-09-11",
+   "end": "2026-12-09",
+   "nominal": -2.0,
+   "beta": -1.218,
+   "corr": -0.919,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2007-02-02",
+   "end": "2007-05-03",
+   "nominal": -2.0,
+   "beta": -1.69,
+   "corr": -0.954,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2007-05-04",
+   "end": "2007-08-02",
+   "nominal": -2.0,
+   "beta": -1.671,
+   "corr": -0.949,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2008-05-05",
+   "end": "2008-08-01",
+   "nominal": -2.0,
+   "beta": -1.699,
+   "corr": -0.979,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2008-08-04",
+   "end": "2008-10-30",
+   "nominal": -2.0,
+   "beta": -1.523,
+   "corr": -0.964,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2015-05-07",
+   "end": "2015-08-05",
+   "nominal": -2.0,
+   "beta": -1.689,
+   "corr": -0.974,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2016-11-03",
+   "end": "2017-02-03",
+   "nominal": -2.0,
+   "beta": -1.326,
+   "corr": -0.951,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2017-02-06",
+   "end": "2017-05-05",
+   "nominal": -2.0,
+   "beta": -1.461,
+   "corr": -0.972,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2017-05-08",
+   "end": "2017-08-04",
+   "nominal": -2.0,
+   "beta": -1.489,
+   "corr": -0.964,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2017-08-07",
+   "end": "2017-11-02",
+   "nominal": -2.0,
+   "beta": -1.531,
+   "corr": -0.965,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2017-11-03",
+   "end": "2018-02-05",
+   "nominal": -2.0,
+   "beta": -1.564,
+   "corr": -0.96,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2018-02-06",
+   "end": "2018-05-07",
+   "nominal": -2.0,
+   "beta": -1.696,
+   "corr": -0.973,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2018-05-08",
+   "end": "2018-08-06",
+   "nominal": -2.0,
+   "beta": -1.397,
+   "corr": -0.951,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2018-08-07",
+   "end": "2018-11-02",
+   "nominal": -2.0,
+   "beta": -1.633,
+   "corr": -0.972,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2019-02-07",
+   "end": "2019-05-08",
+   "nominal": -2.0,
+   "beta": -1.518,
+   "corr": -0.959,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2019-05-09",
+   "end": "2019-08-07",
+   "nominal": -2.0,
+   "beta": -1.549,
+   "corr": -0.958,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2019-08-08",
+   "end": "2019-11-05",
+   "nominal": -2.0,
+   "beta": -1.584,
+   "corr": -0.969,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2019-11-06",
+   "end": "2020-02-06",
+   "nominal": -2.0,
+   "beta": -1.47,
+   "corr": -0.936,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2020-11-05",
+   "end": "2021-02-05",
+   "nominal": -2.0,
+   "beta": -1.618,
+   "corr": -0.975,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2021-02-08",
+   "end": "2021-05-07",
+   "nominal": -2.0,
+   "beta": -1.577,
+   "corr": -0.945,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2021-05-10",
+   "end": "2021-08-06",
+   "nominal": -2.0,
+   "beta": -1.602,
+   "corr": -0.965,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SKF",
+   "underlying": "XLF",
+   "start": "2021-08-09",
+   "end": "2021-11-04",
+   "nominal": -2.0,
+   "beta": -1.551,
+   "corr": -0.96,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SPXL",
+   "underlying": "SPY",
+   "start": "2008-11-06",
+   "end": "2009-02-06",
+   "nominal": 3.0,
+   "beta": 2.69,
+   "corr": 0.987,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2010-11-02",
+   "end": "2011-02-01",
+   "nominal": -2.0,
+   "beta": -1.642,
+   "corr": -0.971,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2012-02-02",
+   "end": "2012-05-02",
+   "nominal": -2.0,
+   "beta": -1.599,
+   "corr": -0.959,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2015-08-06",
+   "end": "2015-11-03",
+   "nominal": -2.0,
+   "beta": -1.696,
+   "corr": -0.914,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2016-02-05",
+   "end": "2016-05-05",
+   "nominal": -2.0,
+   "beta": -1.522,
+   "corr": -0.826,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2016-05-06",
+   "end": "2016-08-04",
+   "nominal": -2.0,
+   "beta": -1.554,
+   "corr": -0.898,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2024-02-09",
+   "end": "2024-05-09",
+   "nominal": -2.0,
+   "beta": -2.38,
+   "corr": -0.927,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2024-11-08",
+   "end": "2025-02-11",
+   "nominal": -2.0,
+   "beta": -2.506,
+   "corr": -0.825,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2026-02-13",
+   "end": "2026-05-14",
+   "nominal": -2.0,
+   "beta": -1.463,
+   "corr": -0.886,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2026-05-15",
+   "end": "2026-08-14",
+   "nominal": -2.0,
+   "beta": -1.468,
+   "corr": -0.956,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "SSG",
+   "underlying": "SOXX",
+   "start": "2026-08-17",
+   "end": "2026-11-12",
+   "nominal": -2.0,
+   "beta": -1.6,
+   "corr": -0.953,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "TBT",
+   "underlying": "TLT",
+   "start": "2020-02-28",
+   "end": "2020-05-28",
+   "nominal": -2.0,
+   "beta": -1.521,
+   "corr": -0.923,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "TECS",
+   "underlying": "XLK",
+   "start": "2012-04-02",
+   "end": "2012-06-29",
+   "nominal": -3.0,
+   "beta": -3.314,
+   "corr": -0.993,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "TMF",
+   "underlying": "TLT",
+   "start": "2009-04-17",
+   "end": "2009-07-16",
+   "nominal": 3.0,
+   "beta": 3.404,
+   "corr": 0.991,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "TMF",
+   "underlying": "TLT",
+   "start": "2009-07-17",
+   "end": "2009-10-14",
+   "nominal": 3.0,
+   "beta": 3.349,
+   "corr": 0.993,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "TMV",
+   "underlying": "TLT",
+   "start": "2009-04-17",
+   "end": "2009-07-16",
+   "nominal": -3.0,
+   "beta": -3.437,
+   "corr": -0.993,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2022-03-04",
+   "end": "2022-06-02",
+   "nominal": 2.0,
+   "beta": 1.7,
+   "corr": 0.992,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2023-09-06",
+   "end": "2023-12-04",
+   "nominal": 2.0,
+   "beta": 1.665,
+   "corr": 0.985,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2024-03-07",
+   "end": "2024-06-05",
+   "nominal": 2.0,
+   "beta": 1.6,
+   "corr": 0.979,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2024-06-06",
+   "end": "2024-09-05",
+   "nominal": 2.0,
+   "beta": 1.647,
+   "corr": 0.988,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2024-09-06",
+   "end": "2024-12-04",
+   "nominal": 2.0,
+   "beta": 1.652,
+   "corr": 0.991,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2024-12-05",
+   "end": "2025-03-10",
+   "nominal": 2.0,
+   "beta": 1.484,
+   "corr": 0.953,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2025-03-11",
+   "end": "2025-06-09",
+   "nominal": 2.0,
+   "beta": 1.656,
+   "corr": 0.989,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2025-06-10",
+   "end": "2025-09-09",
+   "nominal": 2.0,
+   "beta": 1.504,
+   "corr": 0.978,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2025-09-10",
+   "end": "2025-12-08",
+   "nominal": 2.0,
+   "beta": 1.535,
+   "corr": 0.973,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2025-12-09",
+   "end": "2026-03-11",
+   "nominal": 2.0,
+   "beta": 1.246,
+   "corr": 0.924,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2026-03-12",
+   "end": "2026-06-10",
+   "nominal": 2.0,
+   "beta": 1.0,
+   "corr": 0.885,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2026-06-11",
+   "end": "2026-09-10",
+   "nominal": 2.0,
+   "beta": 1.279,
+   "corr": 0.963,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UCO",
+   "underlying": "USO",
+   "start": "2026-09-11",
+   "end": "2026-12-09",
+   "nominal": 2.0,
+   "beta": 1.234,
+   "corr": 0.917,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2010-11-02",
+   "end": "2011-02-01",
+   "nominal": 2.0,
+   "beta": 1.642,
+   "corr": 0.97,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2012-02-02",
+   "end": "2012-05-02",
+   "nominal": 2.0,
+   "beta": 1.612,
+   "corr": 0.961,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2017-02-06",
+   "end": "2017-05-05",
+   "nominal": 2.0,
+   "beta": 1.512,
+   "corr": 0.879,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2024-02-09",
+   "end": "2024-05-09",
+   "nominal": 2.0,
+   "beta": 2.33,
+   "corr": 0.922,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2024-11-08",
+   "end": "2025-02-11",
+   "nominal": 2.0,
+   "beta": 2.412,
+   "corr": 0.86,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2025-05-14",
+   "end": "2025-08-13",
+   "nominal": 2.0,
+   "beta": 1.606,
+   "corr": 0.802,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2025-11-12",
+   "end": "2026-02-12",
+   "nominal": 2.0,
+   "beta": 1.679,
+   "corr": 0.889,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2026-02-13",
+   "end": "2026-05-14",
+   "nominal": 2.0,
+   "beta": 1.458,
+   "corr": 0.891,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2026-05-15",
+   "end": "2026-08-14",
+   "nominal": 2.0,
+   "beta": 1.435,
+   "corr": 0.956,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "USD",
+   "underlying": "SOXX",
+   "start": "2026-08-17",
+   "end": "2026-11-12",
+   "nominal": 2.0,
+   "beta": 1.601,
+   "corr": 0.956,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2007-02-02",
+   "end": "2007-05-03",
+   "nominal": 2.0,
+   "beta": 1.699,
+   "corr": 0.941,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2007-05-04",
+   "end": "2007-08-02",
+   "nominal": 2.0,
+   "beta": 1.561,
+   "corr": 0.876,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2008-05-05",
+   "end": "2008-08-01",
+   "nominal": 2.0,
+   "beta": 1.67,
+   "corr": 0.961,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2008-08-04",
+   "end": "2008-10-30",
+   "nominal": 2.0,
+   "beta": 1.461,
+   "corr": 0.961,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2015-05-07",
+   "end": "2015-08-05",
+   "nominal": 2.0,
+   "beta": 1.691,
+   "corr": 0.974,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2016-11-03",
+   "end": "2017-02-03",
+   "nominal": 2.0,
+   "beta": 1.331,
+   "corr": 0.951,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2017-02-06",
+   "end": "2017-05-05",
+   "nominal": 2.0,
+   "beta": 1.464,
+   "corr": 0.973,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2017-05-08",
+   "end": "2017-08-04",
+   "nominal": 2.0,
+   "beta": 1.48,
+   "corr": 0.97,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2017-08-07",
+   "end": "2017-11-02",
+   "nominal": 2.0,
+   "beta": 1.52,
+   "corr": 0.97,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2017-11-03",
+   "end": "2018-02-05",
+   "nominal": 2.0,
+   "beta": 1.556,
+   "corr": 0.973,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2018-02-06",
+   "end": "2018-05-07",
+   "nominal": 2.0,
+   "beta": 1.696,
+   "corr": 0.985,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2018-05-08",
+   "end": "2018-08-06",
+   "nominal": 2.0,
+   "beta": 1.456,
+   "corr": 0.959,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2018-08-07",
+   "end": "2018-11-02",
+   "nominal": 2.0,
+   "beta": 1.647,
+   "corr": 0.972,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2019-02-07",
+   "end": "2019-05-08",
+   "nominal": 2.0,
+   "beta": 1.49,
+   "corr": 0.961,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2019-05-09",
+   "end": "2019-08-07",
+   "nominal": 2.0,
+   "beta": 1.585,
+   "corr": 0.962,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2019-08-08",
+   "end": "2019-11-05",
+   "nominal": 2.0,
+   "beta": 1.581,
+   "corr": 0.972,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2019-11-06",
+   "end": "2020-02-06",
+   "nominal": 2.0,
+   "beta": 1.489,
+   "corr": 0.939,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2020-11-05",
+   "end": "2021-02-05",
+   "nominal": 2.0,
+   "beta": 1.614,
+   "corr": 0.977,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2021-02-08",
+   "end": "2021-05-07",
+   "nominal": 2.0,
+   "beta": 1.597,
+   "corr": 0.948,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2021-05-10",
+   "end": "2021-08-06",
+   "nominal": 2.0,
+   "beta": 1.605,
+   "corr": 0.965,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "UYG",
+   "underlying": "XLF",
+   "start": "2021-08-09",
+   "end": "2021-11-04",
+   "nominal": 2.0,
+   "beta": 1.571,
+   "corr": 0.957,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "VXX",
+   "underlying": "VIXY",
+   "start": "2022-04-28",
+   "end": "2022-07-28",
+   "nominal": 1.0,
+   "beta": 0.601,
+   "corr": 0.904,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2009-12-04",
+   "end": "2010-03-08",
+   "nominal": -3.0,
+   "beta": -2.272,
+   "corr": -0.877,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2010-09-07",
+   "end": "2010-12-03",
+   "nominal": -3.0,
+   "beta": -2.508,
+   "corr": -0.894,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2010-12-06",
+   "end": "2011-03-07",
+   "nominal": -3.0,
+   "beta": -2.303,
+   "corr": -0.844,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2011-03-08",
+   "end": "2011-06-06",
+   "nominal": -3.0,
+   "beta": -2.558,
+   "corr": -0.883,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2011-09-06",
+   "end": "2011-12-02",
+   "nominal": -3.0,
+   "beta": -2.255,
+   "corr": -0.935,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2011-12-05",
+   "end": "2012-03-06",
+   "nominal": -3.0,
+   "beta": -2.258,
+   "corr": -0.899,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2012-03-07",
+   "end": "2012-06-05",
+   "nominal": -3.0,
+   "beta": -2.549,
+   "corr": -0.912,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2012-06-06",
+   "end": "2012-09-04",
+   "nominal": -3.0,
+   "beta": -2.406,
+   "corr": -0.847,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2012-09-05",
+   "end": "2012-12-05",
+   "nominal": -3.0,
+   "beta": -2.204,
+   "corr": -0.901,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2012-12-06",
+   "end": "2013-03-08",
+   "nominal": -3.0,
+   "beta": -2.167,
+   "corr": -0.847,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2013-03-11",
+   "end": "2013-06-07",
+   "nominal": -3.0,
+   "beta": -2.37,
+   "corr": -0.882,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YANG",
+   "underlying": "FXI",
+   "start": "2013-06-10",
+   "end": "2013-09-06",
+   "nominal": -3.0,
+   "beta": -2.194,
+   "corr": -0.887,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2009-12-04",
+   "end": "2010-03-08",
+   "nominal": 3.0,
+   "beta": 2.259,
+   "corr": 0.889,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2010-09-07",
+   "end": "2010-12-03",
+   "nominal": 3.0,
+   "beta": 2.498,
+   "corr": 0.877,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2010-12-06",
+   "end": "2011-03-07",
+   "nominal": 3.0,
+   "beta": 2.226,
+   "corr": 0.844,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2011-03-08",
+   "end": "2011-06-06",
+   "nominal": 3.0,
+   "beta": 2.487,
+   "corr": 0.888,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2011-09-06",
+   "end": "2011-12-02",
+   "nominal": 3.0,
+   "beta": 2.279,
+   "corr": 0.931,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2011-12-05",
+   "end": "2012-03-06",
+   "nominal": 3.0,
+   "beta": 2.44,
+   "corr": 0.885,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2012-03-07",
+   "end": "2012-06-05",
+   "nominal": 3.0,
+   "beta": 2.493,
+   "corr": 0.909,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2012-06-06",
+   "end": "2012-09-04",
+   "nominal": 3.0,
+   "beta": 2.115,
+   "corr": 0.845,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2012-09-05",
+   "end": "2012-12-05",
+   "nominal": 3.0,
+   "beta": 2.07,
+   "corr": 0.824,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2012-12-06",
+   "end": "2013-03-08",
+   "nominal": 3.0,
+   "beta": 2.167,
+   "corr": 0.839,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2013-03-11",
+   "end": "2013-06-07",
+   "nominal": 3.0,
+   "beta": 2.394,
+   "corr": 0.9,
+   "cause": "proxy_caveat"
+  },
+  {
+   "ticker": "YINN",
+   "underlying": "FXI",
+   "start": "2013-06-10",
+   "end": "2013-09-06",
+   "nominal": 3.0,
+   "beta": 2.228,
+   "corr": 0.888,
+   "cause": "proxy_caveat"
+  }
+ ],
+ "script": "experiments/leverage_rescan.py"
+}

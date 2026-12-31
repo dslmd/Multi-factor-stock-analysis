@@ -1,0 +1,6316 @@
+{
+ "rows": [
+  {
+   "fund": "TQQQ",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 224,
+   "theory": 9.7527,
+   "actual": 11.3192,
+   "exact": 9.7249,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 16.7868,
+   "actual": 18.6394,
+   "exact": 17.0741,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 7.0044,
+   "actual": 7.8807,
+   "exact": 6.9591,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.594,
+   "actual": 6.2053,
+   "exact": 4.578,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 5.7542,
+   "actual": 7.4776,
+   "exact": 5.7886,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.5591,
+   "actual": 11.1532,
+   "exact": 9.6049,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.8255,
+   "actual": 9.7937,
+   "exact": 7.9445,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 3.2664,
+   "actual": 6.833,
+   "exact": 3.2769,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 15.5965,
+   "actual": 16.6511,
+   "exact": 15.8332,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.9529,
+   "actual": 8.7243,
+   "exact": 7.9937,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 38.3446,
+   "actual": 42.9764,
+   "exact": 40.4356,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.9973,
+   "actual": 12.2736,
+   "exact": 10.0275,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 30.9181,
+   "actual": 35.6792,
+   "exact": 31.3512,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 9.657,
+   "actual": 11.9892,
+   "exact": 9.5267,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.7337,
+   "actual": 12.3369,
+   "exact": 9.8217,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 16.5389,
+   "actual": 17.0915,
+   "exact": 16.0009,
+   "crash2020": false
+  },
+  {
+   "fund": "TQQQ",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 17.8241,
+   "actual": 20.9563,
+   "exact": 18.0204,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 224,
+   "theory": 19.5054,
+   "actual": 21.3619,
+   "exact": 19.6386,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 33.5736,
+   "actual": 35.7164,
+   "exact": 33.5296,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 14.0089,
+   "actual": 16.4466,
+   "exact": 14.0868,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.1879,
+   "actual": 10.2375,
+   "exact": 9.2197,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 11.5085,
+   "actual": 12.7765,
+   "exact": 11.4975,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 19.1183,
+   "actual": 19.9497,
+   "exact": 19.1623,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 15.651,
+   "actual": 15.2872,
+   "exact": 15.5902,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 6.5328,
+   "actual": 3.5656,
+   "exact": 6.5341,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 31.193,
+   "actual": 33.7827,
+   "exact": 31.1641,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 15.9058,
+   "actual": 19.0151,
+   "exact": 15.918,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 76.6893,
+   "actual": 83.5674,
+   "exact": 76.9122,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 19.9946,
+   "actual": 21.132,
+   "exact": 20.0318,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 61.8362,
+   "actual": 63.2721,
+   "exact": 61.9357,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 19.314,
+   "actual": 22.0153,
+   "exact": 19.4816,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 19.4675,
+   "actual": 20.7311,
+   "exact": 19.4321,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 33.0779,
+   "actual": 38.9776,
+   "exact": 34.6915,
+   "crash2020": false
+  },
+  {
+   "fund": "SQQQ",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 35.6481,
+   "actual": 35.1562,
+   "exact": 35.7842,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.6348,
+   "actual": 11.0834,
+   "exact": 9.6692,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 15.8329,
+   "actual": 18.2821,
+   "exact": 16.2032,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 4.8383,
+   "actual": 6.1142,
+   "exact": 4.816,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.7619,
+   "actual": 5.8295,
+   "exact": 3.7571,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.7994,
+   "actual": 5.6796,
+   "exact": 3.8188,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.1166,
+   "actual": 9.0668,
+   "exact": 7.176,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 5.1153,
+   "actual": 7.1546,
+   "exact": 5.1514,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 1.4008,
+   "actual": 5.0619,
+   "exact": 1.3993,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 8.6424,
+   "actual": 9.8691,
+   "exact": 8.7956,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.7541,
+   "actual": 6.0234,
+   "exact": 4.7861,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 33.5336,
+   "actual": 39.6451,
+   "exact": 35.5359,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 5.1223,
+   "actual": 7.1292,
+   "exact": 5.1241,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 17.534,
+   "actual": 21.297,
+   "exact": 17.6915,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 5.1118,
+   "actual": 7.5589,
+   "exact": 5.0873,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.7591,
+   "actual": 7.3862,
+   "exact": 4.7911,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 11.2772,
+   "actual": 11.2703,
+   "exact": 10.9225,
+   "crash2020": false
+  },
+  {
+   "fund": "UPRO",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 7.4997,
+   "actual": 10.6081,
+   "exact": 7.5309,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 19.2697,
+   "actual": 20.5003,
+   "exact": 19.3184,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 31.6658,
+   "actual": 33.4572,
+   "exact": 31.5463,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 9.6767,
+   "actual": 10.8342,
+   "exact": 9.7151,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 7.5238,
+   "actual": 7.8397,
+   "exact": 7.5391,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 7.5988,
+   "actual": 8.1421,
+   "exact": 7.5903,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 14.2332,
+   "actual": 14.5204,
+   "exact": 14.22,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 10.2305,
+   "actual": 10.0677,
+   "exact": 10.2186,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 2.8015,
+   "actual": -0.5315,
+   "exact": 2.8048,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 17.2849,
+   "actual": 20.1838,
+   "exact": 17.2111,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.5083,
+   "actual": 11.2692,
+   "exact": 9.4967,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 67.0671,
+   "actual": 73.683,
+   "exact": 67.1605,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 10.2446,
+   "actual": 10.8442,
+   "exact": 10.259,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 35.068,
+   "actual": 34.513,
+   "exact": 35.09,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 10.2237,
+   "actual": 11.9005,
+   "exact": 10.2554,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.5181,
+   "actual": 10.2458,
+   "exact": 9.4987,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 22.5544,
+   "actual": 25.0607,
+   "exact": 23.5328,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXU",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 14.9995,
+   "actual": 14.6667,
+   "exact": 15.0311,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2009,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 21.2822,
+   "actual": 20.0012,
+   "exact": 21.231,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.6348,
+   "actual": 8.5631,
+   "exact": 9.6692,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 15.8329,
+   "actual": 21.7767,
+   "exact": 16.2032,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 4.8383,
+   "actual": 7.9906,
+   "exact": 4.816,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.7619,
+   "actual": 5.8868,
+   "exact": 3.7571,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.7994,
+   "actual": 6.0544,
+   "exact": 3.8188,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.1166,
+   "actual": 9.3558,
+   "exact": 7.176,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 5.1153,
+   "actual": 7.751,
+   "exact": 5.1514,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 1.4008,
+   "actual": 5.2628,
+   "exact": 1.3993,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 8.6424,
+   "actual": 9.8692,
+   "exact": 8.7956,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.7541,
+   "actual": 5.7773,
+   "exact": 4.7861,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 33.5336,
+   "actual": 40.0557,
+   "exact": 35.5359,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 5.1223,
+   "actual": 7.0722,
+   "exact": 5.1241,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 17.534,
+   "actual": 20.6208,
+   "exact": 17.6915,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 5.1118,
+   "actual": 6.9939,
+   "exact": 5.0873,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.7591,
+   "actual": 7.3612,
+   "exact": 4.7911,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 11.2772,
+   "actual": 11.2204,
+   "exact": 10.9225,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXL",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 7.4997,
+   "actual": 10.8948,
+   "exact": 7.5309,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2009,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 42.5644,
+   "actual": 52.5953,
+   "exact": 43.0276,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 19.2697,
+   "actual": 24.7575,
+   "exact": 19.3184,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 31.6658,
+   "actual": 33.9051,
+   "exact": 31.5463,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 9.6767,
+   "actual": 11.2492,
+   "exact": 9.7151,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 7.5238,
+   "actual": 9.4308,
+   "exact": 7.5391,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 7.5988,
+   "actual": 9.892,
+   "exact": 7.5903,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 14.2332,
+   "actual": 15.9992,
+   "exact": 14.22,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 10.2305,
+   "actual": 10.902,
+   "exact": 10.2186,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 2.8015,
+   "actual": -0.0178,
+   "exact": 2.8048,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 17.2849,
+   "actual": 20.6908,
+   "exact": 17.2111,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.5083,
+   "actual": 11.5658,
+   "exact": 9.4967,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 67.0671,
+   "actual": 73.9568,
+   "exact": 67.1605,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 10.2446,
+   "actual": 11.2449,
+   "exact": 10.259,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 35.068,
+   "actual": 34.4446,
+   "exact": 35.09,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 10.2237,
+   "actual": 11.803,
+   "exact": 10.2554,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.5181,
+   "actual": 9.4227,
+   "exact": 9.4987,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 22.5544,
+   "actual": 24.7284,
+   "exact": 23.5328,
+   "crash2020": false
+  },
+  {
+   "fund": "SPXS",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 14.9995,
+   "actual": 14.4971,
+   "exact": 15.0311,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXL",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 56.274,
+   "actual": 62.0409,
+   "exact": 56.7099,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXL",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 24.3054,
+   "actual": 25.5866,
+   "exact": 23.5358,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXL",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 35.8874,
+   "actual": 39.5187,
+   "exact": 36.8832,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXL",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 46.8872,
+   "actual": 48.7506,
+   "exact": 46.0301,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXL",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 93.1039,
+   "actual": 105.4642,
+   "exact": 96.6741,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXS",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 112.5479,
+   "actual": 120.1211,
+   "exact": 113.847,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXS",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 48.6108,
+   "actual": 52.7518,
+   "exact": 49.769,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXS",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 71.7748,
+   "actual": 74.203,
+   "exact": 71.7219,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXS",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 93.7745,
+   "actual": 110.7818,
+   "exact": 102.1739,
+   "crash2020": false
+  },
+  {
+   "fund": "SOXS",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 186.2079,
+   "actual": 189.8904,
+   "exact": 189.4809,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2009,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 36.1296,
+   "actual": 39.8753,
+   "exact": 35.9598,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 18.202,
+   "actual": 18.567,
+   "exact": 18.247,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 30.8457,
+   "actual": 34.3689,
+   "exact": 31.5081,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 8.0937,
+   "actual": 10.8248,
+   "exact": 8.0732,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 6.4654,
+   "actual": 7.9201,
+   "exact": 6.4975,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.7364,
+   "actual": 9.6641,
+   "exact": 7.7893,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 8.1947,
+   "actual": 10.4601,
+   "exact": 8.2808,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.9361,
+   "actual": 12.1395,
+   "exact": 9.9837,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 4.2128,
+   "actual": 7.802,
+   "exact": 4.2223,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 9.6054,
+   "actual": 10.5125,
+   "exact": 9.7926,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.7289,
+   "actual": 8.6729,
+   "exact": 7.7723,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 49.1881,
+   "actual": 61.6815,
+   "exact": 54.2462,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 14.4512,
+   "actual": 16.1265,
+   "exact": 14.446,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 23.5536,
+   "actual": 26.6907,
+   "exact": 23.7535,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 11.9558,
+   "actual": 13.357,
+   "exact": 11.814,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 12.8885,
+   "actual": 15.3074,
+   "exact": 12.8963,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 15.4913,
+   "actual": 16.3876,
+   "exact": 15.4184,
+   "crash2020": false
+  },
+  {
+   "fund": "TNA",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 11.0535,
+   "actual": 13.4962,
+   "exact": 11.1078,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2009,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 72.2592,
+   "actual": 82.8458,
+   "exact": 73.4247,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 36.4039,
+   "actual": 43.4889,
+   "exact": 36.6068,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 61.6913,
+   "actual": 70.5965,
+   "exact": 61.9205,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 16.1875,
+   "actual": 21.0294,
+   "exact": 16.2439,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 12.9309,
+   "actual": 17.6181,
+   "exact": 12.9285,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 15.4729,
+   "actual": 19.9132,
+   "exact": 15.4555,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 16.3894,
+   "actual": 20.2009,
+   "exact": 16.3471,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 19.8721,
+   "actual": 23.1971,
+   "exact": 19.8891,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 8.4257,
+   "actual": 7.2671,
+   "exact": 8.4289,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 19.2108,
+   "actual": 23.0464,
+   "exact": 19.106,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 15.4578,
+   "actual": 18.2223,
+   "exact": 15.4564,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 98.3762,
+   "actual": 110.8129,
+   "exact": 97.1684,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 28.9025,
+   "actual": 30.2131,
+   "exact": 29.0202,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 47.1072,
+   "actual": 47.4849,
+   "exact": 47.1963,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 23.9116,
+   "actual": 26.4297,
+   "exact": 24.1393,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 25.777,
+   "actual": 26.7086,
+   "exact": 25.8975,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 30.9825,
+   "actual": 35.6907,
+   "exact": 31.4276,
+   "crash2020": false
+  },
+  {
+   "fund": "TZA",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 22.107,
+   "actual": 22.0614,
+   "exact": 22.1325,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 45.6883,
+   "actual": 48.8258,
+   "exact": 46.1794,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 15.0332,
+   "actual": 17.643,
+   "exact": 14.827,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 28.4475,
+   "actual": 31.0676,
+   "exact": 28.8516,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 20.8846,
+   "actual": 23.2812,
+   "exact": 20.7225,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 50.5718,
+   "actual": 61.2765,
+   "exact": 53.2829,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 30.4557,
+   "actual": 33.96,
+   "exact": 30.6065,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 63.8427,
+   "actual": 70.4156,
+   "exact": 65.0647,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 23.898,
+   "actual": 26.3673,
+   "exact": 23.8155,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 19.3939,
+   "actual": 23.0657,
+   "exact": 19.6022,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 22.3039,
+   "actual": 23.6964,
+   "exact": 22.4771,
+   "crash2020": false
+  },
+  {
+   "fund": "LABU",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 29.2203,
+   "actual": 31.2112,
+   "exact": 28.9734,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 91.3766,
+   "actual": 99.8455,
+   "exact": 92.3076,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 30.0663,
+   "actual": 32.439,
+   "exact": 30.4475,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 56.8951,
+   "actual": 66.2553,
+   "exact": 57.135,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 41.7693,
+   "actual": 48.6152,
+   "exact": 42.211,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 101.1435,
+   "actual": 111.9418,
+   "exact": 101.3759,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 60.9115,
+   "actual": 66.7914,
+   "exact": 61.2735,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 127.6853,
+   "actual": 134.4781,
+   "exact": 128.3173,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 47.796,
+   "actual": 52.0982,
+   "exact": 48.1804,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 38.7878,
+   "actual": 41.2745,
+   "exact": 38.8057,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 44.6078,
+   "actual": 48.5983,
+   "exact": 44.8332,
+   "crash2020": false
+  },
+  {
+   "fund": "LABD",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 58.4406,
+   "actual": 59.3981,
+   "exact": 59.2843,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2009,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 20.0465,
+   "actual": 2.2928,
+   "exact": 19.9499,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 10.4668,
+   "actual": 13.4346,
+   "exact": 10.5306,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 15.258,
+   "actual": 28.0291,
+   "exact": 15.5151,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 6.4808,
+   "actual": 13.6651,
+   "exact": 6.4268,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.0459,
+   "actual": 7.1217,
+   "exact": 4.0275,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.8113,
+   "actual": 7.0772,
+   "exact": 4.8299,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.4158,
+   "actual": 11.3973,
+   "exact": 9.4413,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.0383,
+   "actual": 10.4165,
+   "exact": 7.089,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 3.3157,
+   "actual": 7.3611,
+   "exact": 3.336,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 16.1797,
+   "actual": 17.3827,
+   "exact": 16.4558,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.9153,
+   "actual": 11.3777,
+   "exact": 10.0274,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 48.6362,
+   "actual": 54.6109,
+   "exact": 51.3135,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 11.2464,
+   "actual": 13.9442,
+   "exact": 11.2102,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 32.1763,
+   "actual": 35.9574,
+   "exact": 32.3106,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 10.3998,
+   "actual": 12.5383,
+   "exact": 10.2305,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 14.7602,
+   "actual": 17.8125,
+   "exact": 14.9428,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 22.6724,
+   "actual": 23.3539,
+   "exact": 22.1243,
+   "crash2020": false
+  },
+  {
+   "fund": "TECL",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 31.177,
+   "actual": 38.0012,
+   "exact": 31.7006,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2009,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 40.093,
+   "actual": 75.7525,
+   "exact": 40.495,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 20.9337,
+   "actual": 27.9325,
+   "exact": 20.9614,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 30.516,
+   "actual": 30.5725,
+   "exact": 30.4521,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 12.9616,
+   "actual": 12.7715,
+   "exact": 13.044,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 8.0918,
+   "actual": 10.4672,
+   "exact": 8.1235,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.6226,
+   "actual": 12.5688,
+   "exact": 9.6201,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 18.8317,
+   "actual": 21.3256,
+   "exact": 18.8885,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 14.0765,
+   "actual": 14.9146,
+   "exact": 14.0692,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 6.6314,
+   "actual": 5.3201,
+   "exact": 6.6228,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 32.3594,
+   "actual": 36.3674,
+   "exact": 32.3039,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 19.8307,
+   "actual": 22.5416,
+   "exact": 19.8149,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 97.2725,
+   "actual": 104.1528,
+   "exact": 99.0119,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 22.4929,
+   "actual": 24.245,
+   "exact": 22.6024,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 64.3526,
+   "actual": 65.343,
+   "exact": 64.8387,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 20.7995,
+   "actual": 23.0311,
+   "exact": 21.0133,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 29.5205,
+   "actual": 30.232,
+   "exact": 29.4704,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 45.3448,
+   "actual": 51.9222,
+   "exact": 47.6724,
+   "crash2020": false
+  },
+  {
+   "fund": "TECS",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 62.354,
+   "actual": 62.5394,
+   "exact": 62.7872,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2011,
+   "lev": 2.08,
+   "n_days": 252,
+   "theory": 13.3834,
+   "actual": 14.8044,
+   "exact": 13.6591,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 27.3599,
+   "actual": 30.0255,
+   "exact": 27.1779,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 62.3546,
+   "actual": 66.5151,
+   "exact": 63.5013,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 46.4248,
+   "actual": 49.9934,
+   "exact": 47.2327,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 61.2619,
+   "actual": 67.3665,
+   "exact": 62.9665,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 75.9619,
+   "actual": 82.103,
+   "exact": 77.5178,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 19.5334,
+   "actual": 30.2991,
+   "exact": 19.2778,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 18.5765,
+   "actual": 26.3577,
+   "exact": 18.7024,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 22.939,
+   "actual": 25.8334,
+   "exact": 22.7345,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2020,
+   "lev": 2.25,
+   "n_days": 253,
+   "theory": 78.7742,
+   "actual": 109.3,
+   "exact": 100.6227,
+   "crash2020": true
+  },
+  {
+   "fund": "NUGT",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 8.0766,
+   "actual": 10.5188,
+   "exact": 8.0265,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 16.0901,
+   "actual": 18.5494,
+   "exact": 15.9384,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 9.1805,
+   "actual": 11.4557,
+   "exact": 9.063,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 9.9928,
+   "actual": 12.3205,
+   "exact": 10.1258,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 14.4249,
+   "actual": 16.2063,
+   "exact": 14.609,
+   "crash2020": false
+  },
+  {
+   "fund": "NUGT",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 27.1948,
+   "actual": 30.334,
+   "exact": 27.9462,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2011,
+   "lev": -2.08,
+   "n_days": 252,
+   "theory": 36.9633,
+   "actual": 39.9292,
+   "exact": 36.8585,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 54.7197,
+   "actual": 58.0128,
+   "exact": 55.4015,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 124.7092,
+   "actual": 130.2961,
+   "exact": 126.2226,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 92.8496,
+   "actual": 97.8781,
+   "exact": 93.664,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 122.5238,
+   "actual": 125.2214,
+   "exact": 123.3105,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 151.9238,
+   "actual": 156.3502,
+   "exact": 154.2115,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 39.0667,
+   "actual": 37.379,
+   "exact": 39.7159,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 37.1531,
+   "actual": 40.9054,
+   "exact": 37.3243,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 45.878,
+   "actual": 48.6016,
+   "exact": 46.3751,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2020,
+   "lev": -2.25,
+   "n_days": 253,
+   "theory": 171.586,
+   "actual": 178.8145,
+   "exact": 179.7369,
+   "crash2020": true
+  },
+  {
+   "fund": "DUST",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 24.2297,
+   "actual": 24.9576,
+   "exact": 24.3599,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 48.2704,
+   "actual": 48.469,
+   "exact": 48.7344,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 27.5414,
+   "actual": 28.3211,
+   "exact": 27.7458,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 29.9783,
+   "actual": 29.8619,
+   "exact": 29.9344,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 43.2746,
+   "actual": 46.192,
+   "exact": 43.391,
+   "crash2020": false
+  },
+  {
+   "fund": "DUST",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 81.5844,
+   "actual": 81.5858,
+   "exact": 81.7015,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.7445,
+   "actual": 10.9945,
+   "exact": 7.7467,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 12.3284,
+   "actual": 14.0014,
+   "exact": 12.2295,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 5.986,
+   "actual": 6.549,
+   "exact": 6.0159,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 5.1883,
+   "actual": 6.3379,
+   "exact": 5.2746,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.4413,
+   "actual": 4.442,
+   "exact": 3.4318,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.2838,
+   "actual": 9.3468,
+   "exact": 7.3292,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.9938,
+   "actual": 6.046,
+   "exact": 5.0449,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 2.8223,
+   "actual": 5.8806,
+   "exact": 2.8191,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 2.5592,
+   "actual": 1.769,
+   "exact": 2.5623,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.271,
+   "actual": 4.7542,
+   "exact": 4.2679,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 13.9767,
+   "actual": 13.8482,
+   "exact": 13.9227,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 5.7444,
+   "actual": 7.9457,
+   "exact": 5.721,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 12.4836,
+   "actual": 14.5517,
+   "exact": 12.5788,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 10.0689,
+   "actual": 12.1211,
+   "exact": 10.0538,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 6.037,
+   "actual": 9.2788,
+   "exact": 6.089,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 4.223,
+   "actual": 5.4663,
+   "exact": 4.2546,
+   "crash2020": false
+  },
+  {
+   "fund": "TMF",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 2.9883,
+   "actual": 6.1261,
+   "exact": 3.0021,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 15.4889,
+   "actual": 19.8222,
+   "exact": 15.5198,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 24.6569,
+   "actual": 27.8556,
+   "exact": 24.8711,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 11.972,
+   "actual": 15.4076,
+   "exact": 11.9619,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 10.3767,
+   "actual": 13.7217,
+   "exact": 10.3092,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 6.8825,
+   "actual": 10.5729,
+   "exact": 6.8979,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 14.5676,
+   "actual": 17.9948,
+   "exact": 14.5473,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.9877,
+   "actual": 11.9325,
+   "exact": 9.9615,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 5.6447,
+   "actual": 4.4064,
+   "exact": 5.6523,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 5.1184,
+   "actual": 11.0022,
+   "exact": 5.1177,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 8.542,
+   "actual": 12.3424,
+   "exact": 8.5536,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 27.9535,
+   "actual": 30.3852,
+   "exact": 28.4345,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 11.4888,
+   "actual": 13.2949,
+   "exact": 11.5321,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 24.9672,
+   "actual": 25.7578,
+   "exact": 24.9457,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 20.1379,
+   "actual": 22.0022,
+   "exact": 20.1915,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 12.0741,
+   "actual": 11.8706,
+   "exact": 12.0368,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 8.446,
+   "actual": 11.3427,
+   "exact": 8.4223,
+   "crash2020": false
+  },
+  {
+   "fund": "TMV",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 5.9766,
+   "actual": 5.3819,
+   "exact": 5.9656,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 12.4827,
+   "actual": 15.073,
+   "exact": 12.4357,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 26.0171,
+   "actual": 28.6485,
+   "exact": 26.3457,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 16.796,
+   "actual": 20.0851,
+   "exact": 16.9946,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 6.3664,
+   "actual": 9.6167,
+   "exact": 6.3251,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 17.8962,
+   "actual": 18.5326,
+   "exact": 18.1798,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 9.323,
+   "actual": 11.2239,
+   "exact": 9.4106,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 30.4909,
+   "actual": 32.4502,
+   "exact": 31.5764,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 20.0081,
+   "actual": 20.8976,
+   "exact": 20.1303,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 56.2739,
+   "actual": 55.2112,
+   "exact": 52.201,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 23.2574,
+   "actual": 25.8754,
+   "exact": 23.0835,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 32.8174,
+   "actual": 35.4774,
+   "exact": 32.0414,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 19.6062,
+   "actual": 22.9608,
+   "exact": 20.1569,
+   "crash2020": false
+  },
+  {
+   "fund": "YINN",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 11.4266,
+   "actual": 15.4032,
+   "exact": 11.4027,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 24.9653,
+   "actual": 28.6028,
+   "exact": 25.118,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 52.0343,
+   "actual": 55.3613,
+   "exact": 52.3163,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 33.5919,
+   "actual": 35.0285,
+   "exact": 33.5987,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 12.7329,
+   "actual": 11.9735,
+   "exact": 12.8005,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 35.7924,
+   "actual": 40.4445,
+   "exact": 35.6835,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 18.6461,
+   "actual": 20.6934,
+   "exact": 18.6087,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 60.9818,
+   "actual": 65.1799,
+   "exact": 61.3575,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 40.0161,
+   "actual": 44.147,
+   "exact": 40.1706,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 112.5479,
+   "actual": 127.8876,
+   "exact": 129.4369,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 46.5149,
+   "actual": 48.4992,
+   "exact": 46.9829,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 65.6348,
+   "actual": 69.0347,
+   "exact": 67.9143,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 39.2124,
+   "actual": 42.5429,
+   "exact": 39.211,
+   "crash2020": false
+  },
+  {
+   "fund": "YANG",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 22.8532,
+   "actual": 22.4668,
+   "exact": 22.9527,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 224,
+   "theory": 6.861,
+   "actual": 5.1065,
+   "exact": 6.8465,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 13.0998,
+   "actual": 14.5878,
+   "exact": 13.3604,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 4.014,
+   "actual": 4.9953,
+   "exact": 4.0007,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.1438,
+   "actual": 5.0736,
+   "exact": 3.1298,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.462,
+   "actual": 4.7247,
+   "exact": 3.4769,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 7.0878,
+   "actual": 9.2152,
+   "exact": 7.1233,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.7101,
+   "actual": 6.7995,
+   "exact": 4.7394,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 1.3176,
+   "actual": 5.405,
+   "exact": 1.3096,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 9.5717,
+   "actual": 10.8028,
+   "exact": 9.7555,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.7405,
+   "actual": 5.869,
+   "exact": 4.7829,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2020,
+   "lev": 3.0,
+   "n_days": 253,
+   "theory": 39.9985,
+   "actual": 45.0451,
+   "exact": 42.8668,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2021,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 4.5717,
+   "actual": 6.2743,
+   "exact": 4.5832,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2022,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 11.6401,
+   "actual": 14.7626,
+   "exact": 11.7227,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2023,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 3.8723,
+   "actual": 6.2707,
+   "exact": 3.8638,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2024,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 3.8511,
+   "actual": 6.3424,
+   "exact": 3.843,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2025,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 8.2719,
+   "actual": 9.2849,
+   "exact": 8.1575,
+   "crash2020": false
+  },
+  {
+   "fund": "UDOW",
+   "year": 2026,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 6.4521,
+   "actual": 9.238,
+   "exact": 6.4616,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 224,
+   "theory": 13.7221,
+   "actual": 15.0988,
+   "exact": 13.7896,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 26.1997,
+   "actual": 28.0043,
+   "exact": 26.0988,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 8.028,
+   "actual": 10.2928,
+   "exact": 8.0524,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 6.2877,
+   "actual": 6.3539,
+   "exact": 6.3093,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 6.9241,
+   "actual": 8.2348,
+   "exact": 6.9179,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 14.1757,
+   "actual": 14.539,
+   "exact": 14.1811,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.4202,
+   "actual": 9.604,
+   "exact": 9.4109,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 2.6351,
+   "actual": -0.3197,
+   "exact": 2.6446,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 19.1435,
+   "actual": 21.7829,
+   "exact": 19.047,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.481,
+   "actual": 11.4645,
+   "exact": 9.4596,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2020,
+   "lev": -3.0,
+   "n_days": 253,
+   "theory": 79.997,
+   "actual": 84.3157,
+   "exact": 80.5524,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2021,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 9.1434,
+   "actual": 10.5807,
+   "exact": 9.1451,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2022,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 23.2801,
+   "actual": 23.0227,
+   "exact": 23.2771,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2023,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 7.7445,
+   "actual": 9.3653,
+   "exact": 7.757,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2024,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 7.7022,
+   "actual": 8.7277,
+   "exact": 7.7209,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2025,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 16.5438,
+   "actual": 20.2987,
+   "exact": 16.8719,
+   "crash2020": false
+  },
+  {
+   "fund": "SDOW",
+   "year": 2026,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 12.9042,
+   "actual": 12.9011,
+   "exact": 12.9252,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2009,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 37.0838,
+   "actual": 45.4996,
+   "exact": 37.6475,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2010,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 16.4842,
+   "actual": 19.3007,
+   "exact": 16.4197,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2011,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 29.9683,
+   "actual": 30.5207,
+   "exact": 30.8941,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2012,
+   "lev": 3.0,
+   "n_days": 250,
+   "theory": 9.8309,
+   "actual": 11.8238,
+   "exact": 9.8492,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2013,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 6.1572,
+   "actual": 8.1872,
+   "exact": 6.2249,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 10.0942,
+   "actual": 12.3984,
+   "exact": 10.4504,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 18.5452,
+   "actual": 22.1986,
+   "exact": 18.7203,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 18.2262,
+   "actual": 20.8566,
+   "exact": 18.1015,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 5.2545,
+   "actual": 9.6582,
+   "exact": 5.2598,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 14.7648,
+   "actual": 16.5988,
+   "exact": 15.0655,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 10.7724,
+   "actual": 12.4531,
+   "exact": 10.83,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2020,
+   "lev": 2.25,
+   "n_days": 253,
+   "theory": 71.7157,
+   "actual": 96.9595,
+   "exact": 90.6943,
+   "crash2020": true
+  },
+  {
+   "fund": "ERX",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 8.8083,
+   "actual": 10.3227,
+   "exact": 8.7297,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 12.4683,
+   "actual": 14.5126,
+   "exact": 12.632,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 5.1844,
+   "actual": 6.8113,
+   "exact": 5.2079,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 3.1801,
+   "actual": 4.6907,
+   "exact": 3.2067,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 5.9694,
+   "actual": 7.412,
+   "exact": 6.2638,
+   "crash2020": false
+  },
+  {
+   "fund": "ERX",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 5.7908,
+   "actual": 7.6187,
+   "exact": 5.842,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2009,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 74.1677,
+   "actual": 60.6564,
+   "exact": 74.6185,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2010,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 32.9683,
+   "actual": 32.5673,
+   "exact": 33.2483,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2011,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 59.9365,
+   "actual": 60.6061,
+   "exact": 59.7869,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2012,
+   "lev": -3.0,
+   "n_days": 250,
+   "theory": 19.6619,
+   "actual": 21.6564,
+   "exact": 19.702,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2013,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 12.3144,
+   "actual": 14.7533,
+   "exact": 12.2762,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 20.1883,
+   "actual": 22.9536,
+   "exact": 19.9681,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 37.0903,
+   "actual": 39.2738,
+   "exact": 37.149,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 36.4524,
+   "actual": 38.2308,
+   "exact": 36.8059,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 10.5089,
+   "actual": 8.5076,
+   "exact": 10.5204,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 29.5296,
+   "actual": 32.7986,
+   "exact": 29.4069,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 21.5448,
+   "actual": 25.662,
+   "exact": 21.5525,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2020,
+   "lev": -2.25,
+   "n_days": 253,
+   "theory": 162.3299,
+   "actual": 164.6623,
+   "exact": 161.7662,
+   "crash2020": true
+  },
+  {
+   "fund": "ERY",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 26.4249,
+   "actual": 28.5135,
+   "exact": 26.5688,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 37.4049,
+   "actual": 37.7237,
+   "exact": 37.4032,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 15.5531,
+   "actual": 16.6153,
+   "exact": 15.5539,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 9.5404,
+   "actual": 10.0466,
+   "exact": 9.5201,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 17.9083,
+   "actual": 20.3441,
+   "exact": 17.7498,
+   "crash2020": false
+  },
+  {
+   "fund": "ERY",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 17.3725,
+   "actual": 17.4533,
+   "exact": 17.3514,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 50.9058,
+   "actual": 51.6191,
+   "exact": 50.444,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 18.9343,
+   "actual": 21.5842,
+   "exact": 19.1157,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 30.656,
+   "actual": 31.807,
+   "exact": 30.9762,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 37.2451,
+   "actual": 40.0399,
+   "exact": 37.1151,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2020,
+   "lev": 2.25,
+   "n_days": 253,
+   "theory": 122.3437,
+   "actual": 167.9288,
+   "exact": null,
+   "crash2020": true
+  },
+  {
+   "fund": "GUSH",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 17.7192,
+   "actual": 18.9878,
+   "exact": 17.5173,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 19.8355,
+   "actual": 22.5685,
+   "exact": 20.241,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 8.19,
+   "actual": 9.5009,
+   "exact": 8.2544,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 4.8513,
+   "actual": 6.5639,
+   "exact": 4.9157,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 10.6708,
+   "actual": 12.198,
+   "exact": 11.1925,
+   "crash2020": false
+  },
+  {
+   "fund": "GUSH",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 9.2808,
+   "actual": 10.8055,
+   "exact": 9.4429,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 101.8115,
+   "actual": 110.8186,
+   "exact": 104.5162,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 37.8686,
+   "actual": 39.3321,
+   "exact": 37.8861,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 61.3119,
+   "actual": 68.7184,
+   "exact": 61.9016,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 74.4901,
+   "actual": 84.6234,
+   "exact": 75.8152,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2020,
+   "lev": -2.25,
+   "n_days": 253,
+   "theory": 274.0717,
+   "actual": 253.458,
+   "exact": 281.036,
+   "crash2020": true
+  },
+  {
+   "fund": "DRIP",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 53.1576,
+   "actual": 57.417,
+   "exact": 53.6393,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 59.5065,
+   "actual": 62.0872,
+   "exact": 59.5033,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 24.5701,
+   "actual": 26.9216,
+   "exact": 24.5671,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 14.5538,
+   "actual": 15.8683,
+   "exact": 14.514,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 32.0124,
+   "actual": 35.3929,
+   "exact": 31.9197,
+   "crash2020": false
+  },
+  {
+   "fund": "DRIP",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 27.8423,
+   "actual": 28.3603,
+   "exact": 27.7702,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2014,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 100.343,
+   "actual": 106.3241,
+   "exact": 102.8741,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2015,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 67.0219,
+   "actual": 72.8539,
+   "exact": 68.545,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2016,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 100.0305,
+   "actual": 105.7613,
+   "exact": 101.3546,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2017,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 38.9083,
+   "actual": 46.2139,
+   "exact": 38.8836,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2018,
+   "lev": 3.0,
+   "n_days": 251,
+   "theory": 21.3653,
+   "actual": 25.5429,
+   "exact": 21.4232,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2019,
+   "lev": 3.0,
+   "n_days": 252,
+   "theory": 33.6122,
+   "actual": 36.7338,
+   "exact": 33.2574,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2020,
+   "lev": 2.25,
+   "n_days": 253,
+   "theory": 123.9426,
+   "actual": 204.2284,
+   "exact": 187.3952,
+   "crash2020": true
+  },
+  {
+   "fund": "JNUG",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 12.1659,
+   "actual": 14.9778,
+   "exact": 12.1281,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 21.8059,
+   "actual": 24.5794,
+   "exact": 21.7945,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 11.2655,
+   "actual": 13.6673,
+   "exact": 11.1137,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 12.6958,
+   "actual": 14.5854,
+   "exact": 12.8145,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 17.7204,
+   "actual": 19.7934,
+   "exact": 17.8947,
+   "crash2020": false
+  },
+  {
+   "fund": "JNUG",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 33.5258,
+   "actual": 37.3298,
+   "exact": 34.5959,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2014,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 200.6861,
+   "actual": 211.182,
+   "exact": 204.1731,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2015,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 134.0438,
+   "actual": 138.4884,
+   "exact": 135.4049,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2016,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 200.061,
+   "actual": 210.2811,
+   "exact": 204.7646,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2017,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 77.8167,
+   "actual": 76.9466,
+   "exact": 80.0416,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2018,
+   "lev": -3.0,
+   "n_days": 251,
+   "theory": 42.7305,
+   "actual": 46.6975,
+   "exact": 42.9885,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2019,
+   "lev": -3.0,
+   "n_days": 252,
+   "theory": 67.2244,
+   "actual": 70.6264,
+   "exact": 68.1916,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2020,
+   "lev": -2.25,
+   "n_days": 253,
+   "theory": 267.3495,
+   "actual": 311.4636,
+   "exact": 301.6294,
+   "crash2020": true
+  },
+  {
+   "fund": "JDST",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 36.4976,
+   "actual": 37.3554,
+   "exact": 36.6915,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 65.4176,
+   "actual": 65.6944,
+   "exact": 65.9457,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 33.7964,
+   "actual": 34.5027,
+   "exact": 34.077,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 38.0873,
+   "actual": 38.7084,
+   "exact": 38.1179,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 53.1612,
+   "actual": 56.542,
+   "exact": 53.4494,
+   "crash2020": false
+  },
+  {
+   "fund": "JDST",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 100.5775,
+   "actual": 101.229,
+   "exact": 100.7635,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2007,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 3.2806,
+   "actual": 4.7587,
+   "exact": 3.2987,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2008,
+   "lev": 2.0,
+   "n_days": 253,
+   "theory": 16.0313,
+   "actual": 20.6203,
+   "exact": 16.0657,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2009,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 6.596,
+   "actual": 7.8544,
+   "exact": 6.5254,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2010,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 3.7275,
+   "actual": 5.2935,
+   "exact": 3.7303,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2011,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 5.5956,
+   "actual": 6.7966,
+   "exact": 5.6585,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2012,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 2.3348,
+   "actual": 3.4532,
+   "exact": 2.3224,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2013,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.5313,
+   "actual": 2.4807,
+   "exact": 1.5268,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2014,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.9181,
+   "actual": 3.1837,
+   "exact": 1.9258,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2015,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 3.1864,
+   "actual": 4.2834,
+   "exact": 3.1948,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2016,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.6085,
+   "actual": 4.1496,
+   "exact": 2.6361,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2017,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 1.0888,
+   "actual": 3.2673,
+   "exact": 1.091,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2018,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 5.1988,
+   "actual": 5.9137,
+   "exact": 5.2504,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2019,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.651,
+   "actual": 3.5722,
+   "exact": 2.659,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2020,
+   "lev": 2.0,
+   "n_days": 253,
+   "theory": 12.7815,
+   "actual": 14.7343,
+   "exact": 13.2033,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 3.3324,
+   "actual": 4.8513,
+   "exact": 3.3377,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 10.306,
+   "actual": 12.8269,
+   "exact": 10.3958,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 3.219,
+   "actual": 4.6604,
+   "exact": 3.1845,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 3.2446,
+   "actual": 4.8746,
+   "exact": 3.264,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 5.513,
+   "actual": 6.237,
+   "exact": 5.3528,
+   "crash2020": false
+  },
+  {
+   "fund": "QLD",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 5.9414,
+   "actual": 7.7393,
+   "exact": 5.9778,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2007,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 9.8419,
+   "actual": 10.879,
+   "exact": 9.8327,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2008,
+   "lev": -2.0,
+   "n_days": 253,
+   "theory": 48.094,
+   "actual": 56.434,
+   "exact": 48.618,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2009,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 19.788,
+   "actual": 23.0201,
+   "exact": 19.9199,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2010,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 11.1825,
+   "actual": 12.5916,
+   "exact": 11.2023,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2011,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 16.7868,
+   "actual": 18.5144,
+   "exact": 16.7716,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2012,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 7.0044,
+   "actual": 8.715,
+   "exact": 7.0233,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2013,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 4.594,
+   "actual": 5.7805,
+   "exact": 4.6016,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2014,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 5.7542,
+   "actual": 6.6931,
+   "exact": 5.7511,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2015,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 9.5591,
+   "actual": 10.3973,
+   "exact": 9.5684,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2016,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 7.8255,
+   "actual": 7.9205,
+   "exact": 7.8093,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2017,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 3.2664,
+   "actual": 1.4571,
+   "exact": 3.2665,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2018,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 15.5965,
+   "actual": 18.2057,
+   "exact": 15.5834,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2019,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 7.9529,
+   "actual": 10.2162,
+   "exact": 7.9541,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2020,
+   "lev": -2.0,
+   "n_days": 253,
+   "theory": 38.3446,
+   "actual": 42.3389,
+   "exact": 38.3623,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 9.9973,
+   "actual": 11.1925,
+   "exact": 10.0053,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 30.9181,
+   "actual": 31.8116,
+   "exact": 30.9308,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 9.657,
+   "actual": 12.3611,
+   "exact": 9.696,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 9.7337,
+   "actual": 11.2027,
+   "exact": 9.7218,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 16.5389,
+   "actual": 20.2744,
+   "exact": 16.8973,
+   "crash2020": false
+  },
+  {
+   "fund": "QID",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 17.8241,
+   "actual": 18.0133,
+   "exact": 17.8486,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2007,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 2.5098,
+   "actual": 4.3836,
+   "exact": 2.537,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2008,
+   "lev": 2.0,
+   "n_days": 253,
+   "theory": 17.1105,
+   "actual": 20.1037,
+   "exact": 17.1065,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2009,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 7.0941,
+   "actual": 8.0954,
+   "exact": 7.0681,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2010,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 3.2116,
+   "actual": 4.2908,
+   "exact": 3.2174,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2011,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 5.2776,
+   "actual": 6.7291,
+   "exact": 5.3608,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2012,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 1.6128,
+   "actual": 2.6436,
+   "exact": 1.6067,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2013,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.254,
+   "actual": 2.6544,
+   "exact": 1.2524,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2014,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.2665,
+   "actual": 2.5228,
+   "exact": 1.2709,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2015,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.3722,
+   "actual": 3.6563,
+   "exact": 2.3854,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2016,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.7051,
+   "actual": 3.3776,
+   "exact": 1.7133,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2017,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 0.4669,
+   "actual": 2.5773,
+   "exact": 0.4665,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2018,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 2.8808,
+   "actual": 3.919,
+   "exact": 2.916,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2019,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.5847,
+   "actual": 2.6961,
+   "exact": 1.5918,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2020,
+   "lev": 2.0,
+   "n_days": 253,
+   "theory": 11.1779,
+   "actual": 13.539,
+   "exact": 11.5912,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.7074,
+   "actual": 3.1516,
+   "exact": 1.7073,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 5.8447,
+   "actual": 8.0057,
+   "exact": 5.8776,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 1.7039,
+   "actual": 3.2108,
+   "exact": 1.6972,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.5864,
+   "actual": 3.3017,
+   "exact": 1.5936,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 3.7591,
+   "actual": 4.3662,
+   "exact": 3.6544,
+   "crash2020": false
+  },
+  {
+   "fund": "SSO",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 2.4999,
+   "actual": 4.4446,
+   "exact": 2.5052,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2007,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 7.5295,
+   "actual": 7.5041,
+   "exact": 7.508,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2008,
+   "lev": -2.0,
+   "n_days": 253,
+   "theory": 51.3316,
+   "actual": 50.1159,
+   "exact": 52.2149,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2009,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 21.2822,
+   "actual": 23.7259,
+   "exact": 21.3888,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2010,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 9.6348,
+   "actual": 10.8271,
+   "exact": 9.6454,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2011,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 15.8329,
+   "actual": 17.0872,
+   "exact": 15.7989,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2012,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 4.8383,
+   "actual": 5.8188,
+   "exact": 4.8476,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2013,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 3.7619,
+   "actual": 4.1298,
+   "exact": 3.7655,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2014,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 3.7994,
+   "actual": 4.386,
+   "exact": 3.7971,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2015,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 7.1166,
+   "actual": 7.6552,
+   "exact": 7.1125,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2016,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 5.1153,
+   "actual": 5.0249,
+   "exact": 5.1119,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2017,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 1.4008,
+   "actual": -0.6887,
+   "exact": 1.4015,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2018,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 8.6424,
+   "actual": 11.0208,
+   "exact": 8.6215,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2019,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 4.7541,
+   "actual": 6.271,
+   "exact": 4.7504,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2020,
+   "lev": -2.0,
+   "n_days": 253,
+   "theory": 33.5336,
+   "actual": 37.6693,
+   "exact": 33.5194,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 5.1223,
+   "actual": 5.737,
+   "exact": 5.1256,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 17.534,
+   "actual": 17.1947,
+   "exact": 17.5352,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 5.1118,
+   "actual": 6.3742,
+   "exact": 5.1185,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 4.7591,
+   "actual": 5.5625,
+   "exact": 4.7529,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 11.2772,
+   "actual": 13.5618,
+   "exact": 11.4976,
+   "crash2020": false
+  },
+  {
+   "fund": "SDS",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 7.4997,
+   "actual": 7.7427,
+   "exact": 7.5052,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2009,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 4.315,
+   "actual": 8.4324,
+   "exact": 4.3123,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2010,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.7835,
+   "actual": 5.4269,
+   "exact": 2.7968,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2011,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 4.1826,
+   "actual": 7.1868,
+   "exact": 4.2355,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2012,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 2.2724,
+   "actual": 5.0741,
+   "exact": 2.2852,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2013,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 4.6532,
+   "actual": 6.0558,
+   "exact": 4.8805,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2014,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.2219,
+   "actual": 2.7342,
+   "exact": 2.2131,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2015,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.9795,
+   "actual": 3.0476,
+   "exact": 1.9825,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2016,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.6107,
+   "actual": 4.4135,
+   "exact": 2.5882,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2017,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 0.9786,
+   "actual": 3.8112,
+   "exact": 0.9756,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2018,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 0.9441,
+   "actual": 1.9253,
+   "exact": 0.9416,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2019,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.362,
+   "actual": 3.248,
+   "exact": 1.3577,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2020,
+   "lev": 2.0,
+   "n_days": 253,
+   "theory": 3.8147,
+   "actual": 10.7514,
+   "exact": 3.8563,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.865,
+   "actual": 4.6523,
+   "exact": 1.8888,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 2.3152,
+   "actual": 5.0641,
+   "exact": 2.3106,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 1.7747,
+   "actual": 4.4355,
+   "exact": 1.7625,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.2606,
+   "actual": 4.1331,
+   "exact": 2.2752,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 3.9806,
+   "actual": 7.0159,
+   "exact": 4.0087,
+   "crash2020": false
+  },
+  {
+   "fund": "UGL",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 8.8407,
+   "actual": 11.1344,
+   "exact": 9.154,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2009,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 12.9449,
+   "actual": 18.2009,
+   "exact": 12.9698,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2010,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 8.3504,
+   "actual": 10.7917,
+   "exact": 8.3482,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2011,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 12.5479,
+   "actual": 15.6135,
+   "exact": 12.52,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2012,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 6.8173,
+   "actual": 10.7906,
+   "exact": 6.817,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2013,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 13.9596,
+   "actual": 16.3095,
+   "exact": 13.8069,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2014,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 6.6656,
+   "actual": 7.6727,
+   "exact": 6.6823,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2015,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 5.9386,
+   "actual": 8.093,
+   "exact": 5.94,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2016,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 7.8321,
+   "actual": 9.1804,
+   "exact": 7.8672,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2017,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 2.9359,
+   "actual": 2.904,
+   "exact": 2.9399,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2018,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 2.8323,
+   "actual": 6.1931,
+   "exact": 2.8352,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2019,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 4.0861,
+   "actual": 6.1034,
+   "exact": 4.0918,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2020,
+   "lev": -2.0,
+   "n_days": 253,
+   "theory": 11.4442,
+   "actual": 11.1034,
+   "exact": 11.4305,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 5.5949,
+   "actual": 6.8188,
+   "exact": 5.5761,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 6.9457,
+   "actual": 7.5289,
+   "exact": 6.9555,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 5.3241,
+   "actual": 7.2453,
+   "exact": 5.3378,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 6.7818,
+   "actual": 8.4027,
+   "exact": 6.7698,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 11.9419,
+   "actual": 15.3748,
+   "exact": 11.9372,
+   "crash2020": false
+  },
+  {
+   "fund": "GLL",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 26.5222,
+   "actual": 25.5026,
+   "exact": 26.3572,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2010,
+   "lev": 2.0,
+   "n_days": 239,
+   "theory": 2.4766,
+   "actual": 2.6393,
+   "exact": 2.477,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2011,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 4.1095,
+   "actual": 3.8829,
+   "exact": 4.0808,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2012,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 1.9953,
+   "actual": 2.0562,
+   "exact": 2.0021,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2013,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.7294,
+   "actual": 2.4442,
+   "exact": 1.7503,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2014,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.1471,
+   "actual": 1.0199,
+   "exact": 1.1445,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2015,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.4279,
+   "actual": 4.6531,
+   "exact": 2.4384,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2016,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.6646,
+   "actual": 2.2915,
+   "exact": 1.6765,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2017,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 0.9408,
+   "actual": 2.6271,
+   "exact": 0.9398,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2018,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 0.8531,
+   "actual": 1.0023,
+   "exact": 0.8537,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2019,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.4237,
+   "actual": 2.016,
+   "exact": 1.4225,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2020,
+   "lev": 2.0,
+   "n_days": 253,
+   "theory": 4.6589,
+   "actual": 5.0792,
+   "exact": 4.6311,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2021,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 1.9148,
+   "actual": 3.5226,
+   "exact": 1.9083,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2022,
+   "lev": 2.0,
+   "n_days": 251,
+   "theory": 4.1612,
+   "actual": 4.8753,
+   "exact": 4.1822,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2023,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 3.3563,
+   "actual": 4.2128,
+   "exact": 3.3505,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2024,
+   "lev": 2.0,
+   "n_days": 252,
+   "theory": 2.0123,
+   "actual": 2.773,
+   "exact": 2.0244,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 1.4077,
+   "actual": 1.3017,
+   "exact": 1.415,
+   "crash2020": false
+  },
+  {
+   "fund": "UBT",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 0.9961,
+   "actual": 1.668,
+   "exact": 0.9993,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2009,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 10.3606,
+   "actual": 21.2798,
+   "exact": 10.3501,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2010,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 7.7445,
+   "actual": 12.5033,
+   "exact": 7.7516,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2011,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 12.3284,
+   "actual": 13.2389,
+   "exact": 12.3798,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2012,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 5.986,
+   "actual": 8.2679,
+   "exact": 5.9831,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2013,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 5.1883,
+   "actual": 6.5586,
+   "exact": 5.1712,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2014,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 3.4413,
+   "actual": 5.2109,
+   "exact": 3.445,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2015,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 7.2838,
+   "actual": 8.7422,
+   "exact": 7.2783,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2016,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 4.9938,
+   "actual": 5.331,
+   "exact": 4.9869,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2017,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 2.8223,
+   "actual": 1.36,
+   "exact": 2.8242,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2018,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 2.5592,
+   "actual": 5.9123,
+   "exact": 2.5587,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2019,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 4.271,
+   "actual": 7.1577,
+   "exact": 4.2733,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2020,
+   "lev": -2.0,
+   "n_days": 253,
+   "theory": 13.9767,
+   "actual": 16.1984,
+   "exact": 14.0862,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2021,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 5.7444,
+   "actual": 6.5943,
+   "exact": 5.7548,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2022,
+   "lev": -2.0,
+   "n_days": 251,
+   "theory": 12.4836,
+   "actual": 12.8289,
+   "exact": 12.476,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2023,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 10.0689,
+   "actual": 11.9895,
+   "exact": 10.0794,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 6.037,
+   "actual": 7.4882,
+   "exact": 6.0261,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 4.223,
+   "actual": 8.143,
+   "exact": 4.216,
+   "crash2020": false
+  },
+  {
+   "fund": "TBT",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 2.9883,
+   "actual": 4.7949,
+   "exact": 2.985,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLL",
+   "year": 2023,
+   "lev": 1.5,
+   "n_days": 250,
+   "theory": 10.9208,
+   "actual": 15.2781,
+   "exact": 10.8722,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLL",
+   "year": 2024,
+   "lev": 1.88,
+   "n_days": 252,
+   "theory": 36.9967,
+   "actual": 41.0445,
+   "exact": 34.6044,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLL",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 39.8549,
+   "actual": 47.729,
+   "exact": 39.8629,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLL",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 23.1087,
+   "actual": 32.7966,
+   "exact": 24.2133,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLZ",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 120.9467,
+   "actual": 136.8117,
+   "exact": 127.1765,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLZ",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 119.5646,
+   "actual": 136.1299,
+   "exact": 123.7741,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLZ",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 69.3261,
+   "actual": 77.1663,
+   "exact": 69.2471,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLQ",
+   "year": 2023,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 29.1221,
+   "actual": 31.3767,
+   "exact": 29.1831,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLQ",
+   "year": 2024,
+   "lev": -1.47,
+   "n_days": 252,
+   "theory": 87.9142,
+   "actual": 95.4071,
+   "exact": 92.6527,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLQ",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 119.5646,
+   "actual": 130.7838,
+   "exact": 123.7741,
+   "crash2020": false
+  },
+  {
+   "fund": "TSLQ",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 69.3261,
+   "actual": 72.6233,
+   "exact": 69.2471,
+   "crash2020": false
+  },
+  {
+   "fund": "NVDL",
+   "year": 2023,
+   "lev": 1.5,
+   "n_days": 250,
+   "theory": 8.938,
+   "actual": 13.4534,
+   "exact": 7.9844,
+   "crash2020": false
+  },
+  {
+   "fund": "NVDL",
+   "year": 2024,
+   "lev": 1.97,
+   "n_days": 252,
+   "theory": 27.3293,
+   "actual": 36.2987,
+   "exact": 26.5007,
+   "crash2020": false
+  },
+  {
+   "fund": "NVDL",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 24.3907,
+   "actual": 32.5507,
+   "exact": 25.1909,
+   "crash2020": false
+  },
+  {
+   "fund": "NVDL",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 30.1208,
+   "actual": 34.8082,
+   "exact": 27.0322,
+   "crash2020": false
+  },
+  {
+   "fund": "NVD",
+   "year": 2024,
+   "lev": -1.97,
+   "n_days": 252,
+   "theory": 82.6994,
+   "actual": 92.1248,
+   "exact": 84.9413,
+   "crash2020": false
+  },
+  {
+   "fund": "NVD",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 73.172,
+   "actual": 81.1781,
+   "exact": 74.5372,
+   "crash2020": false
+  },
+  {
+   "fund": "NVD",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 90.3623,
+   "actual": 107.6857,
+   "exact": 105.0629,
+   "crash2020": false
+  },
+  {
+   "fund": "NVDQ",
+   "year": 2024,
+   "lev": -2.0,
+   "n_days": 252,
+   "theory": 83.772,
+   "actual": 93.6714,
+   "exact": 86.072,
+   "crash2020": false
+  },
+  {
+   "fund": "NVDQ",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 73.172,
+   "actual": 86.4204,
+   "exact": 74.5372,
+   "crash2020": false
+  },
+  {
+   "fund": "NVDQ",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 90.3623,
+   "actual": 113.4951,
+   "exact": 105.0629,
+   "crash2020": false
+  },
+  {
+   "fund": "MSTU",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 55.7334,
+   "actual": 87.3242,
+   "exact": 55.9851,
+   "crash2020": false
+  },
+  {
+   "fund": "MSTU",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 74.4774,
+   "actual": 97.9114,
+   "exact": 73.4853,
+   "crash2020": false
+  },
+  {
+   "fund": "MSTZ",
+   "year": 2025,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 167.2003,
+   "actual": 193.3437,
+   "exact": 173.7731,
+   "crash2020": false
+  },
+  {
+   "fund": "MSTZ",
+   "year": 2026,
+   "lev": -2.0,
+   "n_days": 250,
+   "theory": 223.4322,
+   "actual": 249.2109,
+   "exact": 234.3403,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPU",
+   "year": 2023,
+   "lev": 1.5,
+   "n_days": 250,
+   "theory": 1.5474,
+   "actual": 5.0551,
+   "exact": 1.5404,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPU",
+   "year": 2024,
+   "lev": 1.88,
+   "n_days": 252,
+   "theory": 4.4699,
+   "actual": 9.2629,
+   "exact": 4.3796,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPU",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 10.4471,
+   "actual": 15.2855,
+   "exact": 10.1645,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPU",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 6.4359,
+   "actual": 13.0508,
+   "exact": 6.5033,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPD",
+   "year": 2023,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 4.1265,
+   "actual": 6.39,
+   "exact": 4.1263,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPD",
+   "year": 2024,
+   "lev": -1.0,
+   "n_days": 252,
+   "theory": 5.1471,
+   "actual": 7.4356,
+   "exact": 5.1485,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPD",
+   "year": 2025,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 10.4471,
+   "actual": 13.4438,
+   "exact": 10.4801,
+   "crash2020": false
+  },
+  {
+   "fund": "AAPD",
+   "year": 2026,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 6.4359,
+   "actual": 7.1317,
+   "exact": 6.4388,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZU",
+   "year": 2023,
+   "lev": 1.5,
+   "n_days": 250,
+   "theory": 4.0926,
+   "actual": 8.1457,
+   "exact": 4.0427,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZU",
+   "year": 2024,
+   "lev": 1.88,
+   "n_days": 252,
+   "theory": 6.8225,
+   "actual": 12.8446,
+   "exact": 6.9061,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZU",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 11.7087,
+   "actual": 17.468,
+   "exact": 11.5758,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZU",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 12.1791,
+   "actual": 18.5591,
+   "exact": 11.6032,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZD",
+   "year": 2023,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 10.9136,
+   "actual": 13.2768,
+   "exact": 10.9213,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZD",
+   "year": 2024,
+   "lev": -1.0,
+   "n_days": 252,
+   "theory": 7.9104,
+   "actual": 10.1633,
+   "exact": 7.9153,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZD",
+   "year": 2025,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 11.7087,
+   "actual": 15.2754,
+   "exact": 11.7298,
+   "crash2020": false
+  },
+  {
+   "fund": "AMZD",
+   "year": 2026,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 12.1791,
+   "actual": 13.5637,
+   "exact": 12.2095,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFU",
+   "year": 2023,
+   "lev": 1.5,
+   "n_days": 250,
+   "theory": 2.3582,
+   "actual": 5.8453,
+   "exact": 2.3198,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFU",
+   "year": 2024,
+   "lev": 1.88,
+   "n_days": 252,
+   "theory": 3.4077,
+   "actual": 8.4168,
+   "exact": 3.4993,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFU",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 5.8225,
+   "actual": 11.4259,
+   "exact": 5.6274,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFU",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 12.329,
+   "actual": 18.3715,
+   "exact": 11.9301,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFD",
+   "year": 2023,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 6.2885,
+   "actual": 8.6192,
+   "exact": 6.2895,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFD",
+   "year": 2024,
+   "lev": -1.0,
+   "n_days": 252,
+   "theory": 3.9721,
+   "actual": 6.0956,
+   "exact": 3.9721,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFD",
+   "year": 2025,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 5.8225,
+   "actual": 9.8456,
+   "exact": 5.8291,
+   "crash2020": false
+  },
+  {
+   "fund": "MSFD",
+   "year": 2026,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 12.329,
+   "actual": 13.4137,
+   "exact": 12.365,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLL",
+   "year": 2023,
+   "lev": 1.5,
+   "n_days": 250,
+   "theory": 3.4438,
+   "actual": 6.98,
+   "exact": 3.4624,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLL",
+   "year": 2024,
+   "lev": 1.88,
+   "n_days": 252,
+   "theory": 6.6405,
+   "actual": 11.9337,
+   "exact": 6.5242,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLL",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 10.4421,
+   "actual": 16.1252,
+   "exact": 10.2774,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLL",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 12.1677,
+   "actual": 18.6662,
+   "exact": 12.4526,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLS",
+   "year": 2023,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 9.1834,
+   "actual": 11.4061,
+   "exact": 9.1909,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLS",
+   "year": 2024,
+   "lev": -1.0,
+   "n_days": 252,
+   "theory": 7.871,
+   "actual": 10.1103,
+   "exact": 7.8783,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLS",
+   "year": 2025,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 10.4421,
+   "actual": 14.9012,
+   "exact": 10.4526,
+   "crash2020": false
+  },
+  {
+   "fund": "GGLS",
+   "year": 2026,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 12.1677,
+   "actual": 14.0025,
+   "exact": 12.1908,
+   "crash2020": false
+  },
+  {
+   "fund": "METU",
+   "year": 2025,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 14.2906,
+   "actual": 20.6223,
+   "exact": 14.0876,
+   "crash2020": false
+  },
+  {
+   "fund": "METU",
+   "year": 2026,
+   "lev": 2.0,
+   "n_days": 250,
+   "theory": 18.944,
+   "actual": 25.3415,
+   "exact": 18.6796,
+   "crash2020": false
+  },
+  {
+   "fund": "METD",
+   "year": 2025,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 14.2906,
+   "actual": 16.7253,
+   "exact": 14.3352,
+   "crash2020": false
+  },
+  {
+   "fund": "METD",
+   "year": 2026,
+   "lev": -1.0,
+   "n_days": 250,
+   "theory": 18.944,
+   "actual": 20.0674,
+   "exact": 18.9768,
+   "crash2020": false
+  }
+ ],
+ "meta": [
+  {
+   "label": "build_dashboard_data.py",
+   "value": "\"\"\"Collect the numbers shown in the report page into small JSON files ({rows, meta}).\n\nEvery number is read from a results file written by an experiment script. Typed in by hand: the Chinese\nlabels, the curated choice of which variants to show, and the post-verification verdicts (FINAL, PICKS2),\nwhich are one-line summaries of the verifier outputs with the source experiment named in brackets.\n\n    python3 report/build_dashboard_data.py      # writes report/dashboard_data/*.json\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parents[1]\nRES = ROOT / \"results\"\nOUT = ROOT / \"report\" / \"dashboard_data\"\nOUT.mkdir(parents=True, exist_ok=True)\nCODE = Path(__file__).read_text()\n\n\ndef clean(x):\n    if isinstance(x, float):\n        if x != x or x in (float(\"inf\"), float(\"-inf\")):\n            return None\n        return round(x, 4)\n    if x == -99:\n        return None\n    return x\n\n\ndef write(name, rows, inputs):\n    meta = [{\"label\": \"build_dashboard_data.py\", \"value\": CODE, \"type\": \"code\", \"lang\": \"python\"},\n            {\"label\": \"Input\", \"value\": \", \".join(inputs)}]\n    rows = [{k: clean(v) for k, v in r.items()} for r in rows]\n    (OUT / f\"{name}.json\").write_text(json.dumps({\"rows\": rows, \"meta\": meta}, ensure_ascii=False, indent=1))\n    print(name, len(rows))\n\n\n# ---------------------------------------------------------------- 1. entropy production thermometer\ne4 = json.load(open(RES / \"E4_irreversibility.json\"))\ndw = e4[\"decade_windows\"]\nrows = []\nfor dec in dw[\"d_vw12_l1\"]:\n    if dec == \"1920s\":\n        continue  # only 1926-07..1929: short window\n    a, s, dm = dw[\"d_vw12_l1\"][dec], dw[\"d_size10_l1\"][dec], dw[\"d_vw12_l1_dimson\"][dec]\n    rows.append({\n        \"decade\": dec,\n        \"ep_ind12\": a[\"anti_fro2_xfit\"], \"z_ind12\": a[\"z\"],\n        \"ep_size10\": s[\"anti_fro2_xfit\"], \"z_size10\": s[\"z\"],\n        \"ep_ind12_dimson\": dm[\"anti_fro2_xfit\"], \"z_ind12_dimson\": dm[\"z\"],\n        \"null_sd_ind12\": a[\"anti_fro2_xfit_null_sd\"],\n        \"sr_daily_prop_skip1\": e4[\"decade_sharpe_of_strategies\"][\"D1_full\"].get(dec),\n    })\nwrite(\"ep_decades\", rows, [\"results/E4_irreversibility.json (decade_windows, decade_sharpe_of_strategies)\",\n                          \"script: experiments/E4_irreversibility.py\"])\n\n# ---------------------------------------------------------------- 2. curated results table (round 1)\nsumm = {r[\"id\"]: r for r in json.load(open(RES / \"round1_agent_summaries.json\"))}\n\n# (experiment id, finding name, Chinese diagram label, Chinese one-line test description)\nPICKS = [\n    (\"E1\", \"M49_full\", \"Propagator（树图）\", \"49 行业月度 lead-lag，全矩阵\"),\n    (\"E1\", \"M49_sym\", \"Propagator 对称部分\", \"49 行业月度，对称部分（factor timing）\"),\n    (\"E1\", \"W49_full\", \"Propagator（周度）\", \"49 行业周度 lead-lag\"),\n    (\"E1\", \"D49_full_skip1\", \"Propagator（日度，隔一天）\", \"49 行业日度 lead-lag，1 天执行延迟\"),\n    (\"E1\", \"SBM25_full_monthly\", \"Propagator（size×BM 组合）\", \"25 个 size-BM 组合月度 lead-lag\"),\n    (\"E1\", \"M49_RGblock_blk16\", \"RG block propagator\", \"16 个 block 粗粒化后的 propagator\"),\n    (\"E5\", \"10 size-decile propagator at h*=10 days (PROP_full)\", \"RG：最优时间尺度 h*=10 天\", \"10 个 size 分组，10 天块\"),\n    (\"E5\", \"ind49 propagator at design-optimal h*=10 days (PROP_full)\", \"RG：最优时间尺度 h*=10 天\", \"49 行业，10 天块\"),\n    (\"E2\", \"IO both 1-hop (monthly)\", \"供应链 1-hop propagator\", \"BEA 投入产出网络，月度\"),\n    (\"E2\", \"Dyson resummation lam=0.5, loops removed (monthly, IO both)\", \"Dyson 求和（多跳）\", \"(1-λA)^-1，去掉闭合回路\"),\n    (\"E2\", \"Light-cone signal, open walks (monthly, IO both)\", \"Retarded propagator（光锥）\", \"n 跳路径滞后 n-1 期\"),\n    (\"E2\", \"Raw 2-hop incl. closed walks (scouted '2-hop-only', monthly, IO both)\", \"2-hop（含闭合回路）\", \"A² 含 i→j→i，实为自身反转\"),\n    (\"E3\", \"Lower-order dressing: vol-managed weekly industry momentum (payoff x 1/sigma^2)\", \"Dressed self-propagator\", \"按波动率缩放的周度行业动量\"),\n    (\"E3\", \"Asset-specific vertex: propagator forecast x own volatility (normal-ordered); best of 12 s x x\", \"Connected 3-point vertex\", \"Wick 正交化后的交互项（12 个里最好）\"),\n    (\"E4\", \"EP-managed monthly full strategy (P1)\", \"熵产生择时\", \"用熵产生控制 propagator 仓位\"),\n    (\"E6\", \"tree_peer_return_dollarvol_weekly\", \"个股 peer propagator\", \"同子行业 peer 收益 → 个股，周度\"),\n    (\"E6\", \"dyson_multihop_over_1hop_weekly\", \"个股 Dyson 多跳\", \"子行业网络多跳，周度\"),\n    (\"E6\", \"sector_neutral_leader_gap_weekly\", \"Catch-up gap\", \"peer 与自身收益之差，周度\"),\n    (\"E7\", \"M_V_rAV (monthly connected volume vertex, rank)\", \"Volume vertex\", \"收益×异常成交量，月度\"),\n    (\"E7\", \"M_TAD_RV (tadpole: low minus high 21-day realised volatility)\", \"Tadpole（波动→均值）\", \"低波动减高波动（幸存者样本）\"),\n    (\"E8\", \"RES_w: bare/amputated propagator (market + sub-industry residual weekly reversal)\", \"Amputated self-propagator\", \"剔除市场和子行业后的周度反转\"),\n    (\"E8\", \"RES_w_smooth50: residual reversal with 50% partial rebalancing\", \"Amputated + 平滑调仓\", \"同上，每周只调一半仓位\"),\n]\n# Verdict after the adversarial re-tests. Hand-written one-line summaries of the verifier outputs\n# (results/round2_agent_summaries.json: V1-V4, and R4 for the ETF twins); the source is named in brackets.\nVERDICT_ZH = {\"promising\": \"有希望\", \"weak\": \"弱\", \"dead\": \"无效\", \"artifact\": \"假象\", \"known\": \"已知效应\",\n              \"untradable\": \"不可交易\", \"descriptive\": \"描述性\"}\nFINAL = {\n    (\"E1\", \"M49_full\"): (\"dead\", \"ETF 上 SR −0.02，alpha 全在每月第一周 [R4, E1]\"),\n    (\"E1\", \"M49_sym\"): (\"artifact\", \"月初效应：延迟 1 天 SR 0.20，3 天 0.04；ETF 上 −0.26 [V4, R4]\"),\n    (\"E1\", \"W49_full\"): (\"artifact\", \"去掉持有周第一天 SR 0.12：stale price [E1]\"),\n    (\"E1\", \"D49_full_skip1\"): (\"dead\", \"break-even 0.7 bp [E1]\"),\n    (\"E1\", \"SBM25_full_monthly\"): (\"known\", \"被只用 MKT/SMB/HML 的 propagator 张成（增量 t 1.3）；微盘股，成本后 SR ≤ 0.1 [V1]\"),\n    (\"E1\", \"M49_RGblock_blk16\"): (\"dead\", \"粗粒化丢掉的细尺度反而有信息 [E1]\"),\n    (\"E5\", \"10 size-decile propagator at h*=10 days (PROP_full)\"):\n        (\"known\", \"Lo-MacKinlay 大盘领先小盘；10 个相位平均近期 SR 0.10；成本后 ≤ −0.6 [V1]\"),\n    (\"E5\", \"ind49 propagator at design-optimal h*=10 days (PROP_full)\"):\n        (\"artifact\", \"10 个 block 相位里挑了好的（平均 0.19，近期 −0.29）；ETF 上约 0 [R4]\"),\n    (\"E2\", \"IO both 1-hop (monthly)\"): (\"weak\", \"1999 年前用的是 1997 年的表（前视）；1999 年后 SR 0.25，t 1.33 [V4]\"),\n    (\"E2\", \"Dyson resummation lam=0.5, loops removed (monthly, IO both)\"): (\"dead\", \"相对 1-hop 无增量 [E2]\"),\n    (\"E2\", \"Light-cone signal, open walks (monthly, IO both)\"): (\"dead\", \"2 跳和 1 跳同时到达，没有光锥延迟 [V3]\"),\n    (\"E2\", \"Raw 2-hop incl. closed walks (scouted '2-hop-only', monthly, IO both)\"):\n        (\"artifact\", \"加入自身 1 个月收益后增量 t 5.7→1.3 [V3]\"),\n    (\"E3\", \"Lower-order dressing: vol-managed weekly industry momentum (payoff x 1/sigma^2)\"):\n        (\"known\", \"被 vol-managed UMD 张成（增量 t 0.44）[V4]\"),\n    (\"E3\", \"Asset-specific vertex: propagator forecast x own volatility (normal-ordered); best of 12 s x x\"):\n        (\"dead\", \"23 个交互项的 t 分布和噪声一样 [E3]\"),\n    (\"E4\", \"EP-managed monthly full strategy (P1)\"): (\"dead\", \"择时不加 alpha [E4]\"),\n    (\"E6\", \"tree_peer_return_dollarvol_weekly\"): (\"dead\", \"[E6]\"),\n    (\"E6\", \"dyson_multihop_over_1hop_weekly\"): (\"dead\", \"[E6]\"),\n    (\"E6\", \"sector_neutral_leader_gap_weekly\"):\n        (\"artifact\", \"没隔天执行；隔 1 天 SR 0.81，PIT S&P 500 alpha t 0.15；就是残差反转 [V2]\"),\n    (\"E7\", \"M_V_rAV (monthly connected volume vertex, rank)\"): (\"weak\", \"43% 被 placebo 复现，connected 部分 t≈2 [V2]\"),\n    (\"E7\", \"M_TAD_RV (tadpole: low minus high 21-day realised volatility)\"): (\"artifact\", \"幸存者偏差让符号反了 [E7]\"),\n    (\"E8\", \"RES_w: bare/amputated propagator (market + sub-industry residual weekly reversal)\"):\n        (\"known\", \"行业调整的短期反转；P&L 集中在 2008/09/20 和困境股；break-even 4 bp [V2]\"),\n    (\"E8\", \"RES_w_smooth50: residual reversal with 50% partial rebalancing\"):\n        (\"untradable\", \"平滑是事后加的；乐观成本下净 SR 约 0.4，2015-26 约 0 [V2]\"),\n}\nFREQ = {\"10-day blocks\": \"10d\", \"weekly\": \"w\", \"monthly\": \"m\", \"daily\": \"d\", \"daily (skip=1)\": \"d\", \"m\": \"m\", \"w\": \"w\"}\nrows = []\nfor eid, name, label, test in PICKS:\n    f = next(x for x in summ[eid][\"findings\"] if x[\"name\"] == name)\n    fin, why = FINAL[(eid, name)]\n    rows.append({\n        \"key\": f\"{eid}:{name}\"[:60],\n        \"round\": \"第一轮\",\n        \"exp\": eid,\n        \"diagram\": label,\n        \"test\": test,\n        \"valid\": \"2008-2026†\" if eid in (\"E6\", \"E7\", \"E8\") else \"1990-2026\",\n        \"freq\": FREQ.get(f[\"freq\"], f[\"freq\"]),\n        \"sr_valid\": f.get(\"sharpe_1990_2026\"),\n        \"sr_recent\": f.get(\"sharpe_2015_2026\"),\n        \"alpha_t\": f.get(\"alpha_t_1990_2026\"),\n        \"inc_t\": f.get(\"incremental_alpha_t\"),\n        \"breakeven_bps\": f.get(\"breakeven_bps\"),\n        \"verdict\": VERDICT_ZH.get(f[\"verdict\"], f[\"verdict\"]),\n        \"final\": VERDICT_ZH[fin],\n        \"final_why\": why,\n    })\nwrite(\"results_round1\", rows, [\"results/round1_agent_summaries.json (structured outputs of E1-E8)\",\n                              \"results/round2_agent_summaries.json (V1-V4 verdicts, R4 ETF twins)\",\n                              \"scripts: experiments/E1..E8_*.py, V1..V4_*.py, R4_*.py\"])\n\n# ---------------------------------------------------------------- 2b. round 2 (R1-R5)\ns2 = {r[\"id\"]: r for r in json.load(open(RES / \"round2_agent_summaries.json\")) if r}\nPICKS2 = [\n    (\"R1_factor_space_propagator\", \"PCA10_anti (whitened PCA-10 antisymmetric propagator)\",\n     \"反对称 propagator（因子空间）\", \"153 个 JKP 因子的前 10 个主成分，白化后的 A\", \"2000-2025\",\n     \"untradable\", \"break-even 7 bp，成本约 40 bp；2020-25 SR −0.03\"),\n    (\"R1_factor_space_propagator\", \"KMP1_PAP3 (principal alpha portfolios, 1m rank signal)\",\n     \"Principal alpha portfolio\", \"Kelly-Malamud-Pedersen，153 个因子的 1 个月收益\", \"2000-2025\",\n     \"dead\", \"反对称部分在 RMT 意义下是噪声：detailed balance 成立\"),\n    (\"R1_factor_space_propagator\", \"TSFM1 (time-series factor momentum, 1m)\",\n     \"因子自身 propagator\", \"153 个因子的 1 个月时间序列动量\", \"2000-2025\",\n     \"known\", \"Ehsani-Linnainmaa 因子动量；利润在月初 5 天；成本后为负\"),\n    (\"R2\", \"Low-Delta tilt of published anomalies, original-method returns (step 3, primary strategy)\",\n     \"RG relevance 过滤\", \"按持有期衰减指数 Δ 加权已发表的异象（OSAP）\", \"2005-2025\",\n     \"dead\", \"Δ 预测不了发表后的衰减；发表只把整条 m(h) 压低一半\"),\n    (\"R3\", \"mom49_crowd_managed\", \"Loop（拥挤度）\", \"用多空腿内的超额相关性给行业动量降仓\", \"2000-2026\",\n     \"dead\", \"拥挤度预测未来波动，不预测收益\"),\n    (\"R3\", \"mom49_vol_managed (comparator)\", \"Dressed self-propagator\", \"实时波动率缩放的行业动量（对照）\", \"2000-2026\",\n     \"known\", \"Barroso-Santa-Clara 的 vol-managed momentum\"),\n    (\"R4\", \"ETF vol-managed 12-1 momentum, monthly (U_ind)\", \"Dressed self-propagator（ETF）\",\n     \"板块/行业 ETF 上的 vol-managed 12-1 动量\", \"2001-2026\", \"weak\", \"净 SR 0.28，alpha t 1.4\"),\n    (\"R4\", \"IO 1-hop supplier (upstream to downstream) momentum on sector SPDRs (U9), picked after the fact\",\n     \"供应链 1-hop（ETF）\", \"9 个 SPDR 板块 ETF，供应商方向\", \"2000-2026\",\n     \"weak\", \"方向是事后选的；事先定的双向版本净 SR 0.15\"),\n    (\"R4\", \"ETF monthly symmetric ridge propagator (U_ind)\", \"Propagator 对称部分（ETF）\", \"第一轮的月度对称 propagator 搬到 ETF\",\n     \"2002-2026\", \"artifact\", \"FF49 上 0.45，ETF 上为负\"),\n    (\"R5\", \"FF48 customer-network g1, hold d+2..d+6 (PRE-REGISTERED PRIMARY)\",\n     \"Retarded propagator（FOMC 外源）\", \"FOMC 当天的行业冲击沿客户网络传播，持有 d+2..d+6（261 次）\", \"1994-2026\",\n     \"dead\", \"FOMC 响应核和平时一样：没有 FDT 破缺\"),\n    (\"R5\", \"SPDR sector ETFs, SUPPLIER-network g1, hold d+2..d+6 (post-hoc best of 12 ETF variants)\",\n     \"同上，SPDR 供应商网络\", \"9 个板块 ETF，36 个变体里最好的（219 次）\", \"1999-2026\",\n     \"weak\", \"去掉 XLE 消失；2015-26 对冲 beta 后 SR 0.09；break-even 6-7 bp\"),\n]\nrows = []\nfor rid, name, label, test, valid, fin, why in PICKS2:\n    f = next(x for x in s2[rid][\"findings\"] if x[\"name\"] == name)\n    rows.append({\n        \"key\": f\"{rid[:2]}:{name}\"[:60],\n        \"round\": \"第二轮\",\n        \"exp\": rid[:2],\n        \"diagram\": label,\n        \"test\": test,\n        \"valid\": valid,\n        \"freq\": \"event\" if rid == \"R5\" else FREQ.get(f[\"freq\"].split(\" \")[0], f[\"freq\"]),\n        \"sr_valid\": f.get(\"sharpe_validation\"),\n        \"sr_recent\": f.get(\"sharpe_2015_2026\"),\n        \"alpha_t\": f.get(\"alpha_t_validation\"),\n        \"inc_t\": f.get(\"incremental_alpha_t\"),\n        \"breakeven_bps\": f.get(\"breakeven_bps\"),\n        \"net_sr\": f.get(\"net_sharpe_validation\"),\n        \"verdict\": VERDICT_ZH.get(f[\"verdict\"], f[\"verdict\"]),\n        \"final\": VERDICT_ZH[fin],\n        \"final_why\": why,\n    })\nwrite(\"results_round2\", rows, [\"results/round2_agent_summaries.json (structured outputs of R1-R5)\",\n                              \"scripts: experiments/R1..R5_*.py\"])\n\n# ---------------------------------------------------------------- 2b'. round 3 (N1-N16, tradable instruments)\n# Verdicts summarise the verifier (N*V) and audit (N*A, OPENA, SCANA) outputs; the source is named in brackets.\ns3 = {r[\"id\"]: r for r in json.load(open(RES / \"round3_agent_summaries.json\"))} if (RES / \"round3_agent_summaries.json\").exists() else {}\nPICKS3 = [\n    (\"N1\", \"letf_vertex_moc_reversal (pre-registered primary)\", \"LETF 再平衡 vertex\",\n     \"按 LETF 再平衡量 Γ/ADV 放大的收盘反转，10 个指数和行业 ETF\", \"d\", \"2017-2026\",\n     \"dead\", \"加权以后不如普通反转（增量 t −0.95），vertex 系数符号相反；按正确杠杆重算不变 [N1A]\"),\n    (\"N2\", \"P1 (pre-registered): momentum into the close, task universe ALL\", \"收盘前半小时的 propagator\",\n     \"15:30 顺着当天方向开仓，收盘平仓（指数 ETF、3 倍 LETF）\", \"id\", \"2024-26 探索\",\n     \"dead\", \"2024-26 年符号反过来（指数 ETF SR −1.6）；2014-22 年的动量来自暴跌日 [N2V]\"),\n    (\"N2\", \"EX-POST contrarian 15:30->close on 3x LETFs (sign chosen after seeing P1)\", \"同上，反着做（事后）\",\n     \"15:30 逆着当天方向做 3 倍 LETF，收盘平仓\", \"id\", \"2024-26 探索\",\n     \"weak\", \"方向是看了数据才定的；2024-26 年按成本表净 SR 约 0.5，成本翻倍为负，2024 年为负；加上 2017-23 年的最佳估计约 −0.5 [N2V]\"),\n    (\"N3\", \"one-loop drag check (fund-years)\", \"One-loop 修正：LETF 波动损耗\",\n     \"630 个基金年，实际损耗对 −L(L−1)/2·Σx²\", \"y\", \"2007-2026\",\n     \"descriptive\", \"R² 0.98，斜率 1.08；同一基金内 R² 0.97，低波动的基金年 0.77；“暴跌年三阶项重要”是一天发散加一个丢掉的 NaN [N3V, N3A]\"),\n    (\"N3\", \"core11 monthly-reset pair short\", \"收割波动损耗\",\n     \"同时做空同一指数的多空 LETF，11 对，月度重置\", \"m\", \"2017-2026\",\n     \"weak\", \"借券费后净 SR 约 0.2，去掉 2020-02-15 到 04-30 约为 0（0.07）[N3V]\"),\n    (\"N3\", \"index4 daily-reset pair short (cheapest-borrow carry)\", \"同上，每日重置\",\n     \"4 对指数 LETF，每日重置，只赚基金费用和 swap 利差\", \"d\", \"2017-2026\",\n     \"untradable\", \"是融券生意，不是 alpha：没有借券费历史数据；验证期借券费超过每年约 2.1% 就亏，按成本表的借券费净 SR 约 −1.0 [N3V]\"),\n    (\"N4\", \"a2 EWMA vol targeting on actual TQQQ (pre-registered rule a)\", \"杠杆择时（one-loop Kelly）\",\n     \"TQQQ 按 EWMA 波动率调杠杆，对比平均杠杆相同的固定杠杆\", \"d\", \"2017-2026\",\n     \"dead\", \"增长率只多 0.3%/年（t 0.06），只是回撤小；就是已发表的 vol-managed 组合 [N4V]\"),\n    (\"N5\", \"Primary: VIX/VIX3M<1 contango filter on short VIXY (synthetic -1x, next open)\", \"VIX 期限结构\",\n     \"VIX/VIX3M<1 时做空 VIXY，次日开盘换仓\", \"d\", \"2018-2026\",\n     \"weak\", \"净 SR 0.41（t 1.3）；比一直做空多出来的部分几乎都来自躲过 2020 年 3 月 [N5V]\"),\n    (\"N6\", \"ON_only_SPY\", \"隔夜和日内两条通道\", \"只在隔夜持有 SPY，对比买入持有\", \"on\", \"2008-2026\",\n     \"dead\", \"“收益都在隔夜”是 2008 年以前的事；之后成本前持平，成本后 0.13 [N6V]\"),\n    (\"N6\", \"TOP_ON_overnight_rotation_38_stocks\", \"隔夜收益的持续性\",\n     \"按过去 21 天隔夜收益选前 1/3，只持有隔夜（38 只股票）\", \"on\", \"2009-2026\",\n     \"known\", \"Lou-Polk-Skouras 的 tug of war；成本后 0.73，不如直接持有（1.12）；股票池有后见之明 [N6V]\"),\n    (\"N6\", \"DD_rev_day_session_reversal_EW_index4\", \"日内时段的反转\",\n     \"逆着前一天的日内走势做当天日内，4 个指数 ETF\", \"id\", \"2008-2026\",\n     \"known\", \"Baltussen 等人的指数日反转；规则是事后选的；事先划定的危机时段（15% 的天数）贡献 53% 的净利润，加上 2025 年 4 月是 76% [N6V]\"),\n    (\"N7\", \"S1_basket_btc_gap_continuation_PRIMARY\", \"加密货币到美股开盘\",\n     \"美股休市时 BTC 的涨跌，开盘以后会不会继续（BTC 相关股票）\", \"id\", \"2022-2026\",\n     \"weak\", \"9:30 的开盘价已经完全吸收；2022-26 年净 SR 0.10，2024-26 年约为 0，做不了 [N7, OPENA]\"),\n    (\"N8\", \"PRIMARY_CMVJ_even_weeks (pre-registered)\", \"宏观日历\",\n     \"FOMC 周期里的偶数周（Cieslak-Morse-Vissing-Jorgensen）\", \"event\", \"2008-2026\",\n     \"dead\", \"2008 年后不如买入持有；月初、期权到期周、非农日也都没了 [N8V]\"),\n    (\"N8\", \"FOMC_night_QQQ (POST HOC)\", \"FOMC 前夜\",\n     \"FOMC 前一天收盘买 QQQ，公布当天开盘卖\", \"event\", \"2008-2026\",\n     \"known\", \"已发表的 FOMC 前隔夜漂移；在验证期里事后找到；算上取消会议的 2020-03-18 那晚（−5.8%），2015-26 年 t 1.9；审计评为弱 [N8V, OPENA]\"),\n    (\"N9\", \"T1 event trade, primary pre-registered: next-day non-shocked peers vs sector SPDR\", \"ETF 资金流 self-energy\",\n     \"龙头股大涨大跌后，反向做同一 SPDR 里的其他成分股\", \"event\", \"2008-2026\",\n     \"dead\", \"成本后 −0.54，75% 利润来自 2008 和 2020 年；ETF 不持有的同行业股票也联动（约为持有股票的 80%），回吐也不比持有的少 [N9A]\"),\n    (\"N10\", \"T1_threshold_OU_pairs_nextclose_ALL20\", \"OU 回复力（配对）\",\n     \"20 对事先选定的 ETF，偏离超过阈值开仓\", \"d\", \"2013-2026\",\n     \"dead\", \"样本外没有能交易的回复力；窗口内看到的“质量”主要是窗口有限造成的 [N10, N10V]\"),\n    (\"N11\", \"dose_response_overnight_reversal_daily\", \"单股 LETF 上市当作微扰\",\n     \"LETF 成交额占比越高，第二天隔夜反转越强？（38 只股票）\", \"d\", \"2016-26 探索\",\n     \"descriptive\", \"控制波动、关注度后仍在（t −3.7）；只靠 2024 年前后对比，年内看不到；“四个量一个耦合”是恒等式；收盘推力不存在 [N11A]\"),\n    (\"N12\", \"anti_whitened_d504_skip1 (pre-registered)\", \"跨资产 thermometer\",\n     \"白化后的反对称 propagator，跨资产 ETF，跳过 1 天\", \"d\", \"2008-2026\",\n     \"dead\", \"只有在信号的同一个收盘价成交才有 SR 1.0，做不到；跳过 1 天是 −0.16 [N12]\"),\n    (\"N12\", \"EM_ETF_overnight_reversal_to_US_session (dominant-mode trade)\", \"同上，主导模式\",\n     \"SPY 当天涨跌以后，反向持有 EEM/FXI 过夜\", \"on\", \"2008-2026\",\n     \"known\", \"Levy-Lieberman (2013)；靠的是最后一小时；15:00 信号的版本 2012-26 年净 0.16 [N12V]\"),\n    (\"N13\", \"Real-time antisymmetric (EP) strategy, core21, 5-min bars\", \"日内的时间箭头\",\n     \"5 分钟 K 线上的反对称 propagator，21 个品种\", \"5m\", \"42 天 探索\",\n     \"dead\", \"5 分钟以上的 entropy production 不显著；break-even 0.02 bp [N13]\"),\n    (\"N13\", \"QQQ/TQQQ closing-print mode, MOC with 15:30 signal\", \"收盘价的跟踪误差\",\n     \"15:30 出信号，收盘竞价建仓、持有到下一个收盘，交易 QQQ/TQQQ 的跟踪误差反转\", \"d\", \"2024-26 探索\",\n     \"untradable\", \"效应是真的：另外 77 只 LETF 上 86% 毛 SR 为正（20 只指数 LETF 全为正，合并 t 5.9）；break-even 0.5-0.8 bp，低于成本 [N13V]\"),\n    (\"N14\", \"ML_XS_CC_EMA5_smoothed (ensemble)\", \"ML 对照\",\n     \"65 个按图分组的特征，ridge/GBM/RF 集成，57 个品种，逐年滚动\", \"d\", \"2015-2026\",\n     \"dead\", \"只有 2015-26 年净 0.30，延长到 2008-26 年是 0.03；按开盘对齐因子后 alpha t 0.77 [N14V]\"),\n    (\"N15\", \"XS_ATT_id_U10: BKTZ attention source, top-10 names (MOO/MOC intraday)\", \"Attention source（异常成交量）\",\n     \"成交额前 10 的股票：异常成交量低的做多、高的做空，开盘到收盘\", \"id\", \"2018-2026\",\n     \"known\", \"BKTZ 已发表；和“按前一天涨跌幅排序”部分重叠，对全部低阶基准的增量 t 2.9；按成本表净 SR 0.38，置信区间 −0.17 到 0.95 [N15V]\"),\n    (\"N16\", \"HMM calendar month-end rebalancing, pre-registered primary (SPY/IEF)\", \"被迫再平衡（月末股债）\",\n     \"月末最后 4 天反向持有当月涨得多的一方（SPY/IEF）\", \"event\", \"2013-2026\",\n     \"dead\", \"2002-12 年很强（t 3.1），之后被套利掉；净 0.19 [N16, N16V]\"),\n    (\"N16\", \"Russell reconstitution: IWM vs SPY around recon day\", \"指数调整（Russell）\",\n     \"调整日前多 IWM 空 SPY，调整后反过来\", \"event\", \"2013-2026\",\n     \"weak\", \"所选窗口在验证 agent 的 30 个合理窗口里接近最好（中位数 t 1.0，最高 1.89）；留一法 t 1.3；净 SR 约 0.3 [N16V]\"),\n]\nrows = []\nfor rid, name, label, test, freq, valid, fin, why in PICKS3:\n    if rid not in s3:\n        continue\n    f = next(x for x in s3[rid][\"exp\"][\"findings\"] if x[\"name\"] == name)\n    desc = fin == \"descriptive\"   # numeric fields of descriptive rows are regression t's, not strategy stats\n    rows.append({\n        \"key\": f\"{rid}:{name}\"[:60],\n        \"round\": \"第三轮\",\n        \"exp\": rid,\n        \"diagram\": label,\n        \"test\": test,\n        \"valid\": valid,\n        \"freq\": freq,\n        \"sr_valid\": None if desc else f.get(\"sharpe_validation\"),\n        \"sr_recent\": None if desc else f.get(\"sharpe_2015_2026\"),\n        \"alpha_t\": None if desc else f.get(\"alpha_t_validation\"),\n        \"inc_t\": None if desc else f.get(\"incremental_alpha_t\"),\n        \"breakeven_bps\": None if desc else f.get(\"breakeven_bps\"),\n        \"net_sr\": None if desc else f.get(\"net_sharpe_validation\"),\n        \"verdict\": VERDICT_ZH.get(f[\"verdict\"], f[\"verdict\"]),\n        \"final\": VERDICT_ZH[fin],\n        \"final_why\": why,\n    })\nif rows:\n    write(\"results_round3\", rows, [\"results/round3_agent_summaries.json (structured outputs of N1-N16 and N*V)\",\n                                  \"results/round3_audit_summaries.json (N1A, N3A, N9A, N11A, OPENA, SCANA)\",\n                                  \"scripts: experiments/N*_*.py\"])\n\n# ---------------------------------------------------------------- 2b''. one-loop drag on LETF fund-years (N3, N3A)\n# The pool is the one behind N3's pooled fit (part1_theory.pooled.proxy): fund-years with at least 200 days, drag\n# measured against the proxy underlying. Losses are shown as positive % per year.\nFY = RES / \"N3_volatility_drag_harvest_theory_fund_years.csv\"\nif FY.exists():\n    import numpy as np\n    import pandas as pd\n    th = pd.read_csv(FY)\n    z0 = th[(th.source == \"proxy\") & (th.n >= 200)]\n    # TSLL and NVDL 2023-2026 appear twice in the file (identical rows): 638 rows, 630 fund-years\n    z = z0.drop_duplicates([\"fund\", \"year\"]).copy()\n    CRASH20 = {\"GUSH\", \"DRIP\", \"NUGT\", \"DUST\", \"JNUG\", \"JDST\", \"ERX\", \"ERY\"}   # Direxion 3x -> 2x after the 2020-03-31 close\n    z[\"crash2020\"] = (z.year == 2020) & z.fund.isin(CRASH20)\n    # The exact log drag sum[log(1+Lx) - L log(1+x)] is undefined when a day has 1 + Lx <= 0. Checked against the daily\n    # returns and leverage history for all 630 fund-years: only GUSH 2020 (XOP -36.9% on 2020-03-09 at 3x).\n    UNDEFINED_EXACT = {(\"GUSH\", 2020)}\n    rows = [{\"fund\": r.fund, \"year\": int(r.year), \"lev\": float(r.L), \"n_days\": int(r.n),\n             \"theory\": -float(r.theory_d2_pct), \"actual\": -float(r.realized_drag_pct),\n             \"exact\": None if (r.fund, int(r.year)) in UNDEFINED_EXACT else -float(r.exact_pct),\n             \"crash2020\": bool(r.crash2020)} for r in z.itertuples()]\n    write(\"drag_fund_years\", rows, [\"results/N3_volatility_drag_harvest_theory_fund_years.csv (source=proxy, n>=200, \"\n                                    \"duplicate fund-years dropped)\"])\n\n    def drag_fit(d, within=False):\n        x, y = d.theory_d2_pct.to_numpy(), d.realized_drag_pct.to_numpy()\n        if within:   # demeaned by fund\n            x = x - d.groupby(\"fund\").theory_d2_pct.transform(\"mean\").to_numpy()\n            y = y - d.groupby(\"fund\").realized_drag_pct.transform(\"mean\").to_numpy()\n        X = np.column_stack([np.ones_like(x), x])\n        b = np.linalg.lstsq(X, y, rcond=None)[0]\n        r2 = 1 - ((y - X @ b) ** 2).sum() / ((y - y.mean()) ** 2).sum()\n        return {\"n\": int(len(d)), \"slope\": float(b[1]), \"intercept_pct\": float(b[0]), \"r2\": float(r2)}\n\n    n3 = json.load(open(RES / \"N3_volatility_drag_harvest.json\"))[\"part1_theory\"][\"pooled\"][\"proxy\"][\"theory_d2_pct\"]\n    a3 = json.load(open(RES / \"N3A_audit.json\"))[\"B_theory_headline\"][\"pooled_proxy_file_ex_march2020_weeks\"][\"d2\"]\n    assert len(z0) == n3[\"n_fund_years\"] and abs(drag_fit(z0)[\"slope\"] - n3[\"slope\"]) < 1e-6   # same pool as N3\n    fits = [{\"spec\": \"all\", **drag_fit(z), \"n_rows_in_file\": int(len(z0)), \"n_funds\": int(z.fund.nunique()),\n             \"year_min\": int(z.year.min()), \"year_max\": int(z.year.max())},\n            {\"spec\": \"ex_crash2020\", **drag_fit(z[~z.crash2020])},\n            {\"spec\": \"within_fund\", **drag_fit(z, within=True)},\n            {\"spec\": \"abs_theory_le_10pct\", **drag_fit(z[z.theory_d2_pct.abs() <= 10])},\n            # N3A's refit keeps the 638 file rows (duplicates included) and drops 2020-03-09..03-31 for the 8 funds only\n            {\"spec\": \"ex_march2020_weeks\", \"n\": a3.get(\"n_fund_years\"), \"slope\": a3[\"slope\"],\n             \"intercept_pct\": a3.get(\"intercept_pct\"), \"r2\": a3[\"r2\"]}]\n    write(\"drag_fit\", fits, [\"results/N3_volatility_drag_harvest_theory_fund_years.csv (refit on the 630 distinct fund-years)\",\n                             \"results/N3A_audit.json (B_theory_headline.pooled_proxy_file_ex_march2020_weeks.d2)\"])\n\n# ---------------------------------------------------------------- 2c. thermometer identity on real data (V3)\nv3 = json.load(open(RES / \"V3_identity_table.json\"))\nrows = []\nfor r in v3[\"rows\"]:\n    if r[\"split\"] != \"half\":  # disjoint first/second-half split (odd/even shares days and is biased)\n        continue\n    rows.append({\n        \"key\": f\"{r['series']}:{r['set']}:{r['decade']}\",\n        \"series\": \"原始日收益\" if r[\"series\"] == \"raw\" else \"按波动率缩放\",\n        \"set\": {\"vw12\": \"12 行业\", \"size10\": \"10 个 size 分组\", \"vw49\": \"49 行业\"}[r[\"set\"]],\n        \"decade\": r[\"decade\"],\n        \"pred_sqrt_ep\": r[\"P1_sqrt_EPhalf\"],\n        \"pred_kappa\": r[\"P3_kappa_oos\"],\n        \"realised\": r[\"sr_pooled\"],\n        \"se\": r[\"se_sr\"],\n    })\nagree = {k: v3[\"agreement\"][k][\"all\"] for k in (\"raw|half\", \"volscaled|half\")}\nrows_meta = [{\"key\": f\"agreement:{k}:{p}\", \"series\": k, \"predictor\": p,\n              \"pearson\": agree[k][p][\"pearson\"], \"slope_through_origin\": agree[k][p][\"slope_through_origin\"]}\n             for k in agree for p in (\"P1_sqrt_EPhalf\", \"P3_kappa_oos\")]\nwrite(\"identity_windows\", rows, [\"results/V3_identity_table.json (rows, split=half)\",\n                                \"script: experiments/V3_verify_thermometer_identity.py\"])\nwrite(\"identity_agreement\", rows_meta, [\"results/V3_identity_table.json (agreement, split=half)\"])\n\n# ---------------------------------------------------------------- 2d. all rounds in one table (the page shows this one)\nROUND_FILES = [\"results_round1\", \"results_round2\", \"results_round3\"]\nallrows = []\nfor name in ROUND_FILES:\n    f = OUT / f\"{name}.json\"\n    if f.exists():\n        allrows += json.loads(f.read_text())[\"rows\"]\nwrite(\"results\", allrows, [f\"report/dashboard_data/{n}.json\" for n in ROUND_FILES])\n\n# ---------------------------------------------------------------- 2e. how many variants were tried\ndef n_variants(path):\n    v = json.load(open(path)).get(\"n_variants_tried\")\n    return sum(v.values()) if isinstance(v, dict) else (v or 0)\n\n\nvc = [{\"exp\": k, \"round\": 1, \"n_variants\": v[\"n_variants_tried\"]} for k, v in summ.items()]\nvc += [{\"exp\": k[:2], \"round\": 2, \"n_variants\": v[\"n_variants_tried\"]} for k, v in s2.items() if k.startswith(\"R\")]\nvc += [{\"exp\": p.stem[:2], \"round\": 2, \"n_variants\": n_variants(p)} for p in sorted(RES.glob(\"V[1-4]_verify_*.json\"))]\nr3 = RES / \"round3_agent_summaries.json\"\nif r3.exists():\n    for x in json.load(open(r3)):\n        for part in (\"exp\", \"ver\"):\n            if x.get(part) and x[part].get(\"n_variants_tried\") is not None:\n                vc.append({\"exp\": x[\"id\"] + (\"V\" if part == \"ver\" else \"\"), \"round\": 3, \"n_variants\": x[part][\"n_variants_tried\"]})\n# Round-3 verifiers did not return a variant count in their structured output; these are the counts each verifier\n# logged in its own results/N*V_verify.json (key in brackets). N4's own count (23) is low: N4V estimates ~188 tried,\n# so the totals are lower bounds.\nVER3_VARIANTS = {\"N2V\": 60,     # n_variants_N2V: \"about 60 verification cuts\"\n                 \"N3V\": 200,    # n_variants_verifier\n                 \"N4V\": 43,     # n_variants.N4V_this_script\n                 \"N5V\": 52,     # n_variants_tried_this_verifier\n                 \"N6V\": 25,     # n_variants_this_script\n                 \"N7V\": 64,     # n_variants_this_script 52 + n_variants_scratch_checks 12\n                 \"N8V\": 379,    # n_variants_N8V\n                 \"N10V\": 77,    # n_variants_verification\n                 \"N12V\": 1244,  # n_variants_tried\n                 \"N13V\": 515,   # n_variants_tried\n                 \"N14V\": 243,   # n_variants_tried_by_verifier\n                 \"N15V\": 68,    # n_variants_verifier\n                 \"N16V\": 58}    # verdicts.n_variants_this_verifier\nif r3.exists():\n    have = {r[\"exp\"] for r in vc}\n    vc += [{\"exp\": k, \"round\": 3, \"n_variants\": v} for k, v in VER3_VARIANTS.items() if k not in have]\na3 = RES / \"round3_audit_summaries.json\"\nif a3.exists():\n    for x in json.load(open(a3)):\n        if x.get(\"result\") and x[\"result\"].get(\"n_variants_tried\") is not None:\n            vc.append({\"exp\": x[\"id\"], \"round\": 3, \"n_variants\": x[\"result\"][\"n_variants_tried\"]})\nfor rd in (1, 2, 3):\n    vc.append({\"exp\": f\"total_round{rd}\", \"round\": rd, \"n_variants\": sum(r[\"n_variants\"] for r in vc if r[\"round\"] == rd and not str(r[\"exp\"]).startswith(\"total\"))})\nvc.append({\"exp\": \"total_all\", \"round\": 0, \"n_variants\": sum(r[\"n_variants\"] for r in vc if not str(r[\"exp\"]).startswith(\"total\"))})\nwrite(\"variant_counts\", vc, [\"results/round1_agent_summaries.json\", \"results/round2_agent_summaries.json\",\n                             \"results/V*_verify_*.json (n_variants_tried)\", \"results/round3_agent_summaries.json\",\n                             \"results/round3_audit_summaries.json\"])\n\n# ---------------------------------------------------------------- 3. RG flow: crossover horizon and market variance ratio\ne5 = json.load(open(RES / \"E5_rg_flow.json\"))\nfs = e5[\"part_a\"][\"flow_summary\"][\"ind49\"]\nvr = e5[\"part_a\"][\"vr\"][\"MKT\"]\nrows = []\nfor era, v in fs.items():\n    up = [z[\"h_cross\"] for z in v[\"own_rel\"][\"zero_crossings\"] if z[\"direction\"] == \"neg->pos\"]\n    vals = v[\"own_rel\"][\"values\"]\n    rows.append({\n        \"era\": era,\n        \"crossover_days\": up[0] if up else None,\n        \"own_rel_h1\": vals[0], \"own_rel_h21\": vals[4], \"own_rel_h252\": vals[-1],\n        \"vr_mkt_2\": vr[era][\"2\"][\"vr\"], \"vr_mkt_21\": vr[era][\"21\"][\"vr\"], \"vr_mkt_252\": vr[era][\"252\"][\"vr\"],\n        \"vr_mkt_21_z\": vr[era][\"21\"][\"z\"],\n    })\nwrite(\"rg_flow\", rows, [\"results/E5_rg_flow.json (part_a.flow_summary.ind49, part_a.vr.MKT)\",\n                       \"script: experiments/E5_rg_flow.py\"])\n",
+   "type": "code",
+   "lang": "python"
+  },
+  {
+   "label": "Input",
+   "value": "results/N3_volatility_drag_harvest_theory_fund_years.csv (source=proxy, n>=200, duplicate fund-years dropped)"
+  }
+ ]
+}

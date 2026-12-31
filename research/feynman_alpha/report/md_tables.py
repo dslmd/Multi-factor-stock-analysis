@@ -2,13 +2,15 @@
 
     python3 report/md_tables.py results_round1
     python3 report/md_tables.py results_round2
+    python3 report/md_tables.py results_round3
 """
 import json
 import sys
 from pathlib import Path
 
 D = Path(__file__).resolve().parent / "dashboard_data"
-F = {"m": "月", "w": "周", "d": "日", "10d": "10 天", "event": "事件"}
+F = {"m": "月", "w": "周", "d": "日", "10d": "10 天", "event": "事件", "h": "小时", "5m": "5 分钟", "id": "日内",
+     "on": "隔夜", "y": "年"}
 
 
 def f(x, p=2):

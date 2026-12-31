@@ -59,8 +59,8 @@
 
 <header class="fa-head" id="top">
   <h1 class="fa-title">用 Feynman 图找股票 alpha</h1>
-  <p class="fa-lede" id="takeaway">TAKEAWAY</p>
-  <p class="fa-sub">免费数据（Ken French、JKP、Open Source Asset Pricing、BEA、CBOE、Yahoo、ETF）。参数只用 1989 年以前的数据选，1990-2026 年验证。一共试了 <b class="fa-num" data-draw="num" data-source="variant_counts" data-field="n_variants" data-where="exp=total_all" data-fmt=",d">—</b> 个变体，每个看起来有用的结果都交给一个独立的 agent 重新实现、反驳。</p>
+  <p class="fa-lede" id="takeaway">三轮 29 个实验，核验以后没有找到新的、扣掉成本还能交易的 alpha，站得住的都是已发表的效应。Feynman 图展开描述历史很准：熵产生给出 lead-lag 能赚多少，杠杆 ETF 的波动损耗和 one-loop 公式对得上。但市场的耦合是内生的：连杠杆 ETF 再平衡这种由规则决定的流动，也只在收盘价上留下不到 1 bp 的推力，第二天的回复小到不能交易。</p>
+  <p class="fa-sub">免费数据（Ken French、JKP、Open Source Asset Pricing、BEA、CBOE、Yahoo、SEC 文件、Binance）。第一轮的参数只用 1989 年以前的数据选、1990-2026 年验证（个股 2007 年以前选、2008-2026 年验证）；第二轮多数在 2000 年以后验证。第三轮只用能交易的品种：历史长的 ETF 一般用 2007 年以前选、2008-2026 年验证，宽基杠杆 ETF 用 2010-2016 年选、2017-2026 年验证，几个实验按数据起点另设切分，单股杠杆 ETF 和日内数据只当探索。一共试了至少 <b class="fa-num" data-draw="num" data-source="variant_counts" data-field="n_variants" data-where="exp=total_all" data-fmt=",d">—</b> 个变体。第一轮和第三轮每个看起来有用的结果都交给一个独立的 agent 重新实现、反驳（第二轮的 R1-R5 没有单独的验证），第三轮另外还有 6 个审计。</p>
 </header>
 
 <section class="fa-card" id="thermometer" data-embeddable>
@@ -88,9 +88,21 @@
   <p class="fa-note">这是描述性的：同一个十年里成立，不能预测下一个十年（153 个 JKP 因子上，本窗口的熵产生和下一窗口的 Sharpe 相关在 −0.59 到 0.23 之间）。窗口内、不隔天、含 stale price，不能交易。</p>
 </section>
 
+<section class="fa-card" id="drag" data-embeddable>
+  <h2>One-loop 修正：杠杆 ETF 的波动损耗和公式对得上</h2>
+  <p class="fa-text">每天再平衡的 L 倍基金，一年下来比 L 倍的标的少赚大约 L(L−1)/2·Σx²（x 是标的的日收益）。这就是展开里的 one-loop 项。<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n" data-where="spec=all" data-fmt="d">—</b> 个基金年（<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n_funds" data-where="spec=all" data-fmt="d">—</b> 只杠杆 ETF，<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="year_min" data-where="spec=all" data-fmt="d">—</b>-<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="year_max" data-where="spec=all" data-fmt="d">—</b> 年）里，实际损耗对这个公式回归，R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=all" data-fmt=".2f">—</b>，斜率 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="slope" data-where="spec=all" data-fmt=".2f">—</b>。同一只基金内 R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=within_fund" data-fmt=".2f">—</b>。损耗小的时候，基金费用和跟踪误差的比重变大，所以左下角的点在 y = x 上方：one-loop 项小于 10% 的 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n" data-where="spec=abs_theory_le_10pct" data-fmt="d">—</b> 个基金年，R² 只有 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=abs_theory_le_10pct" data-fmt=".2f">—</b>。</p>
+  <div class="fa-legend" aria-hidden="true">
+    <span><i class="fa-sw-dot" data-color="0"></i>基金年</span>
+    <span><i class="fa-sw-dot" data-color="1"></i>2020 年从 3 倍降到 2 倍的 8 只 Direxion 基金</span>
+    <span><i class="fa-sw-dash" style="border-top-color: var(--cds-chart-reference)"></i>y = x</span>
+  </div>
+  <div class="fa-chart-box dash-skeleton" data-source="drag_fund_years" data-draw="drag-chart"></div>
+  <p class="fa-note">按百分点算，离线最远的是 2020 年的 JNUG、GUSH、JDST（实际比公式多 44-80 个百分点）。同一批的 DUST、ERY 基本在线上，DRIP 在线下方；TECS 2009 和 MSTU 2025 也偏了 30 多个百分点。2020 年 3 月有几天标的的单日跌幅接近 1/L，展开在 |Lx| ≥ 1 时发散：2020-03-09 XOP 跌了 36.9%，3 倍就是 −111%。不算这 8 个基金年，R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=ex_crash2020" data-fmt=".2f">—</b>，斜率 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="slope" data-where="spec=ex_crash2020" data-fmt=".2f">—</b>。这条规律赚不到钱：同时做空同一指数的多空两只基金，期望里 loop 项和 tree 项抵消，每日重置时只剩基金费用和 swap 利差（11 对验证期每年约 2.8%，约四分之一来自 2020 年 2-4 月）。没有借券费的历史数据：借券费超过每年约 2.8% 就亏，按成本表的借券费净 Sharpe 约 −2.2 到 −2.7。对数坐标，实际损耗为负（基金跑赢了 L 倍标的）的 4 个基金年没有画：2017 年的 SPXU、SPXS、SDOW、SDS。原表 638 行里 TSLL、NVDL 2023-2026 年各重复了一次，已去掉。</p>
+</section>
+
 <section class="fa-card" id="results" data-embeddable>
   <h2>每一类图的样本外结果：核验以后没有新的、能交易的 alpha</h2>
-  <p class="fa-text">Sharpe 是年化值，验证期是选参数以后的样本（† 个股样本只有现在的 S&amp;P 1500 成分股，有幸存者偏差）。alpha t 相对 MKT、SMB、HML、RMW、CMA、UMD、STR（Newey-West）。break-even 是单边成本，超过它策略就亏钱；ETF 现实成本约 2-5 bp，大盘股 5-15 bp，小盘股更高。"首轮"是做实验的 agent 的判断，"核验后"是独立 agent 重新实现、加执行延迟和成本以后的结论。</p>
+  <p class="fa-text">Sharpe 是年化值，验证期是选参数以后的样本（† 个股样本只有现在的 S&amp;P 1500 成分股，有幸存者偏差）。alpha t 相对 MKT、SMB、HML、RMW、CMA、UMD、STR（Newey-West）。break-even 是单边成本，超过它策略就亏钱；ETF 现实成本约 2-5 bp，大盘股 5-15 bp，小盘股更高。"首轮"是做实验的 agent 的判断，"核验后"是独立 agent 重新实现、加执行延迟和成本以后的结论；第二轮（R1-R5）没有独立验证，这一列是按实验本身的输出（成本、文献）判断的。第三轮的成本更低（SPY、QQQ 单边 0.5-1 bp，杠杆 ETF 1-10 bp），还经过了杠杆和开盘价的审计；描述性的行是回归，没有策略数字。</p>
   <div class="fa-table-wrap">
     <table class="fa-table" data-source="results" data-row-key="key">
       <thead><tr>
@@ -107,6 +119,18 @@
       <tbody data-draw="results-body"></tbody>
     </table>
   </div>
+</section>
+
+<section class="fa-card" id="round3" data-embeddable>
+  <h2>第三轮：受保护的耦合去哪了</h2>
+  <ul class="fa-list">
+    <li><b>能预测的强制流被屏蔽。</b>杠杆 ETF 每天收盘前的再平衡（2026 年 QQQ 每动 1% 约 25 亿美元）不预测第二天的反转，收盘竞价里每 1% 只剩不到 1 bp 的推力。AUM 每天公布，N1 的解释是流动性提供者提前消化了（没有直接检验），像固定电荷被 Debye 屏蔽。月末股债再平衡 2002-2012 年有效，之后没了。</li>
+    <li><b>有效耦合可能取决于介质。</b>收盘前半小时的动量在 2024-2026 年变成了反转（前后差 t 约 3），大行情日反转消失。这和 dealer 持有正 gamma 的解释一致，但没有期权数据，还没检验，可以用 OptionMetrics 检验。</li>
+    <li><b>连续交易里的时间之箭只在 5 分钟以下。</b>21 个品种 5 分钟到 1 天的熵产生都不显著。日度上剩下的不可逆性主要在收盘竞价的价格里：QQQ 和 TQQQ 收盘价的跟踪误差第二天会回来（约 6σ，另外 77 只杠杆 ETF 也有），但 break-even 只有 0.5-0.8 bp。跨资产的熵产生 2008 年以后很小，而且来自各市场收盘时间不同。</li>
+    <li><b>有限窗口造出假的“质量”。</b>配对交易拟合出来的 OU 半衰期随窗口长度按 W^0.87 增长，纯随机游走是 W^1.02，隔一天以后回复力是零。</li>
+    <li><b>没有 ETF self-energy。</b>龙头股的冲击带动同行业股票（+86 bp），ETF 不持有的股票动得几乎一样多（+68 bp）。之后只回吐一小部分（N9 原样本约 11% 和 12%，按当时的龙头股重选后约 13% 和 18%），不持有的股票回吐得不比持有的少：是行业信息，不是 ETF 资金流。</li>
+    <li><b>离能交易最近的是已发表的效应。</b>FOMC 前一晚持有 QQQ，2008-2026 年每次 25.8 bp，成本后 Sharpe 0.94。但它是在验证期里事后找到的，一年只有 8 次，多出来的部分集中在财报季的会议。2020-03-18 的会议被取消了，如果那晚照样持有，一晚 −5.8%，约等于 3 年的收益。审计评为“弱”。</li>
+  </ul>
 </section>
 
 <section class="fa-card" id="rg" data-embeddable>
@@ -231,7 +255,7 @@ dash.draw('num', (el) => {
 <script>
 (function () {
   const TAG = { '有希望': 'promising', '弱': 'weak', '无效': 'dead', '假象': 'artifact', '已知效应': 'known', '不可交易': 'untradable', '描述性': 'descriptive' };
-  const FREQ = { m: '月', w: '周', d: '日', '10d': '10 天', event: '事件', h: '小时', '5m': '5 分钟' };
+  const FREQ = { m: '月', w: '周', d: '日', '10d': '10 天', event: '事件', h: '小时', '5m': '5 分钟', id: '日内', on: '隔夜', y: '年' };
   const NCOL = 9;
   function cell(tr, text, cls) { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; }
   function tag(td, v) { const t = document.createElement('span'); t.className = `fa-tag fa-tag-${TAG[v] || 'dead'}`; t.textContent = v || '—'; td.append(t); }
@@ -341,6 +365,74 @@ dash.draw('num', (el) => {
         tip.style('left', `${Math.max(0, left)}px`).style('top', `${Math.max(0, y(best.realised) - 40)}px`).style('display', null);
       })
       .on('pointerleave', () => { tip.style('display', 'none'); dots.attr('r', 4); });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  dash.draw('drag-chart', (el) => {
+    const d = dash.data('drag_fund_years');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (d.status !== 'ok') {
+      if (d.status === 'error') { const p = document.createElement('p'); p.className = 'fa-error'; p.textContent = '数据没有加载出来。'; el.append(p); }
+      return;
+    }
+    const rows = d.data.filter((r) => r.theory > 0 && r.actual > 0);
+    const W = Math.max(280, el.clientWidth), H = 340;
+    const narrow = W < 520;
+    const m = { top: 12, right: 16, bottom: 40, left: 52 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', '杠杆 ETF 每个基金年的实际波动损耗对 one-loop 公式的预测，对数坐标');
+    const lo = 0.3, hi = 400;
+    const x = d3.scaleLog().domain([lo, hi]).range([m.left, W - m.right]);
+    const y = d3.scaleLog().domain([lo, hi]).range([H - m.bottom, m.top]);
+    const ticks = narrow ? [1, 10, 100] : [1, 3, 10, 30, 100, 300];
+    const pct = (v) => `${v}%`;
+    svg.append('g').attr('class', 'fa-grid').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).tickValues(ticks).tickSize(-(W - m.left - m.right)).tickFormat(''))
+      .call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(pct).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(pct))
+      .call((g) => g.select('.domain').remove());
+    svg.append('text').attr('x', W - m.right).attr('y', H - 6).attr('text-anchor', 'end')
+      .text(narrow ? 'one-loop 公式（每年）' : 'one-loop 公式 L(L−1)/2·Σx²（每年）');
+    svg.append('text').attr('x', m.left).attr('y', m.top - 2).attr('dy', '0.8em').attr('dx', 6).text('实际损耗（每年）');
+    svg.append('line').attr('x1', x(lo)).attr('y1', y(lo)).attr('x2', x(hi)).attr('y2', y(hi))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4').style('stroke-width', 1);
+    const ordered = rows.slice().sort((a, b) => Number(a.crash2020) - Number(b.crash2020));
+    const rad = (r) => (r.crash2020 ? 5 : 4);
+    const dots = svg.append('g').selectAll('circle').data(ordered).join('circle')
+      .attr('cx', (r) => x(r.theory)).attr('cy', (r) => y(r.actual)).attr('r', rad)
+      .style('fill', (r) => dash.colors[r.crash2020 ? 1 : 0]).style('fill-opacity', (r) => (r.crash2020 ? 1 : 0.7))
+      .style('stroke', 'var(--color-panel)').style('stroke-width', 1);
+    const far = rows.filter((r) => r.crash2020).reduce((a, b) => (b.actual / b.theory > a.actual / a.theory ? b : a), { actual: 0, theory: 1 });
+    if (far.fund && !narrow) {
+      svg.append('text').attr('x', x(far.theory) - 9).attr('y', y(far.actual)).attr('dy', '0.32em').attr('text-anchor', 'end')
+        .text(`${far.fund} ${far.year}`);
+    }
+    const tip = d3.select(el).append('div').attr('class', 'fa-tip').style('display', 'none');
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        let best = null, bd = Infinity;
+        rows.forEach((r) => { const dd = (x(r.theory) - px) ** 2 + (y(r.actual) - py) ** 2; if (dd < bd) { bd = dd; best = r; } });
+        if (!best || bd > 900) { tip.style('display', 'none'); dots.attr('r', rad); return; }
+        dots.attr('r', (r) => (r === best ? rad(r) + 2 : rad(r)));
+        tip.node().replaceChildren();
+        tip.append('div').append('b').text(`${best.fund} ${best.year}（平均杠杆 ${window.faFmt(best.lev, '.1f')}）`);
+        tip.append('div').text(`one-loop 公式：${window.faFmt(best.theory, '.1f')}%`);
+        tip.append('div').text(`实际：${window.faFmt(best.actual, '.1f')}%`);
+        tip.append('div').text(`精确的 Σ[log(1+Lx) − L·log(1+x)]：${best.exact == null ? '无定义（有一天 1 + Lx ≤ 0）' : window.faFmt(best.exact, '.1f') + '%'}`);
+        if (best.crash2020) tip.append('div').text('2020-03-31 收盘后从 3 倍降到 2 倍');
+        const tw = tip.node().offsetWidth;
+        let left = x(best.theory) + 12; if (left + tw > W) left = x(best.theory) - tw - 12;
+        tip.style('left', `${Math.max(0, left)}px`).style('top', `${Math.max(0, y(best.actual) - 40)}px`).style('display', null);
+      })
+      .on('pointerleave', () => { tip.style('display', 'none'); dots.attr('r', rad); });
   });
 })();
 </script>
