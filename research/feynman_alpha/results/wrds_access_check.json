@@ -1,0 +1,1578 @@
+{
+ "checked_on": "2027-01-01",
+ "method": "web research by 4 agents, each checked by an independent verifier (re-opened every source); verdict per claim",
+ "note": "Quotes are from public WRDS / Harvard Library / HBS pages as fetched on the date above. Pages change; re-check before relying on them.",
+ "harvard_access": {
+  "claims": [
+   {
+    "id": "C1",
+    "claim": "Harvard has a single WRDS subscriber entry, 'Harvard University'. It is the only Harvard option in the 'Subscriber' drop-down of the WRDS registration form. There is no separate HBS, FAS or department entry, so an FAS affiliate (PhD student, postdoc, researcher) registers under the university-wide 'Harvard University' subscription.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/register/",
+    "quote": "<option value=\"20\">Harvard University</option>",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C2",
+    "claim": "The FAS Libraries (Harvard Library) Economics Research guide tells users to register on the WRDS Account Request form, linked to https://wrds-www.wharton.upenn.edu/register/, and choose Harvard University. It says credentials come within two business days and that Masters accounts have no summer access.",
+    "source_url": "https://guides.library.harvard.edu/economics/wrds",
+    "quote": "Fill out the Account Request form - be sure to choose Harvard University from the list of schools. You will be mailed a username and password within two business days. (Masters accounts do not have access over the summer.)",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C3",
+    "claim": "Harvard's FAS guide lists these account categories: Faculty, Ph.D. and Masters/Undergraduate accounts; class accounts set up by faculty (students join with a class code); and research accounts that faculty sponsor for their Harvard researchers. On the WRDS form, the sponsored type is labelled 'Research Assistant (Supervised students only)'.",
+    "source_url": "https://guides.library.harvard.edu/economics/wrds",
+    "quote": "Faculty members may request accounts for their Harvard researchers. Follow the instructions listed above for Faculty and Ph.D. accounts; choose \"Research Account\" and include the name of the faculty sponsor.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C5",
+    "claim": "HBS Baker Library's WRDS page gives university-wide eligibility: Harvard faculty, students and staff have remote access. HBS alumni, Executive Education and visitors have none. For Harvard users the access methods are 'Set Up Account' and 'Log into Account', both linking to https://wrds-www.wharton.upenn.edu/.",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/wrds-wharton-research-data-services",
+    "quote": "Harvard Faculty, Students, and Staff / Remote access available / Visitors / No access at this time",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C6",
+    "claim": "The Harvard WRDS subscription's dataset list appears to be licensed through HBS. HBS Research Computing Services says a WRDS connection only reaches the tables HBS subscribes to, and that you can check your subscriptions by logging in to WRDS.",
+    "source_url": "https://www.hbs.edu/research-computing-services/help/technical-how-tos-and-technical-notes/connecting-remotely-to-wrds-on-windows",
+    "quote": "you will only be able to access the tables that HBS subscribes to. Therefore, all of the tables you see listed may not be available. ... You can check the subscriptions available to you by logging into your WRDS account.",
+    "confidence": "medium",
+    "verdict": "partly",
+    "verifier_note": "The quote is accurate; the entry was updated 2026-11-18. But the page is written for 'Members of the Harvard Business School community' connecting via Stata/ODBC. It does not say the university-wide 'Harvard University' subscription is licensed or administered through HBS. Corrected statement: HBS RCS tells HBS users that a WRDS connection reaches only the tables HBS subscribes to, and that a 'permission denied SQLSTATE=42501' error means no subscription. One subscriber entry, and identical Baker access rows for all Harvard users, fit a single shared subscription, but no page states who licenses it."
+   },
+   {
+    "id": "C7",
+    "claim": "Baker Library's WRDS page says, without qualification, that WRDS accounts are unavailable in summer and extended breaks. WRDS's own policy, and Harvard's FAS guide, apply this restriction only to master's and undergraduate accounts (see C13).",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/wrds-wharton-research-data-services",
+    "quote": "WRDS accounts are not provided or available for access during the summer or extended semester breaks.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C8",
+    "claim": "Under WRDS Terms of Use, individual accounts go to standing faculty, research staff, and current PhD, master's and undergraduate students. Accounts for research assistants, visiting scholars and other non-permanent faculty are at WRDS's discretion. A postdoc would presumably fall under 'research staff' or the discretionary group; no Harvard page says which.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "Individual WRDS accounts are offered to standing faculty, research staff, currently-enrolled Ph.D. students, Masters students, and Undergraduate students at Subscriber institutions. Access and individual accounts for research assistants, visiting scholars, and other non-permanent faculty is offered at Wharton Research Data Service's discretion.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C9",
+    "claim": "The WRDS form's 'User type' options are: Class - Student With Code; Students (Masters / Undergrad); Faculty; Ph.D.; Staff; Research Assistant (Supervised students only); Visiting Faculty. There is no postdoc type. A physics PhD student would choose 'Ph.D.'.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/register/",
+    "quote": "Class - Student With Code | Students (Masters / Undergrad) | Faculty | Ph.D. | Staff | Research Assistant (Supervised students only) | Visiting Faculty",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C10",
+    "claim": "Registration form fields: username (which is permanent), password, first and last name, Subscriber, email address, user type, class code, expiration date, department, and faculty sponsor's name (required for Research Assistant). A username is 4-15 characters; a password is at least 12.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/register/",
+    "quote": "Usernames must be 4 to 15 characters long; begin with a letter; contain only lowercase ASCII letters, numbers, and/or underscores; and must not begin with pg_. ... Your password must contain at least 12 characters.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C11",
+    "claim": "Shortcut: https://wrds-www.wharton.upenn.edu/register/harvard/ opens the same form with 'Harvard University' already selected as Subscriber. This was seen in the page HTML; no Harvard page documents it.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/register/harvard/",
+    "quote": "<option selected=\"\" value=\"20\">Harvard University",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C12",
+    "claim": "After submitting, the applicant must confirm their email address by clicking an emailed link. Only then does the request go to Harvard's WRDS Representative, who approves or denies it. WRDS suggests Reps decide class-account requests within five business days; Harvard's guide says about two business days.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/register/success/",
+    "quote": "Next, you will need to confirm your email address in order to submit your request to your WRDS Representative.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C13",
+    "claim": "Default account lengths: faculty 5 years (standing permanent faculty only); PhD 2 years, renewable; research assistant 2 years; staff 5 years (librarians, IT and other support staff only); visitor 1 year (visiting or limited-appointment faculty, extra review); master's and undergraduate 2 years, disabled during breaks between semesters. All types get web, SSH, JupyterHub, SAS Studio and FTP access plus 10GB of permanent storage.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/",
+    "quote": "PhD accounts are available to all current PhD candidates of subscribing institutions. ... The default expiration for PhD student accounts is 2 years. PhD accounts are eligible for renewal.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C14",
+    "claim": "Usernames cannot be changed. To renew an expired account, the user tries to log in and requests reactivation, and the local WRDS Rep approves it. Staff and visitor types do not fit most postdocs.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/",
+    "quote": "Note that usernames are permanent and cannot be modified once you have requested your account. ... The request will then go to your local WRDS Rep for approval.",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The permanent-username rule and the renewal steps are confirmed. The claim that 'Staff and visitor types do not fit most postdocs' is the researcher's inference, not the source's, and it is debatable. Visitor accounts cover those 'on a limited appointment'. Staff covers 'other staff of member institutions'. The Terms of Use offer accounts to 'research staff'. The Research Assistant type is limited to students. So no official page settles which type a postdoc should choose; Harvard's WRDS Rep or the FAS contact has to decide."
+   },
+   {
+    "id": "C15",
+    "claim": "Which email to use: WRDS expects the institution-issued address, i.e. a Harvard address. It is where the Duo enrollment email goes, and transfers require an email account at the new institution. No Harvard page names the accepted domains.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Access the Email account that is associated with your WRDS account (usually the Email address given to you by your institution)",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C16",
+    "claim": "WRDS requires Duo multi-factor authentication. At first login the user requests a setup email ('WRDS Two-Factor Authentication by Duo') and enrolls Duo Mobile. The MFA page also links Chinese instructions: https://wrds-www.wharton.upenn.edu/documents/1819/WRDS-2FA_CHINESE_2025.pdf.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "When you log into WRDS for the first time using your WRDS username and password, you are prompted to enroll a second authentication source via Duo.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C17",
+    "claim": "WRDS login page: https://wrds-www.wharton.upenn.edu/login/ (the homepage also has Sign In). The page warns of a scheduled outage on January 13, 2027, 8:00-11:00 AM Eastern (notice posted December 30, 2026).",
+    "source_url": "https://wrds-www.wharton.upenn.edu/login/",
+    "quote": "The WRDS technical infrastructure will be undergoing a major upgrade from 8:00 - 11:00 AM Eastern on Wednesday, January 13, 2027.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C18",
+    "claim": "CRSP web query forms are at https://wrds-www.wharton.upenn.edu/pages/get-data/center-research-security-prices-crsp/ (login required). The current CIZ-format stock files are at .../annual-update/stock-version-2/. The old SIZ path .../annual-update/stock-security-files/ now redirects to .../crsp-legacy/legacy-siz-data/legacy-annual-updates/stock-security-files/. Evidence: HTTP probes; fake paths return 404, these redirect to login.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/get-data/center-research-security-prices-crsp/",
+    "quote": "302 -> https://wrds-www.wharton.upenn.edu/login/?next=/pages/get-data/center-research-security-prices-crsp/",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C19",
+    "claim": "Compustat query forms are at https://wrds-www.wharton.upenn.edu/pages/get-data/compustat-capital-iq-standard-poors/. Examples: .../compustat/north-america-daily/fundamentals-annual/, and Historical Segments at .../compustat/historical-segments-daily/ (login required; checked by HTTP probe).",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/get-data/compustat-capital-iq-standard-poors/compustat/historical-segments-daily/",
+    "quote": "302 -> https://wrds-www.wharton.upenn.edu/login/?next=/pages/get-data/compustat-capital-iq-standard-poors/compustat/historical-segments-daily/",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C20",
+    "claim": "I/B/E/S now sits under LSEG at https://wrds-www.wharton.upenn.edu/pages/get-data/lseg-ibes/; the old .../ibes-thomson-reuters/ URL redirects there, and .../lseg-ibes/ibes-academic/ exists. OptionMetrics: https://wrds-www.wharton.upenn.edu/pages/get-data/optionmetrics/ (.../ivy-db-us/). TAQ: https://wrds-www.wharton.upenn.edu/pages/get-data/nyse-trade-and-quote/ (.../millisecond-trade-and-quote-daily-product-2003-present-updated-daily/). All require login.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/get-data/lseg-ibes/",
+    "quote": "/pages/get-data/ibes-thomson-reuters/ : 301 -> https://wrds-www.wharton.upenn.edu/pages/get-data/lseg-ibes/",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C21",
+    "claim": "Baker Library's 2024 help pages describe navigation in WRDS menus. CRSP: choose CRSP > Annual Updates > Stock / Security Files > Monthly or Daily Stock File. Compustat: choose Compustat - Capital IQ > North America - Annual Updates > Fundamentals Annual. The CRSP path now leads to the legacy SIZ files (see C18).",
+    "source_url": "https://www.library.hbs.edu/services/help-center/finding-a-time-series-of-stock-prices-in-crsp",
+    "quote": "Under Annual Updates on left select Stock / Security Files, then Monthly Stock File (coverage begins in 1925) or Daily Stock File (coverage begins in 1962)",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C22",
+    "claim": "Harvard's subscription includes CRSP. Baker Library's CRSP page shows remote access for Harvard faculty, students and staff via WRDS (monthly data from 1925, daily from 1962). Its CRSP coverage help page also says CRSP is available through WRDS.",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/center-for-research-in-security-prices",
+    "quote": "Harvard Faculty, Students, and Staff / Remote access available ... Access via WRDS.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C23",
+    "claim": "Harvard's subscription includes Compustat, including Historical Segments. Baker Library's Compustat page lists the WRDS modules and shows remote access for Harvard faculty, students and staff.",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/compustat",
+    "quote": "Data available on WRDS includes North America Daily, Global Daily, Bank Daily, Historical Segments Daily, Snapshot Monthly Updates, and Execucomp Monthly Updates.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C24",
+    "claim": "Harvard's subscription includes OptionMetrics Ivy DB (US options prices, implied volatilities, sensitivities) via WRDS, with remote access for Harvard faculty, students and staff. A Harvard Law guide gives coverage from 1996.",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/optionmetrics-ivy-db",
+    "quote": "Ivy DB OptionMetrics contains historical prices of options and their associated underlying instruments, calculated implied volatilities, and option sensitivities.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C25",
+    "claim": "Harvard's subscription includes TAQ via WRDS, with remote access for Harvard faculty, students and staff. Coverage: Monthly/Intraday 2005-2014 and Daily (millisecond) TAQ from 2003 to present.",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/trades-and-quotes",
+    "quote": "Monthly/Intraday transactions are available from 2005-2014 and Daily TAQ (Milliseconds) are available from 2003-Present.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C26",
+    "claim": "Baker Library's guide for Harvard economics students (who are FAS, not HBS) lists WRDS as usable remotely, with Compustat, CRSP, OptionMetrics and TAQ.",
+    "source_url": "https://www.library.hbs.edu/services/help-center/resources-for-harvard-economics-students",
+    "quote": "Databases include Compustat, CRSP, OptionMetrics, Trade & Quotes (TAQ) and more.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C27",
+    "claim": "I/B/E/S is listed as available through WRDS only in a Harvard Law School Library guide. That entry uses old wrds-web links and may be outdated. Baker Library has no current I/B/E/S database page (its old 'IBES Guidance' page now returns 404), and its September 2026 earnings-estimates help page points to Bloomberg, Capital IQ, Capital IQ Pro and LSEG Workspace, not WRDS.",
+    "source_url": "https://guides.library.harvard.edu/empiricaldatabases",
+    "quote": "I/B/E/S, available through WRDS, provides global summary and individual forecast information ... Access to I/B/E/S on WRDS is controlled by username and password.",
+    "confidence": "low",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C28",
+    "claim": "WRDS Cloud comes free with every WRDS subscription, so Harvard's included. Baker Library's WRDS page points to the WRDS Cloud SSH documentation. The SSH host is wrds-cloud.wharton.upenn.edu for passwords, or wrds-cloud-sshkey.wharton.upenn.edu for SSH keys.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "WRDS maintains a high-performance computing cluster -- the WRDS Cloud -- access to which is included free of charge with every WRDS subscription.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C29",
+    "claim": "No VPN or Harvard network is needed with a personal account. Harvard lists WRDS as 'Remote access available' for Harvard faculty, students and staff, and WRDS says its Cloud works from anywhere with a valid account.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "The WRDS Cloud is accessible from anywhere in the world, provided you have a valid WRDS account.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C30",
+    "claim": "IP-based WRDS access without a personal account is a separate program ('Access Pass'), limited to institution-controlled places such as libraries and labs. The only VPN advice WRDS gives is for this IP-based path.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "Access via IP address in lieu of a registered account is permitted in locations that are restricted to eligible users and are controlled by the institution, such as libraries, computer, and trading labs.",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The IP-based part is confirmed. The Terms of Use also call it 'our Access Pass Program (\"Daypass\")', and it asks for an institutional email. But the sentence 'The only VPN advice WRDS gives is for this IP-based path' is wrong. The Terms of Use never mention VPNs, and the MFA page gives VPN advice to account holders: 'Log in to the WRDS website first, then run your code from the same network. Switching VPN or networks in between can trigger new Duo requests.'"
+   },
+   {
+    "id": "C31",
+    "claim": "A Duo MFA session lasts up to 30 days if the IP address stays the same. Switching networks or VPN forces a new MFA check. Programmatic access goes through WRDS PostgreSQL (e.g. wrds.Connection() in Python) with a Duo push on the account holder's phone.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Your MFA session can be retained for up to 30 days as long as your IP address doesn't change. If your IP address changes, you will need to re-authenticate to WRDS using MFA.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C32",
+    "claim": "Credentials must never be shared, even with a collaborator. Harvard warns that sharing can end the account and could cost all Harvard users WRDS access. This bears directly on 'can I log in for you': the account holder must log in and approve Duo personally.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "You may not reveal, disclose, transfer or share your username and password with anyone, including without limitation a co-author or other collaborator.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C33",
+    "claim": "Harvard's own guide repeats the no-sharing rule and names the consequences for Harvard as a whole.",
+    "source_url": "https://guides.library.harvard.edu/economics/wrds",
+    "quote": "Failure to comply with this rule will result in termination of your account and may result in the loss of WRDS for all Harvard users.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C34",
+    "claim": "WRDS Terms of Use ban automated scraping or fetching of the WRDS website. Bulk downloads should use the supported interfaces (PostgreSQL/Python/R, WRDS Cloud, SFTP) under the account holder's own login.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "You agree not to use any manual or automated device or process to gather or extract data from this Web Site or to monitor or fetch pages available at the Web Site.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "C35",
+    "claim": "A user may hold only one WRDS subscriber affiliation. Someone who already has a WRDS account from another institution should transfer it, not register again; the Harvard WRDS Rep reviews the transfer. WRDS is for academic, non-commercial use only.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "You may only have one designated and current Subscriber affiliation.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   }
+  ],
+  "verifier_missed": [
+   "WRDS AI policy, directly relevant when an AI assistant would analyze the data: 'loading Data retrieved from WRDS into LLMs and other Generative A.I. tools is prohibited.' Exceptions apply only to 'protected versions' (enterprise instances whose vendor will not train on the data, or fully local LLMs), and only for data from Audit Analytics (Ideagen), LSEG, MSCI, Revelio, S&P, and data created by WRDS. The page names 'VS Code calling Claude' as covered. CRSP, OptionMetrics and NYSE TAQ are not on the exception list. https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+   "The Terms of Use forbid automating the website: 'Users are not permitted to script or otherwise automate the login to the WRDS website or the running of queries to download data from the website. Automation is permitted on the WRDS Cloud server.' https://wrds-www.wharton.upenn.edu/users/tou/",
+   "Duo lockout: 'WRDS locks your Duo account after 10 Duo requests in a row go unanswered or are denied', which blocks the website, WRDS Cloud, PostgreSQL and SSH. WRDS advises: 'Don't retry failed logins automatically', open one connection per script, and 'Need code to run unattended? Contact WRDS Support'. Unlocks are requested from an institution-affiliated email. https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+   "How to find the approver: WRDS says 'A list of your representatives can be found on \"Your Account\" page', so after logging in the user can see Harvard's WRDS Reps. This partly answers the open question about who approves. https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/instructor-guide-creating-and-managing-class-accounts/",
+   "Before registering: 'Please check with your institution's representative if there are any username requirements before creating your account.' This matters because usernames are permanent. https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/",
+   "WRDS limits the Research Assistant type, which Harvard's 'Research Account' route maps to, to students: 'Research assistant accounts are available to graduate and undergraduate students performing research for a faculty member within the same subscribing institution.' A postdoc's correct type (Staff, Visitor, Research Assistant or another) therefore has to be confirmed with Harvard's WRDS Rep. https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/",
+   "A practical test for whether a dataset such as I/B/E/S is licensed: HBS RCS says an error reading 'permission denied SQLSTATE=42501' means HBS does not have a subscription to that dataset. https://www.hbs.edu/research-computing-services/help/technical-how-tos-and-technical-notes/connecting-remotely-to-wrds-on-windows",
+   "Co-author data sharing: WRDS counts 'Sharing raw WRDS data with co-authors at institutions that do not subscribe to the dataset' as a violation, and allows only what the vendor permits, such as limited subsets or aggregated or transformed results. Dual affiliations 'must obtain written approval from WRDS if requesting more than one user account.' https://wrds-www.wharton.upenn.edu/pages/about/navigating-co-authorship-across-institutions-a-guide-to-data-sharing-and-compliance/",
+   "Network protections for remote use: repeated rapid connection attempts can get an IP address banned, and repeated failed authentications can disable the account. https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+   "Partial answer on CRSP coverage: Baker's CRSP page says CRSP 'also includes United States market indices, CRSP Market Indices (historical), treasuries, and mutual funds, and a merged database with S&P's Compustat data.' Baker's OptionMetrics page describes only US equity and index options. https://www.library.hbs.edu/databases-cases-and-more/databases/center-for-research-in-security-prices",
+   "The WRDS Cloud documentation that Baker links now needs a login (302 to /login/). The public source for the SSH hostnames is the MFA page. https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+   "Other Terms of Use conditions: users must re-accept the Terms 'on an annual basis'; registrants must be 18 or older; and someone who leaves a subscribing institution 'MAY NOT ACCESS OR USE THE WRDS SERVICES'. This matters for postdocs whose appointments end. https://wrds-www.wharton.upenn.edu/users/tou/"
+  ],
+  "open_questions": [
+   "Who Harvard's WRDS Representative (the approver) is has not been confirmed: HBS Baker Library, FAS Libraries, or both. No public page names them. Actual approval time is also unconfirmed: the FAS guide says two business days, but its wording ('mailed a username and password') is outdated, since applicants now choose their own credentials on the WRDS form.",
+   "Which account type a postdoc should pick has not been confirmed. The WRDS form has no postdoc type. The Terms of Use cover 'research staff'. Harvard's 'Research Account' maps to WRDS's 'Research Assistant (Supervised students only)'. Staff accounts are for support personnel and Visiting Faculty is for visiting faculty. The FAS Libraries contact in C4 can settle this.",
+   "Which Harvard email domains the WRDS Rep accepts (for example @g.harvard.edu, @fas.harvard.edu, @harvard.edu) has not been confirmed. No Harvard page says.",
+   "Whether Harvard's current subscription includes LSEG I/B/E/S (WRDS 'lseg-ibes'/'IBES Academic') has not been confirmed. Only a Harvard Law guide, possibly outdated, lists it. Baker Library has no current I/B/E/S page, and its earnings-estimates help points elsewhere. Check after logging in (the Get Data list, or the 'permission denied' error).",
+   "Exact coverage within each licensed product has not been confirmed: CRSP CIZ vs legacy SIZ, CRSP indexes and mutual funds; OptionMetrics US vs international; Compustat Global; TAQ monthly vs millisecond date ranges (an older HBS page version reportedly said 1993-2014 for intraday, the current page says 2005-2014). Verify after login.",
+   "Whether Baker Library's blanket statement that accounts are unavailable in summer and breaks applies to Harvard PhD accounts has not been confirmed. WRDS policy and the FAS guide restrict only master's and undergraduate accounts.",
+   "Three Harvard sources refused automated fetches (HTTP 403) and were not checked: the Harvard Economics department PDF 'hbs_resources_for_undergrads.pdf' (Dec 2024; a search snippet says the databases are 'available via the Harvard University WRDS subscription'), the HOLLIS catalog record for WRDS, and the nrs.harvard.edu WRDS link.",
+   "The WRDS get-data URLs were confirmed only from outside, by HTTP status (they redirect to login while made-up paths return 404). The menus and forms behind them were not seen, because they need a logged-in account."
+  ]
+ },
+ "login_mfa": {
+  "claims": [
+   {
+    "id": "Q1-01",
+    "claim": "WRDS requires multi-factor authentication (Duo) to log in. Duo is WRDS's only MFA provider; Okta and other providers are not accepted.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "To better protect your personal data and your WRDS account from unauthorized access, WRDS requires that you use multi-factor authentication when logging in.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-02",
+    "claim": "Programmatic PostgreSQL connections, whether from Python, R or psql, accept only Duo Mobile push approval. Duo passcodes, SMS and phone call are not supported for PostgreSQL. TouchID/FaceID and Windows Hello work for the website only.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Important: PostgreSQL connections only support Duo Mobile using the push prompt; Duo Mobile passcodes are not supported.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-03",
+    "claim": "Calling wrds.Connection() in Python starts the connection, and the user must approve a Duo Mobile push on their phone for it to complete.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Initiate a connection to the WRDS PostgreSQL database backend from within your programming environment, such as via wrds.Connection() in Python, then approve the Duo Mobile push notification on your device to complete your connection.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-04",
+    "claim": "The PostgreSQL MFA requirement covers the WRDS Python module, Stata and R connecting from outside WRDS ('external hosts'). PostgreSQL accessed via SSH from the WRDS Cloud is exempt.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/multi-factor-authentication-for-sasconnect-and-postgresql/",
+    "quote": "This includes using the WRDS Python module, connecting from Stata, and R from external hosts.   Accessing PostgreSQL via SSH from wrds-cloud will not need to use MFA.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-05",
+    "claim": "Push frequency for PostgreSQL: an MFA session can be kept for up to 30 days provided the client's IP address does not change. Any IP change, including switching VPN or network, means re-authenticating with a new push.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Your MFA session can be retained for up to 30 days as long as your IP address doesn't change.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-06",
+    "claim": "Users without Duo Push must first pass MFA on the WRDS website or via SSH from the same IP they will connect from. After that, the username/IP pair is valid for PostgreSQL for 30 days. The grant is tied to username plus IP, not to a device.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/multi-factor-authentication-for-sasconnect-and-postgresql/",
+    "quote": "This username/IP combination will be valid for 30 days after a successful MFA.",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The quote is verbatim on the older SAS/Connect and PostgreSQL subpage. But the current main MFA page and the Additional MFA Methods page say the opposite for users without Duo Mobile: \"You cannot use any of the other MFA methods presented on this page to access the WRDS PostgreSQL database\" and \"None of the above options can be used with PostgreSQL.\" Corrected statement: an older WRDS subpage describes a 30-day username/IP pre-authorization for users without push. Newer official pages say PostgreSQL requires Duo Mobile, so the non-push route may be out of date; confirm with WRDS Support before relying on it. The 'username plus IP, not device' reading is consistent with the main page's same-IP session-token FAQ."
+   },
+   {
+    "id": "Q1-07",
+    "claim": "Website login: the MFA session can be remembered for up to 30 days, but only with the same computer, same browser and same IP, and with cookies kept.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "If you use the same computer, same browser, and same IP address to log in to WRDS, and you do not clear your cookies, the system can remember your MFA session for up to 30 days.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-08",
+    "claim": "Retention differs by access method. SAS/Connect and SAS Studio sessions last up to 12 hours. RStudio Server keeps no MFA session and asks for Duo at every login.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "RStudio is unable to support MFA session retention, so you must provide MFA each time you log in to RStudio Server at WRDS.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-09",
+    "claim": "WRDS's recommended path for scripts: pass MFA first on the website or via SSH. This creates a 30-day session token. As long as the script runs from the same IP, it can open connections without a push for each one.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "If your connection retains the same IP address as when you passed MFA, that session token also allows you to issue remote programmatic calls from a program or script without having to pass MFA for each remote connection made within your code.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-10",
+    "claim": "Non-interactive behavior: an unapproved push makes the PostgreSQL connection time out and fail. A prompt must be approved within a few minutes, and most prompts are re-sent up to three times before timing out.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "If you do not accept the connection request, your connection to the WRDS PostgreSQL database will timeout and fail.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-11",
+    "claim": "Lockout: 10 consecutive unanswered or denied Duo requests lock the account. While locked, every access route fails (website, WRDS Cloud, JupyterHub, RStudio, PostgreSQL, SSH). WRDS names unattended or retrying scripts as the usual cause. Unlocking requires stopping the jobs and writing to WRDS Support from an institution email.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "WRDS locks your Duo account after 10 Duo requests in a row go unanswered or are denied.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-12",
+    "claim": "The same page's lockout section says every code connection sends a Duo request. This appears to conflict with the 30-day same-IP session token in Q1-09, so treat each new connection as a possible push.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Every time code connects to WRDS (a Python or R script using PostgreSQL, a SAS program, an SSH session, a scheduled job), Duo sends a request to your phone.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-13",
+    "claim": "WRDS script guidance: open one connection and reuse it; do not retry failed logins automatically; log in to the website first and then run code from the same network; do not schedule jobs for times you cannot answer your phone.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Connect once, then reuse the connection. Open one connection at the start of your script, not one per query or per loop.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-14",
+    "claim": "For code that must run unattended from outside WRDS, there is no documented self-service option. WRDS asks users to contact Support.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Need code to run unattended? Contact WRDS Support, and we'll discuss options.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-15",
+    "claim": "Inside the WRDS Cloud, one successful SSH MFA login covers everything afterwards: Python and R run there need no further MFA.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "Once you have successfully authenticated to the WRDS Cloud via SSH, no further MFA is necessary to make use of the programmatic options available to you on the WRDS Cloud, such as Python on the WRDS Cloud or R on the WRDS Cloud.",
+    "confidence": "high",
+    "verdict": null
+   },
+   {
+    "id": "Q1-16",
+    "claim": "Terms of Use: remote SAS/R/Python/Matlab/Stata connections to the database are a permitted access method. Scripting the website login or website downloads is banned, but automation is allowed on the WRDS Cloud. No clause bans connecting from a cloud server or VPS.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "Users are not permitted to script or otherwise automate the login to the WRDS website or the running of queries to download data from the website. Automation is permitted on the WRDS Cloud server.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-17",
+    "claim": "Credentials may not be shared with anyone, co-authors and collaborators included. Sharing is grounds for immediate account termination.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "You may not reveal, disclose, transfer or share your username and password with anyone, including without limitation a co-author or other collaborator.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-18",
+    "claim": "Data Download and Analysis Policy: downloading to a cloud provider is contemplated. Data must be stored privately, accessible only to the user, must not sit on a central/shared server, and must be deleted when no longer in use.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-download-and-analysis-policy/",
+    "quote": "They apply whether data is downloaded to your personal laptop, to an institution's server, a cloud provider, or elsewhere.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-19",
+    "claim": "Location rule: the WRDS Cloud is reachable from anywhere in the world with a valid account. Automated protections may ban an IP that connects many times in a very short period, and may disable an account after many failed logins.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "If you attempt to connect to the WRDS Cloud many times within a very short period of time, your IP address might be automatically banned.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-20",
+    "claim": "Location restriction: the only one in the Terms of Use is for account-free, IP-based access (Access Pass), limited to institution-controlled places such as libraries and labs. Access Pass users skip Duo, but this route covers the website only, not PostgreSQL.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "Access via IP address in lieu of a registered account is permitted in locations that are restricted to eligible users and are controlled by the institution, such as libraries, computer, and trading labs.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-21",
+    "claim": "WRDS AI policy (linked from the Terms of Use): loading data retrieved from WRDS into LLMs or generative AI tools is prohibited. Protected enterprise or local LLMs are excepted only for certain vendors: Audit Analytics, LSEG, MSCI, Revelio, S&P, and WRDS-created data. CRSP is not on that list, which bears directly on having an AI agent handle CRSP data.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+    "quote": "As such, loading Data retrieved from WRDS into LLMs and other Generative A.I. tools is prohibited.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q1-22",
+    "claim": "Undergraduate and Master's accounts are disabled during the extended break between semesters unless they are the 'With Summer Access' type. Faculty, PhD and research-assistant accounts have no such gap.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "Please note: Undergraduate/Masters account types are prohibited from accessing WRDS during the extended break between semesters.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-01",
+    "claim": "In wrds 3.5.0, the latest PyPI release (uploaded 2026-02-10; GitHub master's sql.py is identical), the defaults are host wrds-pgdata.wharton.upenn.edu, port 9737, database 'wrds', sslmode=require.",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": "WRDS_POSTGRES_HOST = \"wrds-pgdata.wharton.upenn.edu\"\nWRDS_POSTGRES_PORT = 9737\nWRDS_POSTGRES_DB = \"wrds\"\nWRDS_CONNECT_ARGS = {\"sslmode\": \"require\", \"application_name\": appname}",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-02",
+    "claim": "wrds 3.5.0 is the current PyPI release and requires Python >= 3.8; its README says 3.8-3.12 are supported.",
+    "source_url": "https://pypi.org/pypi/wrds/json",
+    "quote": "\"version\":\"3.5.0\"",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "3.5.0 is the latest PyPI release, requires-python is >=3.8, and the README says \"supported on Python 3.8 through 3.12\". But the package is inconsistent with itself. The pyproject/PyPI classifiers list Python 3.9 to 3.13, not 3.8. It also pins pandas>=2.2,<2.3, and pandas 2.2.x requires Python >=3.9 (PyPI metadata). Corrected statement: wrds 3.5.0 effectively needs Python 3.9 or later (classifiers go up to 3.13). On 3.8, pip would fall back to an older wrds release."
+   },
+   {
+    "id": "Q2-03",
+    "claim": "Connection() first tries to log in silently using ~/.pgpass and libpq environment variables; PGHOST overrides the host for that first attempt. It prompts only if that fails.",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": "The constructor will use the .pgpass file if it exists",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-04",
+    "claim": "Prompt sequence when the silent login fails. First, an input() prompt for the username; passing wrds_username only fills the bracketed default (otherwise the OS login name), so the prompt still appears and Enter accepts it. Then a hidden getpass 'Enter your password:'. The README's 'Username:/Password:' example is out of date.",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": "username = input(\"Enter your WRDS username [{}]:\".format(uname))",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-05",
+    "claim": "After a successful prompted login, the package prints 'WRDS recommends setting up a .pgpass file.' and asks 'Create .pgpass file now [y/n]?:', repeating until y or n. The file can also be written later with db.create_pgpass_file().",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": "do_create_pgpass = input(\"Create .pgpass file now [y/n]?: \")",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-06",
+    "claim": "Password storage: the password is written in plain text to ~/.pgpass (Windows: %APPDATA%\\postgresql\\pgpass.conf) as host:port:dbname:user:password, with ':' escaped. On Unix the file is then set to mode 400.",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": "pgpass = \"{host}:{port}:{dbname}:{user}:{passwd}\\n\"",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-07",
+    "claim": "The constructor also accepts a wrds_password keyword, undocumented in the docstring. Inference from the code: in a non-interactive run with no .pgpass and no password, the input() prompts would block or raise EOFError.",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": "self._password = kwargs.get(\"wrds_password\", \"\")",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-08",
+    "claim": "The package has no Duo/MFA code (grep finds no Duo, MFA or push strings); the push happens on the server side when the connection is made. Its __enter__ calls connect() again, so 'with wrds.Connection() as db:' (the README example) logs in twice: once in the constructor and once on entering. Inference: that may cost a second Duo push outside a retained session. wrds.Connection(autoconnect=False) inside 'with' avoids the double login.",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": "def __enter__(self):\n        self.connect()\n        return self",
+    "confidence": "medium",
+    "verdict": "partly",
+    "verifier_note": "Confirmed: sql.py, __init__.py and _version.py contain no Duo, MFA or push strings, and __enter__ calls connect() again after the constructor already did. The second connect() builds a new engine and connection without closing the first. Problem with the suggested workaround: wrds.Connection(autoconnect=False) also skips load_library_list(), so self.schema_perm and self.insp are never set. list_libraries(), list_tables(), describe_table() and get_table() would then raise AttributeError; only raw_sql() works. Corrected: use db = wrds.Connection() with try/finally db.close(), or call db.load_library_list() after entering 'with wrds.Connection(autoconnect=False) as db'."
+   },
+   {
+    "id": "Q2-09",
+    "claim": "R: the official WRDS R pages are behind a login. A third-party CRAN 'wrds' R package (not made by WRDS; v0.1.1, published 2026-05-11) connects through RPostgres with the same host, port 9737, dbname wrds and sslmode require, and warns that WRDS requires Duo.",
+    "source_url": "https://rdrr.io/cran/wrds/src/R/wrds-connect.R",
+    "quote": "host = \"wrds-pgdata.wharton.upenn.edu\",",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q2-10",
+    "claim": "Third-party confirmation of the .pgpass line WRDS uses; the same ~/.pgpass file is read by RPostgres/libpq, so R picks it up too.",
+    "source_url": "https://iangow.github.io/db2pqr/articles/authentication.html",
+    "quote": "wrds-pgdata.wharton.upenn.edu:9737:wrds:your_wrds_id:your_wrds_password",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-01",
+    "claim": "The WRDS Cloud is WRDS's high-performance Linux computing cluster, reached over SSH. Password logins use wrds-cloud.wharton.upenn.edu; SSH-key logins use wrds-cloud-sshkey.wharton.upenn.edu.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/grid-items/accessing-wrds-cloud/",
+    "quote": "The WRDS Cloud is a high-performance research computing center that you access from your computer using an SSH connection.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-02",
+    "claim": "WRDS Cloud access comes free with every WRDS subscription. It is a shared grid using Grid Engine (qsub/qsas/qrsh), and heavy jobs must run on compute nodes, not head nodes.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "access to which is included free of charge with every WRDS subscription",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-03",
+    "claim": "No separate WRDS Cloud enrolment is described. Every account type (faculty, PhD, RA, staff, visitor, Master's/undergrad, class) includes SSH and JupyterHub access and 10GB of storage. SSH login itself still requires Duo.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/",
+    "quote": "These accounts allow unlimited access via web, SSH, JupyterHub, SAS Studo, and FTP, and include 10GB of permanent disk storage.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-04",
+    "claim": "Python runs on the WRDS platform. WRDS JupyterHub (wrds-jupyter.wharton.upenn.edu) gives access to data through the WRDS Python module, and Python/R on the WRDS Cloud need no extra MFA after the SSH login (see Q1-15).",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/3-ways-use-wrds/",
+    "quote": "Access WRDS data in Jupyter notebooks using our WRDS Python module.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-05",
+    "claim": "WRDS officially offers analysis on its own platform (WRDS Cloud, Jupyter, SAS Studio, RStudio) as an alternative to downloading, so data can be processed without copying it off WRDS. Combined with 'Automation is permitted on the WRDS Cloud server' and no MFA for PostgreSQL from wrds-cloud, this is the documented route for unattended batch work.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-download-and-analysis-policy/",
+    "quote": "WRDS provides opportunities to write algorithms and analyze data directly on our platform. This includes the WRDS Cloud Unix server and web-based applications such as Jupyter, SAS Studio, and R Studio.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-06",
+    "claim": "WRDS Cloud job limits: 10 concurrent batch slots and 3 interactive slots per user; 40 slots per institution; batch jobs up to 168 hours, interactive up to 72 hours; 150GB total memory per user.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "Each active batch job may run for one week (168 hours) of real time (wall clock) and 3 days (72 hours) for interactive jobs.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-07",
+    "claim": "Per-job resources on the WRDS Cloud: default 2 cores and 8GB per core (16GB total); maximum 8 cores and 48GB RAM per job. The marketing page's 'up to 24 cores and 256GB RAM' refers to the size of a server, not a per-job allowance.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "Users may request up to 48GB RAM total per job (calculated as RAM * cores requested).",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-08",
+    "claim": "WRDS Cloud storage: 10GB permanent home directory per user; 500GB of /scratch shared per institution, deleted after 7 days; /sastemp 2TB working space, cleared every 48 hours.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "Subscribing institutions are given a further 500GB of additional temporary disk space at /scratch/institution that is shared among all users at that school. Files in this directory are deleted after 7 days.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-09",
+    "claim": "The public 'Accessing WRDS Cloud' page lists out-of-date software (Python 3.6/2.7, R 3.5, SAS 9.4), so the current versions, and whether the wrds package is preinstalled, cannot be confirmed from public pages.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/grid-items/accessing-wrds-cloud/",
+    "quote": "Python 3.6 and 2.7",
+    "confidence": "low",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q3-10",
+    "claim": "All WRDS support documentation under /pages/support/ now redirects to the WRDS login page: 'Python from your computer', 'Querying WRDS data using Python', R, and the WRDS Cloud/batch-job guides. It cannot be read without an account.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/support/programming-wrds/programming-python/python-from-your-computer/",
+    "quote": "https://wrds-www.wharton.upenn.edu/login/?next=/pages/support/programming-wrds/programming-python/python-from-your-computer/",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q4-01",
+    "claim": "The only published size limits are for website web queries: one query at a time, and WRDS advises splitting a large query into smaller date ranges or using SCP/SFTP. No published row, volume, throttling or timeout limit for PostgreSQL connections was found.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "Users may run 1 query at a time on the WRDS website.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q4-02",
+    "claim": "wrds.raw_sql() fetches in chunks of 500,000 rows by default, but unless return_iter=True it concatenates all chunks into one in-memory DataFrame. For full CRSP daily data, the practical approach is per-year WHERE-clause queries or return_iter=True over a single reused connection (see Q1-13).",
+    "source_url": "https://github.com/wharton/wrds/blob/master/wrds/sql.py",
+    "quote": ":param chunksize: (optional) integer or None default: 500000",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "Confirmed: the default chunksize is 500000. Without return_iter, chunks are combined by repeated pd.concat in a loop, which is quadratic copying. But chunking does not reduce what is fetched. wrds pins pandas 2.2, whose read_sql_query just calls exec_driver_sql and then fetchmany(chunksize); pandas v2.2.3 sql.py contains no stream_results. With psycopg2's default client-side cursor, the whole result set is pulled into client memory when the query runs. Corrected: for full CRSP daily data, split the pull with WHERE clauses (for example one query per year, or smaller) over one reused connection. return_iter=True alone does not cap memory or transfer size for a single full-table query."
+   },
+   {
+    "id": "Q4-03",
+    "claim": "WRDS maintenance on Wednesday January 13, 2027, 8:00-11:00 AM Eastern: all connections will be reset and all WRDS Cloud batch and interactive jobs will be terminated. A long pull should avoid that window.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/news/downtime-scheduled-january-13-2027/",
+    "quote": "All connections will be reset, and you will need to reconnect after the downtime. All WRDS Cloud grid jobs -- both batch and interactive -- will be terminated.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q4-04",
+    "claim": "The legacy CRSP SIZ files, including crsp.dsf, end with December 2024 data. Covering 1963-2026 therefore needs the CIZ (v2) format.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/data-announcements/changes-to-crsp-data/",
+    "quote": "December 2024 data will go live in February 2025. This is the last release of datasets produced in the legacy flat file format 1.0 (SIZ).",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "Q4-05",
+    "claim": "In CIZ the daily stock dataset is stkdlysecuritydata, with renamed variables (prc -> dlyprc, ret -> dlyret). WRDS states that coverage and history length are unchanged from SIZ.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+    "quote": "dataset: stkdlysecuritydata, stkmthsecuritydata",
+    "confidence": "high",
+    "verdict": "confirmed"
+   }
+  ],
+  "verifier_missed": [
+   "The official WRDS CRSP webinar (slide 27, 'Useful Dataset Mapping') names the WRDS table for CIZ daily data: SIZ DSF -> CIZ stkDlySecurityData -> WRDS DSF_V2 (also MSF_V2, StockNames_V2). The research left crsp.dsf_v2 as an open question. https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+   "The WRDS AI policy explicitly covers coding-assistant use: the exceptions apply to 'LLMs used via 3rd party tools (VS Code calling Claude)' and name Anthropic, but only for the listed vendors. So an AI coding agent handling CRSP data falls under the general ban unless CRSP permits it. I checked live on 2027-01-01 that CRSP is not listed; a search-engine summary claiming otherwise was wrong. https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+   "The vendor WRDS says to contact about AI use has changed owners: Morningstar completed its acquisition of CRSP on February 2, 2026, and crsp.org release-note URLs now redirect to Morningstar Indexes. https://newsroom.morningstar.com/news/news-details/2026/Morningstar-Completes-Acquisition-of-CRSP-and-Extends-Relationship-with-Vanguard/default.aspx",
+   "ToU section 8 makes the account holder 'responsible for all activities that occur using your user id and password, whether or not expressly authorized by you', and section 2 bans 'any manual or automated device or process to gather or extract data from this Web Site or to monitor or fetch pages'. Both bear directly on the user's offer to log in for the assistant or let an agent drive the WRDS website. https://wrds-www.wharton.upenn.edu/users/tou/",
+   "The Additional MFA Methods page says all alternate methods (Text/SMS, Phone Call, Touch ID/Face ID, Windows Hello) must first be requested from WRDS Support, and that 'None of the above options can be used with PostgreSQL'. This contradicts the older SAS/Connect-PostgreSQL subpage's 30-day non-push route. https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/additional-mfa-methods-at-wrds/",
+   "pandas 2.2 (pinned by wrds 3.5.0) does not stream: read_sql_query with chunksize runs the query and then calls fetchmany, with no stream_results. psycopg2's default client-side cursor therefore loads the entire result into memory. Pull large CRSP daily data in WHERE-clause slices (for example by year), not as one query with chunksize or return_iter. https://raw.githubusercontent.com/pandas-dev/pandas/v2.2.3/pandas/io/sql.py",
+   "Three .pgpass details from the PostgreSQL docs affect silent login with wrds. First, libpq's default user is the OS login name, so without wrds_username= or PGUSER a .pgpass line with the WRDS username will not match and the package prompts again. Second, libpq requires escaping both ':' and '\\' but wrds escapes only ':'. Third, a group- or world-readable .pgpass is ignored. https://www.postgresql.org/docs/current/libpq-pgpass.html and https://www.postgresql.org/docs/current/libpq-connect.html",
+   "wrds 3.5.0 effectively requires Python 3.9 or later: PyPI classifiers list 3.9-3.13, and the pinned pandas>=2.2,<2.3 requires Python >=3.9. The README's '3.8 through 3.12' is out of date. https://pypi.org/pypi/wrds/json",
+   "Timing of 2026 data (inference): WRDS posts December CRSP data in the following February ('December 2024 data will go live in February 2025'). As of 2027-01-01, a pull covering all of 2026 may not be possible until about February 2027, depending on whether the institution's CRSP subscription is annual, quarterly or monthly. https://wrds-www.wharton.upenn.edu/pages/data-announcements/changes-to-crsp-data/",
+   "Lockout risk (inference): Duo repeats most verifications up to three times ('Most verifications are repeated up to three times before timing out'; the SAS/Connect subpage says 'The push will be sent multiple times (3)'). wrds.Connection() also retries with prompts after a failed silent attempt. So a few unattended connection attempts could approach the 10-request lockout; WRDS does not say whether repeated pushes count separately. https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+   "On when MFA began: a library notice dated December 7, 2022 says web MFA became mandatory on December 5, 2022, with SSH following in early 2023. This suggests (not confirmed) that the 'May 17th' PostgreSQL/SAS-Connect rollout was May 2023; May 17, 2023 was a Wednesday, WRDS's usual downtime day. https://libguides.lib.hku.hk/blogs/system/WRDS-Two-Factor-Authentication-2FA-by-Duo-Security",
+   "A December 2025 WRDS platform note says 'Stata on WRDS Cloud Now Uses JDBC and Ident Auth'. This supports the claim that database connections made inside the WRDS Cloud need no password or MFA prompt. https://wrds-www.wharton.upenn.edu/pages/news/platform-news-junedecember-2025/"
+  ],
+  "open_questions": [
+   "Push behavior within the 30-day window is unclear. The main MFA page says a session token from a same-IP website or SSH login lets scripts reconnect without a push each time, but its lockout section says every code connection sends a Duo request. Needs a live test or confirmation from WRDS Support.",
+   "For Duo Push users, does a successful push on a PostgreSQL connection itself open the 30-day username/IP window? Or is the 30-day rule on the SAS/Connect-PostgreSQL page only for users without push who pass MFA on the website or over SSH?",
+   "No official WRDS statement was found that allows or bans connecting from cloud VMs, VPS or shared machines. In practice MFA is tied to IP, so a remote sandbox with a different IP from the user's phone or network would need its own push. Credentials may not be shared, and downloaded data must be private to the account holder.",
+   "The WRDS AI policy bans loading WRDS data into LLM or generative AI tools, and CRSP is not on the vendor exception list. It does not say whether an AI coding agent running code over CRSP data counts as 'loading Data into LLMs' when only aggregates reach the model, or whether the Claude-session IP counts as the user's own connection. Confirm with WRDS Support or CRSP before proceeding.",
+   "The 'options' WRDS Support offers for unattended off-platform code are not documented publicly.",
+   "No public page documents server-side PostgreSQL limits: statement_timeout, idle-session timeout, maximum concurrent connections per user, bandwidth throttling or row caps. The relevant support pages are login-gated.",
+   "Is the wrds Python package preinstalled on the WRDS Cloud, and what are the current Python and R versions there? The public page lists stale versions (Python 3.6/2.7, R 3.5), and the current 'Python on the WRDS Cloud' page is login-gated.",
+   "Does SSH-key login to wrds-cloud-sshkey.wharton.upenn.edu still prompt for Duo on each new session or IP? How long do JupyterHub MFA sessions last? Neither is stated.",
+   "When did MFA become mandatory for PostgreSQL? The WRDS announcement ('May 17th at 11am EDT') now returns 404, and its mirror host fails TLS verification, so the year could not be confirmed.",
+   "The exact WRDS PostgreSQL table name for CIZ daily data could not be checked from an official public page. The webinar names the dataset stkdlysecuritydata; third-party sources also cite crsp.dsf_v2. Row count and size of the 1963-2026 daily file were also not established.",
+   "The GitHub API commit history for wharton/wrds was not available from this session. Raw master sql.py and README matched PyPI 3.5.0 byte for byte, but I could not check for unreleased commits after 2026-02-10 in other files."
+  ]
+ },
+ "terms": {
+  "claims": [
+   {
+    "id": "P1-01",
+    "claim": "Sharing an account: the WRDS Terms of Use say you may not share, transfer or reveal your WRDS username and password to anyone, and that includes co-authors and collaborators. You accept these terms when you register and again every year.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "You may not reveal, disclose, transfer or share your username and password with anyone, including without limitation a co-author or other collaborator.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-02",
+    "claim": "Sharing an account: under the WRDS Terms of Use, sharing your credentials is grounds for terminating your account immediately.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "SHARING YOUR WRDS ACCOUNT CREDENTIALS (username and password) IS GROUNDS FOR IMMEDIATE TERMINATION OF YOUR WRDS ACCOUNT.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-03",
+    "claim": "Sharing an account: Section 8 (Registration) of the WRDS Terms of Use makes the account holder responsible for all activity under their ID and password, even activity they did not authorize. The same section requires them to report any unauthorized use immediately.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "are responsible for all activities that occur using your user id and password, whether or not expressly authorized by you.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-04",
+    "claim": "Software using the account: the WRDS Terms of Use ban scripting or automating the login to the WRDS website and automating web-query downloads. Automation is allowed only on the WRDS Cloud server.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "Users are not permitted to script or otherwise automate the login to the WRDS website or the running of queries to download data from the website. Automation is permitted on the WRDS Cloud server.",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The quote is verbatim, but 'automation is allowed only on the WRDS Cloud server' overstates it. The ban covers the WRDS website only, and the TOU never says 'only'. The same Section 1 lists 'SAS, R, Python, Matlab, Stata, or similar connecting remotely to the WRDS database' as an approved access method. The MFA FAQ also describes 'remote programmatic calls from a program or script'. Corrected: scripted website logins and scripted web-query downloads are banned. Automation is expressly permitted on the WRDS Cloud. Scripted remote connections to the WRDS database from your own machine (Python or R via PostgreSQL) are an approved access method, gated by Duo MFA."
+   },
+   {
+    "id": "P1-05",
+    "claim": "Sharing an account: the WRDS Terms of Use ban impersonating someone else when using the site or its services.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "You may not pretend to be someone else - or impersonate their identity - when using this Web Site or any of the services or resources available here.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-06",
+    "claim": "Sharing an account: the WRDS Account Types page requires every user, class-account students included, to have their own account and to use two-factor authentication. It says each account type's password may not be shared with any other individual.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/",
+    "quote": "WRDS requires all users―including students using class accounts―to have unique accounts and complete a two-factor authentication.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-07",
+    "claim": "Login sessions: the WRDS multi-factor authentication (MFA) FAQ says the second factor exists so that only the account holder can log in, even if someone else has the password.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/faq-for-two-factor-authentication/",
+    "quote": "prevents anyone but you from logging in, even if they know your password.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-08",
+    "claim": "Login sessions (how they work, not a rule): a remembered MFA session is tied to the same computer, browser and IP address. A connection from a different IP address needs a new Duo approval on the account holder's phone. So a program on someone else's machine, such as a remote cloud container, could only connect if the account holder approved each login.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "If you use the same computer, same browser, and same IP address to log in to WRDS, and you do not clear your cookies, the system can remember your MFA session for up to 30 days.",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The quoted 'Remembered Devices' sentence is verbatim, but it covers website logins. The inference that a remote program 'could only connect if the account holder approved each login' is wrong. For SSH, SFTP and PostgreSQL, the session is kept for up to 30 days while the IP address is unchanged, and the FAQ says one MFA pass lets scripts connect without MFA on each connection. On the WRDS Cloud, no further MFA is needed after SSH login. Corrected: software on another machine needs at least one Duo approval from the account holder for each IP address, and again after an IP change or after 30 days. After that, connections from the same IP can go through without new approvals. Ten unanswered or denied pushes in a row lock the account. This is how the system works, not a permission: the credential-sharing ban and Section 8 responsibility still apply."
+   },
+   {
+    "id": "P1-09",
+    "claim": "Harvard Library (Economics guide, WRDS page): sharing a WRDS username and password is strictly prohibited for any reason. It can end your own account and may cost all Harvard users their WRDS access. Faculty should request separate research accounts for their assistants.",
+    "source_url": "https://guides.library.harvard.edu/economics/wrds",
+    "quote": "The sharing of a WRDS username and password is strictly prohibited for any reason. Failure to comply with this rule will result in termination of your account and may result in the loss of WRDS for all Harvard users.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-10",
+    "claim": "Harvard Business School's Baker Library WRDS page restates the rule against sharing your username and password.",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/wrds-wharton-research-data-services",
+    "quote": "you may not reveal, disclose, transfer, or share username and password information with anyone.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-11",
+    "claim": "Baker Library's 'Use of Electronic Resources' policy: never give others direct access to licensed resources and never share your login. Its list of things users may not do also includes letting anyone other than authorized users use the licensed materials.",
+    "source_url": "https://www.library.hbs.edu/about/policies/electronic-resources",
+    "quote": "Never provide direct access to resources to others, and do not share your log-in information or password with anyone.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-12",
+    "claim": "Harvard Library's e-resource licensing terms say users generally may not let anyone other than authorized users use licensed materials. The page also says 'Users are individually responsible for compliance with these terms.'",
+    "source_url": "https://library.harvard.edu/about/policies/privacy-terms-use-copyright-information",
+    "quote": "permit anyone other than authorized users to use the licensed materials",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P1-13",
+    "claim": "The Harvard Library Patron Agreement says library privileges cannot be transferred and login passwords must not be shared.",
+    "source_url": "https://guides.library.harvard.edu/HL_patron_agreement",
+    "quote": "library privileges are non-transferable, do not share library card or login password",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P2-01",
+    "claim": "Permitted use: for academic and government subscribers, the WRDS Terms of Use limit WRDS to academic and non-commercial research. Downloaded data may not be used for any non-academic or commercial purpose.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "The WRDS services are for academic and non-commercial research purposes only. Users may not use data downloaded from the WRDS database for any non-academic or commercial endeavor.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P2-02",
+    "claim": "Personal trading: the WRDS Terms of Use never mention personal trading or investment decisions. The only related text is the ban on 'non-academic' use and a liability disclaimer that covers decisions made in reliance on the content. The disclaimer grants no permission. Reading personal trading as 'non-academic' use is an interpretation, not stated text.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "ANY DECISION MADE OR ACTION TAKEN BY YOU IN RELIANCE UPON SUCH CONTENT",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P2-03",
+    "claim": "Permitted use: Baker Library's WRDS page limits WRDS to academic, non-commercial research and bans commercial use of downloaded data.",
+    "source_url": "https://www.library.hbs.edu/databases-cases-and-more/databases/wrds-wharton-research-data-services",
+    "quote": "Use of WRDS is limited to academic and non-commercial research purposes. The right to access licensed databases and copyrighted material on the WRDS system is only for internal or academic research.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P2-04",
+    "claim": "Permitted use: Harvard Library limits licensed e-resources to the Harvard community and on-site library users, for research, teaching and private study. Under the same terms, users generally may not use licensed materials commercially.",
+    "source_url": "https://library.harvard.edu/about/policies/privacy-terms-use-copyright-information",
+    "quote": "Licensed electronic resources are restricted to members of the Harvard community and to on-site users of Harvard's libraries for purposes of research, teaching, and private study.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P2-05",
+    "claim": "Permitted use: Baker Library licenses resources for research, teaching and private study, and its vendor licenses prohibit commercial use.",
+    "source_url": "https://www.library.hbs.edu/about/policies/electronic-resources",
+    "quote": "Our license agreements with vendors prohibit commercial use.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P2-06",
+    "claim": "The WRDS Terms of Use let the subscribing institution (here, Harvard) add its own restrictions, which users must follow. Where the Terms of Use and the institution's subscription agreement conflict, the subscription agreement governs.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "All users must learn about and honor restrictions your entity or institution may place on users of the WRDS services and any use of the licensed data that is accessed through the WRDS services.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-01",
+    "claim": "Bulk downloading: Section 2 of the WRDS Terms of Use bans any manual or automated process for gathering or extracting data from the WRDS website.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "You agree not to use any manual or automated device or process to gather or extract data from this Web Site or to monitor or fetch pages available at the Web Site.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-02",
+    "claim": "Bulk downloading: the WRDS System Policies allow one query at a time on the website. For large files they point users to SCP/SFTP or to splitting the query. No WRDS page found sets a size cap or explicitly bans downloading a whole database such as the full CRSP daily stock file.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+    "quote": "If your download fails when using a browser, try using SCP or SFTP which can handle large file sizes.",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-03",
+    "claim": "Local copies: the WRDS Data Download and Analysis Policy (linked from the Terms of Use as 'Secure data downloaded') allows downloading data to work on elsewhere, as long as vendor requirements, the Terms of Use and good security practice are respected.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-download-and-analysis-policy/",
+    "quote": "Researchers may also download data to process elsewhere. When copying data off the platform please respect data vendor requirements, WRDS Terms of Use, and data security practices in general.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-04",
+    "claim": "Local copies: they must be deleted when no longer in use, when you leave the subscribing institution, or when the vendor subscription ends.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-download-and-analysis-policy/",
+    "quote": "Data should be deleted when no longer in use, when your affiliation with the subscribing institution concludes, or when the subscription with the data vendor ends.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-05",
+    "claim": "Local copies: WRDS says downloaded data should not be posted on a central server, even though most subscriptions cover the whole institution.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-download-and-analysis-policy/",
+    "quote": "Even though most data subscriptions cover your entire institution, it is not appropriate to post the data on a central server.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-06",
+    "claim": "Bulk downloading: Harvard Library's licensing terms say users generally may not download licensed materials in bulk or systematically, including with scripts. Anyone planning bulk downloads or text and data mining should contact Harvard Library's e-resources team first, not the vendor.",
+    "source_url": "https://library.harvard.edu/about/policies/privacy-terms-use-copyright-information",
+    "quote": "download licensed materials in bulk or systematically, including by using scripts or other automated tools",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-07",
+    "claim": "Bulk downloading: Baker Library bans systematic downloading or scraping of licensed materials. It allows 'reasonable portions' for research, teaching and private study.",
+    "source_url": "https://www.library.hbs.edu/about/policies/electronic-resources",
+    "quote": "Systematically download, copy, print, or scrape licensed materials",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-08",
+    "claim": "Bulk downloading: the Harvard Library Patron Agreement prohibits systematic downloading and any systematic use that conflicts with licensing agreements.",
+    "source_url": "https://guides.library.harvard.edu/HL_patron_agreement",
+    "quote": "illegal copying, systematic downloading, or other for-profit exploitation of library resources or materials",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P3-09",
+    "claim": "Unattended code: WRDS locks the Duo account after 10 unanswered or denied MFA requests in a row. It tells users who need code to run unattended to contact WRDS Support ('Need code to run unattended? Contact WRDS Support, and we'll discuss options.').",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/log-in-to-wrds-using-two-factor-authentication/",
+    "quote": "WRDS locks your Duo account after 10 Duo requests in a row go unanswered or are denied.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-01",
+    "claim": "Cloud storage: WRDS's download guidelines explicitly cover copies kept with 'a cloud provider'. So third-party cloud storage is not banned outright, but the data must be kept private.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-download-and-analysis-policy/",
+    "quote": "They apply whether data is downloaded to your personal laptop, to an institution's server, a cloud provider, or elsewhere.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-02",
+    "claim": "Cloud storage: downloaded copies must be stored so that only you can access them.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-download-and-analysis-policy/",
+    "quote": "Store data in a secure, private location or apply permissions such that only you have access.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-03",
+    "claim": "AI tools: the WRDS AI Policy ('Using ChatGPT and Other Generative AI Tools on WRDS') says loading data retrieved from WRDS into LLMs or other generative AI tools is prohibited. Its reason is that this could effectively share the data publicly, leading to copyright infringement or breach of contract.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+    "quote": "As such, loading Data retrieved from WRDS into LLMs and other Generative A.I. tools is prohibited.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-04",
+    "claim": "AI tools: the WRDS AI Policy lists the vendors that allow 'protected' AI versions as Audit Analytics (Ideagen), LSEG, MSCI, Revelio, S&P, and Data created by WRDS. Checked in the page's raw HTML on 2027-01-01, CRSP is not on the list, so the general ban covers CRSP data.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+    "quote": "The following Data vendors make exceptions for protected versions of ChatGPT and similar AI tools.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-05",
+    "claim": "AI tools: a 'protected' version is an enterprise-level LLM instance whose provider has agreed not to use query data for training. Local LLMs that do not send data to an outside party also qualify. WRDS says to contact the data vendor directly for clarification.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+    "quote": "Protected versions are typically enterprise-level instances of an LLM that include a data-protection agreement that the tool vendor (e.g., Anthropic, Gemini) will not use data in queries for any training purposes.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-06",
+    "claim": "AI tools: the WRDS AI Policy covers coding tools and Claude by name, including LLMs used through third-party tools.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+    "quote": "This applies to web-based tools (chatgpt.com), desktop tools (Codex), and LLMs used via 3rd party tools (VS Code calling Claude).",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-07",
+    "claim": "AI tools: the WRDS Terms of Use themselves point users to the AI Policy before using WRDS data with LLMs.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "Please review the WRDS AI Policy before using data with ChatGPT or other LLMs.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-08",
+    "claim": "AI tools: under Baker Library's policy, users may not input, upload or analyze licensed materials with AI tools without first consulting Baker Library staff, because some vendors allow it and others do not. Using licensed materials to develop, train or refine AI models is also banned.",
+    "source_url": "https://www.library.hbs.edu/about/policies/electronic-resources",
+    "quote": "Input, upload, or otherwise analyze licensed materials using AI-powered tools, platforms, or services without first consulting Baker Library staff",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P4-09",
+    "claim": "AI tools: the June 2026 issue of HBS IT's newsletter says most library-licensed resources are not approved for AI analysis. It also says licensed content may not be uploaded to or analyzed in AI tools without prior approval from Baker Library.",
+    "source_url": "https://www.hbs.edu/information-technology/about-us/news-updates/the-prompt-june-2026",
+    "quote": "Upload or analyze licensed content in AI tools without prior approval from the Baker Library team",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The issue is dated 'Published June 15, 2026'. The paraphrase drops two qualifiers: the text says 'large-scale AI training or analysis' and 'in most cases'. Corrected: most library-licensed resources are not approved for large-scale AI training or analysis, and in most cases users may not upload or analyze licensed content in AI tools without prior approval from Baker Library. The same piece says to 'Contact infoservices@hbs.edu before using library content in any AI application.' It is a newsletter; the binding text is Baker's Use of Electronic Resources policy (P4-08)."
+   },
+   {
+    "id": "P4-10",
+    "claim": "AI tools: a Harvard Library FAQ warns that uploading licensed material to AI chatbots may break Harvard's license agreements. It recommends AI tools that do not retain prompts, such as the Harvard AI Sandbox, or asking a librarian. The FAQ is written about articles, so how far it applies to datasets is an inference.",
+    "source_url": "https://ask.library.harvard.edu/faq/407950",
+    "quote": "Harvard users may be prohibited from providing to AI companies any materials downloaded or copied from their sites",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-01",
+    "claim": "Sharing results: WRDS's co-author guide (linked from the Terms of Use) says that when sharing with someone who lacks access, you should share results of material transformation, such as calculated metrics or aggregates, that cannot be reverse-engineered.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/navigating-co-authorship-across-institutions-a-guide-to-data-sharing-and-compliance/",
+    "quote": "Whenever possible, share results from material transformation (e.g., calculated metrics or aggregated results) that cannot be reverse-engineered for independent analysis outside the scope of your joint research.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-02",
+    "claim": "Sharing results: the co-author guide says data may be shared only as the vendor's data use agreement permits. It describes the commonly accepted conditions as a limited subset of the data, with proprietary fields removed, significantly altered or anonymized.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/navigating-co-authorship-across-institutions-a-guide-to-data-sharing-and-compliance/",
+    "quote": "Proprietary fields are either excluded, significantly altered, or anonymized to prevent standalone analysis.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-03",
+    "claim": "Sharing results: the co-author guide lists as violations sharing raw WRDS data with people at non-subscribing institutions and using co-authorship to get around access limits. It also lists sharing proprietary fields or full datasets without vendor permission, and giving raw data to reviewers or auditors without a written agreement to delete it afterwards.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/navigating-co-authorship-across-institutions-a-guide-to-data-sharing-and-compliance/",
+    "quote": "Sharing proprietary data fields or full datasets without vendor permission",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-04",
+    "claim": "Sharing results: WRDS and the data vendors allow sharing code and other documents, provided they contain no passwords.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/navigating-co-authorship-across-institutions-a-guide-to-data-sharing-and-compliance/",
+    "quote": "Sharing code and other documents is permitted by WRDS and data vendors, but please ensure they do not contain any passwords.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-05",
+    "claim": "Sharing results: every publication or other communication prepared using WRDS must carry the WRDS citation, which calls the service and data the intellectual property and trade secrets of WRDS and its suppliers.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "User agrees to place the following citation in all publications or other communications prepared using the WRDS services",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-06",
+    "claim": "Sharing results: Section 2 of the WRDS Terms of Use forbids reproducing, distributing or making derivative works of the site's Proprietary Material, which explicitly includes data, unless the subscription agreement allows it or WRDS consents in writing.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "you may not reproduce, distribute, modify, adapt, create derivative works of, display, transmit, broadcast, sell, license or in any way exploit the Proprietary Material, in whole or in part, without our advance written consent",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-07",
+    "claim": "Sharing results: Baker Library says to share only insignificant portions with outside people, never whole datasets, and to attribute all data you share ('Attribute all data and excerpts you share and/or include in deliverables.').",
+    "source_url": "https://www.library.hbs.edu/about/policies/electronic-resources",
+    "quote": "do not share entire documents, reports, or datasets with outside individuals or organizations",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "P5-08",
+    "claim": "Sharing results: under Harvard Library's licensing terms, users generally may not reproduce or redistribute licensed materials in bulk or systematically, or post items from them to social networking sites. Making derivative works without the licensor's permission is also generally barred.",
+    "source_url": "https://library.harvard.edu/about/policies/privacy-terms-use-copyright-information",
+    "quote": "reproduce or redistribute licensed materials in bulk or in a systematic way",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "V-01",
+    "claim": "Vendor rules: on WRDS, I/B/E/S is listed under the LSEG vendor page and Compustat under S&P Global Market Intelligence. Both therefore fall under the AI Policy's LSEG and S&P exceptions, which cover protected versions only. No separate LSEG or S&P AI terms passed through WRDS were found on public WRDS pages.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/lseg/",
+    "quote": "I/B/E/S Earning Estimates",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "V-02",
+    "claim": "Vendor rules: CRSP now belongs to Morningstar (acquisition completed February 2026). CRSP's old website terms page (crsp.org/?p=21269) now redirects to Morningstar Indexes, and no current public CRSP academic-use or AI terms were found. On WRDS, the AI Policy's general ban applies to CRSP because CRSP is not on the exception list.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/center-for-research-in-security-prices-crsp/",
+    "quote": "In February 2026, Morningstar officially completed its acquisition of the Center for Research in Security Prices (CRSP) from the University of Chicago.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "G-01",
+    "claim": "Registration: users accept the WRDS Terms of Use when they submit the registration form ('By submitting this form, you accept the Terms of Use') and are asked to accept them again every year.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/users/tou/",
+    "quote": "All users will be prompted to agree to the WRDS Terms of Use on an annual basis.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   }
+  ],
+  "verifier_missed": [
+   "The WRDS policies are binding, not just advice. The TOU POLICIES section says 'You are expected to familiarize yourself with and abide by these policies' and lists the System Policies, the AI Policy, the data-download policy and the co-author policy. Section 13 says 'These Terms of Use, together with our policies and the Subscription Agreement referred to herein, constitute the entire agreement between you and us'. Source: https://wrds-www.wharton.upenn.edu/users/tou/ (last updated Aug 25, 2026)",
+   "Point 1 (credentials): the TOU also says 'You may not post login information on public webpages, including online syllabi, class websites, social media, message boards, or other similar web environments.' and 'You must protect the confidentiality of your WRDS username and password.' Source: https://wrds-www.wharton.upenn.edu/users/tou/",
+   "Point 1 (automation or agents): the TOU also prohibits 'Actions to access non-subscribed data or features ... bypassing the front-end website to interact with the web server directly.' The System Policies warn: 'If you attempt to connect to the WRDS Cloud many times within a very short period of time, your IP address might be automatically banned. If you fail to authenticate many times within a very short period of time, your account might be automatically disabled.' Sources: https://wrds-www.wharton.upenn.edu/users/tou/ and https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+   "Point 1 (the proper alternative to sharing): 'A standing faculty member may have more than one research assistant account. Research assistants will have their own password access; this password will remain confidential and may not be shared with anyone.' The registration form offers the user type 'Research Assistant (Supervised students only)' and requires the faculty sponsor's name. Sources: https://wrds-www.wharton.upenn.edu/pages/about/wrds-account-types/ and https://wrds-www.wharton.upenn.edu/register/",
+   "Points 3 and 5 (leaving the institution): 'IF A USER IS NO LONGER EMPLOYED AT AN ENTITY OR INSTITUTION THAT SUBSCRIBES TO WRDS, THAT USER MAY NOT ACCESS OR USE THE WRDS SERVICES.' Users must also notify WRDS within 30 days of any change in affiliation. This pairs with the download policy's rule to delete data when the affiliation ends. Source: https://wrds-www.wharton.upenn.edu/users/tou/",
+   "Point 5 (sharing): the AI Policy's preamble sets a general duty: 'Researchers on WRDS have a duty to protect the data they use on WRDS (\"Data\"). This includes not sharing Data with others or posting Data publicly.' Source: https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+   "The AI Policy appears to have been revised. A search engine's cached summary of the same URL listed CRSP among the exceptions and named 'Microsoft, Amazon Bedrock' as example tool vendors. The live page names 'Anthropic, Gemini' and has no CRSP anywhere in its HTML. The Wayback Machine was unreachable from this environment, so the change cannot be dated. Older guidance that CRSP allows protected AI tools should not be relied on. Source: https://wrds-www.wharton.upenn.edu/pages/about/ai-policy-on-chatgpt-and-other-generative-ai-tools/",
+   "Correction to an open question: on WRDS, CRSP/Compustat Merged is a CRSP product, not an S&P one. The CRSP vendor page lists crsp_a_ccm, crsp_m_ccm and crsp_q_ccm as products. The S&P page's products are Compustat (comp_*), Capital IQ, Trucost and Panjiva; CCM appears there only under 'Often Paired With'. Under WRDS's own vendor grouping, CCM falls under CRSP, which has no AI exception. Sources: https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/center-for-research-in-security-prices-crsp/ and https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/sp-global-market-intelligence/",
+   "Correction to an open question: the TOU's AI 'Support page' link is not login-gated. It returns a 301 redirect to the public AI Policy page. Only the support 'wrds-terms-use' page and the 'wrds-policies' index redirect to the login page. Source: https://wrds-www.wharton.upenn.edu/pages/support/getting-started/wrds-policies/wrds-policy-on-chatgpt-and-other-generative-ai-tools/",
+   "Harvard context for AI tools: HBS IT's June 15, 2026 issue says 'Claude Code is being rolled out to a limited subset of faculty and staff' and 'Contact infoservices@hbs.edu before using library content in any AI application'. So an enterprise Claude Code licence exists at HBS. Whether it counts as a WRDS 'protected version' depends on its no-training terms, and no protected-version exception exists for CRSP in any case. Source: https://www.hbs.edu/information-technology/about-us/news-updates/the-prompt-june-2026",
+   "Harvard IT guidance says a security-level approval does not override licence terms: 'Even if an AI tool is approved for your data's security level, a Data Use Agreement (DUA) may separately restrict a dataset's use or require the data provider's permission for use with AI', and 'Information belonging to a third party must not be entered into an AI tool if doing so would conflict with ... data use agreement, or other agreement governing that data.' This page is HMS-specific. The central HUIT and Provost AI pages returned an Akamai 'Access Denied' (HTTP 403) to automated fetches, which confirms the researcher's report. Source: https://it.hms.harvard.edu/about/policies-and-guidelines/generative-ai-guidelines",
+   "Baker Library's WRDS page lists 'Harvard Faculty, Students, and Staff' under 'Get Access' with 'Remote access available'. Baker's e-resources policy, including its consult-before-AI rule, may therefore matter beyond HBS. Which Harvard unit holds the WRDS subscription is not stated publicly. Source: https://www.library.hbs.edu/databases-cases-and-more/databases/wrds-wharton-research-data-services",
+   "WRDS's own AI feature is only a site search: 'Ask AI Search Now Available to All – Beta AI-powered site search is now live for all subscribers.' It is not an approved environment for analysing licensed data, and WRDS news through Dec 2026 shows no change to the AI policy. Source: https://wrds-www.wharton.upenn.edu/pages/news/platform-news-junedecember-2025/",
+   "WRDS Cloud disk rules relevant to sharing: 'This space may not be used for sharing copyrighted materials without permission.' Institutional scratch space is 'shared among all users at that school', so putting raw data there conflicts with the download policy's 'not appropriate to post the data on a central server'. Source: https://wrds-www.wharton.upenn.edu/pages/about/system-policies/",
+   "A peer institution, not binding at Harvard, names the exact tool: Stanford GSB Library says 'you typically cannot feed data/text from library resources into an external open AI tool or application (e.g. ChatGPT, Claude Code)'. This shows how vendor licences are commonly read. Source: https://www.gsb.stanford.edu/library/research-resources/usage-policy"
+  ],
+  "open_questions": [
+   "Personal trading or investment decisions: no WRDS, Harvard Library or Baker Library text mentions them explicitly. The nearest rules are WRDS's ban on 'non-academic or commercial' use of downloaded data and Harvard's 'research, teaching, and private study' scope. Whether personal investing counts as 'non-academic' (likely barred) is not stated. Harvard Library or WRDS Support would need to confirm.",
+   "Sharing a login session, as opposed to a username and password, is not named in the WRDS Terms of Use. In substance it is covered by the rule that the holder is responsible for all activity 'whether or not expressly authorized', by Harvard's ban on letting anyone other than authorized users use licensed materials, by Baker Library's 'Never provide direct access to resources to others', and by the MFA design. No text addresses an AI agent run by another party operating someone's account, beyond the automation ban and the AI Policy.",
+   "Whether a given AI coding agent, for example Claude Code in a cloud container, counts as a WRDS 'protected version' depends on whether an enterprise no-training agreement covers it. WRDS says to ask the data vendor, and Baker Library says to consult its staff first. For CRSP, no protected-version exception is listed at all.",
+   "Discrepancy: one web-search summary claimed CRSP was on the WRDS AI exception list. The live page, fetched and checked in raw HTML on 2027-01-01, lists only Audit Analytics (Ideagen), LSEG, MSCI, Revelio, S&P and Data created by WRDS. An older version may have differed. The Wayback Machine could not be reached from this environment to check, and the AI Policy page shows no last-updated date.",
+   "The AI exception status of mixed products is unclear. CRSP/Compustat Merged is listed under S&P on WRDS but contains CRSP data. 'Data created by WRDS' derived products, such as Financial Ratios with IBES and CCM, embed vendor data. No rule says which vendor's AI terms control.",
+   "It is undefined whether passing aggregated or derived results (regression tables, factor or strategy return series) to an LLM counts as 'loading Data retrieved from WRDS into LLMs'. The co-author guide's 'material transformation ... cannot be reverse-engineered' is the closest standard, but it is written for sharing with co-authors, not AI tools.",
+   "Strategy return series: no rule addresses sharing backtest or portfolio return series built from CRSP, Compustat or IBES. Whether a long daily return series counts as a non-reverse-engineerable transformation or as derived vendor data needing permission is not stated.",
+   "Bulk downloads: WRDS does not cap or ban downloading a whole database, such as the full CRSP daily stock file, via SFTP, PostgreSQL or the WRDS Cloud, and its System Policies suggest SFTP for large files. Harvard Library's general e-resource terms 'generally' bar bulk or systematic downloading and ask users to contact its e-resources team first. Which rule controls depends on Harvard's WRDS subscription agreement, which is not public.",
+   "Harvard's WRDS subscription agreement and CRSP's current Standard Data Subscription Agreement (now under Morningstar) are not public. crsp.org terms pages redirect to Morningstar Indexes. Copies of CRSP license terms held by other universities were unavailable: UBC's license page returned 403 and UCSD's PDF returned 404.",
+   "Harvard University-wide AI rules could not be quoted. The HUIT Generative AI Guidelines page (huit.harvard.edu/ai/guidelines) and the Provost's AI guidelines page both refused automated fetches with HTTP 403. A search-engine snippet suggests Level 2+ confidential data may go only into Harvard-approved AI tools. How Harvard classifies licensed WRDS data was not verified.",
+   "Cloud storage: WRDS allows downloaded copies on 'a cloud provider' if they are private. Whether Harvard's licenses allow licensed data on personal or non-Harvard cloud accounts (as opposed to Harvard-approved storage) is not stated on any page found.",
+   "No public S&P or LSEG academic AI terms were found beyond what WRDS passes through. LSEG's Workspace AI add-on terms apply to Workspace, not WRDS. An S&P trial agreement bans AI use, but it is not the academic WRDS license.",
+   "These WRDS pages show no last-updated date: the AI Policy, the Data Download and Analysis Policy, the co-author guide, System Policies and Account Types. Their current text (fetched 2027-01-01) is quoted. Two policy links from the Terms of Use ('wrds-policies' support pages) redirect to a login page, so any members-only versions could not be checked."
+  ]
+ },
+ "script_check": {
+  "claims": [
+   {
+    "id": "crsp-v2-tables",
+    "location": "wrds_pull.py pull_crsp L56-L85, pull_etfs L117",
+    "claim": "crsp.dsf_v2 and crsp.msf_v2 are the right current WRDS tables. They are WRDS's versions of CRSP's CIZ (flat file 2.0) StkDlySecurityData and StkMthSecurityData and replace legacy DSF/MSF, so trying them first is correct.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+    "quote": "SIZ: DSF, MSF -> CIZ: stkDlySecurityData, stkMthSecurityData -> WRDS: DSF_V2, MSF_V2 (slide 27, Useful Dataset Mapping)",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "dsf_v2-core-columns",
+    "location": "wrds_pull.py pull_crsp L58-L60 (want list)",
+    "claim": "These dsf_v2 columns exist: permno, permco, dlycaldt, dlyret, dlyretx, dlyprc, dlyvol, shrout, dlycap, siccd, dlydelflg. shrout and siccd are WRDS add-ons; raw CRSP StkDlySecurityData has no header fields. siccd here is the header (latest) SIC, not a point-in-time value.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://github.com/johruf/CRSP_on_WRDS_introduction/blob/main/3_CRSP_Events.ipynb",
+    "quote": "permno  hdrcusip  permco  siccd  nasdissuno  yyyymmdd   dlycaldt dlydelflg ... dlyprc dlyprcflg   dlycap ... dlyret   dlyretx ... dlyvol ... shrout",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "dsf_v2-screen-columns-2024",
+    "location": "wrds_pull.py pull_crsp L58-L67 (naics, primaryexch, ticker and the 8 screen columns, each guarded by `if col in c`)",
+    "claim": "It is not confirmed that dsf_v2 has naics, primaryexch, ticker, sharetype, securitytype, securitysubtype, usincflg, issuertype, conditionaltype or tradingstatusflg. In CRSP's CIZ they live in StkSecurityInfoHist (time-varying) and, as of the last price date, in StkMthSecurityData. A `select *` on crsp.dsf_v2 (2024 data vintage) returned 40 columns and none of these. The script silently drops every missing screen. If they are missing, the 'common stock' pull is really every CRSP security (ETFs, ADRs, REITs, closed-end funds, units, foreign-incorporated issues, any exchange), and no error is raised.",
+    "is_problem": true,
+    "severity": "wrong_data",
+    "fix": "Compute missing = {sharetype, securitytype, securitysubtype, usincflg, issuertype, primaryexch, conditionaltype, tradingstatusflg} - c and raise if it is not empty. Better: always screen through crsp.stksecurityinfohist and take ticker/naics/primaryexch from it: `from crsp.dsf_v2 d join crsp.stksecurityinfohist s on d.permno = s.permno and least(d.dlycaldt, s.securityenddt) between s.secinfostartdt and s.secinfoenddt where s.sharetype='NS' and s.securitytype='EQTY' and s.securitysubtype='COM' and s.usincflg='Y' and s.issuertype in ('ACOR','CORP') and s.primaryexch in ('N','A','Q') and ...`. Print the final WHERE clause and row counts per chunk.",
+    "source_url": "https://github.com/johruf/CRSP_on_WRDS_introduction/blob/main/3_CRSP_Events.ipynb",
+    "quote": "permno  hdrcusip  permco  siccd  nasdissuno  yyyymmdd   dlycaldt dlydelflg ... dlymmcnt  dlyprcvol disfacpr disfacshr disexdt  shrout",
+    "confidence": "medium",
+    "verdict": "partly",
+    "verifier_note": "The 2024 snapshot is accurate: 40 columns, none of the eight screens, no ticker, no naics. The code does drop missing screens silently (L66). But newer evidence says current dsf_v2 has the eight screen columns. Tidy Finance website issue #313 (Dec 17, 2026) says 'crsp.dsf_v2 already contains the eight security characteristics used to filter the sample' and 'Filtering those columns directly gave me the same observations as the date-range join to crsp.stksecurityinfohist', which means the values are per date, not header values. A course notebook published Nov 1, 2026 (lorenzonaranjo.com, momentum-crashes) queries crsp.dsf_v2 with sharetype, securitytype, securitysubtype, usincflg, issuertype, primaryexch and conditionaltype in the WHERE clause. The WRDS Jan-2026 macro adds back only IssuerNm. So the 'every CRSP security' outcome only happens against an old dsf_v2. Ticker and naics in dsf_v2 are still unconfirmed. Raising an error when any screen column is missing is still a good guard."
+   },
+   {
+    "id": "dsf_v2-screen-columns-2026",
+    "location": "wrds_pull.py pull_crsp L62-L67",
+    "claim": "Counter-evidence: WRDS's January 2026 CIZtoSIZ macro reads crsp.dsf_v2 (select a.*), adds back only IssuerNm from stksecurityinfohist, and then maps ShareType/SecurityType/SecuritySubType/USIncFlg/IssuerType and PrimaryExch/ConditionalType/TradingStatusFlg to shrcd/exchcd. That implies WRDS has since added those columns to dsf_v2. If so, the screens do apply. Whether the values are per date or header (latest) values is not documented publicly.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/wrds-research/macros/crsp-ciztosiz-macro/",
+    "quote": "* dly version of the data does not include IssuerNm variable, need to add back; ... create table &cizds. as select distinct a.*, b.IssuerNm",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "msf_v2-columns",
+    "location": "wrds_pull.py pull_crsp L77-L80 (wantm)",
+    "claim": "All requested msf_v2 columns exist: permno, permco, mthcaldt, mthret, mthretx, mthprc, mthvol, shrout, mthcap, siccd, primaryexch, ticker. msf_v2 also has all 8 screen columns, so screening msf_v2 on its own columns is valid. naics is not in msf_v2; the script does not request it.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://www.fredasongdrechsler.com/data-crunching/dgtw.html",
+    "quote": "select distinct permno, permco, cusip, mthcaldt, siccd, primaryexch, mthret, mthvol, shrout, mthprc, mthcumfacpr, mthcumfacshr from crsp_m_stock.msf_v2 where ... and sharetype='NS' and securitytype='EQTY' and securitysubtype='COM' and usincflg='Y' and issuertype in ('ACOR','CORP')",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "msf-filter-built-from-dsf",
+    "location": "wrds_pull.py pull_crsp L81-L82",
+    "claim": "The msf_v2 WHERE clause reuses `filt`, which was built from dsf_v2's column set `c`, not msf_v2's `cm`. If dsf_v2 lacks the screen columns, crsp_msf.parquet is pulled with no screens even though msf_v2 has them.",
+    "is_problem": true,
+    "severity": "wrong_data",
+    "fix": "Build the monthly screens from cm: `filtm = [f'{col} {cond}' for col, cond in SCREENS if col in cm]`, and raise if any screen column is missing from cm.",
+    "source_url": "https://indexes.morningstar.com/docs/guide/crsp-us-stock-databases-cross-reference-guide-for-legacy-fiz-siz-to-ciz?isRdp=true",
+    "quote": "Trading Status (active, halt, suspend) on MthPrcDt",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "share-code-filter",
+    "location": "wrds_pull.py pull_crsp L62-L63",
+    "claim": "sharetype='NS', securitytype='EQTY', securitysubtype='COM', usincflg='Y', issuertype in ('ACOR','CORP') is exactly legacy shrcd in (10,11): 10 = ACOR, 11 = CORP, and usincflg='N' would be shrcd 12.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/wrds-research/macros/crsp-ciztosiz-macro/",
+    "quote": "if ShareType=\"NS\" and SecurityType=\"EQTY\" and SecuritySubType=\"COM\" and USIncFlg=\"Y\" and IssuerType='ACOR' then shrcd = 10; else if ... IssuerType='CORP' then shrcd = 11;",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "exchange-status-filter",
+    "location": "wrds_pull.py pull_crsp L64-L65 vs legacy L97",
+    "claim": "primaryexch in ('N','A','Q') is correct. But conditionaltype in ('RW','NW') with tradingstatusflg in ('A','D','H','S') is wider than legacy exchcd in (1,2,3). exchcd 1/2/3 means RW and A only; NW (when-issued) maps to 31-33, H (halted) to -2, S (suspended) to -1. The legacy branch (L97) uses exchcd in (1,2,3), so the CIZ and legacy branches give different universes.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "For an exact legacy match, define membership with conditionaltype='RW' and tradingstatusflg='A', evaluated on the last trading day for the delisting row (see daily-delisting-row-screens). If the wider set is intended, change the legacy filter to exchcd in (1,2,3,31,32,33,-1,-2) and say so in the docstring.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/wrds-research/macros/crsp-ciztosiz-macro/",
+    "quote": "if primaryexch = 'N' and conditionaltype = 'RW' and TradingStatusFlg = 'A' then exchcd = 1; ... /* Halted Securities */ ... TradingStatusFlg = 'H' then exchcd = -2;",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "ciz-delisting-returns",
+    "location": "build_crsp.py L57-L58 (CIZ branch, no delisting merge)",
+    "claim": "Correct: CIZ returns already include delisting returns, so there is nothing to merge. The daily delisting return is its own dsf_v2 row (dlydelflg='Y') dated the trading day after the last trading day, and mthret compounds it into the month. build_crsp.py keeps that row's dlyret in the return panel on that date, which is the right timing.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://indexes.morningstar.com/docs/guide/crsp-us-stock-databases-guide-for-flat-file-format-2-0?isRdp=true",
+    "quote": "DelDlyDt ... Date return is stored in the StkDlySecurityData table. by convention, this date is the trading date immediately after the delisting date. / MthRet ... Daily total return compounded for the period. Will include delisting returns if appropriate",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "daily-delisting-row-screens",
+    "location": "wrds_pull.py pull_crsp L62-L68 (screens applied to every dsf_v2 row, including dlydelflg='Y')",
+    "claim": "Daily delisting returns may be lost. The screens run row by row, so the dlydelflg='Y' row (dated after the last trading day) survives only if its own header values pass. stksecurityinfohist has no active record on that date; tidyfinance found that screening on that date dropped most delisting returns, and it now looks the screens up on the last trading day. Keeping 'D','H','S' helps only if the delisting row carries one of those statuses. If its primaryexch/conditionaltype are NULL or X/NT, the row is dropped anyway. What WRDS stores on that row is not documented publicly.",
+    "is_problem": true,
+    "severity": "wrong_data",
+    "fix": "Pull the delisting rows separately without header screens: `select permno, dlycaldt, dlyret, dlyretx, dlydelflg from crsp.dsf_v2 where dlydelflg='Y' and dlycaldt between ...`. Append those whose permno passed the screens on its last trading day, or use the stksecurityinfohist join with least(dlycaldt, securityenddt). Check: compare the count of dlydelflg='Y' rows kept with the count in crsp.dsf_v2 for the screened permnos.",
+    "source_url": "https://raw.githubusercontent.com/tidy-finance/r-tidyfinance/main/R/download_data_wrds_crsp.R",
+    "quote": "The delisting return is on the day after the last trading day (securityenddt), when stksecurityinfohist holds no active record anymore. Look that day up on the last trading day instead.",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "monthly-DHS-status",
+    "location": "wrds_pull.py pull_crsp L65 and L81 (status screen applied to msf_v2)",
+    "claim": "For msf_v2 the screen values are taken on MthPrcDt, the last price date. Delisting months therefore pass whenever the stock was active on its last price date, and MthRet already contains the delisting return. Keeping 'H' and 'S' also keeps months whose last price came while halted or suspended. This differs from exchcd 1/2/3 but does not lose delisting months.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://github.com/tidy-finance/r-tidyfinance/pull/320",
+    "quote": "Apply the same screens to the columns of crsp.msf_v2 itself ... This returns every current row plus the delisting months.",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "shrout-units",
+    "location": "build_crsp.py L73; wrds_pull.py pull_etfs docstring L111-L113",
+    "claim": "shrout is in thousands of shares in both CIZ (dsf_v2/msf_v2) and legacy (dsf/msf), so close*shrout*1e3 gives dollars in both branches. dlycap and mthcap are in thousands of dollars. The ETF docstring says 'Legacy shrout is in thousands'; this holds for CIZ too (AUM = price x shrout x 1000).",
+    "is_problem": false,
+    "severity": "ok",
+    "fix": "Reword the pull_etfs docstring to 'shrout is in thousands of shares (legacy and CIZ)'.",
+    "source_url": "https://indexes.morningstar.com/docs/guide/crsp-us-stock-databases-guide-for-flat-file-format-2-0?isRdp=true",
+    "quote": "ShrOut   Shares Outstanding   Quantity   Total shares outstanding, in thousands",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "delisting-row-price",
+    "location": "build_crsp.py L67-L73 (close, dollarvol and mcap panels)",
+    "claim": "On a CIZ delisting row, dlyprc is the delisting value (flag DP) or missing (flag DM), not a trade, and shrout and dlyvol can be missing. build_crsp.py writes that value into the close panel on the day after the last trade (Lehman: 0.052 on 2008-09-18). Price filters or price-based signals then see a last price that never traded.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Add dlyprcflg to the pull. Set close, dollarvol and mcap to NaN where dlydelflg == 'Y', keeping ret. On normal rows where shrout is missing, use dlycap*1000 as mcap.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+    "quote": "80599        9/18/2008                Y      0.052         DP        -0.6",
+    "confidence": "medium",
+    "verdict": "partly",
+    "verifier_note": "Right for DP rows (Lehman 0.052) and DM rows (dlyprc NaN). It misses DA rows ('Delisting Amount (no Delisting Price)'), which are typical for mergers. DA rows store dlyprc = 0.00. Example: BancTrust (10002) on 2013-02-19 has dlyprc 0.00 DA, with dlycap, dlyvol and shrout NaN and dlyret 0.010906. build_crsp.py then writes close = 0 on the day after the last trade, which breaks price filters and log-price signals. The proposed fix (NaN close/dollarvol/mcap where dlydelflg == 'Y', and add dlyprcflg to the pull) covers all three cases."
+   },
+   {
+    "id": "missing-delisting-returns",
+    "location": "build_crsp.py L57-L58, L70",
+    "claim": "CIZ does not fill in missing delisting returns. The delisting row has dlyret NaN with dlyretmissflg DM, and mthret leaves it out (mthdelflg 'M', same as the G flag for gaps over 10 days). The stock's series just ends, which overstates returns of failed small stocks compared with studies that impute a delisting loss.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Make a documented choice. Either leave as is, or on dlydelflg='Y' rows with missing dlyret impute a loss for performance-related delistings (Shumway-style: -30% NYSE/AMEX, -55% NASDAQ), picking those delistings with crsp.stkdelists DelReasonType/DelActionType.",
+    "source_url": "https://github.com/johruf/CRSP_on_WRDS_introduction/blob/main/3_CRSP_Events.ipynb",
+    "quote": "1     13750.0            PB       NaN       NaN      NaN            DM",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "legacy-ret-fillna",
+    "location": "build_crsp.py L62",
+    "claim": "Bug: (1 + ret.fillna(0)) * (1 + dlret.fillna(0)) - 1 turns every missing legacy daily return into 0.0 (first trading day, days with no valid price, etc.), not just the rows that have a delisting return. Legacy CRSP returns are often missing, as the SIZ example shows.",
+    "is_problem": true,
+    "severity": "wrong_data",
+    "fix": "has = df['dlret'].notna(); df.loc[has, 'ret'] = (1 + df.loc[has, 'ret'].fillna(0)) * (1 + df.loc[has, 'dlret']) - 1. Leave all other rows unchanged so NaN stays NaN.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+    "quote": "80599      20080930        .         .   (SIZ msf: PRC and RET missing)",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "legacy-dlret-timing",
+    "location": "build_crsp.py L60-L62 (merge on dlstdt); wrds_pull.py L90",
+    "claim": "The legacy delisting return is merged on dlstdt, the last trading day, and compounded with that day's return. CIZ stores the same return on the next trading day (dsedelist NEXTDT). For Lehman, legacy has dlstdt 2008-09-17 and nextdt 2008-09-18; CIZ has a 2008-09-18 row with dlyret -0.6. Legacy and CIZ panels are therefore one day apart at every delisting.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Add nextdt to the dsedelist select (L90) and put dlret on nextdt as its own row (ret = dlret), matching CIZ. Or compound on the last trading day in both branches. Either way, be consistent.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+    "quote": "PERMNO DLSTDT DLSTCD NEXTDT DLAMT DLPRC DLPDT DLRET / 80599  20080917    574 20080918          0.052      0.052 20080918         -0.6",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The Lehman numbers and the one-day offset check out (webinar slide 14; code L60-L62). But CIZ's date is DelDlyDt, 'the trading date immediately after the delisting date'. That is not legacy NEXTDT, the date of the next available price, which can be missing or weeks later. BancTrust has delnextdt None and deldlydt 2013-02-19. Putting dlret on nextdt would drop or misdate many returns. Corrected fix: put dlret on the next CRSP trading day after dlstdt, taking dates from the CRSP trading calendar, or compound it on dlstdt in both branches."
+   },
+   {
+    "id": "legacy-price-sign-zero",
+    "location": "build_crsp.py L67",
+    "claim": "abs() is right for legacy negative prices, which are bid/ask midpoints. But legacy prc = 0 means there is no price, and it stays 0, giving close 0, mcap 0 and dollar volume 0 instead of missing.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "df['prc'] = df['prc'].replace(0, np.nan).abs()",
+    "source_url": "https://faq.library.princeton.edu/econ/faq/11159",
+    "quote": "If neither closing price nor bid/ask average is available on a date, prc is set to zero.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "ciz-price-positive",
+    "location": "build_crsp.py L67",
+    "claim": "CIZ dlyprc is always positive; whether a price is a bid/ask midpoint is in dlyprcflg. abs() is therefore harmless for CIZ.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://raw.githubusercontent.com/tidy-finance/r-tidyfinance/main/R/download_data_wrds_crsp.R",
+    "quote": "CIZ (v2) prices are always positive and carry this information in a separate flag column (mthprcflg).",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "siccd-point-in-time",
+    "location": "build_crsp.py L63-L65 (legacy: last dsenames siccd) and L78 (both branches: last siccd per permno)",
+    "claim": "Both branches give each permno one SIC, its latest: dsf_v2/msf_v2 siccd is the header value, and legacy takes the last dsenames row. Sector and subindustry labels are then look-ahead for firms that changed industry. CRSP also edited historical SICCD in 2022.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Pull siccd with secinfostartdt/secinfoenddt from crsp.stksecurityinfohist (CIZ) or namedt/nameendt from dsenames (legacy) and build a date x permno industry panel. Or document that the labels are current SIC.",
+    "source_url": "https://www.tidy-finance.org/chapters/wrds-crsp-and-compustat.html",
+    "quote": "the industry information in stksecurityinfohist records the historic industry and should be used instead of the one stored under same variable name in msf_v2.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "legacy-tables-frozen",
+    "location": "wrds_pull.py pull_crsp legacy branch L86-L105; pull_etfs L124-L128",
+    "claim": "The legacy SIZ tables crsp.dsf, msf, dsenames and dsedelist got their last update with December 2024 data (released February 2025) and are frozen; only CIZ is updated now. The legacy columns used (permno, date, ret, retx, prc, vol, shrout, cfacpr, cfacshr; namedt, nameendt, shrcd, exchcd, siccd, ticker; dlstdt, dlret, dlstcd) are correct for those tables, and the shrcd in (10,11) and exchcd in (1,2,3) join is the standard legacy filter.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/data-announcements/changes-to-crsp-data",
+    "quote": "December 2024 data will go live in February 2025. This is the last release of datasets produced in the legacy flat file format 1.0 (SIZ).",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "silent-fallbacks",
+    "location": "wrds_pull.py has_table L48-L52, cols_of L40-L45, pull_crsp L56/L86",
+    "claim": "has_table() returns False on any exception. A transient error or missing permission therefore switches silently to the legacy branch, which ends at 2024-12-31 even with --end 2025-12-31, with no warning. If cols_of() fails, c is empty, the SELECT list is empty, and the query errors.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Let exceptions surface, or log them. Add --crsp-format {ciz,legacy}. Refuse legacy when --end > 2024-12-31. After each pull, print max(date).",
+    "source_url": "https://raw.githubusercontent.com/tidy-finance/r-tidyfinance/main/R/download_data_wrds_crsp.R",
+    "quote": "CRSP discontinued the legacy version at the end of 2024.",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The first part is right. has_table swallows every exception, and wrds 3.5.0 list_tables raises NotSubscribedError or SchemaNotFoundError, so 'not subscribed' looks the same as 'table absent'. The second part is wrong: an empty SELECT list does not error in PostgreSQL ('The list of output expressions after SELECT can be empty, producing a zero-column result table'). pandas turns that into a 0x0 DataFrame (tested with pandas 3.0.5 and pyarrow 27), and to_parquet writes empty files without error. The failure only shows up later: build_crsp.py takes the legacy branch and crashes on a missing crsp_dsedelist.parquet. Also, in a legacy fallback the ETF file ends at 2024-12-31, which loses 2025 for the many leveraged ETFs launched in 2022-2024. Fix: raise if c is empty or lacks the wanted columns, and otherwise apply the proposed fixes."
+   },
+   {
+    "id": "legacy-msf",
+    "location": "wrds_pull.py pull_crsp L102-L105",
+    "claim": "The legacy crsp_msf.parquet has no share-code or exchange screen and no msedelist merge. It holds every security and has no monthly delisting returns: Lehman's Sep-2008 msf return is missing, and the -0.996768 sits only in msedelist. build_crsp.py does not read this file today, but the file is wrong for anyone who uses it.",
+    "is_problem": true,
+    "severity": "wrong_data",
+    "fix": "Join crsp.msenames (shrcd in (10,11), exchcd in (1,2,3)) and merge crsp.msedelist on permno and the month of dlstdt, compounding only where dlret is present.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+    "quote": "80599      20080930        .         .  (SIZ msf) / 80599      20080917      574     0.052 20080918 -0.996768  (SIZ msedelist)",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "default-end-date",
+    "location": "wrds_pull.py main L196 (--end default '2025-12-31')",
+    "claim": "As of 2027-01-01, annual-update CRSP holds data through 2025-12-31, so the default fits only annual subscribers. WRDS updated CRSP Stock Monthly (crsp_m_stock) on 2026-12-18 and Quarterly on 2026-11-12. CRSP's calendar has the next annual release (data through 2026-12-31) on 2027-01-29, after which the hard-coded default is stale for everyone.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Default --end to today. After the pull, run and print `select max(dlycaldt) from crsp.dsf_v2`. If the institution has monthly or quarterly updates, query crsp_m_stock / crsp_q_stock explicitly.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/center-for-research-in-security-prices-crsp/",
+    "quote": "CRSP Stock (Monthly) Last updated December 18th, 2026. Data updated monthly.",
+    "confidence": "high",
+    "verdict": "partly",
+    "verifier_note": "The WRDS CRSP vendor page shows: Monthly (crsp_m_stock) last updated Dec 18, 2026; Quarterly (crsp_q_stock) Nov 12, 2026; Annual (crsp_a_stock) 'Last updated July 16th, 2026. Data updated annually.' So monthly and quarterly subscribers have 2026 data beyond the default end date. The claimed next annual release on 2027-01-29 could not be verified. crsp.org now redirects to Morningstar, and the calendar documents the search engine cites return 404."
+   },
+   {
+    "id": "etf-ticker-filter",
+    "location": "wrds_pull.py pull_etfs L117-L123",
+    "claim": "The ETF query filters `where ticker in (...)` on dsf_v2, but the `want` guard covers only the SELECT list, not the WHERE clause. If dsf_v2 has no ticker column (as in the 2024 listing), this raises an SQL error. Even where ticker exists, tickers are reused over time, so unrelated securities can be mixed in.",
+    "is_problem": true,
+    "severity": "breaks",
+    "fix": "Resolve permnos first: `select permno, ticker, secinfostartdt, secinfoenddt, securitytype, securitysubtype from crsp.stksecurityinfohist where ticker in (...)`, keep the date ranges, then pull dsf_v2 by permno and dlycaldt inside each range.",
+    "source_url": "https://github.com/johruf/CRSP_on_WRDS_introduction/blob/main/3_CRSP_Events.ipynb",
+    "quote": "permno  hdrcusip  permco  siccd  nasdissuno  yyyymmdd   dlycaldt dlydelflg ... disexdt  shrout",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "ccm-link",
+    "location": "wrds_pull.py pull_links L133-L141",
+    "claim": "Correct. The standard CCM link pull is crsp.ccmxpf_lnkhist with gvkey, lpermno, linktype, linkprim, linkdt, linkenddt, linktype in ('LU','LC') and linkprim in ('P','C'). linkenddt is NULL for links still active and becomes NaT with date_cols.",
+    "is_problem": false,
+    "severity": "ok",
+    "fix": "Downstream, fill NaT linkenddt with the pull date before any date-range join.",
+    "source_url": "https://rdrr.io/cran/wrds/src/R/link.R",
+    "quote": "The linking table comes from `crsp.ccmxpf_lnkhist`. Missing `linkenddt` values indicate ongoing links and are replaced with the maximum date in the",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "seg-customer-library",
+    "location": "wrds_pull.py pull_customers L145",
+    "claim": "compsegd.seg_customer is the right table: Compustat Historical Segments, daily updates, schema comp_segments_hist_daily, current to 2027-01-01. The script tries compseg first. WRDS's current product list shows only the daily Segments schema, so a non-daily compseg library, if present, may be a stale copy.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Try ('compsegd','seg_customer') and ('comp_segments_hist_daily','seg_customer') first. Fall back to compseg only with a printed warning.",
+    "source_url": "https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/sp-global-market-intelligence",
+    "quote": "Compustat Historical Segments - daily updates ... Product Code/Schema: comp_segments_hist_daily ... Data Last Updated: Jan. 1, 2027, 1:04 p.m.",
+    "confidence": "medium",
+    "verdict": "partly",
+    "verifier_note": "The vendor-page quote is accurate, and it is the only Segments product listed. But no public page says which short name, compseg or compsegd, maps to comp_segments_hist_daily. far_book (current edition, ch. 21 and Appendix E) uses compseg.seg_customer, while the farr docs name compsegd.seg_customer. A search snippet says an older WRDS listing showed comp_segments_hist as 'Legacy data is no longer updated', but that is not on the current page. So 'compseg may be stale' is possible, not established. Run select max(srcdate) on both and use the fresher one."
+   },
+   {
+    "id": "seg-customer-columns",
+    "location": "wrds_pull.py pull_customers L148",
+    "claim": "cnms is confirmed as a compsegd.seg_customer column. gvkey, srcdate, datadate, cid, ctype, salecs, sid, stype, gareac and gareat are the usual Compustat customer-segment fields, but the full list could not be confirmed from a public page (the WRDS data dictionary needs a login). The `if x in c` guard prevents a crash but hides any column that is dropped. Segment rows repeat across source documents (srcdate).",
+    "is_problem": false,
+    "severity": "ok",
+    "fix": "Print `set(want) - c`. Downstream, keep one srcdate per (gvkey, datadate, cnms), e.g. srcdate == datadate (as first reported) or the latest.",
+    "source_url": "https://search.r-project.org/CRAN/refmans/farr/html/undisclosed_names.html",
+    "quote": "cnms: Matches field in compsegd.seg_customer (WRDS)",
+    "confidence": "low",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "comp-company-columns",
+    "location": "wrds_pull.py pull_customers L154",
+    "claim": "gvkey, conm, conml, sic and naics are Compustat company-header items. tic and cusip are security-level items (security header: TIC, SCUSIP) and are not in the company description. If comp.company lacks them, this unguarded query raises. Nothing catches the error, so the run stops before the IBES and OptionMetrics pulls.",
+    "is_problem": true,
+    "severity": "breaks",
+    "fix": "Select only columns in cols_of(db,'comp','company'). Take tic and cusip from comp.security (gvkey, iid, tic, cusip) or comp.names. Wrap each pull block in try/except so one failure does not stop the others.",
+    "source_url": "https://indexes.morningstar.com/docs/guide/crsp-compustat-merged-database-guide-for-sas-ascii-and-r?isRdp=true",
+    "quote": "Company Description ... CONM ... SIC ... CONML Company Legal Name ... / Security - Header ... SCUSIP SCUSIP NA CUSIP ... TIC TIC TIC Ticker/Trading Symbol",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "ibes-det-epsus",
+    "location": "wrds_pull.py pull_ibes L162-L167",
+    "claim": "ibes.det_epsus is the current I/B/E/S US detail file of analyst EPS forecasts (split-adjusted; detu_epsus is the unadjusted version). measure, fpi, analys (analyst code) and anndats (estimate date) are its fields, and measure='EPS' with analys is not null is fine for (analyst, firm, year) coverage pairs.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://wrds-www.wharton.upenn.edu/documents/2251/IBES_Additional_Expert_Questions_Clean_Final.pdf",
+    "quote": "Are the non-GAAP exclusions in analyst EPS forecasts (DET_EPSUS), management guidance (DET_GUIDANCE), and I/B/E/S actuals (ACT_EPSUS) adjusted to the same basis?",
+    "confidence": "medium",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "ibes-fpi-codes",
+    "location": "wrds_pull.py pull_ibes L166 (fpi in ('1','2'))",
+    "claim": "fpi is a one-character code: '1' = FY1 and '2' = FY2 (quarters start at '6'), so fpi in ('1','2') correctly selects annual forecasts and the values are right to be quoted as strings.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://www.library.kent.edu/files/IBES_GuideUS.pdf",
+    "quote": "Period Indicators are as follows: ... 1 = Fiscal Year 1 ... 2 = Fiscal Year 2 ... 6 = Quarter 1",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "ibes-crsp-link",
+    "location": "wrds_pull.py pull_ibes L170-L175",
+    "claim": "wrdsapps_link_crsp_ibes.ibcrsphist is the current WRDS IBES-CRSP link table (ticker, permno, ncusip, sdate, edate, score); wrdsapps.ibcrsphist is the old location. The script keeps every match, including score 6, the worst.",
+    "is_problem": true,
+    "severity": "minor",
+    "fix": "Keep score <= 5, or stricter (e.g. <= 2), and join IBES to CRSP only on dates between sdate and edate.",
+    "source_url": "https://rdrr.io/cran/wrds/src/R/link.R",
+    "quote": "Defaults to `5`, which excludes score 6 (the worst matches).",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "optionm-stdopd-no-skew",
+    "location": "wrds_pull.py pull_optionm L179-L188; module docstring L15",
+    "claim": "stdopd has secid, date, days, delta, cp_flag and impl_volatility, but only for at-the-money-forward options. It cannot give the 25-delta skew the docstring promises: its delta is the ATM option's own delta, not a grid point. The delta grid (0.10-0.90, negative for puts, stored as integers) is in the volatility surface table (vsurfd).",
+    "is_problem": true,
+    "severity": "breaks",
+    "fix": "For each year run `select secid, date, days, delta, cp_flag, impl_volatility from optionm.vsurfd{YYYY} where days=30 and delta in (25,50,-25,-50)`. ATM IV = mean of the delta 50 call and delta -50 put. Skew = IV(delta -25 put) - IV(delta 25 call), or minus ATM.",
+    "source_url": "https://lib.tsinghua.edu.cn/PDF/OptionMetricsshiyongzhinan.pdf",
+    "quote": "Currently, this file contains information on at-the-money-forward options with expirations of 10, 30, 60, 91, 122, 152, 182, 273, 365, 547 and 730 calendar days.",
+    "confidence": "high",
+    "verdict": "confirmed"
+   },
+   {
+    "id": "optionm-yearly-tables",
+    "location": "wrds_pull.py pull_optionm L180-L183",
+    "claim": "On WRDS the OptionMetrics daily tables are split by year (optionm_all.vsurfd1996, optionm.opprcdYYYY, ...). has_table('optionm','stdopd') is therefore likely False and the block just prints a message and skips. The code comment expects this but does not handle it.",
+    "is_problem": true,
+    "severity": "breaks",
+    "fix": "tabs = db.list_tables('optionm') (try 'optionm_all' too). Select names matching ^vsurfd\\d{4}$ (or ^stdopd\\d{4}$) within the date range, loop over them, and write one parquet per year.",
+    "source_url": "https://github.com/iangow/asset_pricing_polars/issues/2",
+    "quote": "optionm_all.vsurfdYYYY (e.g. optionm_all.vsurfd1996)",
+    "confidence": "medium",
+    "verdict": "partly",
+    "verifier_note": "The code check is right: L180-L183 only print a message and skip. The yearly naming rests on one secondary source (GitHub issue opened Nov 27, 2026). It lists optionm.opprcdYYYY and optionm_all.vsurfdYYYY and itself asks readers to check the live catalog. No public page confirms how stdopd is named. WRDS's product code is optionm_all, so the fix should list tables in both optionm and optionm_all."
+   },
+   {
+    "id": "wrds-python-api",
+    "location": "wrds_pull.py cols_of L40-L45, has_table L48-L52, main L204, raw_sql calls",
+    "claim": "The wrds package calls match the current package (v3.5.0): Connection(wrds_username=...), list_tables(library) (which includes views), describe_table(lib, table) returning a DataFrame with a 'name' column, and raw_sql(sql, date_cols=[...]). dlycaldt/mthcaldt are parsed to datetime, so the date filters in build_crsp.py work.",
+    "is_problem": false,
+    "severity": "ok",
+    "source_url": "https://raw.githubusercontent.com/wharton/wrds/master/wrds/sql.py",
+    "quote": "*wrds_username*: WRDS username ... def describe_table(self, library, table): ... return table_info[[\"name\", \"nullable\", \"type\", \"comment\"]]",
+    "confidence": "high",
+    "verdict": "confirmed"
+   }
+  ],
+  "verifier_missed": [
+   "Current crsp.dsf_v2 has the eight screen columns, and their values behave as per-date values: screening them directly gave the same daily rows as the stksecurityinfohist date-range join. For monthly data, screening msf_v2 directly added 19,597 rows (1960-2024), and siccd differed on 1,231,983 of 3,466,337 rows, so keep the join there to get the dated SIC. https://github.com/tidy-finance/website/issues/313",
+   "CIZ delisting rows with flag DA (delisting amount, common for mergers) store dlyprc = 0.00, so build_crsp.py writes a zero close on the delisting date (permno 10002, 2013-02-19: dlyprc 0.00 DA, dlyret 0.010906). https://raw.githubusercontent.com/johruf/CRSP_on_WRDS_introduction/main/3_CRSP_Events.ipynb",
+   "CRSP's valid TradingStatusFlg values are A, D (Delisted), H, S and X. ConditionalType values include RW, NW ('Non-Leading When Issued'), NT ('Not Tracked') and N/A. So the script's 'D' is a real CRSP value with no legacy exchcd equivalent. CRSP US Stock Databases Guide for Flat File Format 2.0, Aug 2026, PDF served at https://indexes.morningstar.com/api/docs/6a71c517e35d02a71403136d (HTML page: https://indexes.morningstar.com/docs/guide/crsp-us-stock-databases-guide-for-flat-file-format-2-0?isRdp=true)",
+   "PostgreSQL accepts an empty SELECT list. If cols_of() fails, the script writes zero-column parquet files silently instead of raising, and the error only appears later in build_crsp.py. https://www.postgresql.org/docs/current/sql-select.html",
+   "seg_customer also holds segments that are not firms (ctype GEOREG, MARKET, GOVDOM, GOVFRN, GOVSTATE, GOVLOC) and placeholder names such as 'Not Reported' and 'N Customers'. For supplier-to-customer links, filter ctype = 'COMPANY' and drop the placeholders before fuzzy matching. https://iangow.github.io/far_book/panel-data.html",
+   "CRSP added StkDlyCumulativeAdjFactor and StkMthCumulativeAdjFactor (DlyCumFacPr, DlyCumFacShr, DlyShrOut), and WRDS's macro reads dlycumfacpr and dlycumfacshr from dsf_v2. The legacy branch pulls cfacpr and cfacshr, but the CIZ branch pulls no adjustment factors, so the two outputs have different columns. https://wrds-www.wharton.upenn.edu/pages/wrds-research/macros/crsp-ciztosiz-macro/",
+   "CIZ MthRet compounds daily returns and differs from legacy MRET: absolute differences reach 657.78% in GP gap months, and dividends are reinvested at the ex-date rather than month-end. So crsp_msf.parquet from the two branches is not interchangeable. https://wrds-www.wharton.upenn.edu/documents/2084/Webinar.pdf",
+   "On WRDS, OptionMetrics IvyDB US is product optionm_all, updated annually (last update June 6, 2026), so option data end around Dec 2025. The script checks only the 'optionm' schema. https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/optionmetrics",
+   "build_crsp.py reads every crsp_dsf_*.parquet in --src. Files left from an earlier run with a different --start, or from the other branch, get mixed in: duplicate (date, permno) rows are hidden by pivot_table(aggfunc='last'), and a legacy 'date' column clashes with the renamed CIZ dlycaldt. Clear the output folder or write a manifest. Source: code at /home/user/Multi-factor-stock-analysis/research/feynman_alpha/src/build_crsp.py L55-L58 and /home/user/Multi-factor-stock-analysis/research/feynman_alpha/src/wrds_pull.py L69-L74, L92-L100"
+  ],
+  "open_questions": [
+   "Does the current crsp.dsf_v2 have the screen columns (sharetype, securitytype, securitysubtype, usincflg, issuertype, primaryexch, conditionaltype, tradingstatusflg, ticker, naics)? The 2024 public listing says no; WRDS's Jan-2026 macro implies yes. Check with db.describe_table('crsp','dsf_v2'). If they exist, check whether they change over time within a permno (point-in-time) or are fixed header values (look-ahead): select count(*) from (select permno from crsp.dsf_v2 group by permno having count(distinct primaryexch) > 1) t.",
+   "What screen values does dsf_v2 carry on delisting rows? Run: select tradingstatusflg, primaryexch, conditionaltype, count(*) from crsp.dsf_v2 where dlydelflg='Y' group by 1,2,3. This decides whether keeping 'D','H','S' is enough or the delisting rows must be pulled separately.",
+   "Which CRSP vintage does the 'crsp' schema point to for this account (annual vs monthly/quarterly)? Compare select max(dlycaldt) from crsp.dsf_v2 with the same query on crsp_m_stock.dsf_v2 and crsp_q_stock.dsf_v2.",
+   "Does WRDS comp.company have tic and cusip? Check with db.describe_table('comp','company'). If not, pull_customers L154 crashes and the IBES/OptionMetrics steps never run.",
+   "Which Compustat Segments libraries does the account have (compseg, compsegd, comp_segments_hist_daily), and what columns does seg_customer really have? The WRDS data dictionary pages need a login, so only cnms was confirmed publicly.",
+   "OptionMetrics: is the library 'optionm' or 'optionm_all' for this account, and are the tables named stdopdYYYY/vsurfdYYYY? Check with db.list_tables('optionm').",
+   "Research choice: should missing delisting returns (dlyret NaN with flag DM; mthdelflg M/G) be imputed (e.g., Shumway -30%/-55%) or left missing?",
+   "Subscriptions: each block also depends on whether the institution licenses I/B/E/S, Compustat Segments and OptionMetrics. The script skips missing blocks silently, except comp.company, which is not guarded."
+  ]
+ }
+}

@@ -1,0 +1,357 @@
+{
+  "r0": {
+    "n": 325174,
+    "corr": 1.0,
+    "max_abs_diff": 2.3804153492790192e-07,
+    "share_diff_gt_1e-3": 0.0
+  },
+  "r1": {
+    "n": 325174,
+    "corr": 0.9999999999999991,
+    "max_abs_diff": 2.381391110972686e-07,
+    "share_diff_gt_1e-3": 0.0
+  },
+  "on0": {
+    "n": 325164,
+    "corr": 0.999999999999999,
+    "max_abs_diff": 3.355277247152344e-07,
+    "share_diff_gt_1e-3": 0.0
+  },
+  "id0": {
+    "n": 325164,
+    "corr": 1.0,
+    "max_abs_diff": 2.3812463112449223e-07,
+    "share_diff_gt_1e-3": 0.0
+  },
+  "m5": {
+    "n": 325174,
+    "corr": 0.9999999999999984,
+    "max_abs_diff": 2.377643744111424e-07,
+    "share_diff_gt_1e-3": 0.0
+  },
+  "m12_1": {
+    "n": 318353,
+    "corr": 0.9999999999999989,
+    "max_abs_diff": 2.379202150848414e-07,
+    "share_diff_gt_1e-3": 0.0
+  },
+  "vol63": {
+    "n": 325174,
+    "corr": 0.9999999999999987,
+    "max_abs_diff": 1.1920770548456971e-07,
+    "share_diff_gt_1e-3": 0.0
+  },
+  "vix": {
+    "corr": 0.9999999999999825,
+    "max_abs_diff": 2.2744303063149118e-07
+  },
+  "x_BTC1": {
+    "bar_shift_0d_corr_with_panel": 0.19762503445408366,
+    "bar_shift_1d_corr_with_panel": 1.0
+  },
+  "fomc_flag_matches_next_day_schedule": 0.9998247092325955,
+  "feature_ic_vs_next_day_target_2008_2026": {
+    "r0": {
+      "ic_next_day": -0.0195,
+      "ic_t": -5.05,
+      "n_days": 4777
+    },
+    "r1": {
+      "ic_next_day": -0.0064,
+      "ic_t": -1.56,
+      "n_days": 4777
+    },
+    "r2": {
+      "ic_next_day": -0.0028,
+      "ic_t": -0.66,
+      "n_days": 4777
+    },
+    "r3": {
+      "ic_next_day": -0.0027,
+      "ic_t": -0.63,
+      "n_days": 4777
+    },
+    "r4": {
+      "ic_next_day": -0.0012,
+      "ic_t": -0.28,
+      "n_days": 4777
+    },
+    "idio0": {
+      "ic_next_day": -0.0142,
+      "ic_t": -3.92,
+      "n_days": 4777
+    },
+    "on0": {
+      "ic_next_day": -0.0017,
+      "ic_t": -0.44,
+      "n_days": 4777
+    },
+    "id0": {
+      "ic_next_day": -0.0197,
+      "ic_t": -5.02,
+      "n_days": 4777
+    },
+    "on5": {
+      "ic_next_day": 0.0006,
+      "ic_t": 0.15,
+      "n_days": 4777
+    },
+    "id5": {
+      "ic_next_day": -0.0157,
+      "ic_t": -4.14,
+      "n_days": 4777
+    },
+    "on21": {
+      "ic_next_day": 0.0044,
+      "ic_t": 1.26,
+      "n_days": 4777
+    },
+    "id21": {
+      "ic_next_day": -0.0078,
+      "ic_t": -2.16,
+      "n_days": 4777
+    },
+    "m5": {
+      "ic_next_day": -0.0093,
+      "ic_t": -2.37,
+      "n_days": 4777
+    },
+    "m21": {
+      "ic_next_day": -0.0021,
+      "ic_t": -0.54,
+      "n_days": 4777
+    },
+    "m63": {
+      "ic_next_day": 0.0109,
+      "ic_t": 2.77,
+      "n_days": 4777
+    },
+    "m252": {
+      "ic_next_day": 0.0253,
+      "ic_t": 6.05,
+      "n_days": 4777
+    },
+    "m12_1": {
+      "ic_next_day": 0.0277,
+      "ic_t": 6.52,
+      "n_days": 4777
+    },
+    "hi52": {
+      "ic_next_day": 0.0142,
+      "ic_t": 3.94,
+      "n_days": 4777
+    },
+    "vol21": {
+      "ic_next_day": -0.0033,
+      "ic_t": -1.01,
+      "n_days": 4777
+    },
+    "vol63": {
+      "ic_next_day": -0.0044,
+      "ic_t": -1.33,
+      "n_days": 4777
+    },
+    "volratio": {
+      "ic_next_day": 0.0012,
+      "ic_t": 0.38,
+      "n_days": 4777
+    },
+    "range21": {
+      "ic_next_day": 0.01,
+      "ic_t": 3.14,
+      "n_days": 4777
+    },
+    "max21": {
+      "ic_next_day": 0.0035,
+      "ic_t": 1.25,
+      "n_days": 4777
+    },
+    "skew63": {
+      "ic_next_day": -0.0085,
+      "ic_t": -2.77,
+      "n_days": 4777
+    },
+    "abvol1": {
+      "ic_next_day": 0.0088,
+      "ic_t": 3.46,
+      "n_days": 4777
+    },
+    "abvol5": {
+      "ic_next_day": 0.0062,
+      "ic_t": 2.41,
+      "n_days": 4777
+    },
+    "dvrank": {
+      "ic_next_day": 0.0055,
+      "ic_t": 2.14,
+      "n_days": 4777
+    },
+    "beta252": {
+      "ic_next_day": 0.0089,
+      "ic_t": 2.05,
+      "n_days": 4777
+    },
+    "letf_share": {
+      "ic_next_day": 0.0028,
+      "ic_t": 1.11,
+      "n_days": 4777
+    },
+    "letf_flow": {
+      "ic_next_day": -0.0114,
+      "ic_t": -3.68,
+      "n_days": 4777
+    },
+    "cls_us_index": {
+      "ic_next_day": 0.0111,
+      "ic_t": 4.73,
+      "n_days": 4777
+    },
+    "cls_sector": {
+      "ic_next_day": 0.0045,
+      "ic_t": 1.78,
+      "n_days": 4777
+    },
+    "cls_bond": {
+      "ic_next_day": -0.0013,
+      "ic_t": -0.35,
+      "n_days": 4777
+    },
+    "cls_commod_fx": {
+      "ic_next_day": -0.0157,
+      "ic_t": -4.77,
+      "n_days": 4777
+    },
+    "cls_intl": {
+      "ic_next_day": -0.0074,
+      "ic_t": -2.58,
+      "n_days": 4777
+    },
+    "cls_letf": {
+      "ic_next_day": 0.008,
+      "ic_t": 3.78,
+      "n_days": 4490
+    },
+    "cls_stock": {
+      "ic_next_day": 0.0005,
+      "ic_t": 0.17,
+      "n_days": 4777
+    },
+    "lev": {
+      "ic_next_day": 0.008,
+      "ic_t": 3.78,
+      "n_days": 4490
+    }
+  },
+  "date_level_feature_timeseries_check_2008_2026": {
+    "vix": {
+      "corr_with_next_day_mean_target": 0.0186,
+      "corr_with_same_day_mean_r0": -0.1564
+    },
+    "dvix1": {
+      "corr_with_next_day_mean_target": 0.022,
+      "corr_with_same_day_mean_r0": -0.7959
+    },
+    "dvix5": {
+      "corr_with_next_day_mean_target": 0.0193,
+      "corr_with_same_day_mean_r0": -0.3868
+    },
+    "vts": {
+      "corr_with_next_day_mean_target": 0.0139,
+      "corr_with_same_day_mean_r0": -0.2426
+    },
+    "vrp": {
+      "corr_with_next_day_mean_target": 0.0344,
+      "corr_with_same_day_mean_r0": -0.2083
+    },
+    "dow0": {
+      "corr_with_next_day_mean_target": -0.0061,
+      "corr_with_same_day_mean_r0": -0.0033
+    },
+    "dow1": {
+      "corr_with_next_day_mean_target": 0.0126,
+      "corr_with_same_day_mean_r0": -0.0012
+    },
+    "dow2": {
+      "corr_with_next_day_mean_target": 0.0089,
+      "corr_with_same_day_mean_r0": 0.012
+    },
+    "dow3": {
+      "corr_with_next_day_mean_target": -0.013,
+      "corr_with_same_day_mean_r0": 0.0039
+    },
+    "dow4": {
+      "corr_with_next_day_mean_target": -0.0027,
+      "corr_with_same_day_mean_r0": -0.0117
+    },
+    "tdom": {
+      "corr_with_next_day_mean_target": -0.005,
+      "corr_with_same_day_mean_r0": 0.0081
+    },
+    "tdtm": {
+      "corr_with_next_day_mean_target": 0.0018,
+      "corr_with_same_day_mean_r0": -0.0107
+    },
+    "tom": {
+      "corr_with_next_day_mean_target": 0.0032,
+      "corr_with_same_day_mean_r0": 0.0108
+    },
+    "fomc": {
+      "corr_with_next_day_mean_target": 0.0329,
+      "corr_with_same_day_mean_r0": 0.0082
+    },
+    "prefomc": {
+      "corr_with_next_day_mean_target": 0.0076,
+      "corr_with_same_day_mean_r0": -0.0138
+    },
+    "preholiday": {
+      "corr_with_next_day_mean_target": 0.0237,
+      "corr_with_same_day_mean_r0": 0.0205
+    },
+    "gapdays": {
+      "corr_with_next_day_mean_target": -0.0136,
+      "corr_with_same_day_mean_r0": 0.0054
+    },
+    "x_SPY1": {
+      "corr_with_next_day_mean_target": -0.0313,
+      "corr_with_same_day_mean_r0": 0.9478
+    },
+    "x_SPY5": {
+      "corr_with_next_day_mean_target": -0.0398,
+      "corr_with_same_day_mean_r0": 0.4171
+    },
+    "x_TLT1": {
+      "corr_with_next_day_mean_target": 0.0212,
+      "corr_with_same_day_mean_r0": -0.1381
+    },
+    "x_TLT5": {
+      "corr_with_next_day_mean_target": 0.023,
+      "corr_with_same_day_mean_r0": -0.044
+    },
+    "x_UUP1": {
+      "corr_with_next_day_mean_target": -0.0158,
+      "corr_with_same_day_mean_r0": -0.2639
+    },
+    "x_UUP5": {
+      "corr_with_next_day_mean_target": -0.0085,
+      "corr_with_same_day_mean_r0": -0.1427
+    },
+    "x_GLD1": {
+      "corr_with_next_day_mean_target": 0.0099,
+      "corr_with_same_day_mean_r0": 0.1888
+    },
+    "x_GLD5": {
+      "corr_with_next_day_mean_target": 0.0083,
+      "corr_with_same_day_mean_r0": 0.0934
+    },
+    "x_BTC1": {
+      "corr_with_next_day_mean_target": 0.0182,
+      "corr_with_same_day_mean_r0": 0.0279
+    },
+    "x_BTC5": {
+      "corr_with_next_day_mean_target": 0.0104,
+      "corr_with_same_day_mean_r0": 0.0156
+    }
+  },
+  "features_with_abs_ic_gt_0.04": {},
+  "date_level_features_with_abs_next_day_corr_gt_0.1": {}
+}
