@@ -1,0 +1,469 @@
+{
+ "what": "P2 candidate library: generic simple strategies on tradable instruments (no single stocks)",
+ "n": 2982,
+ "families": {
+  "F1": {
+   "n": 1254,
+   "first_date_min": "1993-02-10",
+   "first_date_median": "2007-03-02",
+   "first_date_max": "2025-07-29",
+   "n_with_2008_2026_stats": 1253,
+   "median_sr_net_2008_2026": 0.050956213376150875,
+   "median_sr_gross_2008_2026": 0.16477772130795446,
+   "median_sr_net_lag0_2008_2026": 0.05144256121301795,
+   "frac_sr_net_gt0": 0.5574162679425837,
+   "frac_sr_net_gt0_5": 0.09649122807017543,
+   "max_sr_net": 1.4731370538965007,
+   "best_id": "F1_SOL-USD_L21_LF",
+   "median_turnover_per_day": 0.09625444653693241,
+   "subfamilies": {
+    "trend": 1254
+   }
+  },
+  "F2": {
+   "n": 576,
+   "first_date_min": "1998-12-28",
+   "first_date_median": "2002-08-07",
+   "first_date_max": "2008-02-04",
+   "n_with_2008_2026_stats": 576,
+   "median_sr_net_2008_2026": -0.33811330877815693,
+   "median_sr_gross_2008_2026": 0.008587114605053927,
+   "median_sr_net_lag0_2008_2026": -0.3279073732393326,
+   "frac_sr_net_gt0": 0.1111111111111111,
+   "frac_sr_net_gt0_5": 0.0,
+   "max_sr_net": 0.42144615058444357,
+   "best_id": "F2_CMDFX_L126_LVM_mom_M",
+   "median_turnover_per_day": 0.13385039141709948,
+   "subfamilies": {
+    "xs_mom": 288,
+    "xs_rev": 288
+   }
+  },
+  "F3": {
+   "n": 288,
+   "first_date_min": "1993-02-03",
+   "first_date_median": "2002-03-24",
+   "first_date_max": "2010-05-24",
+   "n_with_2008_2026_stats": 288,
+   "median_sr_net_2008_2026": 0.008645759422083375,
+   "median_sr_gross_2008_2026": 0.1934936043884138,
+   "median_sr_net_lag0_2008_2026": 0.06964928672297754,
+   "frac_sr_net_gt0": 0.5138888888888888,
+   "frac_sr_net_gt0_5": 0.04861111111111111,
+   "max_sr_net": 0.8550894760586784,
+   "best_id": "F3_SOXL_rev5_LO",
+   "median_turnover_per_day": 0.2179892098530737,
+   "subfamilies": {
+    "meanrev": 288
+   }
+  },
+  "F4": {
+   "n": 240,
+   "first_date_min": "1993-02-02",
+   "first_date_median": "2002-08-01",
+   "first_date_max": "2012-01-24",
+   "n_with_2008_2026_stats": 240,
+   "median_sr_net_2008_2026": -0.6991166331338574,
+   "median_sr_gross_2008_2026": 0.06945513065738271,
+   "median_sr_net_lag0_2008_2026": -0.6991166331338574,
+   "frac_sr_net_gt0": 0.09583333333333334,
+   "frac_sr_net_gt0_5": 0.0125,
+   "max_sr_net": 0.7640672892365139,
+   "best_id": "F4_SOXL_ON",
+   "median_turnover_per_day": 1.9610797237915882,
+   "subfamilies": {
+    "open": 240
+   }
+  },
+  "F5": {
+   "n": 132,
+   "first_date_min": "1993-02-02",
+   "first_date_median": "2002-08-01",
+   "first_date_max": "2010-02-16",
+   "n_with_2008_2026_stats": 132,
+   "median_sr_net_2008_2026": 0.025400885695402317,
+   "median_sr_gross_2008_2026": 0.18529902844000787,
+   "median_sr_net_lag0_2008_2026": 0.025400885695402317,
+   "frac_sr_net_gt0": 0.553030303030303,
+   "frac_sr_net_gt0_5": 0.022727272727272728,
+   "max_sr_net": 0.648514069082355,
+   "best_id": "F5_QQQ_FOMC",
+   "median_turnover_per_day": 0.09541745134965474,
+   "subfamilies": {
+    "calendar": 132
+   }
+  },
+  "F6": {
+   "n": 238,
+   "first_date_min": "1993-02-04",
+   "first_date_median": "2002-08-02",
+   "first_date_max": "2021-10-22",
+   "n_with_2008_2026_stats": 238,
+   "median_sr_net_2008_2026": -0.400779547837005,
+   "median_sr_gross_2008_2026": 0.004578192363802525,
+   "median_sr_net_lag0_2008_2026": -0.42126734526791343,
+   "frac_sr_net_gt0": 0.09243697478991597,
+   "frac_sr_net_gt0_5": 0.0,
+   "max_sr_net": 0.2041291795955322,
+   "best_id": "F6_TLT_to_XLF_fade",
+   "median_turnover_per_day": 1.0355229205848482,
+   "subfamilies": {
+    "leadlag_close": 178,
+    "leadlag_overnight": 32,
+    "btc_weekend": 28
+   }
+  },
+  "F7": {
+   "n": 86,
+   "first_date_min": "1993-03-04",
+   "first_date_median": "2011-01-06",
+   "first_date_max": "2022-04-01",
+   "n_with_2008_2026_stats": 86,
+   "median_sr_net_2008_2026": 0.40631309334512555,
+   "median_sr_gross_2008_2026": 0.4876374628342448,
+   "median_sr_net_lag0_2008_2026": 0.4739825874721759,
+   "frac_sr_net_gt0": 0.8953488372093024,
+   "frac_sr_net_gt0_5": 0.36046511627906974,
+   "max_sr_net": 0.9092030964125549,
+   "best_id": "F7_VT_TQQQ_tv20_v21",
+   "median_turnover_per_day": 0.01727593678139668,
+   "subfamilies": {
+    "vix_term": 48,
+    "vol_target": 38
+   }
+  },
+  "F8": {
+   "n": 168,
+   "first_date_min": "1999-04-09",
+   "first_date_median": "2006-07-24",
+   "first_date_max": "2010-06-08",
+   "n_with_2008_2026_stats": 168,
+   "median_sr_net_2008_2026": -0.460252350858857,
+   "median_sr_gross_2008_2026": -0.0272162524196616,
+   "median_sr_net_lag0_2008_2026": -0.29937122562077134,
+   "frac_sr_net_gt0": 0.1130952380952381,
+   "frac_sr_net_gt0_5": 0.0,
+   "max_sr_net": 0.3986077680004837,
+   "best_id": "F8_USO_XOP_w60_e2.0_x0.0",
+   "median_turnover_per_day": 0.04852580147218345,
+   "subfamilies": {
+    "pairs": 168
+   }
+  }
+ },
+ "family_counts": {
+  "F1": 1254,
+  "F2": 576,
+  "F3": 288,
+  "F4": 240,
+  "F5": 132,
+  "F6": 238,
+  "F7": 86,
+  "F8": 168
+ },
+ "n_eff": {
+  "2012_2026": {
+   "n_candidates_live_whole_period": 2628,
+   "n_eff_participation": 44.86658962579097,
+   "top_eigenvalue_share": 0.09925854008050422,
+   "n_eig_for_50pct_var": 29,
+   "n_eig_for_90pct_var": 337,
+   "mean_abs_offdiag_corr": 0.09303953151762503,
+   "by_family": {
+    "F1": {
+     "n": 946,
+     "n_eff": 24.96027790043987
+    },
+    "F2": {
+     "n": 576,
+     "n_eff": 17.436382086767896
+    },
+    "F3": {
+     "n": 288,
+     "n_eff": 11.378302145563332
+    },
+    "F4": {
+     "n": 236,
+     "n_eff": 11.99293317962976
+    },
+    "F5": {
+     "n": 132,
+     "n_eff": 23.665160771278764
+    },
+    "F6": {
+     "n": 202,
+     "n_eff": 8.285080687474165
+    },
+    "F7": {
+     "n": 80,
+     "n_eff": 3.399330167564543
+    },
+    "F8": {
+     "n": 168,
+     "n_eff": 26.70649656388419
+    }
+   }
+  },
+  "2008_2026": {
+   "n_candidates_live_whole_period": 2147,
+   "n_eff_participation": 42.90785629235115,
+   "top_eigenvalue_share": 0.10711730865399344,
+   "n_eig_for_50pct_var": 27,
+   "n_eig_for_90pct_var": 309,
+   "mean_abs_offdiag_corr": 0.09623661706092312,
+   "by_family": {
+    "F1": {
+     "n": 694,
+     "n_eff": 25.339270567497792
+    },
+    "F2": {
+     "n": 564,
+     "n_eff": 17.441472674634507
+    },
+    "F3": {
+     "n": 264,
+     "n_eff": 10.45448981609549
+    },
+    "F4": {
+     "n": 192,
+     "n_eff": 12.08105961194689
+    },
+    "F5": {
+     "n": 99,
+     "n_eff": 22.28170985979132
+    },
+    "F6": {
+     "n": 202,
+     "n_eff": 7.047076964217893
+    },
+    "F7": {
+     "n": 20,
+     "n_eff": 2.5970144886332975
+    },
+    "F8": {
+     "n": 112,
+     "n_eff": 21.82859450503132
+    }
+   }
+  }
+ },
+ "candidates_live_by_year": {
+  "1993": 39,
+  "1994": 43,
+  "1995": 67,
+  "1996": 117,
+  "1997": 121,
+  "1998": 254,
+  "1999": 573,
+  "2000": 768,
+  "2001": 983,
+  "2002": 1247,
+  "2003": 1372,
+  "2004": 1541,
+  "2005": 1577,
+  "2006": 1967,
+  "2007": 2147,
+  "2008": 2220,
+  "2009": 2343,
+  "2010": 2457,
+  "2011": 2624,
+  "2012": 2690,
+  "2013": 2735,
+  "2014": 2784,
+  "2015": 2832,
+  "2016": 2846,
+  "2017": 2862,
+  "2018": 2892,
+  "2019": 2900,
+  "2020": 2910,
+  "2021": 2922,
+  "2022": 2954,
+  "2023": 2958,
+  "2024": 2976,
+  "2025": 2982,
+  "2026": 2982
+ },
+ "position_columns": {
+  "close": 9278,
+  "open": 286
+ },
+ "masked_open_instrument_days": 15217,
+ "cost_table": {
+  "source": "table_cost() copied from experiments/N2V_verify.py",
+  "primary": "HIGH",
+  "stress": "2x HIGH",
+  "optimistic": "LOW",
+  "per_instrument_hi_bp": {
+   "AGQ": 10.0,
+   "ARKK": 10.0,
+   "BITO": 10.0,
+   "BOIL": 10.0,
+   "BTC-USD": 10.0,
+   "CURE": 10.0,
+   "DBC": 10.0,
+   "DDM": 10.0,
+   "DFEN": 10.0,
+   "DIA": 1.0,
+   "DPST": 10.0,
+   "DRIP": 10.0,
+   "DRN": 10.0,
+   "DRV": 10.0,
+   "DUST": 10.0,
+   "DXD": 10.0,
+   "EEM": 10.0,
+   "EFA": 10.0,
+   "EMB": 10.0,
+   "ERX": 10.0,
+   "ERY": 10.0,
+   "ETH-USD": 10.0,
+   "ETHA": 10.0,
+   "EWG": 10.0,
+   "EWJ": 10.0,
+   "EWZ": 10.0,
+   "FAS": 10.0,
+   "FAZ": 10.0,
+   "FBTC": 10.0,
+   "FXB": 10.0,
+   "FXE": 10.0,
+   "FXI": 10.0,
+   "FXY": 10.0,
+   "GBTC": 10.0,
+   "GDX": 5.0,
+   "GDXJ": 10.0,
+   "GLD": 2.0,
+   "GLL": 10.0,
+   "GUSH": 10.0,
+   "HYG": 5.0,
+   "IBB": 10.0,
+   "IBIT": 2.0,
+   "IEF": 10.0,
+   "IGV": 10.0,
+   "IJR": 10.0,
+   "INDA": 10.0,
+   "ITA": 10.0,
+   "ITB": 10.0,
+   "IWM": 1.0,
+   "JDST": 10.0,
+   "JNK": 10.0,
+   "JNUG": 10.0,
+   "KBE": 10.0,
+   "KOLD": 10.0,
+   "KRE": 5.0,
+   "KWEB": 10.0,
+   "LABD": 10.0,
+   "LABU": 10.0,
+   "LQD": 10.0,
+   "MDY": 10.0,
+   "MIDU": 10.0,
+   "MTUM": 10.0,
+   "MVV": 10.0,
+   "NAIL": 10.0,
+   "NUGT": 10.0,
+   "OIH": 10.0,
+   "PSQ": 10.0,
+   "QID": 10.0,
+   "QLD": 10.0,
+   "QQQ": 1.0,
+   "QUAL": 10.0,
+   "RETL": 10.0,
+   "ROM": 10.0,
+   "RSP": 10.0,
+   "RWM": 10.0,
+   "SCO": 10.0,
+   "SDOW": 10.0,
+   "SDS": 10.0,
+   "SH": 10.0,
+   "SHY": 10.0,
+   "SKF": 10.0,
+   "SLV": 10.0,
+   "SMH": 5.0,
+   "SOL-USD": 10.0,
+   "SOXL": 3.0000000000000004,
+   "SOXS": 10.0,
+   "SOXX": 5.0,
+   "SPHB": 10.0,
+   "SPLV": 10.0,
+   "SPXL": 10.0,
+   "SPXS": 10.0,
+   "SPXU": 10.0,
+   "SPY": 1.0,
+   "SQQQ": 3.0000000000000004,
+   "SSG": 10.0,
+   "SSO": 10.0,
+   "SVIX": 10.0,
+   "SVXY": 10.0,
+   "TBT": 10.0,
+   "TECL": 10.0,
+   "TECS": 10.0,
+   "TIP": 10.0,
+   "TLT": 2.0,
+   "TMF": 10.0,
+   "TMV": 10.0,
+   "TNA": 3.0000000000000004,
+   "TQQQ": 3.0000000000000004,
+   "TWM": 10.0,
+   "TZA": 10.0,
+   "UBT": 10.0,
+   "UCO": 10.0,
+   "UDOW": 10.0,
+   "UGL": 10.0,
+   "UNG": 10.0,
+   "UPRO": 3.0000000000000004,
+   "USD": 10.0,
+   "USMV": 10.0,
+   "USO": 5.0,
+   "UTSL": 10.0,
+   "UUP": 10.0,
+   "UVIX": 10.0,
+   "UVXY": 10.0,
+   "UWM": 10.0,
+   "UYG": 10.0,
+   "VIXM": 10.0,
+   "VIXY": 10.0,
+   "VLUE": 10.0,
+   "VNQ": 10.0,
+   "VXX": 10.0,
+   "WANT": 10.0,
+   "XBI": 5.0,
+   "XHB": 10.0,
+   "XLB": 2.0,
+   "XLC": 2.0,
+   "XLE": 2.0,
+   "XLF": 2.0,
+   "XLI": 2.0,
+   "XLK": 2.0,
+   "XLP": 2.0,
+   "XLRE": 2.0,
+   "XLU": 2.0,
+   "XLV": 2.0,
+   "XLY": 2.0,
+   "XOP": 5.0,
+   "XRT": 10.0,
+   "YANG": 10.0,
+   "YINN": 10.0,
+   "ZSL": 10.0,
+   "IYR": 10.0,
+   "IYT": 10.0,
+   "XAR": 10.0,
+   "XES": 10.0,
+   "XHE": 10.0,
+   "XME": 10.0,
+   "XPH": 10.0,
+   "XSD": 10.0,
+   "XSW": 10.0,
+   "XTL": 10.0,
+   "XTN": 10.0
+  }
+ },
+ "borrow": "1%/yr non-leveraged ETFs; 5%/yr leveraged/inverse ETFs, volatility ETPs and crypto",
+ "execution": {
+  "close_based": "primary lag 1 (signal close t, trade close t+1); lag0 upper bound stored",
+  "calendar": "known in advance, same in both",
+  "open_based": "trade at the stated open",
+  "drift_band": 0.2
+ },
+ "n_variants": {
+  "library_candidates": 2982
+ },
+ "runtime_s": 17.60288906097412
+}

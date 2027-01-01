@@ -1,0 +1,858 @@
+{
+ "what": "P0 literature review: how long a freshly found alpha keeps working (post-publication decay, factor momentum, information horizons, re-discovery). Each claim was re-checked against the source by an independent verifier (P0V).",
+ "checked": "2027-01-01",
+ "synthesis": "Short answer on the 'local alpha, re-discover periodically' plan: the literature supports re-estimating alpha, but with a large haircut. Alpha runs on three different clocks, month-to-month persistence of a strategy's own returns is real but weak, and short trailing windows are statistically treacherous.\n\n(1) Information clock: days to about 12 months.\n- 9 accounting anomalies, portfolios formed at the exact first release date (1998-2016): abnormal return is 7.87%/yr annualized in days 1-30, 3.31% in days 31-120 and 0.37% in days 121-240. The share of the 30-day return earned in the first 5 days rose from about 11% (1998-2007) to 32% (2008-2016) (Bowles et al.).\n- Institutional purchases earn 37 bps of alpha in month 1, decaying to about zero by month 12; competition matters only in months 1-6 (Di Mascio-Lines-Naik).\n- Lagging a trend signal by one month visibly degrades it, most for 1-month signals (Hurst-Ooi-Pedersen).\n- Practitioner formulaic alphas hold for 0.6-6.4 days (Kakushadze). Rolling 1-minute LASSO signals are short-lived (Chinco et al.).\n\n(2) Discovery and crowding clock: about 1-5 years.\n- 97 published US anomalies lose 26% out-of-sample and 58% after publication (gross) (McLean-Pontiff).\n- The returns hold at their post-sample level for about 2 years after publication, then drop 40.8, 43.3 and 20.5 bps in years 3-5. After year 5 they sit 33.9 bps/month below in-sample.\n- Falck-Rej-Thesmar: post-publication Sharpe is about 0.57 times in-sample. Decay starts about 1.5 years before publication, and the haircut grows about 5 ppt per publication year.\n- The fraction of in-sample performance that remains (gross) is fairly consistent across studies:\n  - about 42% (McLean-Pontiff)\n  - about 53% (Jensen-Kelly-Pedersen: alpha 0.49 to 0.26%/month; OOS-on-IS slope 0.26)\n  - about 50% for both peer-reviewed and data-mined signals (Chen-Lopez-Lira-Zimmermann)\n  - 51-82% for century-long factors (Ilmanen et al.: value -49%, multifactor -18%)\n- Net of spreads in the post-2000 era, the average anomaly earns about 4 bps/month (Chen-Velikov).\n- Only 2 characteristics have been independent return determinants in non-microcaps since 2003 (Green-Hand-Zhang), and anomaly returns roughly halved after decimalization in 2001 (Chordia-Subrahmanyam-Tong).\n- Outside the US the post-publication decline is not reliable (Jacobs-Müller, as quoted by JKP).\n\n(3) Regime clock: months to years.\n- US market predictability occurs in 'pockets' covering 13-23% of the sample, each lasting at least 70-173 days (Farmer-Schmidt-Timmermann, after correcting a coding error that leaked future information).\n- Trend following is weak for about 4 years after financial crises. The Newedge Trend Index returned -0.8%/yr from 2009 to mid-2013, versus +8.0% in the prior five years, while CTA AUM rose from $206bn to $331bn.\n- The 2010s were weak for trend, which AQR attributes to smaller market moves, and 2022 was a record +27.3% for the SG Trend Index.\n- Short-term trend has failed since about 2009 on small-tick futures (Kurth et al.).\n- Crowding: when comomentum is high, momentum earns 12.7% less in year 1 and a further 13% less in year 2 (Lou-Polk).\n\nThe case for local alpha (trailing performance does predict):\n- Factor returns have an average monthly AR(1) of 0.11 (Gupta-Kelly).\n- Time-series factor momentum has Sharpe 0.84 with a 1-month lookback, 0.70 with 12 months and 0.72 with 60 months, and 0.63 net of 10 bps per unit of turnover (Gupta-Kelly).\n- A factor earns 51 bps/month after an up year versus 6 bps after a down year (Ehsani-Linnainmaa).\n- Ranking 15 anomalies by last-month return earns 1.28%/month versus 0.63% for equal-weighting them (gross, 1976-2013).\n\nCaveats on that evidence:\n- Once stock momentum is controlled for, factor momentum works only at the 1-month lag, and it has tapered off since the mid-2000s (Falck-Rej-Thesmar).\n- Timing 300+ factors adds a median of about 2%/yr with out-of-sample R² of 0.76%/month, and most single timing signals lower Sharpe ratios (Neuhierl et al.). Century-long evidence says factor-timing gains likely do not survive costs (Ilmanen et al.).\n- Manager skill persists:\n  - quarterly for hedge funds (Agarwal-Naik)\n  - annually for top hedge funds (Kosowski-Naik-Teo)\n  - up to 3 years for superior hedge funds and CTAs (Jagannathan et al.; Krohn et al.)\n  - not at all for mutual funds after 1994 (Choi-Zhao)\n\nWhy short windows are dangerous:\n- 888 live-tested algorithms: in-sample Sharpe explains R² of about 0.02 of out-of-sample Sharpe. Using only the last backtest year raises this to 0.05, so recency helps slightly (Wiecki et al.).\n- Bank alternative-beta products: median Sharpe 1.20 in backtest versus 0.31 live (Suhonen et al.).\n- Seven zero-skill configurations on a 2-year backtest give an expected best Sharpe of 1 (Bailey et al.).\n- Applying the same calculation to a 6-month window (my calculation, iid returns): the best of 3, 10 or 100 zero-skill candidates shows an annualized Sharpe of about 1.2, 2.2 or 3.5. With a 12-month window the figures are about 0.85, 1.5 and 2.5.\n- Harvey-Liu haircuts exceed 50% for Sharpe below 0.4, even with 20 years of data.\n- Pénasse shows that decaying alphas produce positive 'repricing' returns. Trailing windows therefore tend to select strategies that are being arbitraged away, and crowded winners tend to reverse (Lou-Polk).\n- Re-fitting a model to recent data generally worsens live results (Arnott-Harvey-Markowitz).\n\nImplied rule of thumb (my inference from the studies above): if an alpha found in a 6-month window is real, expect it to last about 1-3 months when it is information- or flow-driven. For a structural anomaly, expect 1-5 years, decaying to about 40-60% of the in-sample figure gross and close to zero net. Published-factor OOS/IS ratios of 0.26-0.57 are upper bounds for short windows. Practical conditions:\n- Re-estimate monthly to quarterly.\n- Shrink trailing alpha hard.\n- Fix a small candidate set in advance.\n- Evaluate strictly one-sided and walk-forward, net of costs. Most anomalies with more than 50% monthly turnover fail after costs (Novy-Marx-Velikov).",
+ "synthesis_note": "P0V corrections to the synthesis are listed in verifier_problems; the report uses the corrected statements.",
+ "claims": [
+  {
+   "id": "C1",
+   "topic": "1. post-publication decay",
+   "claim": "97 cross-sectional predictors from 79 papers, US stocks, mostly equal-weighted long-short, GROSS of costs. Average return is 0.582%/month in-sample, 0.402% out-of-sample before publication (-26%) and 0.264% after publication (-58%). The implied effect of publication is 32%. Sample end to publication averages 56 months and the in-sample span averages 323 months. Predictors with higher in-sample returns decline more.",
+   "source": "McLean & Pontiff (2016), Does Academic Research Destroy Stock Return Predictability?, Journal of Finance 71(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:bla:jfinan:v:71:y:2016:i:1:p:5-32",
+   "quote": "Portfolio returns are 26% lower out-of-sample and 58% lower post-publication.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C1",
+    "verdict": "confirmed",
+    "note": "I checked the full JF text (gwern PDF). The abstract quote is verbatim. Table I gives 97 predictors from 79 studies: in-sample 0.582, out-of-sample 0.402, post-publication 0.264, out-of-sample span 56 months, in-sample span 323 months, post-publication span 156 months. Portfolios are equal-weighted except Ang et al. (2006). No trading costs are deducted. Higher in-sample returns go with larger declines (abstract). Nuance: the -26% and -58% are regression coefficients (-0.150 and -0.337) divided by the 0.582 mean. They are not ratios of the raw means shown next to them.",
+    "own_value": "Raw-mean ratios: 0.402/0.582 = -31%, 0.264/0.582 = -55%. Regression-based: -26% and -58%."
+   }
+  },
+  {
+   "id": "C2",
+   "topic": "1. post-publication decay",
+   "claim": "Event-time profile of the decay, same 97 predictors, GROSS. The first 12 months after the sample ends earn the same as in-sample; after that returns are more than 20 bps lower. They stay at that level for the first 2 years after publication, then fall a further 40.8 bps (year 3), 43.3 bps (year 4) and 20.5 bps (year 5). Beyond year 5 they average 33.9 bps/month below in-sample. So the decay plays out over about 1-5 years after publication.",
+   "source": "McLean & Pontiff (2016), Does Academic Research Destroy Stock Return Predictability?, Journal of Finance 71(1)",
+   "source_url": "https://Www.Gwern.net/doc/economics/2016-mclean.pdf",
+   "quote": "Returns remain at this level the first two years post-publication, and then decay further: In the third year we estimate a decay of 40.8 bps",
+   "confidence": "high",
+   "verifier": {
+    "id": "C2",
+    "verdict": "partly",
+    "note": "All the numbers are in the paper (Section III.C, Fig. 2). The claim misreads them: they are dummy-coefficient levels relative to IN-SAMPLE, not further drops on top of each other. Corrected statement: the first 12 post-sample months are about equal to in-sample; the last 12 in-sample months are unusually high, consistent with opportunistic sample ends. The rest of the pre-publication window and the first 2 post-publication years are more than 20 bps below in-sample. Years 3, 4 and 5 are 40.8, 43.3 and 20.5 bps below in-sample, so year 5 is closer to in-sample than years 3-4. After year 5 the gap averages 33.9 bps. The profile is non-monotonic. The authors warn that power is low and say they know of no theory for how fast decay should be.",
+    "own_value": "Shortfall vs in-sample: yr3 -40.8, yr4 -43.3, yr5 -20.5, >yr5 -33.9 bps/month (not cumulative)"
+   }
+  },
+  {
+   "id": "C3",
+   "topic": "6. crowding",
+   "claim": "After publication, predictor portfolios become more correlated with other published predictors (a crowding signature). Returns are higher in stocks with high idiosyncratic risk and low liquidity, which is consistent with limits to arbitrage. GROSS.",
+   "source": "McLean & Pontiff (2016), Journal of Finance 71(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:bla:jfinan:v:71:y:2016:i:1:p:5-32",
+   "quote": "Predictor portfolios exhibit post-publication increases in correlations with other published-predictor portfolios.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C3",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim. Table VII: the beta on other unpublished predictors, 0.748, falls by 0.653-0.674 after publication; the beta on published predictors rises by 0.652. High idiosyncratic risk and low liquidity predict higher returns (costly-arbitrage tests, Table V). Returns are gross."
+   }
+  },
+  {
+   "id": "C4",
+   "topic": "1. post-publication decay",
+   "claim": "72 published US anomalies rebuilt on CRSP/Compustat (1963-2014), beta-neutralised, GROSS of costs; 60 have in-sample Sharpe above 0.3. Post-publication Sharpe is about 0.57 times in-sample Sharpe (a 43% drop), and the median OOS/IS discount ratio is 0.55. In international pools the raw Sharpe drop is about 90%; after adjusting for the number of stocks the haircut is 25-50%. The journal version reports about 50% of in-sample performance retained out of sample.",
+   "source": "Falck, Rej & Thesmar (2021 arXiv 'Why and how systematic strategies decay'; published 2022 as 'When do systematic strategies decay?', Quantitative Finance 22(11))",
+   "source_url": "https://arxiv.org/pdf/2105.01380",
+   "quote": "OOS Sharpe is well approximated by a linear function of IS Sharpe with slope .57.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C4",
+    "verdict": "confirmed",
+    "note": "arXiv 2105.01380 v1: 72 factors, CRSP/Compustat Jan 1963-Apr 2014, beta-neutralised. 60 factors have in-sample Sharpe above 0.3. Slope is .57 (a 43% drop) and the median discount ratio is 0.55. Internationally the raw drop is about 90%, or 25-50% after size adjustment. I found no cost deduction. The journal version (Quantitative Finance 22(11):1955-1969, 2022) abstract reports about 50% of in-sample performance retained."
+   }
+  },
+  {
+   "id": "C5",
+   "topic": "1. post-publication decay",
+   "claim": "What drives decay across the same 72 factors. Publication year alone explains 30% of the cross-sectional variance in Sharpe decay: the haircut on newly published factors rises about 5 percentage points per year, steeply after 2000. Overfitting proxies (signal complexity, sensitivity to outliers) add about 15%; arbitrage proxies add little. PnL aligned on the publication date shows a very fast decay that starts about 1.5 years BEFORE publication, consistent with preprint circulation. GROSS.",
+   "source": "Falck, Rej & Thesmar (2021/2022), Why and how systematic strategies decay / When do systematic strategies decay?, Quantitative Finance",
+   "source_url": "https://arxiv.org/pdf/2105.01380",
+   "quote": "Every year, the Sharpe decay of newly-published factors increases by 5ppt.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C5",
+    "verdict": "confirmed",
+    "note": "Quote verbatim. Publication year explains 30% of the variance; the discount ratio falls 0.05 per year, especially since 2000. Complexity and outlier sensitivity add about 15%; arbitrage variables add only marginally. The publication-aligned PnL starts decaying about 1.5 years before publication. Add: the authors call this only suggestive, and say the decay is 'possibly too fast to be explained by arbitrage capital inflows', which leans toward overfitting."
+   }
+  },
+  {
+   "id": "C6",
+   "topic": "1. post-publication decay",
+   "claim": "As arbitrageurs learn, alpha shrinks and prices reprice, which produces temporarily POSITIVE realized returns; alpha decay is nonstationary, so tests that assume stationarity are biased. For the most commonly studied anomalies, measured alpha differs from true alpha by about 1.4% per year. Implication for trailing windows: a decaying anomaly can look strong in recent data precisely while its forward alpha is disappearing. GROSS.",
+   "source": "Pénasse (2022), Understanding Alpha Decay, Management Science 68(5)",
+   "source_url": "https://ideas.repec.org/a/inm/ormnsc/v68y2022i5p3966-3973.html",
+   "quote": "the measured alpha differs from the true alpha by about 1.4% per year",
+   "confidence": "high",
+   "verifier": {
+    "id": "C6",
+    "verdict": "confirmed",
+    "note": "The INFORMS/IDEAS abstract has 'about 1.4% per year' for the most commonly studied anomalies. It also says decay is nonstationary, that tests imposing stationarity 'may lead to biased inference', and that alpha decreases come with positive realized returns. The word 'temporarily' is the reviewer's. The implication about trailing windows is the reviewer's inference; Pénasse does not test it."
+   }
+  },
+  {
+   "id": "C7",
+   "topic": "1. post-publication decay",
+   "claim": "156 published long-short predictors. After adjusting for publication bias, returns are only 12% below in-sample returns (the typical equal-weighted quintile spread is about 8%/yr). Statistical bias is therefore too small to explain the post-publication deterioration, which points to mispricing that then gets traded away. GROSS.",
+   "source": "Chen & Zimmermann (2020), Publication Bias and the Cross-Section of Stock Returns, Review of Asset Pricing Studies 10(2) (FEDS 2018-033)",
+   "source_url": "https://www.federalreserve.gov/econres/feds/publication-bias-and-the-cross-section-of-stock-returns.htm",
+   "quote": "Publication bias adjusted returns are only 12% smaller than in-sample returns.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C7",
+    "verdict": "confirmed",
+    "note": "FEDS 2018-033 abstract and introduction: 156 hedge portfolios from 115 publications; bias-adjusted returns are 12% smaller. The typical equal-weighted quintile long-short return is about 8%/yr, about 7% after adjustment. The bias is too small to explain post-publication deterioration, which points to mispricing."
+   }
+  },
+  {
+   "id": "C8",
+   "topic": "1. post-publication decay",
+   "claim": "Open-source replication of about 319 characteristics reproduces McLean-Pontiff's findings, including on predictors MP did not study. Returns decay after publication but stay positive, and decay is larger for predictors that were stronger in-sample. These results are GROSS: the authors note that Chen and Velikov find effective bid-ask spreads eliminate the remaining predictability.",
+   "source": "Chen & Zimmermann (2022), Open Source Cross-Sectional Asset Pricing, Critical Finance Review (FEDS 2021-037)",
+   "source_url": "https://www.federalreserve.gov/econres/feds/files/2021-037pap.pdf",
+   "quote": "we find that returns decay post-publication but remain positive, and that this decay is stronger for predictors that are stronger in-sample",
+   "confidence": "high",
+   "verifier": {
+    "id": "C8",
+    "verdict": "confirmed",
+    "note": "FEDS 2021-037 (Mar 2021): 319 characteristics from 153 papers. The quote is verbatim, and the results hold for predictors MP did not study. The MP-style test uses the 'clear predictors'. The authors say the results 'do not account for trading costs' and that Chen-Velikov find effective spreads eliminate the remaining predictability."
+   }
+  },
+  {
+   "id": "C9",
+   "topic": "1. post-publication decay (net of costs)",
+   "claim": "204 anomalies, NET of effective bid-ask spreads, after publication, in the trading era that began in the early 2000s. The average anomaly's expected return is about 4 bps/month. Per summaries, the strongest anomalies net at most about 10 bps and combination methods about 20 bps. Price impact is not included, so even these figures are optimistic.",
+   "source": "Chen & Velikov (2023), Zeroing in on the Expected Returns of Anomalies, Journal of Financial and Quantitative Analysis 58(3)",
+   "source_url": "https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/zeroing-in-on-the-expected-returns-of-anomalies/945133D5A3ECEEAF466AEE91551FD225",
+   "quote": "Net of these effects, the average anomaly's expected return is a measly 4 bps per month.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C9",
+    "verdict": "confirmed",
+    "note": "JFQA 58(3):968-1004 abstract. It covers 204 anomalies and adjusts for effective spreads, post-publication effects and the modern trading era (early 2000s): 4 bps/month. The strongest anomalies net at best 10 bps after controlling for data mining, and combination methods about 20 bps. Price impact is omitted. These figures are in the abstract itself, not only in summaries."
+   }
+  },
+  {
+   "id": "C10",
+   "topic": "1. post-publication decay",
+   "claim": "200 published predictors compared with data-mined benchmarks: 29,000 accounting ratios filtered on t-stat above 2. Both groups keep about 50% of their predictability after the original sample period, and data mining reproduces peer review's post-sample decay pattern. Covers publications from 1980 to 2016. GROSS.",
+   "source": "Chen, Lopez-Lira & Zimmermann (2022-2025, arXiv 2212.10317), Does Peer-Reviewed Research Help Predict Stock Returns?",
+   "source_url": "https://arxiv.org/abs/2212.10317",
+   "quote": "For both, ≈50% of predictability remains after the original sample periods.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C10",
+    "verdict": "confirmed",
+    "note": "The current version is arXiv v7 (29 Dec 2025); the abstract has the ≈50% figure verbatim, and data mining reproduces the decay pattern. Details: the predictors come from CZ's Oct-2024 release of 212 variables published before 2016. Dropping 5 with short post-sample data and 29 to keep at most 2 per paper leaves ≤178, before the t>2 filter, so '200' is approximate. I could not verify the '1980-2016' range. On a CAPM-adjusted basis, published predictors retain 60% versus 52% for data-mined ones. Data-mined out-of-sample predictability is much weaker after 2004. Returns are raw and gross.",
+    "own_value": "≤178 published predictors before t-filter; CAPM-adj retention 60% vs 52%"
+   }
+  },
+  {
+   "id": "C11",
+   "topic": "1. post-publication decay",
+   "claim": "153 factors in 93 countries (US from 1926), capped value-weighted tercile spreads, CAPM alphas, GROSS. US in-sample alpha is 0.49%/month against 0.26% after the original sample (-47%); 83.3% of originally significant factors stay positive post-sample. The GLS slope of OOS alpha on IS alpha is 0.26 post-sample, versus about 0.9 expected from Bayesian shrinkage alone, so attenuation is stronger than shrinkage predicts (arbitrage or data mining).",
+   "source": "Jensen, Kelly & Pedersen (2023), Is There a Replication Crisis in Finance?, Journal of Finance 78(5)",
+   "source_url": "https://research-api.cbs.dk/ws/portalfiles/portal/95651880/theis_ingerslev_jensen_et_al_is_there_a_replication_crisis_in_finance_publishersversion.pdf",
+   "quote": "the average in-sample alpha is 0.49% per month and the average out-of-sample alpha is 0.26% when looking postoriginal sample, implying a decline of 47%.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C11",
+    "verdict": "confirmed",
+    "note": "JF text verbatim: 0.49% vs 0.26%, -47%. 83.3% of originally significant factors are positive after the original sample. GLS slopes are 0.57 (pre-sample), 0.26 (post) and 0.35 (both). The Bayesian benchmark is about 0.9. Construction is capped value-weighted terciles with CAPM alphas; US data from 1926. At least 5 years of out-of-sample data are required (115 factors in the post-sample panel)."
+   }
+  },
+  {
+   "id": "C12",
+   "topic": "1. post-publication decay",
+   "claim": "138 anomalies in 39 stock markets: the reliable post-publication decline is a US phenomenon, with no reliable decline in international markets. The time scale of decay therefore depends on the market. GROSS. Quoted second-hand from JKP (2023).",
+   "source": "Jacobs & Müller (2020), Anomalies across the globe: Once public, no longer existent?, Journal of Financial Economics 135 (as quoted in Jensen-Kelly-Pedersen 2023)",
+   "source_url": "https://research-api.cbs.dk/ws/portalfiles/portal/95651880/theis_ingerslev_jensen_et_al_is_there_a_replication_crisis_in_finance_publishersversion.pdf",
+   "quote": "the United States is the only country with a reliable post-publication decline in long-short returns.",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C12",
+    "verdict": "partly",
+    "note": "The quote appears verbatim in JKP footnote 9. Correction: the published Jacobs & Müller (JFE 135:213-230, 2020) studies 241 anomalies in 39 markets (more than 2 million anomaly-country-months), not 138. The authors attribute the pattern to market segmentation and barriers to arbitrage. 'Decay time scale depends on market' is the reviewer's inference.",
+    "own_value": "241 anomalies, 39 markets"
+   }
+  },
+  {
+   "id": "C13",
+   "topic": "1. post-publication decay",
+   "claim": "Prominent US anomalies (12 of them, per McLean-Pontiff's description): average returns of an anomaly-based portfolio roughly halved after decimalization (2001). The decline is linked to hedge fund AUM, short interest and aggregate turnover. GROSS.",
+   "source": "Chordia, Subrahmanyam & Tong (2014), Have capital market anomalies attenuated in the recent era of high liquidity and trading activity?, Journal of Accounting and Economics 58(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:eee:jaecon:v:58:y:2014:i:1:p:41-58",
+   "quote": "the average returns from a portfolio strategy based on prominent anomalies have approximately halved after decimalization.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C13",
+    "verdict": "confirmed",
+    "note": "Abstract quote verbatim. Drivers: hedge fund AUM, short interest and aggregate turnover. The abstract gives no count; McLean-Pontiff describe the study as covering 12 anomalies."
+   }
+  },
+  {
+   "id": "C14",
+   "topic": "1. decay after information release",
+   "claim": "9 accounting anomalies from the McLean-Pontiff list, portfolios formed at the exact first public release date, 1998-2016, GROSS (2019 working paper; published JF 2024, 79(5)). Super-portfolio abnormal return is 7.87%/yr annualized in days 1-30, 3.31% in days 31-120 and 0.37% in days 121-240; nearly half of the 240-day return comes in the first 30 days. The share of the 30-day return earned in the first 5 days rose from about 11% (1998-2007) to 32% (2008-2016). Daily rebalancing turns over only 1.65x as much as annual rebalancing.",
+   "source": "Bowles, Reed, Ringgenberg & Thornock (2024), Anomaly Time, Journal of Finance 79(5) (working paper May 2019)",
+   "source_url": "https://jacobslevycenter.wharton.upenn.edu/wp-content/uploads/2019/09/Anomaly-Time.pdf",
+   "quote": "Anomaly returns are concentrated in the first 30 days after information announcements and all of the return occurs within the first 120 days.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C14",
+    "verdict": "confirmed",
+    "note": "Working paper (May 2019) numbers verified: 9 McLean-Pontiff anomalies, 1998-2016, FF3 abnormal returns of 7.87%, 3.31% and 0.37% annualized. Cumulative returns are 0.98% (30 days), 2.13% (120 days) and 1.97% (240 days), so about half comes in the first 30 days. The first-5-day share is 11.1% (1998-2007) versus 31.9% (the table says 2008-2017). Turnover is 146% versus 87%, i.e. 1.65x. Caveats: 7.87% is annualized over a 30-day window, and the whole-year cumulative abnormal return is only about 2%. The published JF 79(5):3543-3579 version reports different figures (a secondary summary cites about 9.84% annualized in the first month versus 1.99% after; not verified).",
+    "own_value": "240-day cumulative FF3 abnormal return ≈1.97%"
+   }
+  },
+  {
+   "id": "C15",
+   "topic": "1. post-publication decay",
+   "claim": "Hand-collected 20th-century accounting data from 1926: most accounting anomalies are likely data snooping. Tested out-of-sample both BACKWARD (pre-sample) and forward in time, anomalies show lower mean returns and Sharpe ratios and higher volatility and correlations. Per summaries, 28 of 36 anomalies are insignificant in the pre-sample period. GROSS.",
+   "source": "Linnainmaa & Roberts (2018), The History of the Cross-Section of Stock Returns, Review of Financial Studies 31(7)",
+   "source_url": "https://econpapers.repec.org/RePEc:oup:rfinst:v:31:y:2018:i:7:p:2606-2649.",
+   "quote": "When examined out-of-sample by moving either backward or forward in time, the average returns and Sharpe ratios of most anomalies decrease",
+   "confidence": "high",
+   "verifier": {
+    "id": "C15",
+    "verdict": "confirmed",
+    "note": "RFS abstract verbatim, including data snooping and higher out-of-sample volatility and correlations. '28 of 36 insignificant pre-sample' is confirmed by working-paper summaries. The hand-collected accounting data go back to the start of the 20th century; 'from 1926' is not confirmed and is the CRSP return start date."
+   }
+  },
+  {
+   "id": "C16",
+   "topic": "1. post-publication decay",
+   "claim": "94 characteristics in joint Fama-MacBeth regressions, US non-microcaps 1980-2014: 12 characteristics are independent return determinants over the full period, but only 2 since 2003. Non-microcap hedge returns have been insignificant since 2003. GROSS.",
+   "source": "Green, Hand & Zhang (2017), The Characteristics that Provide Independent Information about Average U.S. Monthly Stock Returns, Review of Financial Studies 30(12)",
+   "source_url": "https://econpapers.repec.org/RePEc:oup:rfinst:v:30:y:2017:i:12:p:4389-4436.",
+   "quote": "return predictability sharply fell in 2003 such that just two characteristics have been independent determinants since then.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C16",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim: 94 characteristics; 12 independent in non-microcaps 1980-2014; 2 since 2003; non-microcap hedge returns insignificant since 2003."
+   }
+  },
+  {
+   "id": "C17",
+   "topic": "1. decay net of costs",
+   "claim": "NET of trading costs: most anomalies with under 50% monthly turnover still earn significant net spreads when built to mitigate costs (a buy/hold spread works best); few higher-turnover anomalies do. Short-window re-selection raises turnover, so it is exposed to this threshold.",
+   "source": "Novy-Marx & Velikov (2016), A Taxonomy of Anomalies and Their Trading Costs, Review of Financial Studies 29(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:oup:rfinst:v:29:y:2016:i:1:p:104-147.",
+   "quote": "Most anomalies with less than 50% turnover per month generate significant net spreads",
+   "confidence": "high",
+   "verifier": {
+    "id": "C17",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim, with a condition: net spreads are significant 'when designed to mitigate transaction costs'. The buy/hold spread is the most effective technique, and capacity is inversely related to turnover. The point about re-selection turnover is the reviewer's inference."
+   }
+  },
+  {
+   "id": "C18",
+   "topic": "1. post-publication decay / 7. factor timing",
+   "claim": "4 factors (value, momentum, carry, defensive) across 6 asset classes, 1926-2020, GROSS. Against the original sample, value's Sharpe is 49% lower on average out of sample; momentum about 23% lower (not significant); defensive is equal or higher; the multifactor portfolio is 18% lower (significant). Pre- versus post-publication tests show no arbitrage effect, so the authors attribute decay to overfitting. Factor timing shows modest predictability that likely does not survive implementation costs.",
+   "source": "Ilmanen, Israel, Lee, Moskowitz & Thapar (2021), How Do Factor Premia Vary Over Time? A Century of Evidence, Journal of Investment Management 19(4)",
+   "source_url": "https://www.aqr.com/-/media/AQR/Documents/Journal-Articles/JOIM_How-Do-Factor-Premia-Vary-Over-Time.pdf",
+   "quote": "with a 49% decline in Sharpe ratio on average",
+   "confidence": "high",
+   "verifier": {
+    "id": "C18",
+    "verdict": "confirmed",
+    "note": "JOIM 19(4):15-57, US data Jul-1926 to Nov-2020. Value: -49% (p=0.00). Momentum: about -23% (p=0.09). Carry, omitted in the claim: about 3/4 of original (p=0.24). Defensive: at or above original. Multifactor: -18% (p=0.00), with 'original' defined as 1960-1990. The no-arbitrage test compares pre-SAMPLE with post-SAMPLE periods, not publication dates. US value has a negative post-sample Sharpe. The abstract says timing gains 'likely fail' to overcome implementation costs."
+   }
+  },
+  {
+   "id": "C19",
+   "topic": "2. factor momentum",
+   "claim": "Most factors are positively autocorrelated at a 1-year lookback. In the published version, the average factor earns 6 bps/month after a year of losses versus 51 bps after a positive year (the NBER draft reports 1 vs 53 bps and used about 20 factors). Stock momentum is mostly factor momentum: it 'times other factors'. GROSS.",
+   "source": "Ehsani & Linnainmaa (2022), Factor Momentum and the Momentum Factor, Journal of Finance 77(3)",
+   "source_url": "https://econpapers.repec.org/RePEc:bla:jfinan:v:77:y:2022:i:3:p:1877-1919",
+   "quote": "Most factors are positively autocorrelated: the average factor earns a monthly return of six basis points following a year of losses",
+   "confidence": "high",
+   "verifier": {
+    "id": "C19",
+    "verdict": "confirmed",
+    "note": "JF abstract verbatim: 6 vs 51 bps, and 'it times other factors'. NBER w25551 (Feb 2019): 1 vs 53 bps with 20 factors (13 in 1964, rising to 20 by 1991)."
+   }
+  },
+  {
+   "id": "C20",
+   "topic": "2. factor momentum",
+   "claim": "65 US characteristic factors (from the 1960s through 2017) plus international samples. The average monthly AR(1) is 0.11 (positive for 59 of 65). Time-series factor momentum (TSFM) Sharpe is 0.84 with a 1-month lookback, 0.70 with 12 months and 0.72 with 60 months, strongest at 1 month. NET of 10 bps per unit of turnover, TSFM(1-12) has Sharpe 0.63 versus 0.70 gross (UMD 0.51 net). International TSFM Sharpe is 0.73.",
+   "source": "Gupta & Kelly (2019), Factor Momentum Everywhere, Journal of Portfolio Management 45(3)",
+   "source_url": "https://www.aqr.com/-/media/AQR/Documents/Insights/Journal-Article/Factor-Momentum-Everywhere-JPM-Quant-19.pdf",
+   "quote": "The average monthly AR(1) coefficient across all factors is 0.11; it is positive for 59 of our 65 factors",
+   "confidence": "high",
+   "verifier": {
+    "id": "C20",
+    "verdict": "confirmed",
+    "note": "JPM text: AR(1) 0.11, positive for 59 of 65 factors (49 significant). TSFM Sharpe is 0.84 (1-month), 0.70 (12-month) and 0.72 (60-month); international 0.73 on 62 factors. Nuance: the net figure of 0.63 is for TSFM 1-12, using 10 bps per unit of factor-portfolio turnover (Frazzini-Israel-Moskowitz large-institution costs). No net figure is given for the 1-month variant, which has the best gross Sharpe. UMD net is 0.51."
+   }
+  },
+  {
+   "id": "C21",
+   "topic": "2. factor momentum",
+   "claim": "Cross-sectional factor momentum subsumes industry momentum and momentum in other characteristic portfolios. It concentrates in the highest-eigenvalue principal-component factors and is distinct from time-series factor momentum. GROSS.",
+   "source": "Arnott, Kalesnik & Linnainmaa (2023; working paper also lists Clements), Factor Momentum, Review of Financial Studies 36(8)",
+   "source_url": "https://ideas.repec.org/a/oup/rfinst/v36y2023i8p3034-3070..html",
+   "quote": "Cross-sectional factor momentum concentrates in the first few highest-eigenvalue factors",
+   "confidence": "high",
+   "verifier": {
+    "id": "C21",
+    "verdict": "confirmed",
+    "note": "RFS 36(8):3034-3070 abstract verbatim, covering subsuming industry momentum, the top eigenvalue factors, and being distinct from TSFM. A citation in a later journal lists the published authors as Arnott, Clements, Kalesnik and Linnainmaa."
+   }
+  },
+  {
+   "id": "C22",
+   "topic": "2. factor momentum (decay)",
+   "claim": "72 factors built on the 1,000 most liquid CRSP stocks, Jan 1963-Apr 2014. Factor momentum has a gross Sharpe of about 1. After controlling for stock momentum and factor exposure, only versions that include the LAST MONTH stay significant (residual Sharpe about 0.59). Risk-adjusted performance tapers off from the mid/late 2000s. No cost analysis.",
+   "source": "Falck, Rej & Thesmar (2020, arXiv 2009.04824), Is factor momentum greater than stock momentum?",
+   "source_url": "https://ar5iv.labs.arxiv.org/html/2009.04824",
+   "quote": "statistically significant Sharpe ratios only belong to implementations which include the last month of returns.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C22",
+    "verdict": "partly",
+    "note": "Corrected statement: factor momentum on 72 factors (1,000 most liquid CRSP stocks, 1963-Apr 2014) has Sharpe ≈1, both cross-sectional and directional. Regressed on UMD, the (m=1, n=12) version keeps a residual Sharpe of about 0.59-0.6. When stock momentum, the factor 'menagerie' and the market are all controlled (Fig. 5), only m=1 versions stay significant. The taper from the mid/late 2000s refers to the equal-risk average of the 72 factors (Sharpe 0.96), NOT to factor momentum. The synthesis misattributes it. No costs."
+   }
+  },
+  {
+   "id": "C23",
+   "topic": "2. factor momentum / 7. short-window selection",
+   "claim": "Scaling exposure to market, size, value, momentum, investment, profitability and volatility factors by their own prior-month returns (exploiting positive first-order monthly autocorrelation) yields large alphas and Sharpe gains that the authors say SURVIVE TRANSACTION COSTS. Evidence is weak in the US for momentum and investment but stronger internationally.",
+   "source": "Flögel, Schlag & Zunft (2022/2023), Momentum-Managed Equity Factors, Journal of Banking & Finance 137 (SAFE WP 317)",
+   "source_url": "https://ideas.repec.org/p/zbw/safewp/317.html",
+   "quote": "a robust empirical phenomenon that survives transaction costs",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C23",
+    "verdict": "confirmed",
+    "note": "SAFE WP 317 / JBF 137 (2022) 106251: abstract quote verbatim, with the factor list. Per the working-paper summary, US evidence is weak for momentum and investment and stronger internationally. The transaction-cost method was not verified."
+   }
+  },
+  {
+   "id": "C24",
+   "topic": "7. short-window selection (anomaly momentum)",
+   "claim": "Ranking 15 anomaly portfolios each month by PRIOR-MONTH return (US, 1976-2013): long the top 3, short the bottom 3 earns 1.28%/month versus 0.63% for equal-weighting the anomalies. The abstract reports abnormal returns of 1.273%-1.471%/month, with persistence robust after 2000 and stronger after high sentiment. BEFORE costs, and the 15 anomalies were pre-selected ex post.",
+   "source": "Avramov, Cheng, Schreiber & Shemer (2017), Scaling Up Market Anomalies, Journal of Investing 26(3)",
+   "source_url": "https://www.cxoadvisory.com/momentum-investing/stock-anomaly-momentum-strategy",
+   "quote": "each month rank the 15 anomaly portfolios by prior-month return",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C24",
+    "verdict": "confirmed",
+    "note": "CXO: 15 anomalies, 1976-2013, ranked by prior month, 1.28% vs 0.63%, labelled 'Before costs'. The published abstract (Journal of Investing 26(3):89-105) gives 1.273%-1.471% abnormal, robust after 2000 and stronger after high sentiment."
+   }
+  },
+  {
+   "id": "C25",
+   "topic": "7. factor timing",
+   "claim": "More than 300 Chen-Zimmermann factors and 39 timing signals, 1926-2020. Past factor returns and volatility are the best single predictors. Aggregating signals with PLS gives the median factor an out-of-sample R² of 0.76%/month, about +2%/yr of return and a 57% sign hit rate. A high-minus-low factor portfolio has Sharpe 1.23 versus 0.79 when sorting on historical means. Most single timing signals REDUCE Sharpe ratios. GROSS; turnover is described as moderate for large-cap versions.",
+   "source": "Neuhierl, Randl, Reschenhofer & Zechner (2023 WP), Timing the Factor Zoo",
+   "source_url": "https://www.aeaweb.org/conference/2024/program/paper/8GNzb57Z",
+   "quote": "The median improvement of a timed vs. untimed factor is about 2% p.a.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C25",
+    "verdict": "confirmed",
+    "note": "SSRN 4376898 (Dec 2023): 318 factors, 39 signals, 1926-2020. Median out-of-sample R² is 0.76%/month, about 2 ppt/yr, with a 57% hit rate; high-minus-low Sharpe is 1.23 vs 0.79. Applying all signals to all factors by brute force lowers Sharpe on average; momentum and volatility signals help. Nuance: 'moderate' turnover is the authors' word. The actual figures are about 400%/yr for the base PLS1 portfolios and 340%/yr for the large-cap top-half version."
+   }
+  },
+  {
+   "id": "C26",
+   "topic": "3. time-series momentum lag structure",
+   "claim": "58 liquid futures (Jan 1965-Dec 2009; main tests from 1985). Past returns at each of lags 1-12 months positively predict the next month (all 12 positive, 9 significant), followed by weaker reversals over the next 4 years. A diversified TSMOM portfolio has Sharpe above 1 and the 1966-1985 out-of-sample period has Sharpe 1.1. GROSS of costs.",
+   "source": "Moskowitz, Ooi & Pedersen (2012), Time Series Momentum, Journal of Financial Economics 104(2)",
+   "source_url": "https://fairmodel.econ.yale.edu/ec439/jpde.pdf",
+   "quote": "We find persistence in returns for one to 12 months that partially reverses over longer horizons",
+   "confidence": "high",
+   "verifier": {
+    "id": "C26",
+    "verdict": "confirmed",
+    "note": "JFE 104:228-250: 58 instruments, data from Jan 1965 to Dec 2009, main tests 1985-2009. All 12 lags are positive and 9 significant, with weaker reversals over the next 4 years. Gross Sharpe is above 1. The 1966-1985 Sharpe of 1.1 is called out-of-sample by the authors. See the Huang et al. critique (C30)."
+   }
+  },
+  {
+   "id": "C27",
+   "topic": "3. time-series momentum",
+   "claim": "67 markets, 1880-2016. An equal mix of 1-, 3- and 12-month trend signals is positive in every decade, reported gross and NET of simulated transaction costs and 2/20 fees; average single-market gross Sharpe is about 0.4. Lagging the trade by one month hurts, most for short-horizon signals, so short-horizon trend alpha decays within about a month.",
+   "source": "Hurst, Ooi & Pedersen (2017), A Century of Evidence on Trend-Following Investing, Journal of Portfolio Management 44(1)",
+   "source_url": "https://fairmodel.econ.yale.edu/ec439/hurst.pdf",
+   "quote": "the performance naturally deteriorates with the lagging, especially for the shorter-term signals.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C27",
+    "verdict": "confirmed",
+    "note": "JPM: 67 markets, 1880-2016. The 1-, 3- and 12-month signals are each positive in every decade. Results are shown gross and net of simulated costs and 2/20 fees. The average per-market gross Sharpe is about 0.4. A one-month lag hurts, especially shorter signals, but lagged versions are still positive in most decades. 'Alpha decays within about a month' is the reviewer's inference."
+   }
+  },
+  {
+   "id": "C28",
+   "topic": "3. time-series momentum (2010s)",
+   "claim": "Simulated trend following 1921/1925-2013, net of costs: after global financial crises, average returns are less than half of non-crisis returns and stay weak for about 4 years. Real-world, NET of fees: the Newedge Trend Index returned -0.8%/yr from Jan 2009 to Jun 2013 versus +8.0% over the prior five years, while CTA AUM grew from $206bn to $331bn.",
+   "source": "Hutchinson & O'Brien (2014 WP), Is This Time Different? Trend Following and Financial Crises (published Journal of Alternative Investments)",
+   "source_url": "https://www.ucc.ie/en/media/research/centreforinvestmentresearch/wp/TrendFollowingFeb2014.pdf",
+   "quote": "From January 2009 to June 2013, the annualized return of the Newedge Trend Index is -0.8%, versus 8.0% over the prior five year period",
+   "confidence": "high",
+   "verifier": {
+    "id": "C28",
+    "verdict": "confirmed",
+    "note": "Feb 2014 working paper: data Jan 1921-Jun 2013, portfolio 1925-2013. Costs are included and fees where stated. Crisis returns are less than half of no-crisis returns, and weak for about 4 years. Newedge: -0.8% vs 8.0%. CTA AUM: $206bn to $331bn."
+   }
+  },
+  {
+   "id": "C29",
+   "topic": "3. time-series momentum (2010s)",
+   "claim": "Trend following (67 markets; 1/3/12-month signals) earned well below its multi-decade history in the 2010s. AQR attributes this to smaller market moves rather than a loss of ability to profit from trends. Qualitative only; no Sharpe figures on the page.",
+   "source": "Babu, Hoffman, Levine, Ooi, Schroeder & Stamelos (2020), You Can't Always Trend When You Want, Journal of Portfolio Management",
+   "source_url": "https://www.aqr.com/Insights/Research/Journal-Article/You-Cant-Always-Trend-When-You-Want",
+   "quote": "delivered lower returns in the current decade compared to their multi-decade history",
+   "confidence": "high",
+   "verifier": {
+    "id": "C29",
+    "verdict": "confirmed",
+    "note": "The AQR page (Mar 31 2020) has the quote verbatim. The stated cause is 'fewer large moves across markets', with 'little evidence' of a permanent structural change. No Sharpe figures. Authors listed on the page: Babu, Levine, Ooi, Schroeder, Stamelos."
+   }
+  },
+  {
+   "id": "C30",
+   "topic": "3. time-series momentum",
+   "claim": "On the MOP data, asset-by-asset regressions of next-month return on the past 12-month return show little TSM predictability, in-sample or out-of-sample. The pooled t-stat fails bootstrap critical values, and the TSM strategy's profit is matched by a strategy based only on historical sample means. GROSS.",
+   "source": "Huang, Li, Wang & Zhou (2020), Time series momentum: Is it there?, Journal of Financial Economics 135(3)",
+   "source_url": "https://econpapers.repec.org/RePEc:eee:jfinec:v:135:y:2020:i:3:p:774-794",
+   "quote": "asset-by-asset time series regressions reveal little evidence of TSM",
+   "confidence": "high",
+   "verifier": {
+    "id": "C30",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim. The pooled t-stat falls below bootstrap critical values, and the TSM strategy is 'virtually the same' as a historical-sample-mean strategy."
+   }
+  },
+  {
+   "id": "C31",
+   "topic": "3. time-series momentum (2010s-2020s)",
+   "claim": "About 100 liquid futures, 1995-2025, plus a CTA proxy. Since about 2009, short-term trend has not delivered reliable returns. On small-tick contracts, post-2008 trend PnL collapsed at all signal horizons; on large-tick contracts it is essentially intact. The authors attribute this to HFT market making (working paper).",
+   "source": "Kurth, Eisler, Rej & Bouchaud (2026, arXiv 2607.01550), Is Trend Still Your Friend? A Microstructural Account of the Demise of Short-Term Trend-Following",
+   "source_url": "https://arxiv.org/abs/2607.01550",
+   "quote": "since approximately 2009, short-term trends have ceased to deliver reliable returns",
+   "confidence": "high",
+   "verifier": {
+    "id": "C31",
+    "verdict": "confirmed",
+    "note": "arXiv 2607.01550 v1 (2 Jul 2026), not peer reviewed. Quote verbatim. About 100 futures, 1995-2025, plus a CTA proxy. The key variable is volatility-normalised tick size; the authors attribute the break to HFT market making."
+   }
+  },
+  {
+   "id": "C32",
+   "topic": "3. time-series momentum (2020s)",
+   "claim": "In 2022 the SG Trend Index (NET of fees, index of large trend CTAs) returned +27.3%, the best of the SG CTA indices; the Trend Index returned 61.3% over the four years to end-2022. Trend alpha is regime-dependent: a weak 2010s was followed by a record 2022.",
+   "source": "Hedgeweek (Jan 2023), Trend followers turn leaders as CTAs deliver record returns in 2022",
+   "source_url": "https://hedgeweek.com/news/trend-followers-turn-leaders-ctas-deliver-record-returns-2022",
+   "quote": "the SG Trend Index being the best overall performer of Society Generale's suite of CTA indices at +27.3%",
+   "confidence": "high",
+   "verifier": {
+    "id": "C32",
+    "verdict": "confirmed",
+    "note": "Hedgeweek (27 Jan 2023): SG Trend +27.3%, the best SG CTA index, and 61.3% over 4 years. The article gives the SG CTA Index as both 20.1% and 20.2%. SG indices track net-of-fee manager returns, though the article does not say so. The regime dependence continued: SG CTA Index down more than 8% YTD by late May 2025, and Barclay CTA / BTOP50 about +3.2% for 2025 (provisional)."
+   }
+  },
+  {
+   "id": "C33",
+   "topic": "4. backtest vs out-of-sample",
+   "claim": "888 Quantopian US-equity algorithms, backtested 2010-2015 with at least 6 months of true out-of-sample trading. The Zipline simulator includes costs and slippage, so results are approximately NET. In-sample Sharpe explains almost none of out-of-sample Sharpe (R² about 0.02; all standard metrics below 0.025), and in-sample annual returns correlate slightly negatively with out-of-sample returns. More backtesting widens the IS/OOS gap. A nonlinear classifier on backtest features reaches R² 0.17; the IS-to-IS baseline is R² 0.21.",
+   "source": "Wiecki, Campbell, Lent & Stauth (2016), All that Glitters Is Not Gold: Comparing Backtest and Out-of-Sample Performance on a Large Cohort of Trading Algorithms, SSRN 2745220 (Journal of Investing)",
+   "source_url": "https://papers.ssrn.com/abstract=2745220",
+   "quote": "commonly reported backtest evaluation metrics like the Sharpe ratio offer little value in predicting out of sample performance (R² < 0.025)",
+   "confidence": "high",
+   "verifier": {
+    "id": "C33",
+    "verdict": "confirmed",
+    "note": "All numbers verified: 888 algorithms, Zipline with costs and slippage, backtests 2010-2015. IS-to-OOS Sharpe R² is 0.02, all metrics are below 0.025, annual returns are weakly negative (R² 0.015), more backtesting widens the gap, the ML model gets R² 0.17 on hold-out, and the IS-to-IS baseline is 0.21. Caveat: the out-of-sample period is frozen-code SIMULATED trading (about Jun 2015-Feb 2016), not live capital. The authors flag a regime shift from a calm bull market to a flat/bear market."
+   }
+  },
+  {
+   "id": "C34",
+   "topic": "7. short-window selection (recency)",
+   "claim": "Same 888 algorithms: computing in-sample Sharpe from ONLY THE LAST BACKTEST YEAR raises out-of-sample Sharpe predictability from R² about 0.02 to 0.05. Recent data carries somewhat more information, but the predictive power is still very small.",
+   "source": "Wiecki, Campbell, Lent & Stauth (2016), All that Glitters Is Not Gold, SSRN 2745220",
+   "source_url": "https://c.mql5.com/forextsd/forum/208/All%20that%20Glitters%20Is%20Not%20Gold%20-%20Comparing%20Backtest%20and%20Out-of-Sample%20Performance%20on%20a%20Large%20Cohort%20o.pdf",
+   "quote": "using only the last backtest year to compute IS Sharpe ratio increased predictability of OOS Sharpe ratio suggesting a recency effect (Pearson R²=0.05",
+   "confidence": "high",
+   "verifier": {
+    "id": "C34",
+    "verdict": "confirmed",
+    "note": "Verbatim: R²=0.05 (p<0.0001), reported as 'not shown' in the paper."
+   }
+  },
+  {
+   "id": "C35",
+   "topic": "4. backtest vs live",
+   "claim": "215 alternative-beta index strategies from 15 investment banks, live period 2005-2015: median Sharpe is 1.20 in backtest versus 0.31 live (-73%). Secondary sources add that the most complex strategies decay more than 30 ppt more than the simplest. The summary does not state cost treatment; these are index returns.",
+   "source": "Suhonen, Lennkh & Perez (2017), Quantifying Backtest Overfitting in Alternative Beta Strategies, Journal of Portfolio Management (summary by CXO Advisory)",
+   "source_url": "https://www.cxoadvisory.com/big-ideas/live-performance-of-alternative-beta-products/",
+   "quote": "73% deterioration across all asset classes",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C35",
+    "verdict": "confirmed",
+    "note": "Confirmed only as a secondary summary. CXO: 215 strategies, 15 banks, live 2005-2015, median Sharpe 1.20 vs 0.31, 73%. Other summaries say 17 sponsors. The '>30 ppt complexity' figure appears only in garbled secondary text. Cost treatment is unknown. JPM Winter 2017."
+   }
+  },
+  {
+   "id": "C36",
+   "topic": "4. backtest overfitting",
+   "claim": "Minimum backtest length. With zero true skill, trying 7 independent configurations gives an expected best in-sample Sharpe of 1.0 on a 2-year backtest; with 5 years of data, no more than 45 configurations keep the expected best at 1.0. When returns have memory (compensation effects), overfit strategies have NEGATIVE expected out-of-sample performance. Applying the same expected-maximum calculation (my derivation, iid returns), a 6-month window gives expected best Sharpe of about 1.2, 2.2 and 3.5 from 3, 10 and 100 zero-skill candidates.",
+   "source": "Bailey, Borwein, López de Prado & Zhu (2014), Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting on Out-of-Sample Performance, Notices of the AMS 61(5)",
+   "source_url": "https://carmamaths.org/jon/backtest.pdf",
+   "quote": "After trying only 7 independent strategy configurations, the expected maximum SR IS is 1 for a 2-year long backtest, while the expected SR OOS is 0.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C36",
+    "verdict": "confirmed",
+    "note": "Paper text verbatim: 7 trials over 2 years and 45 trials over 5 years each give expected max in-sample Sharpe of 1 with out-of-sample Sharpe 0. Negative out-of-sample results arise under compensation effects (global constraint or serial correlation). I recomputed the reviewer's derivation as the exact E[max of N iid N(0,1)] divided by sqrt(T); it matches. This assumes independent candidates; correlated candidates lower the effective N.",
+    "own_value": "6m: 1.20/2.18/3.55 (N=3/10/100); 12m: 0.85/1.54/2.51; 2y N=7: 0.96; 5y N=45: 0.99"
+   }
+  },
+  {
+   "id": "C37",
+   "topic": "4. backtest overfitting",
+   "claim": "Proposes combinatorially symmetric cross-validation (CSCV) to estimate the probability of backtest overfitting (PBO): the probability that the in-sample-optimal configuration underperforms out of sample. Argues that simple hold-out is unreliable for investment backtests. This is a method, not a single decay number.",
+   "source": "Bailey, Borwein, López de Prado & Zhu (2017), The Probability of Backtest Overfitting, Journal of Computational Finance 20(4)",
+   "source_url": "https://papers.ssrn.com/abstract=2326253",
+   "quote": "Standard statistical techniques designed to prevent regression overfitting, such as hold-out, tend to be unreliable and inaccurate in the context of investment backtests.",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C37",
+    "verdict": "confirmed",
+    "note": "The Journal of Computational Finance 20(4) abstract (Risk.net/WMU/EconPapers) contains the hold-out sentence and describes CSCV and PBO. The published version says CSCV gives 'reasonable' estimates; the SSRN wording is stronger."
+   }
+  },
+  {
+   "id": "C38",
+   "topic": "4. backtest haircuts",
+   "claim": "The multiple-testing haircut is nonlinear. With 240 monthly observations (20 years), it is almost always above 50% (sometimes far above) when annualized Sharpe is below 0.4, and at most 25% when Sharpe is above 1.0, so the 50% rule of thumb is too lenient for weak strategies and too harsh for strong ones. Shorter samples imply larger haircuts.",
+   "source": "Harvey & Liu (2015), Backtesting, Journal of Portfolio Management 42(1)",
+   "source_url": "https://people.duke.edu/~charvey/Research/Published_Papers/P120_Backtesting.PDF",
+   "quote": "when the Sharpe ratio is greater than 1.0, the haircut is at most 25%.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C38",
+    "verdict": "confirmed",
+    "note": "JPM text verbatim: the haircut is 'almost always more than and sometimes much larger than 50%' for SR<0.4 and 'at most 25%' for SR>1.0. This is in the T=240 monthly example across adjustment methods. Sample sizes of 120, 240, 480 and 1,000 are explored."
+   }
+  },
+  {
+   "id": "C39",
+   "topic": "4. backtest protocol",
+   "claim": "The only true out-of-sample test is live trading. Tweaking a live model to fit recent (now in-sample) data generally causes more overfitting and worse live results, and collective trading on a relationship shrinks its efficacy. This is a direct caution for periodic re-discovery on recent windows.",
+   "source": "Arnott, Harvey & Markowitz (2019), A Backtesting Protocol in the Era of Machine Learning, Journal of Financial Data Science 1(1)",
+   "source_url": "https://people.duke.edu/~charvey/Research/Published_Papers/P138_A_backtesting_protocol.pdf",
+   "quote": "will generally lead to further overfitting of the model and may lead to even worse live-trading performance.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C39",
+    "verdict": "confirmed",
+    "note": "JFDS text verbatim ('Refrain from Tweaking the Model'). It includes the 'only true out of sample' remark and the point that trading shrinks efficacy. This is protocol advice, not empirical evidence."
+   }
+  },
+  {
+   "id": "C40",
+   "topic": "5. manager persistence",
+   "claim": "1,892 US diversified equity funds, 1962-1993, survivorship-bias-free, fund returns NET of fees. One-year persistence is almost entirely explained by stock momentum and expenses; only the persistent underperformance of the worst funds is left unexplained.",
+   "source": "Carhart (1997), On Persistence in Mutual Fund Performance, Journal of Finance 52(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:bla:jfinan:v:52:y:1997:i:1:p:57-82",
+   "quote": "common factors in stock returns and investment expenses almost completely explain persistence",
+   "confidence": "high",
+   "verifier": {
+    "id": "C40",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim. 1,892 funds and 16,109 fund-years, Jan 1962-Dec 1993, survivor-bias-free, net returns. Only the worst funds' underperformance is unexplained."
+   }
+  },
+  {
+   "id": "C41",
+   "topic": "5. manager persistence",
+   "claim": "Carhart's result replicates for 1963-1993, but there is no significant persistence in 1994-2018, and it weakened in the later years of 1963-1993 as well. The persistence signal itself decayed out of sample. NET of fees.",
+   "source": "Choi & Zhao (2020/2021), Did Mutual Fund Return Persistence Persist? (NBER w26707; Critical Finance Review)",
+   "source_url": "https://econpapers.repec.org/RePEc:nbr:nberwo:26707",
+   "quote": "but we find that significant performance persistence does not exist in the 1994-2018 period.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C41",
+    "verdict": "confirmed",
+    "note": "NBER w26707 abstract verbatim, including weakening later in 1963-1993. Published as 'Carhart (1997) Mutual Fund Performance Persistence Disappears Out of Sample', Critical Finance Review 10(2):263-270 (2021)."
+   }
+  },
+  {
+   "id": "C42",
+   "topic": "5. manager persistence",
+   "claim": "US domestic equity funds 1975-2002, bootstrap: a sizable minority of managers pick stocks well enough to cover costs, and their superior alphas persist (NET of costs). A later replication (Riley & Walton, 2019, per secondary summary) finds this does not hold for 2003-2017.",
+   "source": "Kosowski, Timmermann, Wermers & White (2006), Can Mutual Fund 'Stars' Really Pick Stocks? New Evidence from a Bootstrap Analysis, Journal of Finance 61(6)",
+   "source_url": "https://econpapers.repec.org/RePEc:bla:jfinan:v:61:y:2006:i:6:p:2551-2595",
+   "quote": "Moreover, the superior alphas of these managers persist.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C42",
+    "verdict": "confirmed",
+    "note": "Abstract: 1975-2002; managers 'more than cover their costs'; 'superior alphas ... persist'. Riley & Walton (Critical Finance Review 2019) find this fails for 2003-2017 and for 1975-2017. Harvey & Liu (JF 2022) also argue the KTWW bootstrap is oversized."
+   }
+  },
+  {
+   "id": "C43",
+   "topic": "5. hedge fund persistence",
+   "claim": "Hedge funds, bootstrap and Bayesian analysis, NET of fees: top-fund performance is not explained by luck and persists at ANNUAL horizons. Sorting on Bayesian rather than OLS alphas raises the top-minus-bottom decile spread alpha by 5.5%/yr. The abstract was seen only via search snippets, and the sample period was not verified.",
+   "source": "Kosowski, Naik & Teo (2007), Do hedge funds deliver alpha? A Bayesian and bootstrap analysis, Journal of Financial Economics 84(1)",
+   "source_url": "https://papers.ssrn.com/abstract=1974581",
+   "quote": "hedge fund performance persists at annual horizons",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C43",
+    "verdict": "confirmed",
+    "note": "The published JFE 84(1):229-264 abstract contains 'persists at annual horizons'. The 5.5%/yr is the INCREASE in the top-minus-bottom decile spread alpha from sorting on Bayesian rather than OLS alphas (working paper: Bayesian spread 5.81%/yr, 5.48% above OLS). Sample period not verified here."
+   }
+  },
+  {
+   "id": "C44",
+   "topic": "5. hedge fund persistence",
+   "claim": "Hedge funds evaluated against style benchmarks, correcting for stale prices and fund exits, NET of fees: significant persistence among superior funds and little among inferior ones. The 2006 draft (via search snippet only) says about half of superior or inferior performance over a 3-year interval carries into the next 3 years.",
+   "source": "Jagannathan, Malakhov & Novikov (2010), Do Hot Hands Exist among Hedge Fund Managers? An Empirical Evaluation, Journal of Finance 65(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:nbr:nberwo:12015",
+   "quote": "While we find significant performance persistence among superior funds",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C44",
+    "verdict": "confirmed",
+    "note": "The NBER/JF abstract verbatim covers style benchmarks, stale prices and exits: persistence among superior funds, little among inferior. According to search results, the 'half carries over between 3-year intervals' figure appears only in the Jan 2006 draft and not in the final abstract."
+   }
+  },
+  {
+   "id": "C45",
+   "topic": "5. hedge fund persistence",
+   "claim": "Hedge funds measured with quarterly, half-yearly and yearly returns, NET of fees: persistence is strongest at the QUARTERLY horizon. Per the working-paper abstract, there is virtually none at yearly horizons in the multi-period framework.",
+   "source": "Agarwal & Naik (2000), Multi-Period Performance Persistence Analysis of Hedge Funds, Journal of Financial and Quantitative Analysis 35(3)",
+   "source_url": "https://econpapers.repec.org/RePEc:cup:jfinqa:v:35:y:2000:i:03:p:327-342_00",
+   "quote": "We find maximum persistence at the quarterly horizon indicating that presistence among hedge fund managers is short term in nature.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C45",
+    "verdict": "confirmed",
+    "note": "JFQA abstract (the original has the typo 'presistence'). Per search results, the working paper (LBS IFA FIN 298) says there is virtually no persistence at yearly horizons in the multi-period framework, and that it is driven mainly by losers. HFR data, about 1982-1998."
+   }
+  },
+  {
+   "id": "C46",
+   "topic": "5. CTA persistence",
+   "claim": "BarclayHedge CTAs, 1994-2015, NET of fees: net excess returns of at least 4.1%/yr and gross alpha of at least 5.3%/yr against passive benchmarks. Cross-sectional performance differences persist for up to 3 years; systematic trend followers do best (2017 working paper).",
+   "source": "Krohn, Mende, Moore & Raman (2017 WP), Performance, Persistence, and Pay: A New Perspective on CTAs",
+   "source_url": "https://benny.aeaweb.org/conference/2018/preliminary/paper/2GZNbhRy",
+   "quote": "cross-sectional differences in the performance of CTAs are persistent up to three years",
+   "confidence": "high",
+   "verifier": {
+    "id": "C46",
+    "verdict": "confirmed",
+    "note": "Working-paper abstract (May 14, 2017) verbatim: at least 4.1% net, at least 5.3% gross alpha, persistent up to 3 years, systematic trend followers best. BarclayHedge data from Jan 1994 to Dec 2015, net of all fees."
+   }
+  },
+  {
+   "id": "C47",
+   "topic": "5. CTA performance",
+   "claim": "Contrary evidence on CTAs: net-of-fee excess returns averaged 0.85%/yr over T-bills in 1994-2007, insignificant; gross excess returns were 5.4%. Even before fees, CTAs show no alpha against simple futures strategies.",
+   "source": "Bhardwaj, Gorton & Rouwenhorst (2014), Fooling Some of the People All of the Time: The Inefficient Performance and Persistence of Commodity Trading Advisors, Review of Financial Studies (NBER w14424)",
+   "source_url": "https://econpapers.repec.org/RePEc:nbr:nberwo:14424",
+   "quote": "during the period 1994-2007 CTA excess returns to investors (i.e., net of fees) averaged 85 basis points per annum over US T-bills",
+   "confidence": "high",
+   "verifier": {
+    "id": "C47",
+    "verdict": "confirmed",
+    "note": "NBER w14424 abstract verbatim: 85 bps net (insignificant), 5.4% gross, no alpha vs public futures strategies even before fees. The title's 'persistence' refers to CTAs persisting as an asset class."
+   }
+  },
+  {
+   "id": "C48",
+   "topic": "5. alpha decay of institutional trades",
+   "claim": "692 long-only institutional portfolios run by 206 managers (Inalytics data), 2001-2013, 1.15 million trades ($1.8 trillion). Newly bought stocks earn Fama-French-Carhart alpha of 37 bps in month 1, falling to about zero by month 12 with no later reversal. Competition for information affects alpha only in months 1-6. GROSS: stock-level alphas, not net of trading costs.",
+   "source": "Di Mascio, Lines & Naik (2015 WP; later 'Alpha Decay and Strategic Trading'), Alpha Decay",
+   "source_url": "https://jhfinance.web.unc.edu/wp-content/uploads/sites/12369/2016/02/Alpha-Decay.pdf",
+   "quote": "Stocks purchased by institutional investors earn positive alpha that declines gradually over twelve months following the original trade.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C48",
+    "verdict": "confirmed",
+    "note": "Working paper (Mar 2015): 692 portfolios and 206 managers, Jan 2001-Jun 2013, 1.15m trades, $1.8tn. The sample is multi-country (US, UK, Japan and others). FFC alpha is 37 bps in month 1, effectively 0 by month 12, with no reversal. Competition matters only in the first 3-6 months. Entry uses actual execution prices; no other costs are deducted."
+   }
+  },
+  {
+   "id": "C49",
+   "topic": "6. adaptive markets",
+   "claim": "Adaptive Markets Hypothesis: efficiency and profit opportunities vary over time as participants adapt. Lo illustrated this with a rolling first-order autocorrelation of monthly S&P Composite returns, 1871-2003, which rises and falls cyclically. The 5-year window and sample details come from secondary sources.",
+   "source": "Lo (2004), The Adaptive Markets Hypothesis: Market Efficiency from an Evolutionary Perspective, Journal of Portfolio Management 30",
+   "source_url": "https://web.mit.edu/Alo/www/Papers/JPM2004.html",
+   "quote": "consistent with an evolutionary model of individuals adapting to a changing environment via simple heuristics",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C49",
+    "verdict": "confirmed",
+    "note": "The abstract phrase is verbatim, and the AMH description is correct. The rolling-autocorrelation figure (S&P Composite 1871-2003, 5-year window) is not in the abstract and was not verified here."
+   }
+  },
+  {
+   "id": "C50",
+   "topic": "6. adaptive markets",
+   "claim": "S&P 500, FTSE 100, Nikkei 225 and EURO STOXX 50, daily data Jan 1990-May 2014, with variance-ratio and BDS tests on fixed-length moving windows. Predictability comes and goes in episodes, and each market adapts differently.",
+   "source": "Urquhart & McGroarty (2016), Are stock markets really efficient? Evidence of the adaptive market hypothesis, International Review of Financial Analysis 47",
+   "source_url": "https://econpapers.repec.org/RePEc:eee:finana:v:47:y:2016:i:c:p:39-49",
+   "quote": "there are periods of statistically significant return predictability but also episodes of no statistically significant predictability in stock returns",
+   "confidence": "high",
+   "verifier": {
+    "id": "C50",
+    "verdict": "confirmed",
+    "note": "Abstract: S&P 500, FTSE 100, Nikkei 225 and EURO STOXX 50, daily, Jan 1990-May 2014. Tests are bootstrapped variance ratios plus BDS on AR-GARCH-whitened returns, over fixed-length moving windows. The quote is verbatim."
+   }
+  },
+  {
+   "id": "C51",
+   "topic": "6/7. local predictability",
+   "claim": "US market-return predictability is local in time. After correcting a coding error in which a two-sided kernel leaked future information into pocket classification, predictability pockets cover 13%-23% of the sample, with minimum pocket length of 70-173 days. The authors report that the main conclusions survive with smoothing. This is both a time-scale estimate (pockets of months) and a warning that local-window methods can leak look-ahead information. GROSS.",
+   "source": "Farmer, Schmidt & Timmermann (2023), Pockets of Predictability, Journal of Finance 78(3); and authors' 2024 reply to the Cakici et al. replication",
+   "source_url": "https://rady.ucsd.edu/_files/faculty-research/timmermann/Reply-to-Replication-Study.pdf",
+   "quote": "the fraction of the sample spent inside pockets now ranges from 13% for the dividend-price ratio to 23% for the T-bill rate.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C51",
+    "verdict": "partly",
+    "note": "Corrected statement: the 13-23% coverage and 70-173-day minimum apply only to the bootstrap-'significant' pockets in FST's own smoothed re-specification (Mar 2024 reply). All pockets in that re-specification cover 27-32% of the sample and last from 22 days (the imposed minimum) to more than 3 years. Significance is judged from each pocket's full-period IR², which is ex post. The independent replication (Cakici, Fieberg, Neumaier, Poddig, Zaremba, JF 2024) concludes the correction 'invalidates most conclusions'. Their follow-up 'The Devil in the Details' (CFR, forthcoming) finds gains highly sensitive to trading costs.",
+    "own_value": "All pockets: 27-32% of sample, 22 days to >3 years"
+   }
+  },
+  {
+   "id": "C52",
+   "topic": "6. crowding",
+   "claim": "US momentum 1965-2015. When comomentum, a measure of crowding, is in its top quintile, momentum earns 12.7% less in year 1 after formation and a further 13% less in year 2 than in low-comomentum periods (more than 25 ppt over 2 years). Crowded trends reverse. GROSS.",
+   "source": "Lou & Polk (2022), Comomentum: Inferring Arbitrage Activity from Return Correlations, Review of Financial Studies 35(7)",
+   "source_url": "https://personal.lse.ac.uk/polk/research/hhab117.pdf",
+   "quote": "a typical momentum strategy yields 12.7% lower returns over the first year",
+   "confidence": "high",
+   "verifier": {
+    "id": "C52",
+    "verdict": "confirmed",
+    "note": "RFS 35(7) text verbatim: top-quintile comomentum gives 12.7% lower returns in year 1 and a further 13% in year 2, more than 25 ppt in total (joint t=-3.35). The sample is 1965-2015. Caveat: the authors say there is no clear short-run prediction (fn 8); the reversal is a 1-2-year effect."
+   }
+  },
+  {
+   "id": "C53",
+   "topic": "6. crowding",
+   "claim": "Arbitrage capital in value and momentum, inferred from short interest, has grown significantly since the late 1980s and lowered strategy returns. Capital is scarcest when the strategies perform best, so returns are not fully eliminated. GROSS.",
+   "source": "Hanson & Sunderam (2014), The Growth and Limits of Arbitrage: Evidence from Short Interest, Review of Financial Studies 27(4)",
+   "source_url": "https://ideas.repec.org/a/oup/rfinst/v27y2014i4p1238-1286..html",
+   "quote": "We provide evidence that this increase in capital has resulted in lower strategy returns.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C53",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim, including 'arbitrage capital is most limited during times when strategies perform best'."
+   }
+  },
+  {
+   "id": "C54",
+   "topic": "7. learning / rolling re-discovery",
+   "claim": "When the number of characteristics J is comparable to the number of assets N, optimal Bayesian learners still leave ex-post in-sample predictability, a 'factor zoo' without p-hacking. In-sample efficiency tests then reject spuriously; only out-of-sample tests keep their economic meaning.",
+   "source": "Martin & Nagel (2022), Market efficiency in the age of big data, Journal of Financial Economics 145(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:eee:jfinec:v:145:y:2022:i:1:p:154-177",
+   "quote": "In-sample tests of market efficiency reject the no-predictability null with high probability,",
+   "confidence": "high",
+   "verifier": {
+    "id": "C54",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim: J comparable to N; Bayesian learners; out-of-sample tests 'retain their economic meaning'."
+   }
+  },
+  {
+   "id": "C55",
+   "topic": "7. rolling estimation windows",
+   "claim": "Real-time Fama-MacBeth forecasts using 10-YEAR ROLLING slopes on 15 characteristics have a cross-sectional SD of 0.87%/month and a predictive slope of 0.74 (SE 0.07) on next-month returns. Per summaries, forecasts built on longer histories of slopes work best, so short estimation windows do worse for cross-sectional models. GROSS.",
+   "source": "Lewellen (2015), The Cross-section of Expected Stock Returns, Critical Finance Review 4(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:now:jnlcfr:104.00000024",
+   "quote": "a predictive slope for future monthly returns of 0.74, with a standard error of 0.07",
+   "confidence": "medium",
+   "verifier": {
+    "id": "C55",
+    "verdict": "confirmed",
+    "note": "Abstract numbers verbatim, and 'longer histories work best' is in the paper. It undersells the finding, though. In Table 5, 1- to 7-year windows: longer windows are less noisy, but even 12-month windows predict strongly (slopes 0.36-0.79, 27 of 36 above 0.5). FM slopes have a 1-month autocorrelation of about 0.10 (14 of 15 positive) that is gone by lag 2. Lewellen says 1-year windows pick up transitory patterns."
+   }
+  },
+  {
+   "id": "C56",
+   "topic": "7. rolling re-discovery (high frequency)",
+   "claim": "A rolling LASSO on the full cross-section of lagged 1-minute returns, forecasting one minute ahead, raises out-of-sample fit and forecast-implied Sharpe. The gain comes from predictors that are unexpected, short-lived (minutes) and sparse, often stocks with fundamental news. Rolling re-discovery works here only because the window and the alpha lifetime are both very short. Cost treatment was not verified.",
+   "source": "Chinco, Clark-Joseph & Ye (2019), Sparse Signals in the Cross-Section of Returns, Journal of Finance 74(1)",
+   "source_url": "https://econpapers.repec.org/RePEc:bla:jfinan:v:74:y:2019:i:1:p:449-492",
+   "quote": "This out‐of‐sample success comes from identifying predictors that are unexpected, short‐lived, and sparse.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C56",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim: LASSO, rolling one-minute-ahead forecasts, higher out-of-sample fit and forecast-implied Sharpe ratios, predictors tied to news. Cost treatment was not verified. 'Works only because window and alpha life are both short' is the reviewer's interpretation."
+   }
+  },
+  {
+   "id": "C57",
+   "topic": "7. alpha lifetimes in practice",
+   "claim": "101 real-life quantitative alphas from a systematic fund: average holding periods of about 0.6-6.4 days and average pairwise correlation of 15.9%. Returns scale with volatility and do not depend significantly on turnover. Practitioner alphas at this level live for days.",
+   "source": "Kakushadze (2016), 101 Formulaic Alphas, Wilmott (arXiv 1601.00991)",
+   "source_url": "https://arxiv.org/abs/1601.00991",
+   "quote": "Their average holding period approximately ranges 0.6-6.4 days.",
+   "confidence": "high",
+   "verifier": {
+    "id": "C57",
+    "verdict": "confirmed",
+    "note": "Abstract verbatim: 0.6-6.4 days; correlation 15.9% mean (14.3% median); returns scale with volatility, not turnover. Caveat: holding period measures how long a signal predicts. It says nothing about how many months or years an alpha stays profitable, so 'live for days' conflates the two."
+   }
+  }
+ ],
+ "verifier_problems": [
+  "SYNTHESIS/C2: McLean-Pontiff's event-time numbers are read as successive drops ('then drop 40.8, 43.3 and 20.5 bps in years 3-5'). They are shortfalls relative to in-sample in each year. Year 5 (-20.5) is closer to in-sample than years 3-4, and the post-year-5 average is -33.9. Fix the text and drop any cumulative reading.",
+  "SYNTHESIS/C22: 'factor momentum ... has tapered off since the mid-2000s (Falck-Rej-Thesmar)' misattributes the finding. FRT report that the equal-risk average of their 72 factors tapers off in the (mid/)late 2000s. They report no taper for factor momentum. Factor momentum after 2019 remains untested in what I could find.",
+  "SYNTHESIS/C51: the 'pockets cover 13-23%, each at least 70-173 days' figure covers only the bootstrap-significant pockets in the original authors' smoothed re-specification, and significance is judged ex post. All pockets cover 27-32% of the sample and last 22 days to more than 3 years. The independent JF replication (Cakici et al. 2024) says fixing the look-ahead error invalidates most conclusions, and its follow-up finds gains highly sensitive to costs. https://rady.ucsd.edu/_files/faculty-research/timmermann/Reply-to-Replication-Study.pdf ; https://cfr.ivo-welch.info/forthcoming/papers/cakici2025devil.pdf",
+  "C12: Jacobs & Müller (JFE 2020) study 241 anomalies in 39 markets, not 138. https://www.fin.wiwi.uni-due.de/forschung/publikationen/anomalies-across-the-globe-once-public-no-longer-existent-14591/",
+  "SYNTHESIS/C14: the 7.87%/3.31%/0.37% figures are annualized rates over short windows. The super-portfolio's cumulative FF3 abnormal return is only 0.98% at 30 days and 1.97% at 240 days. The review should state this magnitude. The published JF 2024 version reports different numbers (secondary summary: about 9.84% annualized in month 1 vs 1.99% after), so cite the published figures.",
+  "SYNTHESIS rule of thumb: 'if an alpha found in a 6-month window is real, expect it to last about 1-3 months when information- or flow-driven' has no support in any cited study; it is the reviewer's extrapolation. Label it as a hypothesis for P1-P4.",
+  "SYNTHESIS: 'Published-factor OOS/IS ratios of 0.26-0.57' mixes different quantities. 0.26 is JKP's GLS slope of OOS on IS CAPM alpha; JKP's mean retention is 53%. 0.57 is FRT's slope of OOS on IS Sharpe. Nothing in the cited papers makes them 'upper bounds for short windows'.",
+  "SYNTHESIS/C20: the net-of-cost factor momentum evidence (Sharpe 0.63) is for the 12-month TSFM. It charges 10 bps per unit of factor-portfolio turnover, based on large-institution cost estimates. The 1-month version has the best gross Sharpe (0.84) and higher turnover, and its net figure is not reported. Stock-level implementation costs for 65 long-short factors are likely higher.",
+  "SYNTHESIS/C44: 'persistence up to 3 years for superior hedge funds (Jagannathan et al.)' rests on a figure found only in the Jan 2006 draft. The published JF 2010 abstract says only that superior funds persist and inferior funds do not.",
+  "SYNTHESIS/C52: Lou-Polk's reversal among crowded winners is a 1-2-year post-formation effect. The authors say their mechanism makes no clear short-run prediction (fn 8), so it does not directly bear on monthly re-selection.",
+  "SYNTHESIS/C6: 'trailing windows therefore tend to select strategies that are being arbitraged away' extrapolates from Pénasse's theory. Pénasse does not test trailing-window selection.",
+  "C33: the Quantopian 'out-of-sample' period is frozen-code simulated trading of at least 6 months (about Jun 2015-Feb 2016), not live capital. The authors flag a regime change (calm bull market in-sample, flat/bear out-of-sample) as a possible driver.",
+  "C55 is undersold. Lewellen shows that 12-month rolling Fama-MacBeth windows still predict strongly (slopes 0.36-0.79), only with more noise. Slopes on characteristics have about 0.10 first-order autocorrelation that vanishes by lag 2. This is the most direct evidence on 'local alpha' in the set: short-window premia carry about one month of persistence, and longer windows are more accurate.",
+  "C57: a 0.6-6.4-day holding period is a signal horizon, not the calendar lifetime of an alpha.",
+  "C25: 'moderate turnover' in Neuhierl et al. means about 340-400% a year.",
+  "C1 (minor): -26% and -58% come from regression coefficients (-0.150 and -0.337) divided by the 0.582 mean. The raw means next to them imply -31% and -55%.",
+  "C10 (minor): the current v7 uses at most 178 published predictors (CZ Oct-2024 release, published before 2016) before the t>2 filter. I could not verify '1980-2016'. On a CAPM-adjusted basis, published predictors retain 60% versus 52% for data-mined ones, and data-mined out-of-sample predictability is much weaker after 2004. https://arxiv.org/abs/2212.10317",
+  "MISSED: Leippold & Yang (2021, as summarized in Neuhierl et al. 2023) argue factor momentum comes mostly from high unconditional means rather than conditional timing. Together with Huang et al. (C30) for TSMOM, this means trailing-window 'local alpha' may mostly rediscover long-run means. P1-P4 should benchmark against a long-window historical-mean selector. https://ssrn.com/abstract=4376898",
+  "MISSED: Haddad, Kozak & Santosh (2020), 'Factor Timing', RFS 33(5):1980-2018. Book-to-market predictability of the principal components of 50 anomalies gives about 4% monthly out-of-sample R² (per Neuhierl et al.), and the pure-timing Sharpe is about 0.71 (NBER w26708). This is the strongest pro-timing counterpoint to Ilmanen et al. https://www.nber.org/papers/w26708",
+  "MISSED: Calluzzo, Moneta & Topaloglu (2019), Management Science 65(10):4555-4574. Institutional trading on 14 anomalies, especially by hedge funds and transient institutions, rises after academic publication and data release. This is direct evidence for the mechanism behind the discovery clock. https://econpapers.repec.org/RePEc:inm:ormnsc:v:69:y:2023:i:5:p:2587-2619 (see also https://econpapers.repec.org/RePEc:inm:ormnsc:v:65:y:2019:i:10:p:4555-4574)",
+  "MISSED: Avramov, Cheng & Metzker (2023), Management Science 69(5):2587-2619. ML-based return predictability, the natural analogue of periodic re-discovery, comes mainly from microcaps, distressed firms and high-volatility episodes, and deteriorates under realistic trading costs because of high turnover and extreme positions. https://econpapers.repec.org/RePEc:inm:ormnsc:v:69:y:2023:i:5:p:2587-2619",
+  "MISSED (cost-aware re-selection): DeMiguel, Martín-Utrera, Nogales & Uppal (2020), RFS 33(5):2180-2222. With transaction costs, the number of jointly significant characteristics rises from 6 to 15 because trades net out when signals are combined. Jensen, Kelly, Malamud & Pedersen ('Machine Learning and the Implementable Efficient Frontier', RFS 2025) find that cost-agnostic ML leans on fleeting characteristics and produces poor net returns. Gârleanu & Pedersen (2013, JF) give the theory for trading signals with different alpha decay rates. https://ideas.repec.org/a/oup/rfinst/v33y2020i5p2180-2222..html ; https://papers.ssrn.com/abstract=4187217",
+  "MISSED: Riley & Walton (2019, Critical Finance Review) find KTWW's skill persistence fails in 2003-2017. Harvey & Liu (2022, JF) argue the KTWW bootstrap is oversized. https://people.duke.edu/~charvey/Research/Published_Papers/P151_Luck_versus_skill.pdf",
+  "MISSED: Hou, Xue & Zhang (2020), RFS 33(5):2019-2133. With NYSE breakpoints and value weights, 65% of 452 anomalies fail |t|≥1.96 (82% at 2.78), including 96% of the trading-frictions anomalies. Short-lived, high-turnover signals sit mostly in microcaps. https://econpapers.repec.org/RePEc:oup:rfinst:v:33:y:2020:i:5:p:2019-2133.",
+  "MISSED: Han, He, Rapach & Zhou (2024), Review of Finance 28(6):1807-1831. Conventional high-dimensional FM forecasts lose predictive power after 2003, while regularized selection with forecast combination gives consistent out-of-sample gains over time. This is a usable method template for periodic re-discovery. https://ideas.repec.org/a/oup/revfin/v28y2024i6p1807-1831..html",
+  "MISSED: Bailey & López de Prado (2014), 'The Deflated Sharpe Ratio', JPM 40(5):94-107. It is the practical correction for picking the best of many candidates on short, non-normal samples, which is exactly the 6-month selection step. https://papers.ssrn.com/abstract=2460551",
+  "MISSED (trend after 2022): the SG CTA Index was down more than 8% YTD by late May 2025, and the Barclay CTA / BTOP50 ended 2025 at about +3.2% (provisional). Regime dependence continued after the record 2022. I found no official SG Trend Index annual figures for 2023-2025. https://www.alternativeswatch.com/2025/06/02/trend-following-hedge-funds-endure-more-pain-societe-generale-indices/ ; https://thefullfx.com/ctas-end-2025-on-a-positive-note/",
+  "MISSED (open question 3, arbitrage vs overfitting): Falck-Rej-Thesmar themselves say the decay is 'possibly too fast to be explained by arbitrage capital inflows', which favours overfitting. Chen-Lopez-Lira-Zimmermann show data-mined signals decay about as much as peer-reviewed ones. Both point toward the 'rolling re-discovery mostly re-finds noise' branch unless the candidate set is fixed in advance and deflated."
+ ],
+ "open_questions": [
+  "I found no study that re-selects strategies from a trailing 6-month window across a broad candidate set with walk-forward, net-of-cost evaluation. The closest analogs (factor momentum, anomaly momentum, factor-zoo timing) work on a fixed list of already-published factors. The OOS/IS ratio for 6-month windows therefore has to be measured in P1-P4, not taken from the literature.",
+  "How has factor momentum itself done since its 2019-2022 publication wave? I found no out-of-sample replication after 2019, and Falck-Rej-Thesmar report it tapering from the mid-2000s.",
+  "How much of post-publication decay is arbitrage versus overfitting? The evidence conflicts. McLean-Pontiff, Chordia-Subrahmanyam-Tong, Hanson-Sunderam and Lou-Polk point to arbitrage; Falck-Rej-Thesmar, Ilmanen et al. and Linnainmaa-Roberts point to overfitting. If overfitting dominates, rolling re-discovery mostly re-finds noise; if arbitrage dominates, new alphas appear but with shrinking half-lives.",
+  "Are alpha half-lives shortening? Three signs say yes: the haircut grows 5 ppt per publication year (Falck-Rej-Thesmar), the share of the 30-day anomaly return earned in the first 5 days rose from 11% to 32% (Bowles et al.), and independent predictability broke in 2003 (Green-Hand-Zhang). How short half-lives are in 2025-2026 is unknown.",
+  "Which market does the project trade? Jacobs-Müller find no reliable post-publication decline outside the US, so the relevant decay time scale depends on the answer.",
+  "Do trailing-window winners sit disproportionately in Pénasse's 'repricing' phase or Lou-Polk's 'crowding' phase, where high trailing alpha predicts low or negative forward alpha? This is testable directly in P1-P4.",
+  "Several figures come from working-paper versions and may differ in the published papers: Bowles et al. 2019, Di Mascio et al. 2015, Krohn et al. 2017, Falck-Rej-Thesmar 2021, Neuhierl et al. 2023, Kurth et al. 2026. The Kosowski-Naik-Teo annual-persistence quote and Jagannathan et al.'s 'half carries over to the next 3 years' figure were seen only in search snippets. The Suhonen et al. figures come from a secondary summary, and its cost treatment is unverified.",
+  "I did not retrieve trend-following results for 2023-2026 (only 2022, +27.3%), or Sharpe ratios for the 2010s from primary sources.",
+  "How much turnover and cost does monthly or quarterly re-selection add? This is untested. Novy-Marx-Velikov's 50%-per-month turnover threshold and Chen-Velikov's 4 bps/month net figure suggest the margin is thin."
+ ],
+ "verdict_counts": {
+  "confirmed": 53,
+  "partly": 4
+ }
+}
