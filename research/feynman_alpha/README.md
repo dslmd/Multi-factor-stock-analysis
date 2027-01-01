@@ -2,7 +2,10 @@
 
 Research code for "use Feynman-diagram thinking to find stock-market alpha".
 Everything here runs on free data; WRDS (CRSP/Compustat/IBES/TAQ) is only needed for the
-stock-level validation step (see `report/` for the exact data request).
+stock-level validation step (see `report/` for the exact data request). WRDS data are for academic,
+non-commercial research only, and the WRDS AI policy prohibits loading WRDS data into LLM or generative
+AI tools (CRSP has no exception): compute on the WRDS Cloud or WRDS JupyterHub yourself and export only
+aggregate results (`results/wrds_access_check.json` has the checked rules and sources).
 
 ## The dictionary
 

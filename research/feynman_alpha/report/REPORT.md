@@ -6,7 +6,7 @@
 * **结论：没有找到新的、扣掉成本还能交易的 alpha。** 站得住的都是已发表的效应：因子 lead-lag 和因子动量、大盘股领先小盘股、vol-managed momentum、行业调整的短期反转、FOMC 前一晚的隔夜漂移、隔夜收益的持续性、指数的日内时段反转（Baltussen 等）、EEM/FXI 跟着 SPY 的隔夜反转（Levy-Lieberman）和 BKTZ 的异常成交量信号。离能交易最近的是 FOMC 前一晚持有 QQQ：2008-2026 年每次 25.8 bp，成本后 Sharpe 0.94。但它已经发表，一年只有 8 次，是在验证期里事后找到的，2010-2016 年只有 t 1.8。尾部风险也大：2020-03-18 的会议被取消了，如果那晚照样持有，一晚 −5.8%，约等于 3 年的收益，2015-2026 年的 t 降到约 2。审计给的结论是“弱”。
 * **图展开描述历史很准。** 熵产生 σ 给出 beta 中性 lead-lag 策略的 Sharpe 上限 √(σ/2)，在 33 个历史窗口上成立（加修正后斜率 1.06），日度行业的熵产生 2000 年以后归零。杠杆 ETF 的波动损耗和 one-loop 公式对得上（630 个基金年，R² 0.98），展开的收敛半径是 1/|最大单日跌幅|。
 * **但市场的耦合是内生的。** 前两轮找到的 lead-lag 在 2000 年以后被套利掉了。第三轮去找规则决定、不能自适应的耦合（杠杆 ETF 再平衡、月末再平衡、指数调整）。流动本身还在，价格效应却很小：杠杆 ETF 再平衡只在收盘价上留下不到 1 bp 的推力，第二天的回复小到不能交易（N1 解释为流动性提供者提前消化，没有直接检验）；月末股债再平衡 2013 年以后也没了。像 Debye 屏蔽。收盘前半小时的动量在 2024 年以后变成了反转（前后差 t 约 3），说明有效耦合会随介质变；dealer 的期权仓位是一个可能的解释，但没有期权数据，还没检验。连续交易里的时间之箭粗粒化到 5 分钟以上就看不到了。日度上剩下的不可逆性主要在收盘竞价的价格里（QQQ/TQQQ 约 6σ，另外 77 只杠杆 ETF 也有；换成最后成交价时变小，但没有消失），break-even 0.5-0.8 bp，低于成本。
-* **下一步。** 个股层面的结论要用 WRDS 重做：CRSP（含退市收益）、CCM link、Compustat Segments、IBES、CRSP 里 ETF 的每日流通份额，可选 OptionMetrics 和 TAQ（第 8 节）。DGX 现在不需要（第 9 节）。
+* **下一步。** 个股层面的结论要用 WRDS 重做：CRSP（含退市收益）、CCM link、Compustat Segments、IBES、CRSP 里 ETF 的每日流通份额，可选 OptionMetrics 和 TAQ。WRDS 只能用于学术研究，数据不能交给 AI 工具，要在 WRDS 自己的服务器上算（第 8 节）。DGX 现在不需要（第 9 节）。
 
 ## 1. 思路
 
@@ -298,28 +298,29 @@
 
 ## 8. 需要你提供的数据
 
-要把个股层面的结论做实，需要宾大的 WRDS。按优先级：
+要把个股层面的结论做实，需要 WRDS（宾大 Wharton 的数据平台，哈佛有订阅）里的数据。按优先级：
 
 1. **CRSP 日度和月度个股文件，含 delisting return**。现在的个股样本只有今天的 S&P 1500 成分股，反转类策略会被幸存者偏差抬高，tadpole 的符号是反的。第三轮 N6、N15 用的"今天的大市值股票"也有后见之明。所有个股结论都要用 CRSP 的历史成分重做。
 2. **CRSP-Compustat link table**（ccmxpf_lnkhist）。
 3. **Compustat Segments 客户文件**。公司层面的供应商→客户网络（Cohen-Frazzini 2008 的 customer momentum）是 propagator 最自然的经济网络，比行业层面的投入产出表细得多。
-4. **IBES 明细**。分析师共同覆盖网络（Ali-Hirshleifer 2020），另一种传播网络。
+4. **IBES 明细**。分析师共同覆盖网络（Ali-Hirshleifer 2020），另一种传播网络。哈佛的订阅里有没有 IBES 要登录后确认：公开页面里只有一份旧的法学院指南列了它。
 5. **CRSP 里 ETF 和杠杆 ETF 的每日流通份额**（`--etf-only`）。杠杆 ETF 的再平衡量要用每天的 AUM。N1 只能用 SEC 季度文件拼 AUM，N11 只能拿成交额代替。
 6. 可选：OptionMetrics（隐含波动率和 skew，做 tadpole；dealer gamma 可以检验 N2 看到的"尾盘动量变成反转"）；TAQ（日内和收盘竞价数据。N13 发现时间之箭只在 5 分钟以下，收盘竞价里还有不到 1 bp 的杠杆 ETF 推力，要 TAQ 才能看清，不过这已经是高频交易的范围）。
 
-做法（授权数据留在你那边）：
+**先看规定。** 下面几条在 2027-01-01 对照 WRDS 和哈佛图书馆的原文核对过（`results/wrds_access_check.json`，每条都有原文和链接）：
 
-```
-pip install wrds pandas pyarrow
-python3 src/wrds_pull.py --user 你的WRDS用户名 --out ./wrds_data --start 1963-01-01
-python3 src/build_crsp.py --src ./wrds_data --start 1990-01-01
-python3 src/wrds_pull.py --user 你的WRDS用户名 --out ./wrds_data --etf-only   # 只拉 ETF 流通份额
-```
+* 只能用于学术、非商业研究。WRDS Terms of Use 的原文是 "Users may not use data downloaded from the WRDS database for any non-academic or commercial endeavor"。条款没有直接提个人交易，但用来开发自己实盘的策略，很可能算非学术用途；要确认可以问 Harvard Library。
+* 不能把 WRDS 的数据交给 AI 工具。WRDS 的 AI policy 原文是 "loading Data retrieved from WRDS into LLMs and other Generative A.I. tools is prohibited"，并点名包括通过第三方工具调用 Claude。例外只对几家供应商的 protected 版本开放，CRSP 不在其中。所以原始数据不能经过 AI 助手，也不要让 AI 助手通过 Remote Control 在你的机器上直接操作这些数据。
+* 账号只能本人使用，密码不能给任何人。哈佛图书馆说违反了会停掉账号，还可能让全哈佛失去 WRDS。网站登录和 Python 连接都要在手机上确认 Duo；连续 10 次没回应的 Duo 请求会锁住账号，所以不要让脚本自动重试登录。
+* 哈佛图书馆要求，用脚本大批量下载之前先联系图书馆的 e-resources team。下载到本地的数据只能自己能访问，不用了要删掉。
+* 可以分享算出来、反推不出原始数据的结果，比如 Sharpe、t 值、回归系数（WRDS 的 co-author guide）。
 
-`wrds_pull.py` 第一次会提示输入 WRDS 密码，可以存进 `~/.pgpass`。你的订阅里没有的库会自动跳过。`build_crsp.py` 生成的面板格式和现在的 Yahoo 面板一样。E6 和 E8 可以直接加 `--prefix crsp` 重跑，E7 要把脚本里的 `stk_` 改成 `crsp_`。跑完以后可以只把汇总结果（各策略的收益序列和统计量）发给我，或者通过 Remote Control 把这个文件夹接进来。
+**申请账号。** 在 https://wrds-www.wharton.upenn.edu/register/ 注册，Subscriber 选 Harvard University（哈佛只有这一个选项），用哈佛邮箱。确认邮件以后由哈佛的 WRDS representative 审批，FAS 图书馆的指南说约两个工作日（https://guides.library.harvard.edu/economics/wrds）。用户名以后不能改。表里没有 postdoc 这一类，选哪类可以问那份指南里的联系人。第一次登录时按提示设置 Duo Mobile。
+
+**做法。** 在 WRDS 自己的服务器上算：WRDS Cloud（SSH）或 WRDS JupyterHub，每个账号都有，数据不用下载，在 WRDS Cloud 上自动运行是条款明确允许的。只把汇总结果带出来。CRSP 的旧格式（SIZ）停在 2024 年 12 月的数据，之后的数据只在新格式（CIZ，`crsp.dsf_v2`、`crsp.msf_v2`）里。`src/wrds_pull.py` 和 `src/build_crsp.py` 核对出十几处问题，比如 ETF 那段在某些表结构下会报错，期权 skew 用错了表，退市那天的价格会被当成收盘价，旧格式里缺失的收益会被填成 0。清单也在 `results/wrds_access_check.json`（script_check），用之前要先修。
 
 ## 9. 算力
 
 * 到目前为止，云端 4 核 15 GB 的容器够用。三轮共 29 个实验（8 + 5 + 16），另有第二轮的 4 个验证（V1-V4）、第三轮的 13 个验证 agent 和 6 个审计 agent。每个脚本几分钟到二十分钟跑完。
 * DGX Spark 有用的地方：CRSP 全市场（每天 4000-7000 只股票）的滚动 propagator 和 PCA，计算量按 N² 到 N³ 增长；全市场的 Meshulam-Bialek RG；TAQ 日内数据（TB 级，主要是存储和 I/O）。前两个用 GPU 能快一到两个数量级。
-* 现在不需要。等 CRSP 数据到了，如果要做全市场个股层面的 propagator，再在 DGX 上跑。
+* 现在不需要。以后如果用 CRSP 做全市场个股层面的 propagator，可以在 WRDS Cloud 上跑（每个作业最多 8 核、48 GB 内存），或者按第 8 节的规定把数据下载到 DGX 上自己跑。

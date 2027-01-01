@@ -1,8 +1,19 @@
 """Pull the WRDS data needed for stock-level validation of the diagrammatic signals.
 
-Run this on YOUR machine (laptop or the DGX Spark), not in a shared cloud box, so licensed data stays
-under your WRDS terms. It needs the `wrds` package (pip install wrds) and your WRDS login (it will
-prompt once and can save a ~/.pgpass). Output: parquet files in --out (default ./wrds_data).
+STATUS (checked 2027-01-01): do not run as is. A check against current WRDS/CRSP documentation found
+about twenty issues, listed under "script_check" in results/wrds_access_check.json. Examples: the ETF
+query can fail when crsp.dsf_v2 has no ticker column (and tickers are reused over time); the
+OptionMetrics block cannot give a 25-delta skew (stdopd holds only at-the-money values); delisting-day
+rows put a delisting value, not a traded price, into the close panel; the legacy branch turns missing
+returns into 0 and silently takes over when a CIZ table is not found, although legacy SIZ data end in
+December 2024.
+
+RULES: WRDS data are for academic, non-commercial research only. The WRDS AI policy prohibits loading
+data retrieved from WRDS into LLM or generative AI tools (CRSP has no exception), so run this yourself
+on the WRDS Cloud or WRDS JupyterHub and export only aggregate results. Do not share your login.
+Harvard Library asks users to contact its e-resources team before scripted bulk downloads. It needs the
+`wrds` package (pip install wrds) and your WRDS login with Duo approval on your phone (it prompts once
+and can save a ~/.pgpass). Output: parquet files in --out (default ./wrds_data).
 
     python3 src/wrds_pull.py --user YOUR_WRDS_USERNAME --out ./wrds_data --start 1963-01-01
 
