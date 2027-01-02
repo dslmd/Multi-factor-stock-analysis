@@ -46,11 +46,12 @@ Outputs (--out-dir, default data/clean/): etf_shares_d, etf_nav_d, etf_aum_d, et
 Reports: the full report goes to data/private_results/D1_data.json (--report-dir; git-ignored).
   results/D1_data.json (--public-dir) is the copy made by public_report(): raw prices, NAVs, AUM,
   share counts and index levels are dropped, and so are lists that tie a fund or a date to a
-  return, a change or a raw level, and addresses on the ProShares site; counts, date ranges,
-  summary statistics and check results are kept (other numbers rounded to 4 significant digits),
-  and paths are relative to the project root. Both copies carry the attribution texts of
-  DATA_LICENSES.md. For a test run, point --out-dir, --report-dir and --public-dir at a scratch
-  folder and --compare-dir at data/clean (the current build).
+  return, a change or a raw level, and addresses on the ProShares site and on accounts.profunds.com
+  (the host of the ProShares bulk files); counts, date ranges, summary statistics and check results
+  are kept (other numbers rounded to 4 significant digits), and paths are relative to the project
+  root. Both copies carry the attribution texts of DATA_LICENSES.md. For a test run, point
+  --out-dir, --report-dir and --public-dir at a scratch folder and --compare-dir at data/clean (the
+  current build).
 """
 from __future__ import annotations
 
@@ -1436,8 +1437,14 @@ _CHANGE_KEY = re.compile(r"(^|_)dlog|^ret|return|(^|_)change$|_chg$|rel_dev|rel_
 _LEVEL_KEY = re.compile(r"(^|_)(nav|aum|tna|shares|close|price|level|flow|assets)(_|$)|_usd$", re.I)
 # Addresses on the ProShares site: its terms ask for permission before linking, so the public copy names the page
 # only. "proshares.com Data Downloads" in the attribution text has no scheme and no host prefix and is kept.
-_PROSHARES_URL = re.compile(r"(?:https?://(?:[\w-]+\.)*|(?<![\w./@-])(?:[\w-]+\.)+)proshares\.com(?:/[^\s\"'<>),;]*)?",
+_PROSHARES_URL = re.compile(r"(?:https?://(?:[\w-]+\.)*|(?<![\w./@-])(?:[\w-]+\.)+)proshares\.com(?:/[^\s\"'<>),;\]]*)?",
                             re.I)
+# Addresses on accounts.profunds.com, the host of the ProShares bulk files (historical_nav.csv, etf_splits.csv). The
+# files are ProShares data, so the public copy names the file there too (since 2027-01-02). A host name without a
+# scheme ('accounts.profunds.com/robots.txt is 404') counts as an address; key names such as profunds_robots do not.
+# An address on another profunds.com host (www.profunds.com is the ProFunds mutual-fund site) becomes 'ProFunds
+# site'. A closing ']' ends an address in both patterns, as ')' does.
+_PROFUNDS_URL = re.compile(r"(?:https?://)?(?<![\w.-])(?:[\w-]+\.)*profunds\.com(?::\d+)?(?:/[^\s\"'<>),;\]]*)?", re.I)
 
 
 def _is_num(v) -> bool:
@@ -1481,9 +1488,24 @@ def _proshares_page(m) -> str:
     return f"ProShares {kind} (address in the private copy)" + tail
 
 
+def _profunds_page(m) -> str:
+    u, tail = m.group(0), ""
+    while u and u[-1] in ".:":                    # sentence punctuation after the address
+        u, tail = u[:-1], u[-1] + tail
+    low = u.lower()
+    if re.match(r"(?:https?://)?([^/:]*)", low).group(1) != "accounts.profunds.com":
+        return "ProFunds site (address in the private copy)" + tail     # not the bulk-file host
+    name = ("robots.txt of the ProShares bulk-file host" if "robots.txt" in low else
+            "ProShares per-fund NAV file" if "/byfund/" in low else
+            "ProShares bulk NAV file" if "historical_nav" in low else
+            "ProShares bulk splits file" if "split" in low else "ProShares bulk-file host")
+    return f"{name} (address in the private copy)" + tail
+
+
 def _scrub_str(x: str) -> str:
     x = x.replace(str(ROOT) + "/", "")
     x = _ABS_PATH.sub(lambda m: "<outside project>/" + m.group(0).rstrip("/").rsplit("/", 1)[-1], x)
+    x = _PROFUNDS_URL.sub(_profunds_page, x)
     return _PROSHARES_URL.sub(_proshares_page, x)
 
 
@@ -1494,12 +1516,21 @@ def _round_sig(x, sig: int = 4):
 
 def _scrub(x):
     """Public copy of one report node: keys in RAW_VALUE_KEYS dropped, per-fund per-date record lists reduced to
-    their length, ProShares addresses replaced by the page name, paths made relative to the project root, floats
-    rounded to 4 significant digits."""
+    their length, ProShares addresses (the site and the bulk-file host) replaced by the page name (keys too; when
+    two keys get the same name, the later one gets ' (2)' added, as in experiments/D1V_data_check.py), paths made
+    relative to the project root, floats rounded to 4 significant digits."""
     if isinstance(x, dict):
         if _is_dated_values(x):
             return _dropped(len(x))
-        return {(_scrub_str(k) if isinstance(k, str) else k): _scrub(v) for k, v in x.items() if k not in RAW_VALUE_KEYS}
+        out = {}
+        for k, v in x.items():
+            if k in RAW_VALUE_KEYS:
+                continue
+            k2 = _scrub_str(k) if isinstance(k, str) else k
+            while isinstance(k2, str) and k2 in out:     # two addresses named by the same placeholder
+                k2 = k2 + " (2)"
+            out[k2] = _scrub(v)
+        return out
     if isinstance(x, (list, tuple)):
         if any(_is_fund_date_record(v) for v in x):
             return _dropped(len(x))
@@ -1529,7 +1560,10 @@ def public_report(rep: dict, full_copy: Path) -> dict:
                     "lists and date-keyed tables that tie a fund or a date to a return, a change or a raw level (only "
                     "their length is kept), for example checks.split_days.worst",
                     "addresses on the ProShares site (the text names the page; the address is in the private copy)",
-                    "absolute paths"],
+                    "absolute paths",
+                    "2027-01-02 (second change): addresses on the ProShares bulk-file host (bulk NAV file, bulk "
+                    "splits file, robots.txt); the files are ProShares data, so the text names the file and the "
+                    "address is in the private copy"],
         "kept": "counts, date ranges, file names, other URLs, pass/fail flags, aggregate percent, bp and relative "
                 "differences, correlations, t-statistics, aggregates over many observations, terms quotes and the "
                 "attribution texts; other numbers are rounded to 4 significant digits",

@@ -6,9 +6,10 @@ Output: the full report goes to data/private_results/D1V_data_check.json (change
 are refused for it). At the end of a run public_report() writes the copy for the public repository to
 results/D1V_data_check.json (change with --public-out, or 'none' to skip it): raw prices, NAVs, AUM, share counts
 and USD flows are dropped, per-event lists of one-day changes become counts, small relative differences become
-rounded values or bp buckets, addresses on the ProShares site are replaced by the page name, and error messages keep
-only their type and a short text. The public copy of 2027-01-02 was made by hand in the same way from the run of
-2027-01-01 (see its data_terms_redaction.hand_edits).
+rounded values or bp buckets, addresses on the ProShares site and on accounts.profunds.com (the host of the
+ProShares bulk files) are replaced by the page name, and error messages keep only their type and a short text. The
+public copy of 2027-01-02 was made by hand in the same way from the run of 2027-01-01 (see its
+data_terms_redaction.hand_edits).
 
 Checks:
   1  spot checks of random values against independent sources
@@ -247,8 +248,14 @@ DROP_KEYS = {"ours_printed_basis"}          # share counts of one fund at t-1, t
 # Addresses on the ProShares site: its terms ask for permission before linking, so the public copy names the page
 # only. "proshares.com Data Downloads" (attribution text) and "Disallow: /prod.proshares.com/" (a robots.txt line)
 # have no scheme and no host label before the name and stay.
-_PROSHARES_URL = re.compile(r"(?:https?://(?:[\w-]+\.)*|(?<![\w./@-])(?:[\w-]+\.)+)proshares\.com(?:/[^\s\"'<>),;]*)?",
+_PROSHARES_URL = re.compile(r"(?:https?://(?:[\w-]+\.)*|(?<![\w./@-])(?:[\w-]+\.)+)proshares\.com(?:/[^\s\"'<>),;\]]*)?",
                             re.I)
+# Addresses on accounts.profunds.com, the host of the ProShares bulk files (historical_nav.csv, etf_splits.csv). The
+# files are ProShares data, so the public copy names the file there too (since 2027-01-02). A host name without a
+# scheme ('accounts.profunds.com/robots.txt is 404') counts as an address; key names such as profunds_robots do not.
+# An address on another profunds.com host (www.profunds.com is the ProFunds mutual-fund site) becomes 'ProFunds
+# site'. A closing ']' ends an address in both patterns, as ')' does.
+_PROFUNDS_URL = re.compile(r"(?:https?://)?(?<![\w.-])(?:[\w-]+\.)*profunds\.com(?::\d+)?(?:/[^\s\"'<>),;\]]*)?", re.I)
 _ABS_PATH = re.compile(r"(?<![\w.])/(?:home|tmp|root|Users|mnt|var|private)/[^\s\"',;)]*")
 _BYTES_LIT = re.compile(r"\bb(['\"])(?:\\.|(?!\1).)*(?:\1|$)", re.S)
 BP_EDGES, BP_LABELS = (1e-5, 1e-4, 1e-3), ["< 0.1 bp", "0.1-1 bp", "1-10 bp", ">= 10 bp"]
@@ -315,6 +322,20 @@ def _proshares_page(m) -> str:
     return f"ProShares {kind} (address in the private copy)" + tail
 
 
+def _profunds_page(m) -> str:
+    u, tail = m.group(0), ""
+    while u and u[-1] in ".:":                    # sentence punctuation after the address
+        u, tail = u[:-1], u[-1] + tail
+    low = u.lower()
+    if re.match(r"(?:https?://)?([^/:]*)", low).group(1) != "accounts.profunds.com":
+        return "ProFunds site (address in the private copy)" + tail     # not the bulk-file host
+    name = ("robots.txt of the ProShares bulk-file host" if "robots.txt" in low else
+            "ProShares per-fund NAV file" if "/byfund/" in low else
+            "ProShares bulk NAV file" if "historical_nav" in low else
+            "ProShares bulk splits file" if "split" in low else "ProShares bulk-file host")
+    return f"{name} (address in the private copy)" + tail
+
+
 def _scrub_str(s: str) -> str:
     s = s.replace(str(ROOT) + "/", "")
     s = _ABS_PATH.sub(lambda m: "<outside project>/" + m.group(0).rstrip("/").rsplit("/", 1)[-1], s)
@@ -322,12 +343,13 @@ def _scrub_str(s: str) -> str:
         s = _short_error(s)
     elif "b'\\x" in s or 'b"\\x' in s:
         s = _BYTES_LIT.sub("<bytes>", s)
+    s = _PROFUNDS_URL.sub(_profunds_page, s)
     return _PROSHARES_URL.sub(_proshares_page, s)
 
 
 def _pub_generic(x):
-    """Raw-value keys dropped, exception texts shortened, paths relative, ProShares addresses replaced by the page
-    name (keys too), other floats rounded to 4 significant digits."""
+    """Raw-value keys dropped, exception texts shortened, paths relative, ProShares addresses (the site and the
+    bulk-file host) replaced by the page name (keys too), other floats rounded to 4 significant digits."""
     if isinstance(x, dict):
         out = {}
         for k, v in x.items():
@@ -644,8 +666,8 @@ def public_report(res: dict) -> dict:
     """The copy for results/ (public repository), made in code on every run since 2027-01-02 (the snapshot of the
     2027-01-01 run was edited by hand the same way). It keeps counts, pass/fail flags, rounded relative differences
     and counts by size class. Raw values (prices, NAVs, AUM, share counts, flows in USD), values per fund and date
-    that give a return or a one-day change, and the addresses on the ProShares site stay in the full copy in
-    data/private_results/."""
+    that give a return or a one-day change, and the addresses on the ProShares site and on its bulk-file host stay
+    in the full copy in data/private_results/."""
     import copy
     pub = copy.deepcopy(res)
     det = pub.get("details") if isinstance(pub.get("details"), dict) else {}
@@ -683,7 +705,9 @@ def public_report(res: dict) -> dict:
             "minus that day's NAV move)",
             "J_timing BAD_OBS flow differences: dates kept, the total rounded to 2 significant digits",
             "exception texts (type and short message only), absolute paths, addresses on the ProShares site (the "
-            "text names the page; the address is in the private copy)"],
+            "text names the page; the address is in the private copy)",
+            "2027-01-02 (second change): addresses on the ProShares bulk-file host (bulk NAV file, robots.txt); the "
+            "files are ProShares data, so the text names the file and the address is in the private copy"],
         "kept": "counts, date ranges, file names, other URLs, pass/fail flags, rounded relative differences, counts by "
                 "size class, correlations, aggregates over many observations, terms quotes and the attribution texts; "
                 "other numbers are rounded to 4 significant digits",
@@ -2781,7 +2805,8 @@ def summarize(res, d1):
     ex = n.get("clauses_not_in_d1_notes", {})
     add("6_terms_of_use", "Terms-of-use and robots notes (pages re-opened 2027-01-01)", "minor_issue",
         f"All {sum(q['found'] for q in qs)}/{len(qs)} quotes for the four used sources found verbatim; robots.txt allows every download path "
-        f"(VanEck Crawl-delay 25 honoured; accounts.profunds.com/robots.txt is 404); landing pages link the files. Skipped-source quotes "
+        f"(VanEck Crawl-delay 25 honoured; the robots.txt of the ProShares bulk-file host is 404); landing pages link the files. "
+        f"Skipped-source quotes "
         + ((f"{sum(bool(q['found']) for q in skc)}/{len(skc)} verbatim"
             + (" (the REX quote inserts an 'or'; the substance is right)" if rex_read else "")
             + (f", {len(sk) - len(skc)} not checked" if len(skc) < len(sk) else "")) if skc else

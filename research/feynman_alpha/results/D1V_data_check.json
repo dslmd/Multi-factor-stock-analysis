@@ -81,7 +81,7 @@
    "id": "6_terms_of_use",
    "what": "Terms-of-use and robots notes (pages re-opened 2027-01-01)",
    "verdict": "minor_issue",
-   "detail": "All 6/6 quotes for the four used sources found verbatim; robots.txt allows every download path (VanEck Crawl-delay 25 honoured; accounts.profunds.com/robots.txt is 404); landing pages link the files. Skipped-source quotes 8/9 verbatim (the REX quote inserts an 'or'; the substance is right) and all robots claims hold. Missing from D1's notes: SSGA terms also forbid using the site 'for any fund, trust or other investment vehicle without the prior written consent' (clause iii) and using its data 'in lieu of obtaining appropriate licenses from the applicable Supplier' (found: True, True); Direxion also has a no-'mirror' clause. Personal research use only; no issuer page has an anti-robot clause."
+   "detail": "All 6/6 quotes for the four used sources found verbatim; robots.txt allows every download path (VanEck Crawl-delay 25 honoured; the robots.txt of the ProShares bulk-file host is 404); landing pages link the files. Skipped-source quotes 8/9 verbatim (the REX quote inserts an 'or'; the substance is right) and all robots claims hold. Missing from D1's notes: SSGA terms also forbid using the site 'for any fund, trust or other investment vehicle without the prior written consent' (clause iii) and using its data 'in lieu of obtaining appropriate licenses from the applicable Supplier' (found: True, True); Direxion also has a no-'mirror' clause. Personal research use only; no issuer page has an anti-robot clause."
   },
   {
    "id": "7_doc_accuracy",
@@ -3404,7 +3404,7 @@
    },
    "head_requests_now": [
     {
-     "url": "https://accounts.profunds.com/etfdata/historical_nav.csv",
+     "url": "ProShares bulk NAV file (address in the private copy)",
      "status": 200,
      "last_modified_et": "2026-12-31 21:38:45",
      "checked_utc": "2027-01-01T23:19:08+00:00"
@@ -3970,9 +3970,9 @@
      "bytes": 612
     },
     "profunds_robots": {
-     "url": "https://accounts.profunds.com/robots.txt",
+     "url": "robots.txt of the ProShares bulk-file host (address in the private copy)",
      "status": 404,
-     "final_url": "https://accounts.profunds.com/robots.txt",
+     "final_url": "robots.txt of the ProShares bulk-file host (address in the private copy)",
      "fetched_utc": "2027-01-01T23:19:22+00:00",
      "bytes": 196
     },
@@ -5437,7 +5437,8 @@
    "2027-01-02 (third pass) per-cell premiums: D_nav_vs_yahoo_close.random_spot_checks (90 cells and 3 max_abs values) and H_premium_and_vaneck_close.premium_random_cells (30 cells, premium_d1 and premium_recomputed), replaced by size classes; with a stale close the premium is close to minus that day's NAV move (one of the random cells showed this)",
    "2027-01-02 (third pass) J_timing BAD_OBS raw-vs-clean flow differences: top_dates_usd (2 values) replaced by the dates, the total rounded to 2 significant digits",
    "2027-01-02 (third pass) exception texts: two UnicodeDecodeError texts that quoted raw gzip bytes (M3 summary, P pandas_error), now type and short message",
-   "2027-01-02 (third pass) text: the SETH flow gap in USD (check 1d), the SMH stale-close example with its size (check 1e, fixes_needed 5), the UST AUM multiple (check 4b) and the SOXL intraday-to-close gap (check 7, fixes_needed 10, J_timing note); replaced by the wording of the current script"
+   "2027-01-02 (third pass) text: the SETH flow gap in USD (check 1d), the SMH stale-close example with its size (check 1e, fixes_needed 5), the UST AUM multiple (check 4b) and the SOXL intraday-to-close gap (check 7, fixes_needed 10, J_timing note); replaced by the wording of the current script",
+   "2027-01-02 (fifth edit) addresses on the ProShares bulk-file host: the bulk NAV file url in J_timing.head_requests_now (1), the url and final_url of the host's robots.txt in N_terms.fetched (2) and one mention in the text of check 6, replaced by the page name (the files are ProShares data)"
   ],
   "kept": "counts, date ranges, file names, other URLs, pass/fail flags, rounded relative differences, counts by size class, correlations, aggregates over many observations, terms quotes and the attribution texts; other numbers are rounded to 4 significant digits",
   "full_copy": "data/private_results/D1V_data_check.json (git-ignored; private use only)",
@@ -5447,7 +5448,8 @@
   "hand_edits": [
    "Edited by hand on 2027-01-02: the absolute paths in script, verified_report and details.G_issuer_channels.ssga_product_list_snapshot.file were replaced by ROOT-relative paths, and the yahoo_provisional note was added. The script now writes its full output to data/private_results/ and refuses to write under results/. Second edit on 2027-01-02: in section H the absolute USD gaps ('worst') were replaced by relative differences (vaneck/yahoo - 1) for the days off by more than 0.5%, taken from the complete list of such days, and premium_with_yahoo_close was dropped from the cells; together with an absolute gap the two premiums gave the NAV and both closes. The script now writes worst_vaneck_over_yahoo_minus_1 in the same way. 2027-01-02 (lead): L_quality NAV-jump events replaced by counts.",
    "Third edit on 2027-01-02 (D1 agent): the leak fixes listed in removed (third pass), the attribution texts, verified_report (the D1 build of 2027-01-01 that was checked; see verified_report_note for the current report), the verified_report_note, and the texts of checks 1d, 1e, 4b and 7, of fixes_needed 5 and 10 and of the J_timing Direxion note (wording of the current script). Every change follows public_report() in experiments/D1V_data_check.py, which writes the public copy on every run from now on; the raw values behind the new pass/fail flags and size classes were read from the private copy, and nothing was downloaded. Other numbers were rounded to 4 significant digits.",
-   "Fourth edit on 2027-01-02 (repair after verification): in checks[3] (1d_spot_flow), 'the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.02%' was wrong: the largest relative gap (SPCF) is above 0.03%. The sentence now reads 'the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.04% (five of them within 0.02%)'. The bounds were computed from the private copy with _nonzero_flow_text() in experiments/D1V_data_check.py, which writes this sentence from now on. D1V was not re-run; generated_utc and all other entries are unchanged."
+   "Fourth edit on 2027-01-02 (repair after verification): in checks[3] (1d_spot_flow), 'the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.02%' was wrong: the largest relative gap (SPCF) is above 0.03%. The sentence now reads 'the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.04% (five of them within 0.02%)'. The bounds were computed from the private copy with _nonzero_flow_text() in experiments/D1V_data_check.py, which writes this sentence from now on. D1V was not re-run; generated_utc and all other entries are unchanged.",
+   "Fifth edit on 2027-01-02: the addresses on the ProShares bulk-file host were replaced by the page name, as public_report() in experiments/D1V_data_check.py now does (see removed, fifth edit). In check 6 only the clause on the robots.txt of that host changed; it now has the wording of the current script. The rest of check 6 keeps the wording of the run of 2027-01-01: where this file says 'all robots claims hold', the current script writes 'robots claims that hold: 4/4' (the same result). The addresses stay in the private copy. D1V was not re-run; nothing else changed."
   ]
  }
 }

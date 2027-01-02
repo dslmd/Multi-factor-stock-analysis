@@ -21,11 +21,11 @@
   "proshares": {
    "issuer": "ProShares (ProShare Advisors LLC)",
    "urls": [
-    "https://accounts.profunds.com/etfdata/historical_nav.csv",
-    "https://accounts.profunds.com/etfdata/etf_splits.csv"
+    "ProShares bulk NAV file (address in the private copy)",
+    "ProShares bulk splits file (address in the private copy)"
    ],
    "landing_page": "ProShares Data Downloads page (address in the private copy)",
-   "robots": "https://accounts.profunds.com/robots.txt returns 404 (no rules). ProShares robots.txt (address in the private copy) disallows /funds/, /product-data/, /api/ (not used).",
+   "robots": "robots.txt of the ProShares bulk-file host (address in the private copy) returns 404 (no rules). ProShares robots.txt (address in the private copy) disallows /funds/, /product-data/, /api/ (not used).",
    "terms_url": "ProShares terms page (address in the private copy)",
    "terms_quotes": [
     "The content on the ProShares website is provided for information, education and non-commercial purposes only",
@@ -190,7 +190,7 @@
     "content_disposition": null,
     "trade_date_in_file": null,
     "last_data_date_in_file": "2026-12-31",
-    "url": "https://accounts.profunds.com/etfdata/historical_nav.csv"
+    "url": "ProShares bulk NAV file (address in the private copy)"
    },
    {
     "source": "proshares",
@@ -201,7 +201,7 @@
     "content_disposition": null,
     "trade_date_in_file": null,
     "last_data_date_in_file": null,
-    "url": "https://accounts.profunds.com/etfdata/etf_splits.csv"
+    "url": "ProShares bulk splits file (address in the private copy)"
    },
    {
     "source": "ssga",
@@ -2511,7 +2511,8 @@
    "keys holding raw values (aum, aum_reported, close, close_issuer, index_level, level, market_price, nav, nav_raw, price, shares, shares_raw, shares_reported, tna)",
    "lists and date-keyed tables that tie a fund or a date to a return, a change or a raw level (only their length is kept), for example checks.split_days.worst",
    "addresses on the ProShares site (the text names the page; the address is in the private copy)",
-   "absolute paths"
+   "absolute paths",
+   "2027-01-02 (second change): addresses on the ProShares bulk-file host (bulk NAV file, bulk splits file, robots.txt); the files are ProShares data, so the text names the file and the address is in the private copy"
   ],
   "kept": "counts, date ranges, file names, other URLs, pass/fail flags, aggregate percent, bp and relative differences, correlations, t-statistics, aggregates over many observations, terms quotes and the attribution texts; other numbers are rounded to 4 significant digits",
   "full_copy": "data/private_results/D1_data.json (git-ignored; private use only)"

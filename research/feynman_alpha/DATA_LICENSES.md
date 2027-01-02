@@ -235,8 +235,8 @@ example the Data Downloads page or a fund page), and the addresses stay in the p
 `data/private_results/`. The attribution text names proshares.com without a link, and the D1V check quotes one
 robots.txt line that holds the name. Only code holds addresses on the site: `experiments/D1V_data_check.py` holds the
 pages it requests, and `src/build_etf_flows.py` holds the source notes of its private report. The two bulk files
-come from accounts.profunds.com, which the hyperlink clause does not name. The public D1 and D1V files give addresses
-on that host.
+come from accounts.profunds.com. They are ProShares data, so the public D1 and D1V files name the page on that host
+instead, and the addresses stay in the private copies.
 
 **Status.** Attribution. Private, non-commercial research; aggregates only. No NAV, AUM or shares series is committed.
 
