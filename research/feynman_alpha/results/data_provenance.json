@@ -84,6 +84,10 @@
   "none": {
    "terms_summary": "No external data: theory, simulation, literature notes or counts only.",
    "status": "ok"
+  },
+  "tardis": {
+   "terms_summary": "One free Tardis.dev sample trade file and the public exchange metadata, used under the Tardis.dev Licence Agreement for internal research; derived statistics only, no redistribution.",
+   "status": "ok_attribution"
   }
  },
  "files": {
@@ -209,6 +213,19 @@
    "terms_key": "data_terms (per row)",
    "note": "The rows N2:P1 (pre-registered), N2:EX-POST contrarian and N12:EM_ETF_overnight_reversal_to_US_session quote CFD-based N2V/N12V numbers, labelled [CFD] and provisional in the row text and in the per-row data_terms field (meta 'Data terms' says the same); holds no BTC16 rows. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded. The private copy is the original before the terms edit."
   },
+  "report/dashboard_data/results_round4.json": {
+   "sources": [
+    "squeezemetrics",
+    "cboe",
+    "proshares",
+    "other_etf_issuers",
+    "cftc",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "report/build_dashboard_data.py (--round4)",
+   "note": "12 rows of round 4, read from results/X_round4_summary.json and checked against the six X result files."
+  },
   "report/dashboard_data/rg_flow.json": {
    "sources": [
     "french"
@@ -302,11 +319,15 @@
   },
   "results/D4V_data_check.json": {
    "sources": [
-    "binance_vision"
+    "binance_vision",
+    "bitstamp",
+    "tardis"
    ],
    "status": "pending",
    "writer": "experiments/D4V_data_check.py",
-   "note": "Not yet written by the round-4 data workflow, nor is its writer script; sources are expected, not checked. The script should follow rule 9 for scripts in DATA_LICENSES.md (full output to data/private_results/ by default; results/ and report/ refused)."
+   "private_copy": "data/private_results/D4V_data_check.json",
+   "pending_action": "Before D4V is committed, its Tardis attribution and the Tardis attribution in DATA_LICENSES.md should both name the public Tardis.dev exchange metadata as well as the sample file, because the D4V check also derives statistics from that metadata.",
+   "note": "Copied unchanged on 2027-01-02 from data/private_results/D4V_data_check_public.json, which experiments/D4V_data_check.py writes. The script writes its full output to data/private_results/D4V_data_check.json and refuses results/ and report/. Not committed while the owner decides on Binance Vision terms 4.6. It uses one Tardis.dev free sample file and Tardis metadata (DATA_LICENSES.md, Tardis.dev) and Bitstamp BTC candles; the frozen Yahoo panels are not read."
   },
   "results/D4_data.json": {
    "sources": [
@@ -1283,6 +1304,89 @@
    "status": "ok_attribution",
    "writer": "experiments/V4_verify_industry_survivors.py",
    "note": "Cboe VIX is used only to scale trading costs."
+  },
+  "results/X1V_verify.json": {
+   "sources": [
+    "squeezemetrics",
+    "cboe",
+    "other_etf_issuers",
+    "proshares",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/X1V_verify.py",
+   "private_copy": "data/private_results/X1V_verify_full.json",
+   "note": "Independent re-implementation of X1; checks.M3.timing added on 2027-01-02 after the audit. Series in data/private_results/X1V_verify_series.parquet, X1V_verify_monthly.parquet and X1V_verify_m3_timing.parquet. Since 2027-01-02 the public copy gives worst-day values to 3 significant digits (key public_rounding). The rounding was applied in place; the script was not re-run. Also on 2027-01-02, issues[0] and compliance.experiment_rerun.how were reworded in the script and in both copies, and the agent worst values in the private copy now have 3 significant digits, as the current script reads them from the rounded experiment JSON. No test result changed."
+  },
+  "results/X1_dealer_gamma.json": {
+   "sources": [
+    "squeezemetrics",
+    "cboe",
+    "other_etf_issuers",
+    "proshares",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/X1_dealer_gamma.py",
+   "note": "Round-4 pre-registered test (report section 9). Statistics only: no daily or monthly series and no GEX, DIX, index or NAV levels. Tests M1-M3 and T1-T3 (SPY NAV from SSGA; SSO and UPRO NAV from ProShares only for the exploratory T1 rows in exploratory.T1_on_SSO_UPRO). Series in data/private_results/X1_dealer_gamma_series.parquet and X1_dealer_gamma_monthly.parquet. Since 2027-01-02 the public copy gives worst-day and worst-month values to 3 significant digits (key public_rounding). The rounding was applied in place; the script was not re-run."
+  },
+  "results/X2V_verify.json": {
+   "sources": [
+    "cboe",
+    "proshares",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/X2V_verify.py",
+   "private_copy": "data/private_results/X2V_verify_full.json",
+   "note": "Independent re-implementation of X2. Series in data/private_results/X2V_verify_monthly.parquet and X2V_verify_daily.parquet. It reads only the NAV of SVXY, a ProShares fund, from the ETF issuer files. The generic attribution text for SSGA and other ETF issuers in the file also names ProShares. Since 2027-01-02 the public copy gives worst-day and worst-month values to 3 significant digits (key public_rounding). The rounding was applied in place; the script was not re-run. The agent worst values in the private copy now also have 3 significant digits, as the current script reads them from the rounded experiment JSON. No test result changed."
+  },
+  "results/X2_volatility_premia.json": {
+   "sources": [
+    "cboe",
+    "proshares",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/X2_volatility_premia.py",
+   "note": "Round-4 pre-registered test (report section 9). Statistics only: no daily or monthly series and no GEX, DIX, index or NAV levels. Tests T4-T6; T4 and T6 use the strict expanding window found by the first verification. Series in data/private_results/X2_volatility_premia_series.parquet, figures in data/private_results/figures/X2_*.png. It reads only the NAV of SVXY and UVXY, two ProShares funds, from the ETF issuer files. The generic attribution text for SSGA and other ETF issuers in the file also names ProShares. Since 2027-01-02 the public copy gives worst-day and worst-month values to 3 significant digits (key public_rounding). The rounding was applied in place; the script was not re-run."
+  },
+  "results/X3V_verify.json": {
+   "sources": [
+    "other_etf_issuers",
+    "cboe",
+    "cftc",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/X3V_verify.py",
+   "private_copy": "data/private_results/X3V_verify_full.json",
+   "note": "Independent re-implementation of X3. The full statistics-only document is also written to data/private_results/X3V_verify_full.json; series in data/private_results/X3V_verify_series.parquet. Since 2027-01-02 the public copy gives worst-day and worst-week values to 3 significant digits (key public_rounding), so it is no longer the same document as the private copy. The rounding was applied in place; the script was not re-run. The agent worst values in the private copy also have 3 significant digits, as the current script reads them from the rounded experiment JSON, and both copies count 1247 lines in the scan of the X3 script. No test result changed."
+  },
+  "results/X3_flows_positioning.json": {
+   "sources": [
+    "other_etf_issuers",
+    "proshares",
+    "cboe",
+    "cftc",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/X3_flows_positioning.py",
+   "note": "Round-4 pre-registered test (report section 9). Statistics only: no daily or monthly series and no GEX, DIX, index or NAV levels. Tests T7-T9 (SPDR NAV, shares and AUM; SVXY NAV from ProShares only in the exploratory VIX-positioning block, exploratory.VIX_positioning_next_window_SVXY, for its slopes and its two SVXY rules). Series in data/private_results/X3_flows_positioning_series.parquet, figure in data/private_results/figures/. Since 2027-01-02 the public copy gives worst-day and worst-week values to 3 significant digits (key public_rounding). The rounding was applied in place; the script was not re-run."
+  },
+  "results/X_round4_summary.json": {
+   "sources": [
+    "squeezemetrics",
+    "cboe",
+    "proshares",
+    "other_etf_issuers",
+    "cftc",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "none (written by the round-4 audit step from the six files above; revisions logged in the file)",
+   "note": "Holm correction per family, criteria c1-c4, verdicts, deviations and compliance items of round 4. Since 2027-01-02 it gives worst-day values to 3 significant digits (key public_rounding)."
   },
   "results/data_provenance.json": {
    "sources": [
@@ -2456,6 +2560,6 @@
    "terms_key": "Key inside the file that records its terms edit or provisional label.",
    "note": "Short explanation."
   },
-  "scope": "Every file in results/ and report/dashboard_data/ when this map was last updated (2027-01-02, after the fixes that followed the review of the third clean-up pass), except the round-4 experiment files results/X* and report/dashboard_data/results_round4.json, which is built from them. Running jobs are still writing those files. It also lists results/D4V_data_check.json, which is not written yet. Entries of files that left the public tree stay, with moved_to."
+  "scope": "Every file in results/ and report/dashboard_data/ when this map was last updated (2027-01-02, after the fixes that followed the review of the third clean-up pass, and after round 4), including the round-4 files results/X* and report/dashboard_data/results_round4.json. It also lists results/D4_data.json and results/D4V_data_check.json, which exist on disk but are not committed until the owner decides on the Binance Vision terms. D4 (results/D4_data.json) also waits for rule 8 of DATA_LICENSES.md (rules for scripts): the Yahoo reads in src/fetch_binance.py must be removed, or made opt-in and provisional, first (see pending_action in its entry). Entries of files that left the public tree stay, with moved_to."
  }
 }

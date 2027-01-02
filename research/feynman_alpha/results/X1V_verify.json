@@ -1,0 +1,803 @@
+{
+ "prefix": "X1V",
+ "title": "Independent verification of group X1 (M1, M2, M3, T1, T2, T3), round 4",
+ "generated_utc": "2027-01-02T08:00:41Z",
+ "script": "experiments/X1V_verify.py",
+ "how_to_run": "python3 -B experiments/X1V_verify.py",
+ "verifies": [
+  "experiments/X1_dealer_gamma.py",
+  "results/X1_dealer_gamma.json"
+ ],
+ "prereg": "report/PREREG_round4.md (tables and clarifications 1-15)",
+ "inputs": [
+  "data/clean/gex_dix_d.parquet",
+  "data/clean/cboe_indices_d.parquet (VIX, VIX1D)",
+  "data/clean/etf_nav_d.parquet (SPY, SSO, UPRO; returns only)",
+  "data/clean/factors_d.parquet (RF)",
+  "data/clean/factors_m.parquet (RF)"
+ ],
+ "attribution": [
+  "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not redistributed.",
+  "Source: Cboe. VIX\u00ae is a registered trademark of Cboe Exchange, Inc.",
+  "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.",
+  "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+  "Portfolio and factor returns: Ken French Data Library (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), used under the library's academic-use permission; not redistributed."
+ ],
+ "public_content": "statistics only: no daily or monthly series, no values keyed by date, no levels of GEX, DIX, VIX, NAV or prices; series are in the private outputs",
+ "method": [
+  "Written from the prereg before the experiment script was read; own Newey-West (Bartlett, no small-sample correction), own stationary bootstrap (mean block 21, 5000 draws, seed 20270102, centred one-sided p), own Ledoit-Wolf (2008) HAC test (prewhitened QS kernel and Parzen variants).",
+  "Match rule: estimate within 5% relative (0.02 absolute for Sharpe ratios) and one-sided p within 0.02 or on the same side of 0.05 and 0.10.",
+  "Timing checks: (a) extra lag = the signal one more session late; (b) future = the signal one session early (look-ahead on purpose); (c) 200 circular shifts of the signal by at least 252 sessions (12 months for the monthly rule works through the daily DIX series), seed 20270102; percentile = share of placebo statistics below the real one. M3: the primary has no signal, so its windows are checked against the session calendar; the GEX split of its secondary is shifted in the same three ways (added 2027-01-02, see checks/M3/timing).",
+  "Halves: first n // 2 observations, then the rest (the same split as the experiment)."
+ ],
+ "checks": {
+  "M1": {
+   "agent_estimate": -0.0892095,
+   "reproduced_estimate": -0.0892095,
+   "agent_t": -0.747535,
+   "reproduced_t": -0.747535,
+   "agent_p_one_sided": 0.22737,
+   "reproduced_p_one_sided": 0.22737,
+   "estimate_agrees": true,
+   "p_agrees": true,
+   "match": true,
+   "agent_sample": "2012-05-01 to 2026-12-01, n 3668",
+   "reproduced_sample": "2012-05-01 to 2026-12-01, n 3668",
+   "sample_agrees": true,
+   "secondary": [
+    {
+     "name": "half1",
+     "agent": 0.141165,
+     "reproduced": 0.141165,
+     "agree": true
+    },
+    {
+     "name": "half2",
+     "agent": -0.30546,
+     "reproduced": -0.30546,
+     "agree": true
+    },
+    {
+     "name": "r2",
+     "agent": 0.407764,
+     "reproduced": 0.407764,
+     "agree": true
+    },
+    {
+     "name": "r2_without_gex",
+     "agent": 0.40711,
+     "reproduced": 0.40711,
+     "agree": true
+    },
+    {
+     "name": "effect_pct",
+     "agent": -4.82492,
+     "reproduced": -4.82492,
+     "agree": true
+    }
+   ],
+   "all_secondary_agree": true,
+   "timing": {
+    "extra_lag_estimate": -0.0530436,
+    "extra_lag_t": -0.459894,
+    "future_signal_estimate": -0.319974,
+    "future_signal_t": -3.02263,
+    "placebo_percentile": 25.5,
+    "placebo_median": 0.00185677,
+    "placebo_p05": -0.194333,
+    "placebo_p95": 0.238406,
+    "what_is_shifted": "the GEX rank regressor (other regressors unchanged)"
+   }
+  },
+  "M2": {
+   "agent_estimate": 0.150388,
+   "reproduced_estimate": 0.150388,
+   "agent_t": 1.83653,
+   "reproduced_t": 1.83653,
+   "agent_p_one_sided": 0.96686,
+   "reproduced_p_one_sided": 0.96686,
+   "estimate_agrees": true,
+   "p_agrees": true,
+   "match": true,
+   "agent_sample": "2012-05-01 to 2026-12-30, n 3688",
+   "reproduced_sample": "2012-05-01 to 2026-12-30, n 3688",
+   "sample_agrees": true,
+   "secondary": [
+    {
+     "name": "b",
+     "agent": -0.164598,
+     "reproduced": -0.164598,
+     "agree": true
+    },
+    {
+     "name": "b_plus_c",
+     "agent": -0.0142103,
+     "reproduced": -0.0142103,
+     "agree": true
+    },
+    {
+     "name": "half1",
+     "agent": 0.0914286,
+     "reproduced": 0.0914286,
+     "agree": true
+    },
+    {
+     "name": "half2",
+     "agent": 0.171517,
+     "reproduced": 0.171517,
+     "agree": true
+    }
+   ],
+   "all_secondary_agree": true,
+   "timing": {
+    "extra_lag_estimate": 0.123524,
+    "extra_lag_t": 1.49291,
+    "future_signal_estimate": 0.139069,
+    "future_signal_t": 1.57422,
+    "placebo_percentile": 82.5,
+    "placebo_median": -0.0370916,
+    "placebo_p05": -0.167764,
+    "placebo_p95": 0.232745,
+    "what_is_shifted": "H (GEX above its expanding median)"
+   }
+  },
+  "M3": {
+   "agent_estimate": -0.0285582,
+   "reproduced_estimate": -0.0285582,
+   "agent_t": -0.333255,
+   "reproduced_t": -0.333255,
+   "agent_p_one_sided": 0.630529,
+   "reproduced_p_one_sided": 0.630529,
+   "estimate_agrees": true,
+   "p_agrees": true,
+   "match": true,
+   "agent_sample": "2011-06 to 2026-12, n 187",
+   "reproduced_sample": "2011-06 to 2026-12, n 187",
+   "sample_agrees": true,
+   "secondary": [
+    {
+     "name": "half1",
+     "agent": -0.171569,
+     "reproduced": -0.171569,
+     "agree": true
+    },
+    {
+     "name": "half2",
+     "agent": 0.112931,
+     "reproduced": 0.112931,
+     "agree": true
+    },
+    {
+     "name": "secondary_difference",
+     "agent": -0.0116802,
+     "reproduced": -0.0116802,
+     "agree": true
+    },
+    {
+     "name": "secondary_welch_t",
+     "agent": -0.0686348,
+     "reproduced": -0.0686348,
+     "agree": true
+    }
+   ],
+   "all_secondary_agree": true,
+   "timing": {
+    "extra_lag_estimate": 0.353289,
+    "extra_lag_t": 1.84959,
+    "future_signal_estimate": -0.301528,
+    "future_signal_t": -1.73707,
+    "placebo_percentile": 48.5,
+    "placebo_median": -0.00159026,
+    "placebo_p05": -0.312052,
+    "placebo_p95": 0.26389,
+    "what_is_shifted": "the GEX split of the M3 secondary (H of the session before expiry); the primary has no signal, so its windows are checked against the session calendar instead",
+    "added_on": "2027-01-02",
+    "statistic_shifted": "M3 secondary: mean log RV ratio in months with GEX above its expanding median minus the other months; Welch t; predicted positive",
+    "window_check": {
+     "months_checked": 187,
+     "expiry_equals_independent_calendar": 187,
+     "expiries_on_third_friday": 182,
+     "expiries_moved_to_the_session_before": 5,
+     "months_pre_window_is_5_sessions_ending_on_expiry_day": 187,
+     "months_post_window_is_5_sessions_starting_the_session_after": 187,
+     "months_with_pre_post_overlap": 0,
+     "months_all_10_returns_present": 187,
+     "months_log_ratio_equal_to_date_based_recompute": 187,
+     "max_abs_diff_log_ratio_date_based": 0.0,
+     "min_sessions_between_a_post_window_and_the_next_pre_window": 7,
+     "calendar": "third Fridays from pandas (WOM-3FRI), moved to the session before when not an NYSE session; sessions from the etf_nav_d index",
+     "boundary": "the close of expiry day ends the last pre-window return and starts the first post-window return",
+     "experiment_per_month": {
+      "available": true,
+      "months_in_experiment_output": 187,
+      "months_in_both": 187,
+      "expiry_dates_equal": 187,
+      "max_abs_diff_log_ratio": 0.0,
+      "months_with_split_in_both": 176,
+      "split_equal": 176,
+      "split_on_one_side_only": 0
+     }
+    },
+    "split_timing": {
+     "publication_rule": "GEX dated t appears in the evening of t (about 18:10-19:00 ET) and is used from the close of t+1 (prereg data table)",
+     "post_window_start": "the close of expiry day: the first post-window return runs from that close to the next one",
+     "gex_daily_change_corr_with_r_t": 0.424477,
+     "gex_daily_change_corr_with_r_t_plus_1": -0.00288025,
+     "dating_note": "GEX dated t moves with the return of t and not with the return of t+1, so it describes the close of t. GEX of expiry day uses no price after the close of expiry day, but by the publication rule it is usable only from the next close, so it is the look-ahead version.",
+     "pre_window_note": "GEX of the session before expiry is measured after 4 of the 5 pre-window returns (two sessions before: 3; expiry day: 5). So the split can move with the pre-window variance, the denominator of the ratio. It is known before any post-window return."
+    },
+    "secondary_by_gex_session": {
+     "session_before_expiry_registered": {
+      "gex_session_relative_to_expiry": -1,
+      "gex_usable_from_close_of": "expiry day",
+      "months_split_usable_by_post_window_start": 176,
+      "post_window_returns_realized_when_usable": 0,
+      "pre_window_returns_realized_when_gex_measured": 4,
+      "months_with_split": 176,
+      "n_high": 129,
+      "n_low": 47,
+      "high_minus_low": -0.0116802,
+      "welch_t": -0.0686348,
+      "p_one_sided": 0.52736,
+      "months_split_differs_from_registered": 0,
+      "placebo_percentile": 48.5
+     },
+     "expiry_day_look_ahead": {
+      "gex_session_relative_to_expiry": 0,
+      "gex_usable_from_close_of": "the first session after expiry",
+      "months_split_usable_by_post_window_start": 0,
+      "post_window_returns_realized_when_usable": 1,
+      "pre_window_returns_realized_when_gex_measured": 5,
+      "months_with_split": 176,
+      "n_high": 105,
+      "n_low": 71,
+      "high_minus_low": -0.301528,
+      "welch_t": -1.73707,
+      "p_one_sided": 0.958813,
+      "months_split_differs_from_registered": 34,
+      "months_high_here_low_in_registered": 5,
+      "mean_log_ratio_high_here_low_in_registered": 0.131259,
+      "months_low_here_high_in_registered": 29,
+      "mean_log_ratio_low_here_high_in_registered": 0.427037,
+      "placebo_percentile": 6.0
+     },
+     "two_sessions_before_expiry_extra_lag": {
+      "gex_session_relative_to_expiry": -2,
+      "gex_usable_from_close_of": "the session before expiry",
+      "months_split_usable_by_post_window_start": 176,
+      "post_window_returns_realized_when_usable": 0,
+      "pre_window_returns_realized_when_gex_measured": 3,
+      "months_with_split": 176,
+      "n_high": 130,
+      "n_low": 46,
+      "high_minus_low": 0.353289,
+      "welch_t": 1.84959,
+      "p_one_sided": 0.032186,
+      "months_split_differs_from_registered": 17,
+      "months_high_here_low_in_registered": 9,
+      "mean_log_ratio_high_here_low_in_registered": 0.109759,
+      "months_low_here_high_in_registered": 8,
+      "mean_log_ratio_low_here_high_in_registered": -1.42395,
+      "placebo_percentile": 99.5
+     }
+    },
+    "registered_split_reproduces_M3_secondary": true,
+    "summary": "Registered split: GEX of the session before expiry, usable from the close of expiry day, when the post window starts. High minus low -0.012, Welch t -0.07. GEX of expiry day (look-ahead): -0.302, t -1.74. 34 of 176 months change group; the 29 that are high in the registered split and low here have a mean log ratio of +0.43. GEX two sessions before expiry (extra lag): +0.353, t 1.85, nominal one-sided p 0.032. 17 months change group; the 8 that are high in the registered split and low here have a mean log ratio of -1.42. The look-ahead version moves the statistic away from the predicted sign, the extra-lag version toward it. Placebo percentiles among 200 circular shifts: registered 48.5, look-ahead 6.0, extra lag 99.5. The shifted versions are diagnostics, not registered tests, and carry no claim."
+   }
+  },
+  "T1": {
+   "agent_estimate": -0.670991,
+   "reproduced_estimate": -0.670991,
+   "agent_t": -2.59366,
+   "reproduced_t": -2.59366,
+   "agent_p_one_sided": 0.995252,
+   "reproduced_p_one_sided": 0.995252,
+   "estimate_agrees": true,
+   "p_agrees": true,
+   "match": true,
+   "agent_sample": "2011-05-04 to 2026-12-30, n 3938",
+   "reproduced_sample": "2011-05-04 to 2026-12-30, n 3938",
+   "sample_agrees": true,
+   "secondary": [
+    {
+     "name": "gross_sharpe",
+     "agent": -0.514647,
+     "reproduced": -0.514647,
+     "agree": true
+    },
+    {
+     "name": "net_sharpe_2x_costs",
+     "agent": -0.819441,
+     "reproduced": -0.819441,
+     "agree": true
+    },
+    {
+     "name": "alpha_ann",
+     "agent": -0.115446,
+     "reproduced": -0.115446,
+     "agree": true
+    },
+    {
+     "name": "alpha_t",
+     "agent": -2.59116,
+     "reproduced": -2.59116,
+     "agree": true
+    },
+    {
+     "name": "half1",
+     "agent": -0.458717,
+     "reproduced": -0.458717,
+     "agree": true
+    },
+    {
+     "name": "half2",
+     "agent": -0.84239,
+     "reproduced": -0.84239,
+     "agree": true
+    },
+    {
+     "name": "max_drawdown",
+     "agent": -0.87663,
+     "reproduced": -0.87663,
+     "agree": true
+    },
+    {
+     "name": "worst_day",
+     "agent": -0.12,
+     "reproduced": -0.12,
+     "agree": true
+    },
+    {
+     "name": "delayed_net_sharpe",
+     "agent": 0.0931377,
+     "reproduced": 0.0931377,
+     "agree": true
+    },
+    {
+     "name": "delayed_nw_t",
+     "agent": 0.383815,
+     "reproduced": 0.383815,
+     "agree": true
+    }
+   ],
+   "all_secondary_agree": true,
+   "agent_criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion4_alpha_ok": false
+   },
+   "reproduced_criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion4_alpha_ok": false
+   },
+   "criteria_agree": true,
+   "timing": {
+    "extra_lag_estimate": -0.441129,
+    "extra_lag_t": -1.64876,
+    "future_signal_estimate": -0.371504,
+    "future_signal_t": -1.54757,
+    "placebo_percentile": 0.0,
+    "placebo_median": 0.138164,
+    "placebo_p05": -0.15181,
+    "placebo_p95": 0.305799,
+    "delayed_whole_position_estimate": 0.0931377,
+    "what_is_shifted": "GEX regime (sign of GEX); r_t kept as the rule's own input"
+   }
+  },
+  "T2": {
+   "agent_estimate": 0.0215922,
+   "reproduced_estimate": 0.0215922,
+   "agent_t": 1.11292,
+   "reproduced_t": 1.11292,
+   "agent_p_one_sided": 0.132872,
+   "reproduced_p_one_sided": 0.132872,
+   "estimate_agrees": true,
+   "p_agrees": true,
+   "match": true,
+   "agent_sample": "2012-06 to 2026-12, n 175",
+   "reproduced_sample": "2012-06 to 2026-12, n 175",
+   "sample_agrees": true,
+   "secondary": [
+    {
+     "name": "alpha_2x_costs",
+     "agent": 0.0214088,
+     "reproduced": 0.0214088,
+     "agree": true
+    },
+    {
+     "name": "net_sharpe",
+     "agent": 0.827272,
+     "reproduced": 0.827272,
+     "agree": true
+    },
+    {
+     "name": "gross_sharpe",
+     "agent": 0.828788,
+     "reproduced": 0.828788,
+     "agree": true
+    },
+    {
+     "name": "breakeven_cost_bp",
+     "agent": 118.754,
+     "reproduced": 118.754,
+     "agree": true
+    },
+    {
+     "name": "half1",
+     "agent": 0.0513712,
+     "reproduced": 0.0513712,
+     "agree": true
+    },
+    {
+     "name": "half2",
+     "agent": 0.00640469,
+     "reproduced": 0.00640469,
+     "agree": true
+    },
+    {
+     "name": "max_drawdown_daily",
+     "agent": -0.257489,
+     "reproduced": -0.257489,
+     "agree": true
+    },
+    {
+     "name": "worst_day",
+     "agent": -0.0598,
+     "reproduced": -0.0598,
+     "agree": true
+    }
+   ],
+   "all_secondary_agree": true,
+   "agent_criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": true,
+    "criterion4_alpha_ok": true
+   },
+   "reproduced_criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": true,
+    "criterion4_alpha_ok": true
+   },
+   "criteria_agree": true,
+   "timing": {
+    "extra_lag_estimate": 0.0154982,
+    "extra_lag_t": 0.786841,
+    "future_signal_estimate": 0.0281451,
+    "future_signal_t": 1.35411,
+    "placebo_percentile": 83.5,
+    "placebo_median": 0.00317769,
+    "placebo_p05": -0.0207515,
+    "placebo_p95": 0.0313257,
+    "what_is_shifted": "daily DIX series (20-day mean and threshold recomputed)"
+   }
+  },
+  "T3": {
+   "agent_estimate": -0.0187577,
+   "reproduced_estimate": -0.0187577,
+   "agent_t": -1.91632,
+   "reproduced_t": -1.91521,
+   "agent_p_one_sided": 0.9756,
+   "reproduced_p_one_sided": 0.9788,
+   "estimate_agrees": true,
+   "p_agrees": true,
+   "match": true,
+   "agent_sample": "2013-05-01 to 2026-12-30, n 3438",
+   "reproduced_sample": "2013-05-01 to 2026-12-30, n 3438",
+   "sample_agrees": true,
+   "secondary": [
+    {
+     "name": "diff_2x_costs",
+     "agent": -0.0191881,
+     "reproduced": -0.0191881,
+     "agree": true
+    },
+    {
+     "name": "net_sharpe_a",
+     "agent": 0.565489,
+     "reproduced": 0.565489,
+     "agree": true
+    },
+    {
+     "name": "net_sharpe_b",
+     "agent": 0.546731,
+     "reproduced": 0.546731,
+     "agree": true
+    },
+    {
+     "name": "lw_qs_z",
+     "agent": -1.91632,
+     "reproduced": -1.91521,
+     "agree": true
+    },
+    {
+     "name": "lw_parzen_z",
+     "agent": -1.90343,
+     "reproduced": -1.90343,
+     "agree": true
+    },
+    {
+     "name": "alpha_b_on_spy",
+     "agent": 0.00522642,
+     "reproduced": 0.00522642,
+     "agree": true
+    },
+    {
+     "name": "alpha_b_on_a",
+     "agent": -0.00193825,
+     "reproduced": -0.00193825,
+     "agree": true
+    },
+    {
+     "name": "half1",
+     "agent": -0.021643,
+     "reproduced": -0.021643,
+     "agree": true
+    },
+    {
+     "name": "half2",
+     "agent": -0.0138954,
+     "reproduced": -0.0138954,
+     "agree": true
+    },
+    {
+     "name": "delayed_diff",
+     "agent": -0.00672374,
+     "reproduced": -0.00672374,
+     "agree": true
+    },
+    {
+     "name": "delayed_bootstrap_p",
+     "agent": 0.7958,
+     "reproduced": 0.7932,
+     "agree": true
+    }
+   ],
+   "all_secondary_agree": true,
+   "agent_criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion4_alpha_ok": true
+   },
+   "reproduced_criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion4_alpha_ok": true
+   },
+   "criteria_agree": true,
+   "timing": {
+    "extra_lag_estimate": -0.00190409,
+    "future_signal_estimate": -0.0232443,
+    "placebo_percentile": 9.0,
+    "placebo_median": -0.000425227,
+    "placebo_p05": -0.0210556,
+    "placebo_p95": 0.0298087,
+    "delayed_whole_weight_estimate": -0.00672374,
+    "what_is_shifted": "GEX rank regressor of model (b), in training rows and predictions"
+   }
+  }
+ },
+ "reconciliation": {
+  "note": "added after the first independent run, to explain the remaining gaps",
+  "t3_bootstrap_p_with_agent_index_generator_on_own_series": 0.9756,
+  "t3_bootstrap_p_own_generator": 0.9788,
+  "series_vs_agent_private_outputs": {
+   "available": true,
+   "t1_position": {
+    "max_abs_diff": 0.0,
+    "n_compared": 3941,
+    "n_only_one_side": 0
+   },
+   "t1_net": {
+    "max_abs_diff": 0.0,
+    "n_compared": 3938,
+    "n_only_one_side": 0
+   },
+   "t1_delayed_net": {
+    "max_abs_diff": 0.0,
+    "n_compared": 3937,
+    "n_only_one_side": 0
+   },
+   "t3_weight_a": {
+    "max_abs_diff": 4.23883e-12,
+    "n_compared": 3438,
+    "n_only_one_side": 503
+   },
+   "t3_weight_b": {
+    "max_abs_diff": 4.52127e-12,
+    "n_compared": 3438,
+    "n_only_one_side": 503
+   },
+   "t3_net_a": {
+    "max_abs_diff": 9.29326e-14,
+    "n_compared": 3438,
+    "n_only_one_side": 0
+   },
+   "t3_net_b": {
+    "max_abs_diff": 1.0222e-13,
+    "n_compared": 3438,
+    "n_only_one_side": 0
+   },
+   "gex_rank_lag": {
+    "max_abs_diff": 0.0,
+    "n_compared": 3691,
+    "n_only_one_side": 0
+   },
+   "H_lag": {
+    "max_abs_diff": 0.0,
+    "n_compared": 3691,
+    "n_only_one_side": 0
+   },
+   "t2_daily_net": {
+    "max_abs_diff": 0.0,
+    "n_compared": 3666,
+    "n_only_one_side": 0
+   }
+  },
+  "series_note": "T3 weights are compared on the 3438 in-sample decision days; the experiment also stores weights outside the sample (the 503 rows counted as one side only).",
+  "skewness": "the experiment reports bias-corrected skewness; this script reports the plain sample skewness (differences below 0.5%)"
+ },
+ "mechanics": {
+  "gex_rows_equal_nyse_sessions": true,
+  "gex_dix_missing_values": 0,
+  "rf_missing_before_last_french_date_since_2011": 0,
+  "rf_last_french_date": "2026-10-30",
+  "rf_carried_forward_sessions": 42,
+  "spy_nav_last_date": "2026-12-30",
+  "spy_nav_abs_daily_return_gt_15pct": 0,
+  "sso_nav_abs_daily_return_ge_45pct": 0,
+  "upro_nav_abs_daily_return_ge_45pct": 0,
+  "data_dating_correlations": {
+   "gex_daily_change": {
+    "corr_with_r_t_minus_1": -0.0513212,
+    "corr_with_r_t": 0.424477,
+    "corr_with_r_t_plus_1": -0.00288025
+   },
+   "log_vix_daily_change": {
+    "corr_with_r_t_minus_1": 0.098285,
+    "corr_with_r_t": -0.758875,
+    "corr_with_r_t_plus_1": 0.0425246
+   },
+   "dix_minus_prior_20_day_mean": {
+    "corr_with_r_t_minus_1": 0.151732,
+    "corr_with_r_t": -0.135088,
+    "corr_with_r_t_plus_1": 0.015724
+   }
+  },
+  "spx_zero_return_days": 1,
+  "gex_exactly_zero_rows": 1,
+  "days_abs_diff_spy_nav_vs_spx_return_gt_20bp": 63
+ },
+ "exploratory_rechecks": {
+  "T1_on_SSO": {
+   "net_sharpe": -0.83138,
+   "nw_t": -3.22631,
+   "gross_sharpe": -0.53048,
+   "delayed_net_sharpe": -0.0508721
+  },
+  "T1_on_UPRO": {
+   "net_sharpe": -0.729004,
+   "nw_t": -2.82302,
+   "gross_sharpe": -0.528488,
+   "delayed_net_sharpe": 0.0504254
+  },
+  "T1_with_H": {
+   "net_sharpe": -0.69913,
+   "nw_t": -2.70356,
+   "start": "2012-04-30",
+   "delayed_net_sharpe": -0.286437,
+   "sign_rule_same_days": -0.66286,
+   "share_fade": 0.671998
+  },
+  "T2_DIX_60": {
+   "alpha_ann": -0.0228867,
+   "alpha_t": -1.34945,
+   "start": "2012-08",
+   "n_months": 173,
+   "net_sharpe": 0.456526,
+   "spy_sharpe_same_months": 0.773777
+  },
+  "VIX1D_over_VIX": {
+   "slope": 2.32064,
+   "t": 6.63835,
+   "slope_with_controls": 1.27605,
+   "t_with_controls": 3.28909,
+   "n": 1161,
+   "range": "2022-05-16 to 2026-12-30",
+   "nw_lags": 5
+  }
+ },
+ "compliance": {
+  "experiment_script": {
+   "forbidden_input_names_found": [],
+   "network_or_subprocess_found": [],
+   "imported_modules": [
+    "__future__",
+    "datetime",
+    "json",
+    "math",
+    "numpy",
+    "pandas",
+    "pathlib",
+    "scipy",
+    "scipy.optimize",
+    "src.data_terms",
+    "sys",
+    "time"
+   ],
+   "modules_outside_allowed_list": [],
+   "parquet_inputs_read": [
+    "cboe_indices_d.parquet",
+    "etf_nav_d.parquet",
+    "factors_d.parquet",
+    "factors_m.parquet",
+    "gex_dix_d.parquet"
+   ],
+   "n_write_calls": 3,
+   "non_ascii_characters": 0
+  },
+  "experiment_public_json": {
+   "en_or_em_dash": false,
+   "nan_or_infinity_token": false,
+   "absolute_path": false,
+   "figure_reference": false,
+   "non_ascii_characters_raw": 0,
+   "numeric_lists_longer_than_2": [],
+   "date_like_keys": [],
+   "attribution_present": {
+    "SqueezeMetrics": true,
+    "Cboe": true,
+    "SSGA and other ETF issuers (round 4)": true,
+    "ProShares": true,
+    "Ken French Data Library": true
+   },
+   "all_attribution_present": true
+  },
+  "experiment_rerun": {
+   "how": "experiments/X1_dealer_gamma.py was run once with python3 -B after copies of its outputs were taken. The parquet hashes stored in this script are those of the copies; the JSON hash is that of results/X1_dealer_gamma.json after the public rounding of 2027-01-02 (no statistic changed). All are compared with the current files.",
+   "json_equal_except_generated_utc_and_run_seconds": true,
+   "series_parquet_byte_identical": true,
+   "monthly_parquet_byte_identical": true
+  }
+ },
+ "issues": [
+  {
+   "severity": "minor",
+   "test_id": "T1",
+   "problem": "The T1 fade days lose money before and after costs: about 1.6% a year gross and 4.3% a year net (costs and borrow about 2.7% a year).",
+   "fix": "Where T1 is described, give both numbers: fade days lose about 1.6% a year before costs and 4.3% after."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T2",
+   "problem": "n_switches = 26 counts the first entry into SPY in 2012-06; there are 25 changes of position after that. No statistic changes (costs are charged on every change, the first one included).",
+   "fix": "Label the field as position changes including the first entry, or report 25 switches."
+  }
+ ],
+ "deviations": [
+  {
+   "item": "output location",
+   "what": "This verification writes a statistics-only public file to results/ as the task asks, and its full output to data/private_results/X1V_verify_full.json.",
+   "why": "DATA_LICENSES.md rule 9 keeps full verification output private; the task asks for a public statistics-only JSON. Both are met."
+  },
+  {
+   "item": "timing checks for T1 and T3",
+   "what": "The extra-lag and future checks shift only the GEX input (T1 keeps r(t) as the rule's own input; T3 keeps VIX and realized variance). The registered delayed versions, which shift the whole position, are reported next to them.",
+   "why": "GEX is the signal under test; shifting r(t) in T1 to t+1 would use the target itself."
+  },
+  {
+   "item": "M3 timing check, added on 2027-01-02",
+   "date": "2027-01-02",
+   "what": "checks/M3/timing was added. It checks the pre and post windows of every month against the session calendar and against the experiment's private M3 rows, and checks when the GEX split of the M3 secondary is known. It recomputes the secondary with GEX of expiry day (look-ahead on purpose), with GEX two sessions before expiry, and on 200 circular shifts of the daily split. Per-month rows are in the private file X1V_verify_m3_timing.parquet. A diff against the earlier output showed no other number changed.",
+   "why": "The round-4 audit listed the missing M3 timing check as a completeness gap. The first version shifted no M3 input because the primary statistic has no signal, but the secondary split has one."
+  }
+ ],
+ "verdict": {
+  "all_primary_numbers_reproduced": true,
+  "look_ahead_found": false,
+  "forbidden_inputs_found": false,
+  "experiment_script_deterministic": true
+ },
+ "run_seconds": 3.8,
+ "public_rounding": "Worst-day, worst-week and worst-month values are given to 3 significant digits in this public copy. Full values are in the private copy or can be recomputed from the private series."
+}

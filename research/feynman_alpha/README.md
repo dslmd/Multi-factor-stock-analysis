@@ -16,6 +16,14 @@ request). WRDS data are for academic, non-commercial research only, and the WRDS
 data into LLM or generative AI tools (CRSP has no exception): compute on the WRDS Cloud or WRDS JupyterHub yourself
 and export only aggregate results (`results/wrds_access_check.json` has the checked rules and sources).
 
+**Round 4.** Twelve tests (3 mechanism tests and 9 tradable rules) registered before any round-4 test statistic was
+computed ([report/PREREG_round4.md](report/PREREG_round4.md)), on SqueezeMetrics DIX/GEX, Cboe index closes and
+put/call ratios, ETF issuers' NAV, share and AUM files, CFTC Commitments of Traders and Ken French factors, with no
+Yahoo data. The scripts are `experiments/X1_dealer_gamma.py`, `X2_volatility_premia.py` and
+`X3_flows_positioning.py`, and `X1V_verify.py` to `X3V_verify.py` re-implement them independently. The statistics are
+in `results/X*.json`, the Holm correction and verdicts in `results/X_round4_summary.json`, and the write-up in
+section 9 of [report/REPORT.md](report/REPORT.md). None of the 12 tests passed after the Holm correction.
+
 ## The dictionary
 
 We expand the conditional mean `E[r_i(t+1) | past of all fields]` order by order, like a
@@ -45,7 +53,9 @@ src/build_french.py      French library zips (downloaded by hand) -> data/clean/
 src/build_yahoo.py       Yahoo download disabled; --universe-only rebuilds the S&P 1500 list from Wikipedia
 src/build_stocks.py      frozen Yahoo panels -> data/clean/stk_*.parquet
 src/build_io_network.py  FF49 x FF49 supplier->customer flows from BEA Use tables 1997-2023 (file downloaded by hand)
-experiments/             one script per experiment (E1..E8), each writes results/<name>.json
+experiments/             experiment scripts (E1-E8, R1-R5, N1-N16, P1-P4, X1-X3), their verifiers and audits (N*V,
+                         N*A, OPENA, SCANA, P*V, V1-V4, X1V-X3V), data checks (D1V-D3V, D5V), two one-off checks
+                         (leverage_rescan, sim_entropy_sharpe), helper modules and pilots/
 results/                 JSON outputs + figures (aggregates only; status per file in data_provenance.json)
 report/                  write-up
 ```
@@ -90,6 +100,8 @@ Full terms, status and attribution for every source are in [DATA_LICENSES.md](DA
 * **Bitstamp.** BTC/USD hourly OHLC from Bitstamp's public API (https://www.bitstamp.net/api/), retrieved 2026-12-30, used for non-commercial research.
 * **Cboe.** Source: Cboe. VIX® is a registered trademark of Cboe Exchange, Inc. One private copy; only statistics are published.
 * **Wikipedia.** S&P 1500 constituent lists, GICS sectors and S&P 500 "Date added" from Wikipedia (CC BY-SA 4.0), retrieved 2026-12-30; GICS is a proprietary classification of MSCI and S&P Dow Jones Indices.
+* **SqueezeMetrics.** DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not redistributed.
+* **CFTC.** Source: CFTC Commitments of Traders.
 * SEC EDGAR, the Federal Reserve Board, Shiller data, the GitHub lists and the ETF issuer files: see DATA_LICENSES.md.
 
 ## Evaluation protocol (pre-registered)

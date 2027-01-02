@@ -10,11 +10,18 @@ downloaded without the written consent the Dukascopy Terms of Use require, so th
 re-run on licensed data. Numbers built on Yahoo Finance data are provisional too. The JSON files name this script in
 their meta; they do not embed its source.
 
-    python3 report/build_dashboard_data.py      # writes report/dashboard_data/*.json
+Round 4 (results_round4.json): one row per pre-registered test of report/PREREG_round4.md (M1-M3, T1-T9). Every
+number, criterion and verdict is read from the audit file results/X_round4_summary.json and checked against the six
+round-4 experiment and verifier JSONs before it is written. Typed in by hand: the Chinese labels, the short names of
+each statistic and of its t (or z), and the Chinese words for the verdicts (R4_TESTS, R4_VERDICT_ZH).
+
+    python3 report/build_dashboard_data.py            # writes report/dashboard_data/*.json
+    python3 report/build_dashboard_data.py --round4   # writes only report/dashboard_data/results_round4.json
 """
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +47,109 @@ def write(name, rows, inputs, extra_meta=()):
     rows = [{k: clean(v) for k, v in r.items()} for r in rows]
     (OUT / f"{name}.json").write_text(json.dumps({"rows": rows, "meta": meta}, ensure_ascii=False, indent=1))
     print(name, len(rows))
+
+
+# ---------------------------------------------------------------- round 4: pre-registered tests M1-M3 and T1-T9
+# Defined here so that --round4 can write results_round4.json alone; a full run writes it last (end of file).
+R4_TESTS = {  # id: (Chinese label, short name of the primary statistic, kind of t or z)
+    "M1": ("GEX 压低未来波动（控制 VIX 和过去的实现方差）", "coef", "NW t"),
+    "M2": ("高 GEX 时收益自相关更负", "coef", "NW t"),
+    "M3": ("月度期权到期后波动上升", "mean log ratio", "t"),
+    "T1": ("按 GEX 正负做反转或跟随（SPY）", "net Sharpe", "NW t"),
+    "T2": ("DIX 择时持有 SPY", "alpha/yr", "NW t"),
+    "T3": ("GEX 改进 SPY 波动率管理", "Sharpe diff", "LW z"),
+    "T4": ("方差风险溢价择时大盘", "OOS R2", "CW t"),
+    "T5": ("VIX 期限结构择时 SVXY", "Sharpe diff", "est/boot sd"),
+    "T6": ("隐含相关性 COR3M 择时大盘", "OOS R2", "CW t"),
+    "T7": ("行业 ETF 资金流反转", "net Sharpe", "NW t"),
+    "T8": ("COT 杠杆基金持仓反向", "alpha/yr", "NW t"),
+    "T9": ("Put/call 比率反向（SPY）", "alpha/yr", "NW t"),
+}
+R4_VERDICT_ZH = {"promising": "有希望", "weak": "弱", "not effective": "不成立",
+                 "mechanism supported": "机制支持", "mechanism not supported": "机制不支持"}
+R4_SIGN = {"positive": "+", "negative": "-"}
+R4_T_KIND = {"NW t": "Newey-West t", "LW z": "Ledoit-Wolf HAC z of the Sharpe difference",
+             "CW t": "Clark-West t", "est/boot sd": "estimate over its bootstrap sd", "t": "t of the monthly values"}
+R4_FILES = ["X1_dealer_gamma", "X1V_verify", "X2_volatility_premia", "X2V_verify", "X3_flows_positioning",
+            "X3V_verify"]
+
+
+def r4_sources():
+    """(estimate, t, agent p, verifier p) of each registered test, read from the six round-4 JSONs."""
+    j = {k: json.load(open(RES / f"{k}.json")) for k in R4_FILES}
+    out = {}
+    for k in ("M1", "M2", "M3", "T1", "T2", "T3"):
+        t, v = j["X1_dealer_gamma"]["tests"][k], j["X1V_verify"]["checks"][k]
+        out[k] = (t["estimate"], t["t_stat"], t["p_one_sided"], v["reproduced_p_one_sided"])
+    for k in ("T4", "T5", "T6"):
+        t, v = j["X2_volatility_premia"]["tests"][k], j["X2V_verify"]["checks"][k]
+        p_v = v["reproduced"]["boot_p_centred"] if k == "T5" else v["reproduced_strict_window"]["cw_p"]
+        out[k] = (t["estimate"], t["t_stat"], t["p_one_sided"], p_v)
+    for t in j["X3_flows_positioning"]["tests"]:
+        v = next(c for c in j["X3V_verify"]["checks"] if c["id"] == t["id"])
+        out[t["id"]] = (t["estimate"], t["t_stat"], t["p_one_sided"], v["reproduced_p_one_sided"])
+    return out
+
+
+def build_round4():
+    s = json.load(open(RES / "X_round4_summary.json"))
+    src = r4_sources()
+    rows = []
+    for fam in ("M", "T"):
+        ids = [k for k, t in s["tests"].items() if t["family"] == fam]
+        # Holm again from p used (the larger of the agent's and the verifier's p): it must match the audit file
+        order = sorted(ids, key=lambda k: s["tests"][k]["p_used"])
+        assert order == s["holm"][fam]["order_by_p"], fam
+        run = 0.0
+        for i, k in enumerate(order):
+            run = max(run, min(1.0, (len(order) - i) * s["tests"][k]["p_used"]))
+            assert abs(run - s["tests"][k]["p_holm"]) < 1e-12, k
+        for k in ids:
+            t = s["tests"][k]
+            est, tstat, p_agent, p_ver = src[k]
+            assert (t["estimate"], t["t_stat"], t["p_agent"], t["p_verifier"]) == (est, tstat, p_agent, p_ver), k
+            assert t["p_used"] == max(p_agent, p_ver), k
+            label, stat, t_kind = R4_TESTS[k]
+            c = t.get("criteria", {})   # c1-c4 exist for T tests only
+            rows.append({
+                "id": k,
+                "family": fam,
+                "label": label,
+                "predicted_sign": R4_SIGN[t["predicted_sign"]],
+                "statistic": stat,
+                "estimate": t["estimate"],
+                "t_kind": t_kind,
+                "t_stat": t["t_stat"],
+                "p_used": t["p_used"],
+                "p_holm": t["p_holm"],
+                "half1": t["halves"]["half1"],
+                "half2": t["halves"]["half2"],
+                "verdict": R4_VERDICT_ZH[t["verdict"]],
+                "c1": c.get("c1_holm_p_below_0_05"),
+                "c2": c.get("c2_sign_and_halves"),
+                "c3": c.get("c3_positive_at_2x_costs"),
+                "c4": c.get("c4_positive_alpha"),
+            })
+    m = s["method"]
+    kinds = "; ".join(f"{a} = {b}" for a, b in R4_T_KIND.items())
+    meta = [
+        {"label": "Columns", "value": (
+            f"statistic: short name of the primary statistic; t_kind: {kinds}; half1, half2: the statistic in each "
+            "half of the evaluation sample; c1-c4: the criteria of 'What counts as a result' (T tests only)")},
+        {"label": "Method", "value": f"p_used: {m['p_used']}. p_holm: {m['holm']}"},
+        {"label": "Criteria", "value": "; ".join(f"{c}: {m[c]}" for c in ("c1", "c2", "c3", "c4"))},
+        {"label": "Verdicts", "value": (f"T: {m['verdict_T']}. M: {m['verdict_M']}. "
+                                        + "; ".join(f"{zh} = {en}" for en, zh in R4_VERDICT_ZH.items()))},
+        {"label": "Data terms", "value": f"{s['public_content']}. Attribution: " + " ".join(s["attribution"].values())},
+    ]
+    write("results_round4", rows, ["results/X_round4_summary.json (tests, holm, method, attribution)",
+                                   "checked against " + ", ".join(f"results/{k}.json" for k in R4_FILES),
+                                   "scripts: experiments/X1_*.py, X2_*.py, X3_*.py and X1V-X3V_verify.py"], meta)
+
+
+if "--round4" in sys.argv[1:]:   # write only the round-4 file and leave the other files as they are
+    build_round4()
+    raise SystemExit(0)
 
 
 # ---------------------------------------------------------------- 1. entropy production thermometer
@@ -223,7 +333,7 @@ PICKS3 = [
      "weak", "方向是看了数据才定的；2024-26 年按成本表净 SR 约 0.5，成本翻倍为负，2024 年为负；加上 2017-23 年的最佳估计约 −0.5 [CFD] [N2V]"),
     ("N3", "one-loop drag check (fund-years)", "One-loop 修正：LETF 波动损耗",
      "630 个基金年，实际损耗对 −L(L−1)/2·Σx²", "y", "2007-2026",
-     "descriptive", "R² 0.98，斜率 1.08；同一基金内 R² 0.97，低波动的基金年 0.77；“暴跌年三阶项重要”是一天发散加一个丢掉的 NaN [N3V, N3A]"),
+     "descriptive", "R² 0.98，斜率 1.08；同一基金内 R² 0.97，低波动的基金年 0.77；“暴跌年三阶项重要”是一天发散加一个丢掉的缺失值 [N3V, N3A]"),
     ("N3", "core11 monthly-reset pair short", "收割波动损耗",
      "同时做空同一指数的多空 LETF，11 对，月度重置", "m", "2017-2026",
      "weak", "借券费后净 SR 约 0.2，去掉 2020-02-15 到 04-30 约为 0（0.07）[N3V]"),
@@ -480,3 +590,7 @@ for era, v in fs.items():
     })
 write("rg_flow", rows, ["results/E5_rg_flow.json (part_a.flow_summary.ind49, part_a.vr.MKT)",
                        "script: experiments/E5_rg_flow.py"])
+
+# ---------------------------------------------------------------- 4. round 4 (builder defined near the top)
+# Not added to results.json: its rows have other columns than the round 1-3 rows.
+build_round4()

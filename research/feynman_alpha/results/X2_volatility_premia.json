@@ -1,0 +1,1432 @@
+{
+ "prefix": "X2",
+ "title": "Round 4 group X2: effective temperature (implied versus realized variance) and implied correlation",
+ "generated_utc": "2027-01-02T07:58:29Z",
+ "runtime_seconds": 3.62344,
+ "prereg": "report/PREREG_round4.md (tests T4, T5, T6; clarifications 1, 8, 9, 14, 15)",
+ "script": "experiments/X2_volatility_premia.py",
+ "private_outputs": [
+  "data/private_results/X2_volatility_premia_series.parquet",
+  "data/private_results/figures/X2_T4_T6_cum_sse_diff.png",
+  "data/private_results/figures/X2_T5_wealth.png"
+ ],
+ "inputs": [
+  "data/clean/cboe_indices_d.parquet (VIX, VIX9D, VIX3M, VIX6M, VVIX, SKEW, COR3M)",
+  "data/clean/factors_d.parquet (MKT, RF)",
+  "data/clean/factors_m.parquet (MKT)",
+  "data/clean/etf_nav_d.parquet (SVXY for returns; UVXY only for a NAV consistency check)",
+  "NYSE sessions: nyse_sessions() in src/fetch_cboe_indices.py (calendar only)"
+ ],
+ "attribution": [
+  "Source: Cboe. VIX® is a registered trademark of Cboe Exchange, Inc.",
+  "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+  "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.",
+  "Portfolio and factor returns: Ken French Data Library (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), used under the library's academic-use permission; not redistributed."
+ ],
+ "public_content": "statistics only: no series, no values keyed by date, no index, NAV or price levels",
+ "public_rounding": "Worst-day, worst-week and worst-month values are given to 3 significant digits in this public copy. Full values are in the private copy or can be recomputed from the private series.",
+ "conventions": {
+  "timing": "Cboe closes of t-1 for a decision at the close of t; monthly decisions at the last session of the month with inputs of the session before (clarification 9)",
+  "training_window": "T4, T6 and the exploratory monthly analyses: pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9",
+  "returns": "strategy excess return of period t+1 = w_t (r_{t+1} - RF_{t+1}) - costs; MKT is already an excess return; SVXY NAV price returns (no distributions); RF carried forward after 2026-10-30",
+  "costs": "per-side cost x |change in weight| at each rebalance, first entry from cash included; buy-and-hold pays one entry cost",
+  "borrow": "none of the X2 rules holds a short position (T4 and T6 weights are in [0, 1.5], T5 is long SVXY or cash), so no borrow cost applies",
+  "sharpe": "mean / sd (ddof 1) of net excess returns x sqrt(252) daily, sqrt(12) monthly",
+  "cer": "12 x (mean - (gamma/2) var) of monthly excess returns, gamma 2, var ddof 1; gain = strategy minus buy-and-hold MKT over the same months",
+  "newey_west": "Bartlett kernel, no small-sample correction; lags: Clark-West 3, monthly alpha 3, T5 alpha 5",
+  "p_values": "one-sided in the predicted (positive) direction; normal approximation for t; T5 from the centred bootstrap (share of draws with resampled minus full-sample statistic >= full-sample statistic)",
+  "halves": "first floor(n/2) observations, then the rest",
+  "max_drawdown": "compounded net excess returns (daily for T5, monthly for T4 and T6)",
+  "holm": "not applied here (criterion 1 is applied by the audit); raw one-sided p reported"
+ },
+ "revision_after_verification": {
+  "date": "2027-01-02",
+  "trigger": "independent verification (experiments/X2V_verify.py, results/X2V_verify.json), two major issues",
+  "change": "T4 and T6 (and the exploratory monthly analyses): the expanding regression, the prevailing mean and the variance of the weight rule now leave out the pair whose target month is the decision month itself (its return ends at the decision close). T5 and all costs, samples and thresholds are unchanged.",
+  "why": "the prereg defines 'expanding' as estimated only on data before the decision date, and clarification 9 dates every input at the session before the decision; the first run's window used a return that ends at the decision close. The test table's 'first 60 (36) months training' fixes where the evaluation starts (1995-01, 2009-01), which is unchanged. The reading was decided on the prereg text; it lowers both R2_OS and changes no label.",
+  "first_run_numbers": "kept in tests.T4.sensitivity_inclusive_window and tests.T6.sensitivity_inclusive_window",
+  "T4": {
+   "registered_strict_window": {
+    "n_train_pairs_at_first_forecast": 58,
+    "r2_os": -0.089393,
+    "clark_west_t": -0.482913,
+    "clark_west_p_one_sided": 0.685421
+   },
+   "first_run_inclusive_window": {
+    "n_train_pairs_at_first_forecast": 59,
+    "r2_os": -0.0657841,
+    "clark_west_t": -0.355835,
+    "clark_west_p_one_sided": 0.639018
+   }
+  },
+  "T6": {
+   "registered_strict_window": {
+    "n_train_pairs_at_first_forecast": 34,
+    "r2_os": -0.0278014,
+    "clark_west_t": 0.463301,
+    "clark_west_p_one_sided": 0.321574
+   },
+   "first_run_inclusive_window": {
+    "n_train_pairs_at_first_forecast": 35,
+    "r2_os": -0.0175705,
+    "clark_west_t": 0.777409,
+    "clark_west_p_one_sided": 0.218459
+   }
+  },
+  "not_changed": "minor verification issues (criterion 3 reading, criterion 4 on French MKT, CER and skewness conventions, forecast-restriction and weight-variance sensitivities): no change was asked for; both criterion-3 readings stay in the output"
+ },
+ "added_after_audit": {
+  "date": "2027-01-02",
+  "trigger": "round-4 audit (results/X_round4_summary.json, completeness_gaps): the prereg asks that every net result is also shown at twice the costs, with its break-even cost, and it reports T5 separately for its two leverage regimes",
+  "added": [
+   "tests.T5.leverage_regimes: for each regime the centred one-sided bootstrap p of its Sharpe difference (p_one_sided_bootstrap_centred, with bootstrap_sd, t_stat_estimate_over_bootstrap_sd and bootstrap), with the primary settings: paired stationary bootstrap, mean block 21, 5,000 draws, seed 20270102. Each regime has its own generator with that seed and resamples only its own days. tests.T5.leverage_regimes_note says so.",
+   "exploratory_no_claims: a costs_2x_and_breakeven block for each of the five net results that had neither (rule_hold_if_vix6m_above_vix9d, rule_hold_only_in_monthly_expiry_weeks, t4_with_vix_of_last_session, vvix_over_vix_next_month_mkt, skew_next_month_mkt): results before costs, at 1x and at 2x costs with the definitions of tests.T5.by_cost (SVXY rules) and tests.T4.strategy (monthly weight rules), and break-even costs, with the reason for each null."
+  ],
+  "borrow": "no X2 rule holds a short position, so there is no borrow at 1x or at 2x; doubling the costs doubles the per-side trading cost only, as in the primary tests",
+  "not_changed": "every field that was in this file before is unchanged (compared by script after the offline re-run; only generated_utc and runtime_seconds differ). No test, sample, cost, criterion or label changed. The regime p-values are reported, not scored: criterion 2 of T5 uses the halves.",
+  "verification": "experiments/X2V_verify.py is unchanged and does not check these fields. A one-off cross-check with its functions (not kept in the repository) agreed: regime p 0.874 and 0.677 with its own bootstrap generator, the same up to Monte Carlo noise; every other added number to rounding."
+ },
+ "tests": {
+  "T4": {
+   "id": "T4",
+   "family": "T",
+   "predicted_sign": "positive",
+   "primary_statistic": "Campbell-Thompson out-of-sample R2 against the prevailing mean (unrestricted forecasts), Clark-West one-sided p with Newey-West 3 lags",
+   "estimate": -0.089393,
+   "t_stat": -0.482913,
+   "p_one_sided": 0.685421,
+   "n_obs": 382,
+   "sample": [
+    "1995-01",
+    "2026-10"
+   ],
+   "halves": {
+    "first_half": {
+     "r2_os": 0.0205062,
+     "clark_west_t": 1.56182,
+     "clark_west_p_one_sided": 0.0591656,
+     "n_months": 191,
+     "sample": [
+      "1995-01",
+      "2010-11"
+     ]
+    },
+    "second_half": {
+     "r2_os": -0.226856,
+     "clark_west_t": -0.819506,
+     "clark_west_p_one_sided": 0.793751,
+     "n_months": 191,
+     "sample": [
+      "2010-12",
+      "2026-10"
+     ]
+    }
+   },
+   "post_publication": {
+    "r2_os": -0.19133,
+    "clark_west_t": -0.742227,
+    "clark_west_p_one_sided": 0.771025,
+    "n_months": 208,
+    "sample": [
+     "2009-07",
+     "2026-10"
+    ]
+   },
+   "strategy": {
+    "full": {
+     "n_months": 382,
+     "sample": [
+      "1995-01",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.613081,
+     "gross": {
+      "sharpe": 0.628484,
+      "mean_excess_ann": 0.125862,
+      "cer_ann": 0.0857567,
+      "cer_gain_ann_vs_buy_and_hold": 0.0146866,
+      "alpha_on_mkt_ann": 0.0142814,
+      "alpha_t": 0.785287
+     },
+     "net_1x": {
+      "sharpe": 0.626637,
+      "mean_excess_ann": 0.125496,
+      "cer_ann": 0.0853884,
+      "cer_gain_ann_vs_buy_and_hold": 0.0143213,
+      "alpha_on_mkt_ann": 0.0139175,
+      "alpha_t": 0.765375
+     },
+     "net_2x": {
+      "sharpe": 0.62479,
+      "mean_excess_ann": 0.12513,
+      "cer_ann": 0.08502,
+      "cer_gain_ann_vs_buy_and_hold": 0.013956,
+      "alpha_on_mkt_ann": 0.0135535,
+      "alpha_t": 0.745454
+     }
+    },
+    "first_half": {
+     "n_months": 191,
+     "sample": [
+      "1995-01",
+      "2010-11"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.374244,
+     "gross": {
+      "sharpe": 0.490004,
+      "mean_excess_ann": 0.101672,
+      "cer_ann": 0.0586189,
+      "cer_gain_ann_vs_buy_and_hold": 0.0241485,
+      "alpha_on_mkt_ann": 0.0312988,
+      "alpha_t": 1.17693
+     },
+     "net_1x": {
+      "sharpe": 0.488486,
+      "mean_excess_ann": 0.101366,
+      "cer_ann": 0.0583054,
+      "cer_gain_ann_vs_buy_and_hold": 0.0238411,
+      "alpha_on_mkt_ann": 0.0309899,
+      "alpha_t": 1.16521
+     },
+     "net_2x": {
+      "sharpe": 0.486968,
+      "mean_excess_ann": 0.101061,
+      "cer_ann": 0.0579919,
+      "cer_gain_ann_vs_buy_and_hold": 0.0235337,
+      "alpha_on_mkt_ann": 0.0306809,
+      "alpha_t": 1.1535
+     }
+    },
+    "second_half": {
+     "n_months": 191,
+     "sample": [
+      "2010-12",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.883716,
+     "gross": {
+      "sharpe": 0.77725,
+      "mean_excess_ann": 0.150051,
+      "cer_ann": 0.112781,
+      "cer_gain_ann_vs_buy_and_hold": 0.00504581,
+      "alpha_on_mkt_ann": -0.0056612,
+      "alpha_t": -0.315438
+     },
+     "net_1x": {
+      "sharpe": 0.775065,
+      "mean_excess_ann": 0.149626,
+      "cer_ann": 0.112358,
+      "cer_gain_ann_vs_buy_and_hold": 0.00462215,
+      "alpha_on_mkt_ann": -0.00607526,
+      "alpha_t": -0.338753
+     },
+     "net_2x": {
+      "sharpe": 0.77288,
+      "mean_excess_ann": 0.1492,
+      "cer_ann": 0.111934,
+      "cer_gain_ann_vs_buy_and_hold": 0.00419843,
+      "alpha_on_mkt_ann": -0.00648932,
+      "alpha_t": -0.362096
+     }
+    },
+    "post_publication": {
+     "n_months": 208,
+     "sample": [
+      "2009-07",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.923467,
+     "gross": {
+      "sharpe": 0.861024,
+      "mean_excess_ann": 0.169534,
+      "cer_ann": 0.130765,
+      "cer_gain_ann_vs_buy_and_hold": 0.015761,
+      "alpha_on_mkt_ann": 0.00277172,
+      "alpha_t": 0.158465
+     },
+     "net_1x": {
+      "sharpe": 0.858921,
+      "mean_excess_ann": 0.169114,
+      "cer_ann": 0.130348,
+      "cer_gain_ann_vs_buy_and_hold": 0.0153438,
+      "alpha_on_mkt_ann": 0.00236265,
+      "alpha_t": 0.135189
+     },
+     "net_2x": {
+      "sharpe": 0.856817,
+      "mean_excess_ann": 0.168694,
+      "cer_ann": 0.129931,
+      "cer_gain_ann_vs_buy_and_hold": 0.0149266,
+      "alpha_on_mkt_ann": 0.00195358,
+      "alpha_t": 0.111873
+     }
+    }
+   },
+   "alpha_on_mkt_net_1x": {
+    "alpha_ann": 0.0139175,
+    "alpha_t": 0.765375,
+    "p_one_sided": 0.222024,
+    "beta": 1.17252,
+    "beta_t": 16.6976,
+    "r2": 0.825792,
+    "nw_lags": 3,
+    "n_obs": 382
+   },
+   "alpha_on_mkt_net_2x": {
+    "alpha_ann": 0.0135535,
+    "alpha_t": 0.745454,
+    "p_one_sided": 0.227999,
+    "beta": 1.1725,
+    "beta_t": 16.6973,
+    "r2": 0.825711,
+    "nw_lags": 3,
+    "n_obs": 382
+   },
+   "breakeven_cost_bp": 40.1061,
+   "breakeven_cost_bp_note": "per-side cost at which the CER gain over buy-and-hold MKT reaches zero (null if negative at zero cost); the R2_OS itself has no cost dimension",
+   "breakeven_cost_bp_sharpe": 344.139,
+   "weights": {
+    "mean": 1.26068,
+    "share_at_0": 0.052356,
+    "share_at_1_5": 0.596859,
+    "share_between": 0.350785,
+    "turnover_per_year": 3.65729
+   },
+   "expanding_slope": {
+    "share_months_positive": 0.918848,
+    "share_positive_first_half": 1.0,
+    "share_positive_second_half": 0.837696,
+    "last_slope_positive": true,
+    "n_train_pairs_at_first_forecast": 58
+   },
+   "sse_difference": {
+    "sse_model_minus_sse_prevailing_mean": 0.0687858,
+    "largest_single_month_share": 1.07603,
+    "note": "share of the model's excess squared error that comes from its worst single month (null when the model has the lower SSE)"
+   },
+   "risk_net_1x": {
+    "max_drawdown_monthly": -0.598513,
+    "skewness_monthly": -0.495226,
+    "worst_month": -0.241,
+    "worst_day_daily_approx": -0.18,
+    "max_drawdown_daily_approx": -0.650538,
+    "n_days_daily_approx": 8011
+   },
+   "risk_buy_and_hold_mkt": {
+    "max_drawdown_monthly": -0.541649,
+    "skewness_monthly": -0.595251
+   },
+   "criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": true,
+    "criterion3_literal_sharpe_2x_positive": true,
+    "criterion3_cer_gain_2x_positive": true,
+    "criterion3_alpha_2x_positive": true,
+    "criterion4_alpha_ok": true,
+    "rules": "c2: R2_OS > 0 and R2_OS of each half (and of the post-publication part for T4) at least half the full-sample R2_OS. c3: the out-of-sample R2 has no cost dimension, so c3 requires both the CER gain over buy-and-hold MKT and the net Sharpe ratio to stay positive at 2x costs (the literal Sharpe-only reading is reported separately). c4: alpha on French MKT (the traded series, clarification 2) net of 1x costs > 0."
+   },
+   "inputs": {
+    "decision_months_with_vix_asof_fill": [
+     "1997-11"
+    ],
+    "first_pair_decision_month": "1990-01",
+    "rv_window": "21 French daily MKT returns ending at the session before the month's last session",
+    "target": "French monthly MKT excess return of the next calendar month",
+    "training_window": "pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9"
+   },
+   "training_window": "pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9",
+   "sensitivity_inclusive_window": {
+    "what": "the first run's window: also the pair whose target month is the decision month itself, whose return ends at the decision close; kept only as a labelled sensitivity, not the registered reading",
+    "n_train_pairs_at_first_forecast": 59,
+    "r2_os": -0.0657841,
+    "clark_west_t": -0.355835,
+    "clark_west_p_one_sided": 0.639018,
+    "r2_os_first_half": 0.0139199,
+    "r2_os_second_half": -0.165292,
+    "r2_os_post_publication": -0.136826,
+    "net_sharpe_1x": 0.633456,
+    "net_sharpe_2x": 0.631572,
+    "cer_gain_net_1x": 0.0155816,
+    "cer_gain_net_2x": 0.0152095,
+    "alpha_on_mkt_net_1x_ann": 0.0163474,
+    "alpha_on_mkt_net_1x_t": 0.850647,
+    "mean_weight": 1.26205,
+    "share_months_positive_expanding_slope": 0.918848,
+    "criteria": {
+     "criterion2_halves_ok": false,
+     "criterion3_2x_costs_ok": true,
+     "criterion3_literal_sharpe_2x_positive": true,
+     "criterion3_cer_gain_2x_positive": true,
+     "criterion3_alpha_2x_positive": true,
+     "criterion4_alpha_ok": true
+    },
+    "r2_gap_strict_minus_inclusive": -0.0236089,
+    "largest_single_month_contribution_to_gap": -0.0230313,
+    "largest_single_month_share_of_gap": 0.975533,
+    "n_months_forecast_differs": 382
+   },
+   "label_implied_by_prereg": "not effective (nominal one-sided p >= 0.05, so Holm cannot change the label)",
+   "notes": "Out-of-sample R2 -0.0894 (Clark-West t -0.48, one-sided p 0.685); halves 0.0205 and -0.2269; post-publication part -0.1913. Weight rule: mean weight 1.26, net Sharpe 0.627 against 0.613 for buy-and-hold MKT, CER gain net 0.0143 a year, alpha on MKT 0.0139 a year (t 0.77, beta 1.17). The worst single month supplies 1.08 of the model's excess squared error. Registered (strict) training window, 58 pairs at the first forecast. Sensitivity with the first run's inclusive window (59 pairs): R2_OS -0.0658 (Clark-West t -0.36, p 0.639), halves 0.0139 and -0.1653, post-publication part -0.1368; same label.",
+   "rule": "At the last session of each month: VRP = (VIX/100)^2/12 minus the sum of the 21 squared French daily MKT returns, both dated at the session before. Expanding OLS of next-month French MKT excess return on VRP, on the pairs whose target month ended before the decision date (pairs from 1990-01; first forecast 1995-01 from 58 pairs, decision months 1990-01 to 1994-10). Weight = forecast / (2 x expanding variance of monthly MKT excess returns over the same window), clipped to [0, 1.5]. Costs 1 bp per side per unit weight change; leverage financed at RF."
+  },
+  "T5": {
+   "id": "T5",
+   "family": "T",
+   "predicted_sign": "positive",
+   "rule": "Hold SVXY (NAV return) from the close of t to the close of t+1 if VIX3M(t-1)/VIX(t-1) > 1, else cash at the French RF. 5 bp per side; buy-and-hold SVXY pays one entry cost.",
+   "primary_statistic": "net Sharpe ratio of the rule minus net Sharpe ratio of buy-and-hold SVXY (5 bp per side), annualized with sqrt(252)",
+   "estimate": -0.207392,
+   "t_stat": -1.48101,
+   "p_one_sided": 0.9134,
+   "n_obs": 3833,
+   "sample": [
+    "2011-10-04",
+    "2026-12-31"
+   ],
+   "bootstrap": {
+    "method": "stationary (Politis-Romano), paired time indices",
+    "mean_block": 21,
+    "draws": 5000,
+    "seed": 20270102,
+    "chunk": 250,
+    "share_draws_below_zero": 0.9516
+   },
+   "bootstrap_sd": 0.140035,
+   "by_cost": {
+    "gross": {
+     "sharpe_rule": 0.393273,
+     "sharpe_buy_and_hold": 0.589053,
+     "sharpe_diff": -0.19578,
+     "mean_excess_ann_rule": 0.207955,
+     "mean_excess_ann_buy_and_hold": 0.442342,
+     "alpha_on_svxy": {
+      "alpha_ann": -0.0112244,
+      "alpha_t": -0.144997,
+      "p_one_sided": 0.557643,
+      "beta": 0.495497,
+      "beta_t": 3.09006,
+      "r2": 0.495154,
+      "nw_lags": 5,
+      "n_obs": 3833
+     }
+    },
+    "net_1x": {
+     "sharpe_rule": 0.38162,
+     "sharpe_buy_and_hold": 0.589012,
+     "sharpe_diff": -0.207392,
+     "mean_excess_ann_rule": 0.201807,
+     "mean_excess_ann_buy_and_hold": 0.442309,
+     "alpha_on_svxy": {
+      "alpha_ann": -0.0173104,
+      "alpha_t": -0.22328,
+      "p_one_sided": 0.588341,
+      "beta": 0.495395,
+      "beta_t": 3.08836,
+      "r2": 0.494874,
+      "nw_lags": 5,
+      "n_obs": 3833
+     }
+    },
+    "net_2x": {
+     "sharpe_rule": 0.369964,
+     "sharpe_buy_and_hold": 0.588971,
+     "sharpe_diff": -0.219006,
+     "mean_excess_ann_rule": 0.19566,
+     "mean_excess_ann_buy_and_hold": 0.442276,
+     "alpha_on_svxy": {
+      "alpha_ann": -0.0233963,
+      "alpha_t": -0.301309,
+      "p_one_sided": 0.618411,
+      "beta": 0.495294,
+      "beta_t": 3.08666,
+      "r2": 0.494584,
+      "nw_lags": 5,
+      "n_obs": 3833
+     }
+    }
+   },
+   "halves": {
+    "first_half": {
+     "n_days": 1916,
+     "sample": [
+      "2011-10-04",
+      "2019-05-16"
+     ],
+     "sharpe_rule_net": 0.449615,
+     "sharpe_buy_and_hold_net": 0.744862,
+     "sharpe_diff_net": -0.295248,
+     "alpha_on_svxy_ann": -0.0355334,
+     "alpha_t": -0.23833,
+     "beta_on_svxy": 0.456151,
+     "share_days_invested": 0.931106,
+     "max_drawdown_rule": -0.97816,
+     "max_drawdown_buy_and_hold": -0.971436
+    },
+    "second_half": {
+     "n_days": 1917,
+     "sample": [
+      "2019-05-17",
+      "2026-12-31"
+     ],
+     "sharpe_rule_net": 0.307853,
+     "sharpe_buy_and_hold_net": 0.384099,
+     "sharpe_diff_net": -0.0762458,
+     "alpha_on_svxy_ann": -0.00893877,
+     "alpha_t": -0.130731,
+     "beta_on_svxy": 0.759514,
+     "share_days_invested": 0.930099,
+     "max_drawdown_rule": -0.595876,
+     "max_drawdown_buy_and_hold": -0.622899
+    }
+   },
+   "leverage_regimes": {
+    "minus_1x_2011_10_04_to_2018_02_27": {
+     "n_days": 1610,
+     "sample": [
+      "2011-10-04",
+      "2018-02-27"
+     ],
+     "sharpe_rule_net": 0.511929,
+     "sharpe_buy_and_hold_net": 0.811046,
+     "sharpe_diff_net": -0.299117,
+     "alpha_on_svxy_ann": -0.0230641,
+     "alpha_t": -0.130459,
+     "beta_on_svxy": 0.450607,
+     "share_days_invested": 0.948447,
+     "max_drawdown_rule": -0.971865,
+     "max_drawdown_buy_and_hold": -0.971436,
+     "p_one_sided_bootstrap_centred": 0.8768,
+     "t_stat_estimate_over_bootstrap_sd": -1.34398,
+     "bootstrap_sd": 0.22256,
+     "bootstrap": {
+      "method": "stationary (Politis-Romano), paired time indices, resampled within the regime",
+      "mean_block": 21,
+      "draws": 5000,
+      "seed": 20270102,
+      "chunk": 250,
+      "generator": "a new generator seeded with the seed for each regime",
+      "share_draws_below_zero": 0.9574,
+      "added_after_audit": "2027-01-02"
+     }
+    },
+    "minus_0_5x_from_2018_02_28": {
+     "n_days": 2223,
+     "sample": [
+      "2018-02-28",
+      "2026-12-31"
+     ],
+     "sharpe_rule_net": 0.247997,
+     "sharpe_buy_and_hold_net": 0.356182,
+     "sharpe_diff_net": -0.108185,
+     "alpha_on_svxy_ann": -0.0206466,
+     "alpha_t": -0.341998,
+     "beta_on_svxy": 0.764315,
+     "share_days_invested": 0.917679,
+     "max_drawdown_rule": -0.595876,
+     "max_drawdown_buy_and_hold": -0.622899,
+     "p_one_sided_bootstrap_centred": 0.6802,
+     "t_stat_estimate_over_bootstrap_sd": -0.563217,
+     "bootstrap_sd": 0.192084,
+     "bootstrap": {
+      "method": "stationary (Politis-Romano), paired time indices, resampled within the regime",
+      "mean_block": 21,
+      "draws": 5000,
+      "seed": 20270102,
+      "chunk": 250,
+      "generator": "a new generator seeded with the seed for each regime",
+      "share_draws_below_zero": 0.7274,
+      "added_after_audit": "2027-01-02"
+     }
+    }
+   },
+   "leverage_regimes_note": "Added after the audit (2027-01-02): each leverage regime now has the centred one-sided bootstrap p of its Sharpe difference, with the primary settings (paired stationary bootstrap, mean block 21, 5,000 draws, seed 20270102; each regime has its own generator with that seed and resamples only its own days). Reported, not scored: criterion 2 uses the halves.",
+   "breakeven_cost_bp": null,
+   "breakeven_cost_bp_rule_sharpe": 169.147,
+   "risk_rule_net_1x": {
+    "max_drawdown": -0.978959,
+    "worst_day": -0.962,
+    "skewness": -7.02909
+   },
+   "risk_buy_and_hold_net": {
+    "max_drawdown": -0.971436,
+    "skewness": 13.497
+   },
+   "trading": {
+    "share_days_invested": 0.930603,
+    "switches": 187,
+    "switches_per_year": 12.2943,
+    "turnover_per_year": 12.2943
+   },
+   "criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion3_literal_rule_sharpe_2x_positive": true,
+    "criterion3_sharpe_diff_2x_positive": false,
+    "criterion4_alpha_ok": false,
+    "rules": "c2: Sharpe difference > 0 and at least half its full-sample size in each half (no post-publication part is named for T5; the two leverage regimes are reported, not scored). c3: both the Sharpe difference and the rule's own net Sharpe positive at 2x costs (10 bp per side). c4: alpha of the rule on buy-and-hold SVXY net of 1x costs > 0."
+   },
+   "rf_carried_forward_days": 42,
+   "label_implied_by_prereg": "not effective (nominal one-sided p >= 0.05, so Holm cannot change the label)",
+   "notes": "Net Sharpe 0.382 for the rule against 0.589 for buy-and-hold SVXY: difference -0.207 (centred bootstrap one-sided p 0.913). The rule is invested on 0.93 of days and switches 12.3 times a year; its alpha on buy-and-hold SVXY is -0.0173 a year (t -0.22). The difference is negative in both halves and both leverage regimes."
+  },
+  "T6": {
+   "id": "T6",
+   "family": "T",
+   "predicted_sign": "positive",
+   "primary_statistic": "Campbell-Thompson out-of-sample R2 against the prevailing mean (unrestricted forecasts), Clark-West one-sided p with Newey-West 3 lags",
+   "estimate": -0.0278014,
+   "t_stat": 0.463301,
+   "p_one_sided": 0.321574,
+   "n_obs": 214,
+   "sample": [
+    "2009-01",
+    "2026-10"
+   ],
+   "halves": {
+    "first_half": {
+     "r2_os": -0.0590823,
+     "clark_west_t": 0.104461,
+     "clark_west_p_one_sided": 0.458402,
+     "n_months": 107,
+     "sample": [
+      "2009-01",
+      "2017-11"
+     ]
+    },
+    "second_half": {
+     "r2_os": -0.00455143,
+     "clark_west_t": 1.03508,
+     "clark_west_p_one_sided": 0.150316,
+     "n_months": 107,
+     "sample": [
+      "2017-12",
+      "2026-10"
+     ]
+    }
+   },
+   "post_publication": null,
+   "strategy": {
+    "full": {
+     "n_months": 214,
+     "sample": [
+      "2009-01",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.892837,
+     "gross": {
+      "sharpe": 0.763758,
+      "mean_excess_ann": 0.127005,
+      "cer_ann": 0.0993526,
+      "cer_gain_ann_vs_buy_and_hold": -0.0140184,
+      "alpha_on_mkt_ann": 0.0134979,
+      "alpha_t": 0.522158
+     },
+     "net_1x": {
+      "sharpe": 0.761085,
+      "mean_excess_ann": 0.126567,
+      "cer_ann": 0.098912,
+      "cer_gain_ann_vs_buy_and_hold": -0.0144523,
+      "alpha_on_mkt_ann": 0.0130488,
+      "alpha_t": 0.505062
+     },
+     "net_2x": {
+      "sharpe": 0.758411,
+      "mean_excess_ann": 0.12613,
+      "cer_ann": 0.0984713,
+      "cer_gain_ann_vs_buy_and_hold": -0.0148863,
+      "alpha_on_mkt_ann": 0.0125997,
+      "alpha_t": 0.487945
+     }
+    },
+    "first_half": {
+     "n_months": 107,
+     "sample": [
+      "2009-01",
+      "2017-11"
+     ],
+     "buy_and_hold_mkt_sharpe": 1.12273,
+     "gross": {
+      "sharpe": 0.989687,
+      "mean_excess_ann": 0.142054,
+      "cer_ann": 0.121452,
+      "cer_gain_ann_vs_buy_and_hold": -0.0143257,
+      "alpha_on_mkt_ann": 0.0266553,
+      "alpha_t": 0.716893
+     },
+     "net_1x": {
+      "sharpe": 0.986195,
+      "mean_excess_ann": 0.141568,
+      "cer_ann": 0.120961,
+      "cer_gain_ann_vs_buy_and_hold": -0.0148032,
+      "alpha_on_mkt_ann": 0.0261371,
+      "alpha_t": 0.703213
+     },
+     "net_2x": {
+      "sharpe": 0.982702,
+      "mean_excess_ann": 0.141081,
+      "cer_ann": 0.12047,
+      "cer_gain_ann_vs_buy_and_hold": -0.0152806,
+      "alpha_on_mkt_ann": 0.025619,
+      "alpha_t": 0.689519
+     }
+    },
+    "second_half": {
+     "n_months": 107,
+     "sample": [
+      "2017-12",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.708876,
+     "gross": {
+      "sharpe": 0.59907,
+      "mean_excess_ann": 0.111955,
+      "cer_ann": 0.0770305,
+      "cer_gain_ann_vs_buy_and_hold": -0.0137661,
+      "alpha_on_mkt_ann": 0.00658327,
+      "alpha_t": 0.183815
+     },
+     "net_1x": {
+      "sharpe": 0.596973,
+      "mean_excess_ann": 0.111567,
+      "cer_ann": 0.0766398,
+      "cer_gain_ann_vs_buy_and_hold": -0.0141568,
+      "alpha_on_mkt_ann": 0.00619358,
+      "alpha_t": 0.173038
+     },
+     "net_2x": {
+      "sharpe": 0.594875,
+      "mean_excess_ann": 0.111178,
+      "cer_ann": 0.076249,
+      "cer_gain_ann_vs_buy_and_hold": -0.0145476,
+      "alpha_on_mkt_ann": 0.00580388,
+      "alpha_t": 0.162248
+     }
+    }
+   },
+   "alpha_on_mkt_net_1x": {
+    "alpha_ann": 0.0130488,
+    "alpha_t": 0.505062,
+    "p_one_sided": 0.306758,
+    "beta": 0.829404,
+    "beta_t": 7.12515,
+    "r2": 0.584463,
+    "nw_lags": 3,
+    "n_obs": 214
+   },
+   "alpha_on_mkt_net_2x": {
+    "alpha_ann": 0.0125997,
+    "alpha_t": 0.487945,
+    "p_one_sided": 0.312794,
+    "beta": 0.829489,
+    "beta_t": 7.12477,
+    "r2": 0.584516,
+    "nw_lags": 3,
+    "n_obs": 214
+   },
+   "breakeven_cost_bp": null,
+   "breakeven_cost_bp_note": "per-side cost at which the CER gain over buy-and-hold MKT reaches zero (null if negative at zero cost); the R2_OS itself has no cost dimension",
+   "breakeven_cost_bp_sharpe": 290.27,
+   "weights": {
+    "mean": 0.516017,
+    "share_at_0": 0.46729,
+    "share_at_1_5": 0.205607,
+    "share_between": 0.327103,
+    "turnover_per_year": 4.37539
+   },
+   "expanding_slope": {
+    "share_months_positive": 0.962617,
+    "share_positive_first_half": 0.925234,
+    "share_positive_second_half": 1.0,
+    "last_slope_positive": true,
+    "n_train_pairs_at_first_forecast": 34
+   },
+   "sse_difference": {
+    "sse_model_minus_sse_prevailing_mean": 0.0121263,
+    "largest_single_month_share": 0.964864,
+    "note": "share of the model's excess squared error that comes from its worst single month (null when the model has the lower SSE)"
+   },
+   "risk_net_1x": {
+    "max_drawdown_monthly": -0.255005,
+    "skewness_monthly": 0.559628,
+    "worst_month": -0.201,
+    "worst_day_daily_approx": -0.18,
+    "max_drawdown_daily_approx": -0.430004,
+    "n_days_daily_approx": 4485
+   },
+   "risk_buy_and_hold_mkt": {
+    "max_drawdown_monthly": -0.252604,
+    "skewness_monthly": -0.317012
+   },
+   "criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion3_literal_sharpe_2x_positive": true,
+    "criterion3_cer_gain_2x_positive": false,
+    "criterion3_alpha_2x_positive": true,
+    "criterion4_alpha_ok": true,
+    "rules": "c2: R2_OS > 0 and R2_OS of each half (and of the post-publication part for T4) at least half the full-sample R2_OS. c3: the out-of-sample R2 has no cost dimension, so c3 requires both the CER gain over buy-and-hold MKT and the net Sharpe ratio to stay positive at 2x costs (the literal Sharpe-only reading is reported separately). c4: alpha on French MKT (the traded series, clarification 2) net of 1x costs > 0."
+   },
+   "inputs": {
+    "decision_months_with_cor3m_asof_fill": [
+     "2008-09"
+    ],
+    "first_pair_decision_month": "2006-01",
+    "target": "French monthly MKT excess return of the next calendar month",
+    "training_window": "pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9"
+   },
+   "training_window": "pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9",
+   "sensitivity_inclusive_window": {
+    "what": "the first run's window: also the pair whose target month is the decision month itself, whose return ends at the decision close; kept only as a labelled sensitivity, not the registered reading",
+    "n_train_pairs_at_first_forecast": 35,
+    "r2_os": -0.0175705,
+    "clark_west_t": 0.777409,
+    "clark_west_p_one_sided": 0.218459,
+    "r2_os_first_half": -0.0359448,
+    "r2_os_second_half": -0.00399608,
+    "r2_os_post_publication": null,
+    "net_sharpe_1x": 0.75975,
+    "net_sharpe_2x": 0.757158,
+    "cer_gain_net_1x": -0.0147506,
+    "cer_gain_net_2x": -0.0151709,
+    "alpha_on_mkt_net_1x_ann": 0.0125885,
+    "alpha_on_mkt_net_1x_t": 0.488624,
+    "mean_weight": 0.523731,
+    "share_months_positive_expanding_slope": 0.96729,
+    "criteria": {
+     "criterion2_halves_ok": false,
+     "criterion3_2x_costs_ok": false,
+     "criterion3_literal_sharpe_2x_positive": true,
+     "criterion3_cer_gain_2x_positive": false,
+     "criterion3_alpha_2x_positive": true,
+     "criterion4_alpha_ok": true
+    },
+    "r2_gap_strict_minus_inclusive": -0.0102309,
+    "largest_single_month_contribution_to_gap": -0.0151588,
+    "largest_single_month_share_of_gap": 1.48167,
+    "n_months_forecast_differs": 214
+   },
+   "label_implied_by_prereg": "not effective (nominal one-sided p >= 0.05, so Holm cannot change the label)",
+   "notes": "Out-of-sample R2 -0.0278 (Clark-West t 0.46, one-sided p 0.322); halves -0.0591 and -0.0046. Weight rule: mean weight 0.52, net Sharpe 0.761 against 0.893 for buy-and-hold MKT, CER gain net -0.0145 a year, alpha on MKT 0.0130 a year (t 0.51, beta 0.83). The worst single month supplies 0.96 of the model's excess squared error. Registered (strict) training window, 34 pairs at the first forecast. Sensitivity with the first run's inclusive window (35 pairs): R2_OS -0.0176 (Clark-West t 0.78, p 0.218), halves -0.0359 and -0.0040; same label.",
+   "rule": "At the last session of each month: COR3M of the session before. Expanding OLS of next-month French MKT excess return on COR3M, on the pairs whose target month ended before the decision date (pairs from 2006-01; first forecast 2009-01 from 34 pairs, decision months 2006-01 to 2008-10, within the first 36 months of data). Weight rule and costs as T4."
+  }
+ },
+ "exploratory_no_claims": {
+  "note": "exploratory, no claims, not part of any family; the monthly analyses use the registered (strict) training window",
+  "term_structure_regression": {
+   "what": "SVXY excess return of day s on z-scored level (mean of VIX9D, VIX, VIX3M, VIX6M), slope (VIX6M - VIX9D) and curvature (VIX + VIX3M - VIX9D - VIX6M) at the close of s-2; in-sample, full-sample z-scores, NW 5 lags",
+   "coef_daily_per_sd": {
+    "ts_level_factor": 0.00135115,
+    "ts_slope_factor": 0.000639774,
+    "ts_curvature_factor": -0.000141117
+   },
+   "t": {
+    "ts_level_factor": 1.84336,
+    "ts_slope_factor": 0.474693,
+    "ts_curvature_factor": -0.191206
+   },
+   "r2": 0.000550928,
+   "n_days": 3833,
+   "sample": [
+    "2011-10-04",
+    "2026-12-31"
+   ]
+  },
+  "rule_hold_if_vix6m_above_vix9d": {
+   "sharpe_net": 0.354778,
+   "sharpe_gross": 0.371679,
+   "sharpe_diff_vs_buy_and_hold_net": -0.234233,
+   "alpha_on_svxy_ann": -0.0219643,
+   "alpha_t": -0.265745,
+   "share_days_invested": 0.900078,
+   "switches_per_year": 17.1594,
+   "max_drawdown": -0.976493,
+   "n_days": 3833,
+   "costs_2x_and_breakeven": {
+    "added_after_audit": "2027-01-02",
+    "costs": "1x: 5 bp per side (SVXY row of the cost table); 2x: 10 bp per side. The rule pays it on every switch and buy-and-hold SVXY once on entry, as in tests.T5.by_cost. Borrow: none at 1x or at 2x; the rule is long SVXY or in cash and never short, so there is no borrow to double.",
+    "by_cost": {
+     "gross": {
+      "sharpe_rule": 0.371679,
+      "sharpe_buy_and_hold": 0.589053,
+      "sharpe_diff": -0.217374,
+      "mean_excess_ann_rule": 0.188808,
+      "mean_excess_ann_buy_and_hold": 0.442342,
+      "alpha_on_svxy": {
+       "alpha_ann": -0.013464,
+       "alpha_t": -0.163153,
+       "p_one_sided": 0.564801,
+       "beta": 0.457276,
+       "beta_t": 3.21331,
+       "r2": 0.45694,
+       "nw_lags": 5,
+       "n_obs": 3833
+      },
+      "max_drawdown_rule": -0.976208
+     },
+     "net_1x": {
+      "sharpe_rule": 0.354778,
+      "sharpe_buy_and_hold": 0.589012,
+      "sharpe_diff": -0.234233,
+      "mean_excess_ann_rule": 0.180229,
+      "mean_excess_ann_buy_and_hold": 0.442309,
+      "alpha_on_svxy": {
+       "alpha_ann": -0.0219643,
+       "alpha_t": -0.265745,
+       "p_one_sided": 0.604782,
+       "beta": 0.457131,
+       "beta_t": 3.21154,
+       "r2": 0.456616,
+       "nw_lags": 5,
+       "n_obs": 3833
+      },
+      "max_drawdown_rule": -0.976493
+     },
+     "net_2x": {
+      "sharpe_rule": 0.337873,
+      "sharpe_buy_and_hold": 0.588971,
+      "sharpe_diff": -0.251097,
+      "mean_excess_ann_rule": 0.171649,
+      "mean_excess_ann_buy_and_hold": 0.442276,
+      "alpha_on_svxy": {
+       "alpha_ann": -0.0304646,
+       "alpha_t": -0.367989,
+       "p_one_sided": 0.643559,
+       "beta": 0.456985,
+       "beta_t": 3.20978,
+       "r2": 0.456278,
+       "nw_lags": 5,
+       "n_obs": 3833
+      },
+      "max_drawdown_rule": -0.976773
+     }
+    },
+    "breakeven_cost_bp": {
+     "sharpe_diff_vs_buy_and_hold": null,
+     "rule_sharpe": 110.032,
+     "alpha_on_svxy": null
+    },
+    "breakeven_null_reasons": {
+     "sharpe_diff_vs_buy_and_hold": "the gross value (-0.2174) is already at or below zero, so no per-side cost brings the net value to zero",
+     "alpha_on_svxy": "the gross value (-0.01346) is already at or below zero, so no per-side cost brings the net value to zero"
+    },
+    "breakeven_definition": "per-side cost in bp at which the net statistic reaches zero (root search from 0 to the top of the search range: 5,000 bp, or 50,000 bp for the monthly Sharpe ratio and alpha); null when the statistic is not positive before costs or stays positive over the whole range, with the reason"
+   }
+  },
+  "vvix_over_vix_regression_svxy": {
+   "what": "SVXY excess return of day s on z-scored vvix_over_vix at the close of s-2; in-sample, NW 5 lags",
+   "coef_daily_per_sd": -0.000609387,
+   "t": -0.981152,
+   "r2": 0.000165951,
+   "n_days": 3833
+  },
+  "skew_regression_svxy": {
+   "what": "SVXY excess return of day s on z-scored skew at the close of s-2; in-sample, NW 5 lags",
+   "coef_daily_per_sd": -0.000993807,
+   "t": -2.11935,
+   "r2": 0.000441364,
+   "n_days": 3833
+  },
+  "rule_hold_only_in_monthly_expiry_weeks": {
+   "sharpe_net": 0.418116,
+   "sharpe_gross": 0.464669,
+   "sharpe_diff_vs_buy_and_hold_net": -0.170896,
+   "alpha_on_svxy_ann": 0.0558106,
+   "alpha_t": 0.938771,
+   "share_days_invested": 0.233499,
+   "switches_per_year": 24.0626,
+   "max_drawdown": -0.447849,
+   "n_days": 3833,
+   "what": "hold SVXY over the sessions of the Monday-to-Friday week that contains the monthly SPX option expiry (third Friday, or the session before it), else cash; 5 bp per side",
+   "costs_2x_and_breakeven": {
+    "added_after_audit": "2027-01-02",
+    "costs": "1x: 5 bp per side (SVXY row of the cost table); 2x: 10 bp per side. The rule pays it on every switch and buy-and-hold SVXY once on entry, as in tests.T5.by_cost. Borrow: none at 1x or at 2x; the rule is long SVXY or in cash and never short, so there is no borrow to double.",
+    "by_cost": {
+     "gross": {
+      "sharpe_rule": 0.464669,
+      "sharpe_buy_and_hold": 0.589053,
+      "sharpe_diff": -0.124384,
+      "mean_excess_ann_rule": 0.119987,
+      "mean_excess_ann_buy_and_hold": 0.442342,
+      "alpha_on_svxy": {
+       "alpha_ann": 0.0678038,
+       "alpha_t": 1.14036,
+       "p_one_sided": 0.127069,
+       "beta": 0.117969,
+       "beta_t": 1.93307,
+       "r2": 0.117698,
+       "nw_lags": 5,
+       "n_obs": 3833
+      },
+      "max_drawdown_rule": -0.400431
+     },
+     "net_1x": {
+      "sharpe_rule": 0.418116,
+      "sharpe_buy_and_hold": 0.589012,
+      "sharpe_diff": -0.170896,
+      "mean_excess_ann_rule": 0.107955,
+      "mean_excess_ann_buy_and_hold": 0.442309,
+      "alpha_on_svxy": {
+       "alpha_ann": 0.0558106,
+       "alpha_t": 0.938771,
+       "p_one_sided": 0.173924,
+       "beta": 0.117892,
+       "beta_t": 1.93309,
+       "r2": 0.117565,
+       "nw_lags": 5,
+       "n_obs": 3833
+      },
+      "max_drawdown_rule": -0.447849
+     },
+     "net_2x": {
+      "sharpe_rule": 0.371523,
+      "sharpe_buy_and_hold": 0.588971,
+      "sharpe_diff": -0.217447,
+      "mean_excess_ann_rule": 0.095924,
+      "mean_excess_ann_buy_and_hold": 0.442276,
+      "alpha_on_svxy": {
+       "alpha_ann": 0.0438175,
+       "alpha_t": 0.737082,
+       "p_one_sided": 0.230536,
+       "beta": 0.117814,
+       "beta_t": 1.93311,
+       "r2": 0.117413,
+       "nw_lags": 5,
+       "n_obs": 3833
+      },
+      "max_drawdown_rule": -0.49634
+     }
+    },
+    "breakeven_cost_bp": {
+     "sharpe_diff_vs_buy_and_hold": null,
+     "rule_sharpe": 49.8643,
+     "alpha_on_svxy": 28.2676
+    },
+    "breakeven_null_reasons": {
+     "sharpe_diff_vs_buy_and_hold": "the gross value (-0.1244) is already at or below zero, so no per-side cost brings the net value to zero"
+    },
+    "breakeven_definition": "per-side cost in bp at which the net statistic reaches zero (root search from 0 to the top of the search range: 5,000 bp, or 50,000 bp for the monthly Sharpe ratio and alpha); null when the statistic is not positive before costs or stays positive over the whole range, with the reason"
+   }
+  },
+  "buy_and_hold_svxy_sharpe_net": 0.589012,
+  "t4_with_vix_of_last_session": {
+   "what": "T4 with VIX of the month's last session (16:15 ET close, after the 16:00 equity close, posted in the evening: not tradable at that close); RV as T4",
+   "oos": {
+    "full": {
+     "r2_os": -0.100625,
+     "clark_west_t": -0.208225,
+     "clark_west_p_one_sided": 0.582473,
+     "n_months": 382,
+     "sample": [
+      "1995-01",
+      "2026-10"
+     ]
+    },
+    "first_half": {
+     "r2_os": 0.0394892,
+     "clark_west_t": 1.6227,
+     "clark_west_p_one_sided": 0.0523271,
+     "n_months": 191,
+     "sample": [
+      "1995-01",
+      "2010-11"
+     ]
+    },
+    "second_half": {
+     "r2_os": -0.275882,
+     "clark_west_t": -0.785341,
+     "clark_west_p_one_sided": 0.783873,
+     "n_months": 191,
+     "sample": [
+      "2010-12",
+      "2026-10"
+     ]
+    },
+    "post_publication": {
+     "r2_os": -0.233909,
+     "clark_west_t": -0.707674,
+     "clark_west_p_one_sided": 0.760426,
+     "n_months": 208,
+     "sample": [
+      "2009-07",
+      "2026-10"
+     ]
+    }
+   },
+   "in_sample_slope_t_nw3": 0.170425,
+   "in_sample_r2": 0.000581663,
+   "in_sample_n_pairs": 441,
+   "share_months_positive_expanding_slope": 0.997382,
+   "cer_gain_net_1x": 0.0190031,
+   "sharpe_net_1x": 0.654524,
+   "alpha_on_mkt_net_1x": 0.0230985,
+   "alpha_t": 1.12347,
+   "costs_2x_and_breakeven": {
+    "added_after_audit": "2027-01-02",
+    "costs": "1x: 1 bp per side per unit change in weight (as T4); 2x: 2 bp. Buy-and-hold MKT pays one entry cost, as in tests.T4.strategy. Borrow: none at 1x or at 2x; the weights stay in [0, 1.5], so the rule is never short (weight above 1 is financed at RF, as in T4), and there is no borrow to double.",
+    "strategy_full_sample": {
+     "n_months": 382,
+     "sample": [
+      "1995-01",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.613081,
+     "gross": {
+      "sharpe": 0.656682,
+      "mean_excess_ann": 0.129203,
+      "cer_ann": 0.0904921,
+      "cer_gain_ann_vs_buy_and_hold": 0.019422,
+      "alpha_on_mkt_ann": 0.0235166,
+      "alpha_t": 1.14365
+     },
+     "net_1x": {
+      "sharpe": 0.654524,
+      "mean_excess_ann": 0.128785,
+      "cer_ann": 0.0900701,
+      "cer_gain_ann_vs_buy_and_hold": 0.0190031,
+      "alpha_on_mkt_ann": 0.0230985,
+      "alpha_t": 1.12347
+     },
+     "net_2x": {
+      "sharpe": 0.652365,
+      "mean_excess_ann": 0.128367,
+      "cer_ann": 0.0896481,
+      "cer_gain_ann_vs_buy_and_hold": 0.0185841,
+      "alpha_on_mkt_ann": 0.0226803,
+      "alpha_t": 1.10328
+     }
+    },
+    "alpha_on_mkt_net_2x": {
+     "alpha_ann": 0.0226803,
+     "alpha_t": 1.10328,
+     "p_one_sided": 0.134953,
+     "beta": 1.11061,
+     "beta_t": 13.9151,
+     "r2": 0.767455,
+     "nw_lags": 3,
+     "n_obs": 382
+    },
+    "breakeven_cost_bp": {
+     "cer_gain_vs_buy_and_hold": 46.2119,
+     "sharpe": 309.115,
+     "alpha_on_mkt": 56.2387
+    },
+    "breakeven_null_reasons": {},
+    "breakeven_definition": "per-side cost in bp at which the net statistic reaches zero (root search from 0 to the top of the search range: 5,000 bp, or 50,000 bp for the monthly Sharpe ratio and alpha); null when the statistic is not positive before costs or stays positive over the whole range, with the reason"
+   }
+  },
+  "vvix_over_vix_next_month_mkt": {
+   "what": "VVIX/VIX at the session before the month's last session; expanding OLS from 2006-03, evaluation as T6",
+   "oos": {
+    "full": {
+     "r2_os": -0.041038,
+     "clark_west_t": -0.865249,
+     "clark_west_p_one_sided": 0.806549,
+     "n_months": 214,
+     "sample": [
+      "2009-01",
+      "2026-10"
+     ]
+    },
+    "first_half": {
+     "r2_os": -0.0944829,
+     "clark_west_t": -0.861716,
+     "clark_west_p_one_sided": 0.805578,
+     "n_months": 107,
+     "sample": [
+      "2009-01",
+      "2017-11"
+     ]
+    },
+    "second_half": {
+     "r2_os": -0.00114959,
+     "clark_west_t": -0.244715,
+     "clark_west_p_one_sided": 0.596661,
+     "n_months": 107,
+     "sample": [
+      "2017-12",
+      "2026-10"
+     ]
+    }
+   },
+   "in_sample_slope_t_nw3": -0.371584,
+   "in_sample_r2": 0.00108912,
+   "in_sample_n_pairs": 247,
+   "share_months_positive_expanding_slope": 0.602804,
+   "cer_gain_net_1x": -0.0106797,
+   "sharpe_net_1x": 0.724305,
+   "alpha_on_mkt_net_1x": -0.00732841,
+   "alpha_t": -0.292455,
+   "costs_2x_and_breakeven": {
+    "added_after_audit": "2027-01-02",
+    "costs": "1x: 1 bp per side per unit change in weight (as T4); 2x: 2 bp. Buy-and-hold MKT pays one entry cost, as in tests.T4.strategy. Borrow: none at 1x or at 2x; the weights stay in [0, 1.5], so the rule is never short (weight above 1 is financed at RF, as in T4), and there is no borrow to double.",
+    "strategy_full_sample": {
+     "n_months": 214,
+     "sample": [
+      "2009-01",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.892837,
+     "gross": {
+      "sharpe": 0.724507,
+      "mean_excess_ann": 0.140137,
+      "cer_ann": 0.102724,
+      "cer_gain_ann_vs_buy_and_hold": -0.0106469,
+      "alpha_on_mkt_ann": -0.00728791,
+      "alpha_t": -0.290814
+     },
+     "net_1x": {
+      "sharpe": 0.724305,
+      "mean_excess_ann": 0.140097,
+      "cer_ann": 0.102685,
+      "cer_gain_ann_vs_buy_and_hold": -0.0106797,
+      "alpha_on_mkt_ann": -0.00732841,
+      "alpha_t": -0.292455
+     },
+     "net_2x": {
+      "sharpe": 0.724102,
+      "mean_excess_ann": 0.140057,
+      "cer_ann": 0.102645,
+      "cer_gain_ann_vs_buy_and_hold": -0.0107125,
+      "alpha_on_mkt_ann": -0.00736892,
+      "alpha_t": -0.294097
+     }
+    },
+    "alpha_on_mkt_net_2x": {
+     "alpha_ann": -0.00736892,
+     "alpha_t": -0.294097,
+     "p_one_sided": 0.615658,
+     "beta": 1.07715,
+     "beta_t": 8.38408,
+     "r2": 0.728682,
+     "nw_lags": 3,
+     "n_obs": 214
+    },
+    "breakeven_cost_bp": {
+     "cer_gain_vs_buy_and_hold": null,
+     "sharpe": 3516.47,
+     "alpha_on_mkt": null
+    },
+    "breakeven_null_reasons": {
+     "cer_gain_vs_buy_and_hold": "the gross value (-0.01065) is already at or below zero, so no per-side cost brings the net value to zero",
+     "alpha_on_mkt": "the gross value (-0.007288) is already at or below zero, so no per-side cost brings the net value to zero"
+    },
+    "breakeven_definition": "per-side cost in bp at which the net statistic reaches zero (root search from 0 to the top of the search range: 5,000 bp, or 50,000 bp for the monthly Sharpe ratio and alpha); null when the statistic is not positive before costs or stays positive over the whole range, with the reason"
+   }
+  },
+  "skew_next_month_mkt": {
+   "what": "SKEW at the session before the month's last session; expanding OLS from 1990-01, evaluation as T4",
+   "oos": {
+    "full": {
+     "r2_os": -0.00899313,
+     "clark_west_t": -1.12628,
+     "clark_west_p_one_sided": 0.869976,
+     "n_months": 382,
+     "sample": [
+      "1995-01",
+      "2026-10"
+     ]
+    },
+    "first_half": {
+     "r2_os": -0.00645642,
+     "clark_west_t": -0.49521,
+     "clark_west_p_one_sided": 0.689774,
+     "n_months": 191,
+     "sample": [
+      "1995-01",
+      "2010-11"
+     ]
+    },
+    "second_half": {
+     "r2_os": -0.0121661,
+     "clark_west_t": -1.33416,
+     "clark_west_p_one_sided": 0.908925,
+     "n_months": 191,
+     "sample": [
+      "2010-12",
+      "2026-10"
+     ]
+    }
+   },
+   "in_sample_slope_t_nw3": -0.387625,
+   "in_sample_r2": 0.000258172,
+   "in_sample_n_pairs": 441,
+   "share_months_positive_expanding_slope": 0.0157068,
+   "cer_gain_net_1x": -0.00561502,
+   "sharpe_net_1x": 0.521292,
+   "alpha_on_mkt_net_1x": -0.0153077,
+   "alpha_t": -1.56415,
+   "costs_2x_and_breakeven": {
+    "added_after_audit": "2027-01-02",
+    "costs": "1x: 1 bp per side per unit change in weight (as T4); 2x: 2 bp. Buy-and-hold MKT pays one entry cost, as in tests.T4.strategy. Borrow: none at 1x or at 2x; the weights stay in [0, 1.5], so the rule is never short (weight above 1 is financed at RF, as in T4), and there is no borrow to double.",
+    "strategy_full_sample": {
+     "n_months": 382,
+     "sample": [
+      "1995-01",
+      "2026-10"
+     ],
+     "buy_and_hold_mkt_sharpe": 0.613081,
+     "gross": {
+      "sharpe": 0.522424,
+      "mean_excess_ann": 0.110131,
+      "cer_ann": 0.065691,
+      "cer_gain_ann_vs_buy_and_hold": -0.00537915,
+      "alpha_on_mkt_ann": -0.0150715,
+      "alpha_t": -1.53981
+     },
+     "net_1x": {
+      "sharpe": 0.521292,
+      "mean_excess_ann": 0.10989,
+      "cer_ann": 0.065452,
+      "cer_gain_ann_vs_buy_and_hold": -0.00561502,
+      "alpha_on_mkt_ann": -0.0153077,
+      "alpha_t": -1.56415
+     },
+     "net_2x": {
+      "sharpe": 0.52016,
+      "mean_excess_ann": 0.10965,
+      "cer_ann": 0.0652131,
+      "cer_gain_ann_vs_buy_and_hold": -0.0058509,
+      "alpha_on_mkt_ann": -0.0155438,
+      "alpha_t": -1.58848
+     }
+    },
+    "alpha_on_mkt_net_2x": {
+     "alpha_ann": -0.0155438,
+     "alpha_t": -1.58848,
+     "p_one_sided": 0.943911,
+     "beta": 1.31559,
+     "beta_t": 37.9822,
+     "r2": 0.938339,
+     "nw_lags": 3,
+     "n_obs": 382
+    },
+    "breakeven_cost_bp": {
+     "cer_gain_vs_buy_and_hold": null,
+     "sharpe": 457.922,
+     "alpha_on_mkt": null
+    },
+    "breakeven_null_reasons": {
+     "cer_gain_vs_buy_and_hold": "the gross value (-0.005379) is already at or below zero, so no per-side cost brings the net value to zero",
+     "alpha_on_mkt": "the gross value (-0.01507) is already at or below zero, so no per-side cost brings the net value to zero"
+    },
+    "breakeven_definition": "per-side cost in bp at which the net statistic reaches zero (root search from 0 to the top of the search range: 5,000 bp, or 50,000 bp for the monthly Sharpe ratio and alpha); null when the statistic is not positive before costs or stays positive over the whole range, with the reason"
+   }
+  }
+ },
+ "checks": {
+  "calendar": {
+   "cboe_index_equals_nyse_sessions_1990_2026": true,
+   "etf_nav_index_equals_nyse_sessions_from_its_start": true,
+   "french_daily_dates_equal_nyse_sessions_to_2026_10_30": true,
+   "french_daily_last_date": "2026-10-30",
+   "french_monthly_last_month": "2026-10"
+  },
+  "training_window": {
+   "rule": "pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9",
+   "sensitivity": "the first run's window: also the pair whose target month is the decision month itself, whose return ends at the decision close; kept only as a labelled sensitivity, not the registered reading",
+   "T4": {
+    "n_train_pairs_at_first_forecast_strict": 58,
+    "n_train_pairs_at_first_forecast_inclusive": 59,
+    "n_train_pairs_at_last_forecast_strict": 439,
+    "strict_is_inclusive_minus_one_pair_at_every_forecast": true,
+    "n_forecasts": 382
+   },
+   "T6": {
+    "n_train_pairs_at_first_forecast_strict": 34,
+    "n_train_pairs_at_first_forecast_inclusive": 35,
+    "n_train_pairs_at_last_forecast_strict": 247,
+    "strict_is_inclusive_minus_one_pair_at_every_forecast": true,
+    "n_forecasts": 214
+   }
+  },
+  "svxy_nav_vs_uvxy_implied": {
+   "n_days": 3833,
+   "abs_deviation_quantiles": {
+    "0.5": 8.61053e-05,
+    "0.9": 0.000288784,
+    "0.99": 0.000890924
+   },
+   "n_days_abs_deviation_gt_5pct": 1,
+   "dates_abs_deviation_gt_5pct": [
+    "2018-02-06"
+   ],
+   "max_abs_deviation_other_days": 0.00491131,
+   "corr_excluding_those_days": 0.999977
+  },
+  "t5_influence_of_flagged_nav_days": {
+   "what": "diagnostic only, not a test and no claim: T5 Sharpe difference (net, 1x costs) without the return days listed in svxy_nav_vs_uvxy_implied",
+   "days_left_out": 1,
+   "sharpe_diff_net": -0.17077,
+   "sharpe_rule_net": 0.381732,
+   "sharpe_buy_and_hold_net": 0.552502,
+   "sign_same_as_primary": true
+  }
+ },
+ "interpretations": [
+  "T4, T6: the expanding variance in the weight rule is the sample variance (ddof 1) of the monthly MKT excess returns of the regression's own training window (target months from the first pair to the last month that ended before the decision date), as for the prevailing mean (clarification 9).",
+  "T4, T6: the Campbell-Thompson out-of-sample R2 is computed on unrestricted forecasts (no truncation of negative forecasts and no sign restriction on the slope), since the prereg names none; the weight rule clips at 0 anyway.",
+  "T4, T6: 'expanding' follows the prereg notation (estimated only on data before the decision date) and clarification 9 (inputs dated at the session before the decision): at the decision close of month m the window holds the pairs whose target month ended before the decision date (target months up to m-1). The pair whose target month is m itself ends at the decision close and is left out. The first forecast uses 58 pairs for T4 (decision months 1990-01 to 1994-10) and 34 for T6 (2006-01 to 2008-10); the test table's 'first 60 (36) months training' are the data months before the first evaluation month. The first run also held the pair that ends at the decision close (59 and 35 pairs); that window is reported only as a sensitivity.",
+  "T4, T6: certainty-equivalent returns use excess returns; buy-and-hold MKT has weight 1 and one entry cost.",
+  "T4, T6: monthly alpha regressions use Newey-West with 3 lags (the prereg fixes no lag for them).",
+  "T4, T6: break-even cost is computed on the CER gain over buy-and-hold MKT, the cost-dependent statistic the prereg reports with the primary; the Sharpe-based break-even is also given.",
+  "T4, T6: the worst day comes from a daily version with the month's weight held constant inside the month (an approximation); max drawdown and skewness use the monthly net returns.",
+  "T5: the t-statistic is the estimate divided by the standard deviation of the bootstrap distribution (descriptive); the p-value is the centred bootstrap p of clarification 14.",
+  "T5: the leverage regimes split by return date: returns dated 2011-10-04 to 2018-02-27 and from 2018-02-28.",
+  "Exploratory expiry-week rule: the monthly SPX option expiry of clarification 5 (third Friday, or the session before it) defines the week."
+ ],
+ "deviations": [
+  {
+   "item": "T4 and T6 computed twice",
+   "what": "the first run's training window also held the pair whose target month ends at the decision close (59 and 35 pairs at the first forecast). After the independent verification flagged it, the primary statistics were recomputed once with the window the prereg defines (58 and 34 pairs); the first run's numbers stay in the output as a labelled sensitivity (tests.T4.sensitivity_inclusive_window, tests.T6.sensitivity_inclusive_window, revision_after_verification)",
+   "why": "the prereg says each test is run once; the second computation corrects an implementation error against the prereg's own definition of 'expanding' (data before the decision date) and clarification 9. The reading was decided on the prereg text, not on the results: it lowers both R2_OS and changes no label. Nothing else (samples, costs, thresholds, T5) was changed"
+  },
+  {
+   "item": "criterion 4 for T4 and T6",
+   "what": "alpha is measured on French MKT, not on SPY",
+   "why": "clarification 2 makes French MKT the traded series of T4 and T6; SPY NAV starts in 2003-12, after the T4 evaluation start; the group task also asks for alpha on MKT"
+  },
+  {
+   "item": "criterion 3 for T4, T5 and T6",
+   "what": "scored as: the primary-type statistic and the rule's own net Sharpe both positive at 2x costs (T4, T6: CER gain over buy-and-hold MKT and net Sharpe; T5: Sharpe difference and rule Sharpe); the literal Sharpe-only reading is reported next to it",
+   "why": "the T4 and T6 primary (out-of-sample R2) has no cost dimension and a long-only timing rule has a positive Sharpe ratio almost by construction, so the literal reading alone says little; both readings are given"
+  },
+  {
+   "item": "missing index closes on a decision date",
+   "what": "the last earlier close is used: VIX for the T4 decision of 1997-11 (the close of the session before the month's last session is missing) and COR3M for one decision month in the T6 training window (2008-09)",
+   "why": "the value dated at the session before is missing in the clean Cboe panel; the last earlier close is the value known at the decision time"
+  },
+  {
+   "item": "added diagnostic (no test, no claim)",
+   "what": "checks.svxy_nav_vs_uvxy_implied compares SVXY NAV returns with UVXY-implied returns, and checks.t5_influence_of_flagged_nav_days recomputes the T5 statistic without the one flagged day",
+   "why": "a data check made before any T5 statistic was computed found one SVXY NAV print that the fund's -1x mandate cannot explain; the one-day influence diagnostic was added after the T5 result had been seen, only to show whether that print drives it. The primary statistic, sample and costs are unchanged"
+  }
+ ],
+ "data_issues": [
+  "SVXY NAV: on one day (2018-02-06) the NAV return is far from the return implied by UVXY, the 2x long fund on the same futures index; every other day agrees closely (checks.svxy_nav_vs_uvxy_implied). It follows the 2018-02-05 volatility spike, when both funds had to rebalance very large positions, so it may be a real fund return; it is left as printed. The T5 rule is in cash that day, so it lifts buy-and-hold SVXY only; leaving the day out does not change the sign of the T5 primary statistic (checks.t5_influence_of_flagged_nav_days, a diagnostic).",
+  "SVXY changed from -1x to -0.5x on 2018-02-28; the two regimes are reported separately.",
+  "Issuer NAV files carry no distributions, so SVXY returns are price returns (clarification 1).",
+  "French daily MKT and RF in the clean file have a precision of 0.0001 (RF is 0.0000, 0.0001 or 0.0002 per day since 2011); this adds rounding noise to daily excess returns and to the 21-day realized variance.",
+  "French daily data end on 2026-10-30; T5 carries the last daily RF forward for 2026-11 and 2026-12.",
+  "COR3M before its 2021 launch is a Cboe back-calculation (close-only rows until 2021-04); most of the T6 evaluation uses back-calculated values, whose index design post-dates the data.",
+  "VIX9D and VIX6M are back-calculated and close-only before late 2013; VVIX is back-calculated before 2012 with many missing days in 2006 (exploratory only).",
+  "The research cleaning of cboe_indices_d removes spike-and-revert prints using the next day (not real time). No VIX, VIX3M or COR3M close was removed by that rule; one VIX9D close (2019-09-23) and two VVIX closes in 2006 were, which touches the exploratory analyses only.",
+  "Cboe index closes are 16:15 ET values posted in the evening; all primary tests use closes of t-1, so this does not matter for them. The exploratory T4 variant with VIX of the month's last session is not tradable at that close."
+ ],
+ "literature": [
+  "Expected stock returns and variance risk premia. Review of Financial Studies 22(11), 4463-4492, 2009 (T4 hypothesis; publication date behind the 2009-07 split).",
+  "Variance risk premiums. Review of Financial Studies 22(3), 1311-1341, 2009.",
+  "The VIX, the variance premium and stock market volatility. Journal of Econometrics 183(2), 181-192, 2014.",
+  "Predicting excess stock returns out of sample: can anything beat the historical average? Review of Financial Studies 21(4), 1509-1531, 2008 (out-of-sample R2, certainty-equivalent gain).",
+  "Approximately normal tests for equal predictive accuracy in nested models. Journal of Econometrics 138(1), 291-311, 2007 (Clark-West test).",
+  "A comprehensive look at the empirical performance of equity premium prediction. Review of Financial Studies 21(4), 1455-1508, 2008.",
+  "Out-of-sample equity premium prediction: combination forecasts and links to the real economy. Review of Financial Studies 23(2), 821-862, 2010 (weight rule with bounds 0 and 1.5).",
+  "The VIX futures basis: evidence and trading strategies. Journal of Derivatives 21(3), 54-69, 2014 (T5 hypothesis).",
+  "Risk premia and the VIX term structure. Journal of Financial and Quantitative Analysis 52(6), 2461-2490, 2017.",
+  "Explaining the negative returns to volatility claims: an equilibrium approach. Journal of Financial Economics 125(1), 72-98, 2017.",
+  "The price of correlation risk: evidence from equity options. Journal of Finance 64(3), 1377-1406, 2009 (T6).",
+  "Average correlation and stock market returns. Journal of Financial Economics 96(3), 364-380, 2010 (T6).",
+  "Expected correlation and future market returns. CEPR Discussion Paper 12760, 2018, working paper (T6).",
+  "The stationary bootstrap. Journal of the American Statistical Association 89(428), 1303-1313, 1994.",
+  "A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. Econometrica 55(3), 703-708, 1987."
+ ]
+}

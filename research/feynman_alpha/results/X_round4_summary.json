@@ -1,0 +1,1387 @@
+{
+  "prefix": "X_round4",
+  "title": "Round 4 audit: Holm correction, criteria and verdicts for M1 to M3 and T1 to T9",
+  "generated_utc": "2027-01-02T08:14:37Z",
+  "prereg": "report/PREREG_round4.md (tables, 'What counts as a result', clarifications 1 to 15)",
+  "revisions": [
+    {
+      "date": "2027-01-02",
+      "what": "summary updated after the completeness round",
+      "previous_generated_utc": "2027-01-02T07:38:53Z",
+      "trigger": "The X1, X2 and X3 completeness agents closed the audit's completeness gaps where they could and fixed or rounded the flagged compliance items. Their experiment and verifier JSONs gained fields; no registered number changed.",
+      "holm_recheck": "Holm recomputed per family (M: M1 to M3; T: T1 to T9) from the final results/X*.json and results/X*V_verify.json, with p used = the larger of the agent's and the verifier's one-sided p. Order, ranks, multipliers, p used, Holm p and rejections equal holm and tests of this file: 0 differences. Smallest Holm p 0.6821 (M1); no test is rejected.",
+      "tests_recheck": "The audit's extraction, re-run on the final files, reproduces every field of the earlier version of this file apart from generated_utc. tests, holm and verdict_counts are unchanged.",
+      "compliance_recheck": "The audit's statistics-only scan, re-run on the final six JSONs, gives the same result as compliance.checks. The new X1V keys that match level-like names hold correlations, session offsets and counts.",
+      "keys_checked": "Every file and key named under completeness_gaps and compliance.problems was checked to exist in the final files.",
+      "changes": [
+        "completeness_gaps: each gap is now an object with the original text (gap), a status, the file and key of the new numbers (where) and a short detail.",
+        "compliance.problems: each problem is now an object with the original text (problem), a status and a short detail.",
+        "deviations, group X3, item 'T7 cash week after trading began': the month of the cash week is shortened to its year, as in the fixed X3 text.",
+        "sensitivities_noted: one entry added on the M3 secondary and the GEX session (X1V timing diagnostics, no claim).",
+        "inputs: the structured reports of the three completeness agents added.",
+        "summary: two sentences added on the completeness round.",
+        "generated_utc updated; previous value in previous_generated_utc."
+      ],
+      "not_changed": "prefix, title, prereg, audited, attribution, public_content, method, holm, tests, verdict_counts, compliance.checks, unresolved_disagreements, notes and the other deviations."
+    },
+    {
+      "date": "2027-01-02",
+      "what": "rule-9 compliance item resolved",
+      "trigger": "DATA_LICENSES.md rule 9 was amended for the round-4 scripts.",
+      "changes": [
+        "compliance.problems: the rule-9 item is now resolved (status, resolved_on, resolved_by, detail)."
+      ],
+      "not_changed": "everything else, including tests, holm, verdict_counts and generated_utc."
+    },
+    {
+      "date": "2027-01-02",
+      "what": "worst-day values given to 3 significant digits (public copy rule)",
+      "trigger": "Several round-4 rules hold a single fund on a given day, so their worst day equals that fund's one-day NAV return less costs. At full precision that is one issuer NAV observation, and the project's rules keep single issuer observations out of public files. So the six X files and this file now give worst-day, worst-week and worst-month values to 3 significant digits.",
+      "rounding": "round3(x) = float(format(x, '.3g')) for a finite float. Ints, bools, None and strings are unchanged. It applies to the public files in results/ only, never to the private copies.",
+      "changes": [
+        "tests.T1 to tests.T9, worst_day: given to 3 significant digits. T4 and T6 (-0.18) have 2 significant digits and are unchanged, so 7 values changed.",
+        "Each new value equals round3 of the old value and the value now in the matching X JSON: results/X1_dealer_gamma.json (tests.T1.primary.worst_day, tests.T2.primary.worst_day, tests.T3.primary.worst_day_b), results/X2_volatility_premia.json (tests.T4.risk_net_1x.worst_day_daily_approx, tests.T5.risk_rule_net_1x.worst_day, tests.T6.risk_net_1x.worst_day_daily_approx) and results/X3_flows_positioning.json (tests[0] to tests[2], worst_day).",
+        "public_rounding: new top-level key with the same fixed text as the six X files.",
+        "deviations[18].what and compliance.problems[1].detail: put in the past tense. They said that X3V writes the same document to results/ and to data/private_results/, which is no longer true."
+      ],
+      "full_values": "The full values stay in the private copies in data/private_results/ or can be recomputed from the private series.",
+      "x1v_hash": "X1V now stores the hash of the rounded results/X1_dealer_gamma.json (json_canonical_sha256 in AGENT_PRE_RERUN) and keeps the old hash in a comment. The stored JSON and parquet hashes equal those of the current files, so its check still passes. Its text compliance.experiment_rerun.how, in the script and in both X1V copies, now says so: the parquet hashes are those of the copies taken before the single re-run of X1, and the JSON hash is that of the rounded file.",
+      "x1v_issue": "X1V issues[0] was reworded in the script and in both X1V copies. It no longer quotes a T1 note that is in neither the experiment JSON nor the report. The problem text gives the T1 fade-day losses as sizes (about 1.6% a year gross and 4.3% a year net), and the fix text asks for both numbers where T1 is described. No number changed.",
+      "x3v_output": "X3V now writes its full output to data/private_results/X3V_verify_full.json and a rounded copy to results/X3V_verify.json, so the two files are no longer the same document. The X3V item under deviations and the detail of compliance.problems[1] described the state before this revision; both are now in the past tense. DATA_LICENSES.md rule 9 describes the current one.",
+      "x3v_scan": "X3V's scan of the X3 script now counts 1247 lines instead of 1207 (compliance.agent_script_scan.n_lines, in both X3V copies), because public_copy() was added to the X3 script. It is not a test result.",
+      "in_place": "The six X files were rounded in place, each with the rounding function of its own script. No script was re-run in place, so generated_utc, the run times and the private series are unchanged. An offline re-run of each current script (X3V with --run-agent) in a separate copy of the project writes the same public file apart from time stamps and run times. The private copies of X1V, X2V and X3V also equal such a re-run apart from time stamps and run times. Where a verifier copies a worst value from an experiment's public JSON, that copy now has 3 significant digits; the verifier's own reproduced value keeps full precision.",
+      "older_text": "compliance.problems[2] (problem and detail) also describes the state before this revision. On 2027-01-02 the three experiment JSONs were rewritten by applying the public rounding to their stored content, and a re-run of each current script reproduces them apart from time stamps and run times.",
+      "not_changed": "Tests, Holm and verdicts are unchanged: estimates, t-statistics, p-values, Holm p, criteria, verdicts, n and halves are the same, and so are holm and verdict_counts. The verifier files show no change in any match, agree or criteria flag. Every other field, generated_utc included, is unchanged."
+    }
+  ],
+  "audited": {
+    "X1": {
+      "experiment_script": "experiments/X1_dealer_gamma.py",
+      "experiment_json": "results/X1_dealer_gamma.json",
+      "verification_script": "experiments/X1V_verify.py",
+      "verification_json": "results/X1V_verify.json",
+      "repaired": false,
+      "tests": [
+        "M1",
+        "M2",
+        "M3",
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    "X2": {
+      "experiment_script": "experiments/X2_volatility_premia.py",
+      "experiment_json": "results/X2_volatility_premia.json",
+      "verification_script": "experiments/X2V_verify.py",
+      "verification_json": "results/X2V_verify.json",
+      "repaired": true,
+      "tests": [
+        "T4",
+        "T5",
+        "T6"
+      ]
+    },
+    "X3": {
+      "experiment_script": "experiments/X3_flows_positioning.py",
+      "experiment_json": "results/X3_flows_positioning.json",
+      "verification_script": "experiments/X3V_verify.py",
+      "verification_json": "results/X3V_verify.json",
+      "repaired": false,
+      "tests": [
+        "T7",
+        "T8",
+        "T9"
+      ]
+    }
+  },
+  "inputs": [
+    "results/X1_dealer_gamma.json",
+    "results/X1V_verify.json",
+    "results/X2_volatility_premia.json",
+    "results/X2V_verify.json",
+    "results/X3_flows_positioning.json",
+    "results/X3V_verify.json",
+    "DATA_LICENSES.md",
+    "structured results of the six agents (audit task)",
+    "structured reports of the three completeness agents (2027-01-02)"
+  ],
+  "attribution": {
+    "SqueezeMetrics": "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not redistributed.",
+    "Cboe": "Source: Cboe. VIX\u00ae is a registered trademark of Cboe Exchange, Inc.",
+    "ProShares": "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+    "SSGA and other ETF issuers (round 4)": "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.",
+    "CFTC": "Source: CFTC Commitments of Traders.",
+    "Ken French Data Library": "Portfolio and factor returns: Ken French Data Library (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), used under the library's academic-use permission; not redistributed."
+  },
+  "public_content": "statistics only: estimates, t-statistics, p-values, Sharpe ratios, alphas, counts, date ranges and named subsamples; no series, no values keyed by date, no levels",
+  "public_rounding": "Worst-day, worst-week and worst-month values are given to 3 significant digits in this public copy. Full values are in the private copy or can be recomputed from the private series.",
+  "method": {
+    "p_used": "larger of the agent's and the verifier's one-sided p",
+    "holm": "step-down Holm within family M (3 tests) and within family T (9 tests), one-sided, family-wise 5%; adjusted p = running maximum of min(1, (m - rank + 1) x p) over ranks in ascending p order",
+    "c1": "Holm-adjusted p below 0.05",
+    "c2": "predicted sign and at least half the full-sample size in each half (clarification 15) and in the post-publication part where the prereg names one (T4 from 2009-07, T7 from 2021-07)",
+    "c3": "primary net statistic still positive at 2x costs: net Sharpe (T1, T7), alpha (T2, T8, T9), Sharpe difference (T3, T5), net CER gain over buy-and-hold MKT (T4, T6)",
+    "c4": "alpha net of 1x costs positive: on SPY (T1, T2, T3 strategy b, T7, T8, T9), on buy-and-hold SVXY (T5), on French MKT (T4, T6)",
+    "verdict_T": "promising if c1 to c4 all hold; weak if raw p used is below 0.05 without all four; else not effective",
+    "verdict_M": "mechanism supported if Holm p is below 0.05 with the predicted sign; else mechanism not supported",
+    "checks": "c2 to c4 recomputed from the numbers in the public JSONs and compared with the agents' booleans; estimates, p-values, halves, alphas, 2x-cost values and agent booleans compared with the structured results handed to the audit; p-values checked against their t-statistics (normal approximation) where the primary p comes from a t"
+  },
+  "holm": {
+    "M": {
+      "m": 3,
+      "order_by_p": [
+        "M1",
+        "M3",
+        "M2"
+      ],
+      "any_rejected": false
+    },
+    "T": {
+      "m": 9,
+      "order_by_p": [
+        "T2",
+        "T8",
+        "T6",
+        "T4",
+        "T9",
+        "T5",
+        "T7",
+        "T3",
+        "T1"
+      ],
+      "any_rejected": false
+    }
+  },
+  "tests": {
+    "M1": {
+      "id": "M1",
+      "family": "M",
+      "group": "X1",
+      "hypothesis": "Dealer gamma damps volatility beyond what VIX and past realized variance predict",
+      "statistic": "Coefficient on the expanding percentile rank of GEX(t-1) in the regression of log RV over t+1..t+21 on log VIX(t-1) and log RV over 1, 5 and 21 sessions; Newey-West t, 21 lags",
+      "predicted_sign": "negative",
+      "estimate": -0.08920953699996659,
+      "t_stat": -0.7475351248554535,
+      "sample": "2012-05-01 to 2026-12-01",
+      "n_obs": 3668,
+      "sign_as_predicted": true,
+      "p_agent": 0.2273703043163376,
+      "p_verifier": 0.22737,
+      "p_used": 0.2273703043163376,
+      "p_used_source": "agent",
+      "holm_rank_in_family": 1,
+      "holm_multiplier": 3,
+      "p_holm": 0.6821109129490128,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.0892095,
+      "verifier_match": true,
+      "halves": {
+        "half1": 0.14116478057019322,
+        "half2": -0.30546033214531576,
+        "postpub": null
+      },
+      "secondary": {
+        "r2": 0.40776445673798134,
+        "r2_without_gex_term": 0.4071100327492858,
+        "rv_change_pct_rank_q25_to_q75": -4.824917455119959
+      },
+      "verdict": "mechanism not supported",
+      "reason": "Estimate -0.08921 (predicted sign), p used 0.2274, Holm p 0.6821. Holm p is not below 0.05, so the mechanism is not supported."
+    },
+    "M2": {
+      "id": "M2",
+      "family": "M",
+      "group": "X1",
+      "hypothesis": "Return autocorrelation is more negative when dealer gamma is high",
+      "statistic": "c in r(t+1) = a + b r(t) + c r(t) H(t-1) + e; Newey-West t, 5 lags",
+      "predicted_sign": "negative",
+      "estimate": 0.1503875310994515,
+      "t_stat": 1.8365265358791552,
+      "sample": "2012-05-01 to 2026-12-30",
+      "n_obs": 3688,
+      "sign_as_predicted": false,
+      "p_agent": 0.966860089389904,
+      "p_verifier": 0.96686,
+      "p_used": 0.966860089389904,
+      "p_used_source": "agent",
+      "holm_rank_in_family": 3,
+      "holm_multiplier": 1,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": 0.150388,
+      "verifier_match": true,
+      "halves": {
+        "half1": 0.09142855828058263,
+        "half2": 0.17151746669520423,
+        "postpub": null
+      },
+      "secondary": {
+        "b": -0.1645977821182855,
+        "b_t": -2.1383854564152855,
+        "b_plus_c": -0.014210251018833997,
+        "b_plus_c_t": -0.5373556649058351
+      },
+      "verdict": "mechanism not supported",
+      "reason": "Estimate 0.1504 (wrong sign), p used 0.9669, Holm p 1.0000. Holm p is not below 0.05, so the mechanism is not supported."
+    },
+    "M3": {
+      "id": "M3",
+      "family": "M",
+      "group": "X1",
+      "hypothesis": "Volatility rises when the monthly option expiry removes gamma",
+      "statistic": "Mean over months of log(RV of the 5 sessions after the monthly expiry / RV of the 5 sessions up to and including it); t from the monthly values",
+      "predicted_sign": "positive",
+      "estimate": -0.028558235379264715,
+      "t_stat": -0.33325542002068276,
+      "sample": "2011-06 to 2026-12",
+      "n_obs": 187,
+      "sign_as_predicted": false,
+      "p_agent": 0.630529256259038,
+      "p_verifier": 0.630529,
+      "p_used": 0.630529256259038,
+      "p_used_source": "agent",
+      "holm_rank_in_family": 2,
+      "holm_multiplier": 2,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.0285582,
+      "verifier_match": true,
+      "halves": {
+        "half1": -0.17156922515788603,
+        "half2": 0.11293136089107339,
+        "postpub": null
+      },
+      "secondary": {
+        "secondary_mean_log_ratio_high_minus_low_gex_months": -0.011680177568486723,
+        "secondary_welch_t": -0.06863476378930555,
+        "secondary_p_one_sided": 0.5273598267001073,
+        "secondary_n_high": 129,
+        "secondary_n_low": 47
+      },
+      "verdict": "mechanism not supported",
+      "reason": "Estimate -0.02856 (wrong sign), p used 0.6305, Holm p 1.0000. Holm p is not below 0.05, so the mechanism is not supported."
+    },
+    "T1": {
+      "id": "T1",
+      "family": "T",
+      "group": "X1",
+      "hypothesis": "Gamma sign rule on SPY: fade r(t) when GEX(t-1) > 0, follow it when GEX(t-1) < 0",
+      "statistic": "Net Sharpe ratio of daily net excess returns; Newey-West t of the mean, 5 lags",
+      "predicted_sign": "positive",
+      "estimate": -0.6709912663535911,
+      "t_stat": -2.593659653392116,
+      "sample": "2011-05-04 to 2026-12-30",
+      "n_obs": 3938,
+      "sign_as_predicted": false,
+      "p_agent": 0.9952519780649681,
+      "p_verifier": 0.995252,
+      "p_used": 0.995252,
+      "p_used_source": "verifier",
+      "holm_rank_in_family": 9,
+      "holm_multiplier": 1,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.670991,
+      "verifier_match": true,
+      "halves": {
+        "half1": -0.45871681779950024,
+        "half2": -0.8423895075225942,
+        "postpub": null
+      },
+      "net_sharpe": -0.6709912663535911,
+      "gross_sharpe": -0.5146469615979631,
+      "net_sharpe_2x_costs": -0.8194412345625247,
+      "breakeven_cost_bp": null,
+      "alpha_ann": -0.11544597108648218,
+      "alpha_t": -2.59115578304284,
+      "alpha_benchmark": "SPY",
+      "max_drawdown": -0.8766295758438255,
+      "worst_day": -0.12,
+      "skewness": -0.9452668393050749,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": false,
+        "c4_positive_alpha": false
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the wrong sign",
+        "c3_statistic": "net Sharpe ratio at 2x costs (X1: per-side cost doubled, borrow 1x)",
+        "c3_value_at_2x_costs": -0.8194412345625247,
+        "c4_alpha_ann": -0.11544597108648218,
+        "c4_benchmark": "SPY"
+      },
+      "c3_alternative": {
+        "statistic": "net Sharpe ratio at 2x costs and 2x borrow",
+        "value": -0.8272052922669414,
+        "positive": false
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": false,
+        "c4": false
+      },
+      "agrees_with_agent_criteria": true,
+      "secondary": {
+        "delayed_lower_bound_net_sharpe": 0.09313771565189459,
+        "delayed_lower_bound_nw_t": 0.38381544188967753,
+        "delayed_lower_bound_p_one_sided": 0.3505576210438062
+      },
+      "verdict": "not effective",
+      "reason": "Estimate -0.671 (wrong sign), p used 0.9953, Holm p 1.0000. Fails c1, c2, c3, c4. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T2": {
+      "id": "T2",
+      "family": "T",
+      "group": "X1",
+      "hypothesis": "DIX timing: hold SPY next month if the 20-day DIX mean is above its expanding median",
+      "statistic": "Alpha (annualized) of monthly net excess returns on SPY excess returns; Newey-West t, 3 lags",
+      "predicted_sign": "positive",
+      "estimate": 0.02159220238824974,
+      "t_stat": 1.1129165654940099,
+      "sample": "2012-06 to 2026-12",
+      "n_obs": 175,
+      "sign_as_predicted": true,
+      "p_agent": 0.1328721323783934,
+      "p_verifier": 0.132872,
+      "p_used": 0.1328721323783934,
+      "p_used_source": "agent",
+      "holm_rank_in_family": 1,
+      "holm_multiplier": 9,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": 0.0215922,
+      "verifier_match": true,
+      "halves": {
+        "half1": 0.051371203310451224,
+        "half2": 0.006404691006022076,
+        "postpub": null
+      },
+      "net_sharpe": 0.8272724575926929,
+      "gross_sharpe": 0.8287881340685589,
+      "net_sharpe_2x_costs": 0.8257556120832708,
+      "breakeven_cost_bp": 118.754224118405,
+      "alpha_ann": 0.02159220238824974,
+      "alpha_t": 1.1129165654940099,
+      "alpha_benchmark": "SPY",
+      "max_drawdown": -0.25748867742402226,
+      "worst_day": -0.0598,
+      "skewness": -0.15595410221433512,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": true,
+        "c4_positive_alpha": true
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the predicted sign; half threshold 0.0107961; half1 0.0513712 (ok), half2 0.00640469 (below)",
+        "c3_statistic": "alpha on SPY at 2x costs",
+        "c3_value_at_2x_costs": 0.021408835697586212,
+        "c4_alpha_ann": 0.02159220238824974,
+        "c4_benchmark": "SPY"
+      },
+      "c3_alternative": {
+        "statistic": "net Sharpe ratio at 2x costs",
+        "value": 0.8257556120832708,
+        "positive": true
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": true,
+        "c4": true
+      },
+      "agrees_with_agent_criteria": true,
+      "secondary": {
+        "beta": 0.6528649805345597,
+        "share_months_invested": 0.6914285714285714
+      },
+      "verdict": "not effective",
+      "reason": "Estimate 0.02159 (predicted sign), p used 0.1329, Holm p 1.0000. Fails c1, c2. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T3": {
+      "id": "T3",
+      "family": "T",
+      "group": "X1",
+      "hypothesis": "GEX improves volatility management of SPY",
+      "statistic": "Net Sharpe(b, with GEX) minus net Sharpe(a, without GEX); centred paired stationary bootstrap p (mean block 21, 5000 draws); Ledoit-Wolf (2008) HAC test also reported",
+      "predicted_sign": "positive",
+      "estimate": -0.018757690208549116,
+      "t_stat": -1.9163202684476823,
+      "sample": "2013-05-01 to 2026-12-30",
+      "n_obs": 3438,
+      "sign_as_predicted": false,
+      "p_agent": 0.9756,
+      "p_verifier": 0.9788,
+      "p_used": 0.9788,
+      "p_used_source": "verifier",
+      "holm_rank_in_family": 8,
+      "holm_multiplier": 2,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.0187577,
+      "verifier_match": true,
+      "halves": {
+        "half1": -0.021642963431530937,
+        "half2": -0.013895401589416101,
+        "postpub": null
+      },
+      "net_sharpe": 0.5467313520246421,
+      "gross_sharpe": 0.5683700001612932,
+      "net_sharpe_2x_costs": 0.5250927146784102,
+      "breakeven_cost_bp": null,
+      "alpha_ann": 0.005226419284951246,
+      "alpha_t": 0.2857872828577694,
+      "alpha_benchmark": "SPY (strategy b)",
+      "max_drawdown": -0.19165477754791171,
+      "worst_day": -0.0496,
+      "skewness": -0.6983596152728929,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": false,
+        "c4_positive_alpha": true
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the wrong sign",
+        "c3_statistic": "Sharpe difference at 2x costs",
+        "c3_value_at_2x_costs": -0.019188086085417666,
+        "c4_alpha_ann": 0.005226419284951246,
+        "c4_benchmark": "SPY (strategy b)"
+      },
+      "c3_alternative": {
+        "statistic": "net Sharpe ratio of strategy (b) at 2x costs",
+        "value": 0.5250927146784102,
+        "positive": true
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": false,
+        "c4": true
+      },
+      "agrees_with_agent_criteria": true,
+      "secondary": {
+        "net_sharpe_a": 0.5654890422331912,
+        "ledoit_wolf_z": -1.9163202684476823,
+        "ledoit_wolf_p_one_sided": 0.972337828734787,
+        "alpha_b_on_a_ann": -0.0019382484118309561,
+        "alpha_b_on_a_t": -1.8846482660049713,
+        "delayed_lower_bound_sharpe_diff": -0.006723735960013522,
+        "delayed_lower_bound_bootstrap_p": 0.7958,
+        "mean_weight_b": 0.8760687439801196
+      },
+      "verdict": "not effective",
+      "reason": "Estimate -0.01876 (wrong sign), p used 0.9788, Holm p 1.0000. Fails c1, c2, c3. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T4": {
+      "id": "T4",
+      "family": "T",
+      "group": "X2",
+      "hypothesis": "Variance risk premium timing of the market (French MKT)",
+      "statistic": "Campbell-Thompson out-of-sample R2 (unrestricted forecasts) against the prevailing mean; Clark-West one-sided p, Newey-West 3 lags",
+      "predicted_sign": "positive",
+      "estimate": -0.089393,
+      "t_stat": -0.482913,
+      "sample": "1995-01 to 2026-10",
+      "n_obs": 382,
+      "sign_as_predicted": false,
+      "p_agent": 0.685421,
+      "p_verifier": 0.685421,
+      "p_used": 0.685421,
+      "p_used_source": "equal",
+      "holm_rank_in_family": 4,
+      "holm_multiplier": 6,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.089393,
+      "verifier_match": true,
+      "halves": {
+        "half1": 0.0205062,
+        "half2": -0.226856,
+        "postpub": -0.19133
+      },
+      "net_sharpe": 0.626637,
+      "gross_sharpe": 0.628484,
+      "net_sharpe_2x_costs": 0.62479,
+      "breakeven_cost_bp": 40.1061,
+      "alpha_ann": 0.0139175,
+      "alpha_t": 0.765375,
+      "alpha_benchmark": "French MKT",
+      "max_drawdown": -0.598513,
+      "worst_day": -0.18,
+      "skewness": -0.495226,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": true,
+        "c4_positive_alpha": true
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the wrong sign",
+        "c3_statistic": "net CER gain over buy-and-hold MKT at 2x costs",
+        "c3_value_at_2x_costs": 0.013956,
+        "c4_alpha_ann": 0.0139175,
+        "c4_benchmark": "French MKT"
+      },
+      "c3_alternative": {
+        "statistic": "net Sharpe ratio at 2x costs (literal 'its Sharpe ratio')",
+        "value": 0.62479,
+        "positive": true
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": true,
+        "c4": true
+      },
+      "agrees_with_agent_criteria": true,
+      "first_verification": {
+        "agent_p_first_run": 0.639018,
+        "verifier_p": 0.685421,
+        "match": false,
+        "resolution": "repaired by X2 (strict expanding window) and matched on re-verification"
+      },
+      "secondary": {
+        "clark_west_t": -0.482913,
+        "cer_gain_net_1x": 0.0143213,
+        "cer_gain_gross": 0.0146866,
+        "buy_and_hold_mkt_sharpe": 0.613081,
+        "beta_on_mkt": 1.17252,
+        "mean_weight": 1.26068,
+        "breakeven_basis": "CER gain over buy-and-hold MKT",
+        "worst_day_basis": "daily version with the monthly weight held fixed (approximation)",
+        "sensitivity_first_run_inclusive_window_r2_os": -0.0657841,
+        "sensitivity_first_run_inclusive_window_p": 0.639018
+      },
+      "verdict": "not effective",
+      "reason": "Estimate -0.08939 (wrong sign), p used 0.6854, Holm p 1.0000. Fails c1, c2. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T5": {
+      "id": "T5",
+      "family": "T",
+      "group": "X2",
+      "hypothesis": "Term-structure timing of short volatility: hold SVXY if VIX3M(t-1)/VIX(t-1) > 1",
+      "statistic": "Net Sharpe of the rule minus net Sharpe of buy-and-hold SVXY; centred paired stationary bootstrap p (mean block 21, 5000 draws)",
+      "predicted_sign": "positive",
+      "estimate": -0.207392,
+      "t_stat": -1.48101,
+      "sample": "2011-10-04 to 2026-12-31",
+      "n_obs": 3833,
+      "sign_as_predicted": false,
+      "p_agent": 0.9134,
+      "p_verifier": 0.9086,
+      "p_used": 0.9134,
+      "p_used_source": "agent",
+      "holm_rank_in_family": 6,
+      "holm_multiplier": 4,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.207392,
+      "verifier_match": true,
+      "halves": {
+        "half1": -0.295248,
+        "half2": -0.0762458,
+        "postpub": null
+      },
+      "net_sharpe": 0.38162,
+      "gross_sharpe": 0.393273,
+      "net_sharpe_2x_costs": 0.369964,
+      "breakeven_cost_bp": null,
+      "alpha_ann": -0.0173104,
+      "alpha_t": -0.22328,
+      "alpha_benchmark": "buy-and-hold SVXY",
+      "max_drawdown": -0.978959,
+      "worst_day": -0.962,
+      "skewness": -7.02909,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": false,
+        "c4_positive_alpha": false
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the wrong sign",
+        "c3_statistic": "Sharpe difference at 2x costs",
+        "c3_value_at_2x_costs": -0.219006,
+        "c4_alpha_ann": -0.0173104,
+        "c4_benchmark": "buy-and-hold SVXY"
+      },
+      "c3_alternative": {
+        "statistic": "net Sharpe ratio of the rule at 2x costs",
+        "value": 0.369964,
+        "positive": true
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": false,
+        "c4": false
+      },
+      "agrees_with_agent_criteria": true,
+      "first_verification": {
+        "agent_p_first_run": 0.9134,
+        "verifier_p": 0.9086,
+        "match": true,
+        "resolution": "matched"
+      },
+      "secondary": {
+        "buy_and_hold_sharpe_net": 0.589012,
+        "bootstrap_sd": 0.140035,
+        "regime_minus_1x_sharpe_diff": -0.299117,
+        "regime_minus_1x_range": "2011-10-04 to 2018-02-27",
+        "regime_minus_0_5x_sharpe_diff": -0.108185,
+        "regime_minus_0_5x_range": "2018-02-28 to 2026-12-31"
+      },
+      "verdict": "not effective",
+      "reason": "Estimate -0.2074 (wrong sign), p used 0.9134, Holm p 1.0000. Fails c1, c2, c3, c4. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T6": {
+      "id": "T6",
+      "family": "T",
+      "group": "X2",
+      "hypothesis": "Implied correlation (COR3M) timing of the market (French MKT)",
+      "statistic": "Campbell-Thompson out-of-sample R2 (unrestricted forecasts) against the prevailing mean; Clark-West one-sided p, Newey-West 3 lags",
+      "predicted_sign": "positive",
+      "estimate": -0.0278014,
+      "t_stat": 0.463301,
+      "sample": "2009-01 to 2026-10",
+      "n_obs": 214,
+      "sign_as_predicted": false,
+      "p_agent": 0.321574,
+      "p_verifier": 0.321574,
+      "p_used": 0.321574,
+      "p_used_source": "equal",
+      "holm_rank_in_family": 3,
+      "holm_multiplier": 7,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.027801,
+      "verifier_match": true,
+      "halves": {
+        "half1": -0.0590823,
+        "half2": -0.00455143,
+        "postpub": null
+      },
+      "net_sharpe": 0.761085,
+      "gross_sharpe": 0.763758,
+      "net_sharpe_2x_costs": 0.758411,
+      "breakeven_cost_bp": null,
+      "alpha_ann": 0.0130488,
+      "alpha_t": 0.505062,
+      "alpha_benchmark": "French MKT",
+      "max_drawdown": -0.255005,
+      "worst_day": -0.18,
+      "skewness": 0.559628,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": false,
+        "c4_positive_alpha": true
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the wrong sign",
+        "c3_statistic": "net CER gain over buy-and-hold MKT at 2x costs",
+        "c3_value_at_2x_costs": -0.0148863,
+        "c4_alpha_ann": 0.0130488,
+        "c4_benchmark": "French MKT"
+      },
+      "c3_alternative": {
+        "statistic": "net Sharpe ratio at 2x costs (literal 'its Sharpe ratio')",
+        "value": 0.758411,
+        "positive": true
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": false,
+        "c4": true
+      },
+      "agrees_with_agent_criteria": true,
+      "first_verification": {
+        "agent_p_first_run": 0.218459,
+        "verifier_p": 0.321574,
+        "match": false,
+        "resolution": "repaired by X2 (strict expanding window) and matched on re-verification"
+      },
+      "secondary": {
+        "clark_west_t": 0.463301,
+        "cer_gain_net_1x": -0.0144523,
+        "cer_gain_gross": -0.0140184,
+        "buy_and_hold_mkt_sharpe": 0.892837,
+        "beta_on_mkt": 0.829404,
+        "mean_weight": 0.516017,
+        "breakeven_basis": "CER gain over buy-and-hold MKT",
+        "worst_day_basis": "daily version with the monthly weight held fixed (approximation)",
+        "sensitivity_first_run_inclusive_window_r2_os": -0.0175705,
+        "sensitivity_first_run_inclusive_window_p": 0.218459
+      },
+      "verdict": "not effective",
+      "reason": "Estimate -0.0278 (wrong sign), p used 0.3216, Holm p 1.0000. Fails c1, c2, c3. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T7": {
+      "id": "T7",
+      "family": "T",
+      "group": "X3",
+      "hypothesis": "ETF flow reversal across 29 SPDR sector and industry funds (long low flow, short high flow)",
+      "statistic": "net Sharpe ratio (sqrt 52) of weekly long-short net returns; Newey-West t (4 lags) of the mean weekly net return",
+      "predicted_sign": "positive",
+      "estimate": -0.3422399640359427,
+      "t_stat": -1.5765171714212043,
+      "sample": "2006-01-06 to 2026-12-31",
+      "n_obs": 1096,
+      "sign_as_predicted": false,
+      "p_agent": 0.9425466676918502,
+      "p_verifier": 0.9425466676918502,
+      "p_used": 0.9425466676918502,
+      "p_used_source": "equal",
+      "holm_rank_in_family": 7,
+      "holm_multiplier": 3,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.3422399640359429,
+      "verifier_match": true,
+      "halves": {
+        "half1": -0.027744051409260284,
+        "half2": -0.6411441838352671,
+        "postpub": -1.131608147297275
+      },
+      "net_sharpe": -0.3422399640359427,
+      "gross_sharpe": 0.20824417415229307,
+      "net_sharpe_2x_costs": -0.8918367922746404,
+      "breakeven_cost_bp": 1.2127650379317674,
+      "alpha_ann": -0.05218387463994918,
+      "alpha_t": -1.8659107626745064,
+      "alpha_benchmark": "SPY",
+      "max_drawdown": -0.7107396278201011,
+      "worst_day": -0.0643,
+      "skewness": -0.18119477061301986,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": false,
+        "c4_positive_alpha": false
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the wrong sign",
+        "c3_statistic": "net Sharpe ratio at 2x costs (X3: per-side cost and borrow doubled)",
+        "c3_value_at_2x_costs": -0.8918367922746404,
+        "c4_alpha_ann": -0.05218387463994918,
+        "c4_benchmark": "SPY"
+      },
+      "c3_alternative": {
+        "statistic": "net Sharpe ratio with only the trading cost doubled",
+        "value": -0.8278379379237976,
+        "positive": false
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": false,
+        "c4": false
+      },
+      "agrees_with_agent_criteria": true,
+      "secondary": {
+        "gross_nw_t": 0.9597766363236457,
+        "turnover_per_week": 2.9648425732823545,
+        "cost_drag_ann_1x": 0.06313805236936626,
+        "borrow_drag_ann_1x": 0.008330368004866182,
+        "postpub_range": "2021-07-02 to 2026-12-31 (weeks ending from 2021-07)",
+        "postpub_weeks": 288,
+        "postpub_nw_t": -3.2942955673034464,
+        "weeks_with_boundary_ties": 24
+      },
+      "verdict": "not effective",
+      "reason": "Estimate -0.3422 (wrong sign), p used 0.9425, Holm p 1.0000. Fails c1, c2, c3, c4. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T8": {
+      "id": "T8",
+      "family": "T",
+      "group": "X3",
+      "hypothesis": "COT contrarian: hold SPY next window when the leveraged-fund net position z < 0",
+      "statistic": "alpha (annualized x52) of holding-window net excess returns on holding-window SPY excess returns, Newey-West t with 4 lags",
+      "predicted_sign": "positive",
+      "estimate": 0.017656408376660843,
+      "t_stat": 0.926976126282071,
+      "sample": "2007-06-04 to 2026-12-30",
+      "n_obs": 1020,
+      "sign_as_predicted": true,
+      "p_agent": 0.1769694648907656,
+      "p_verifier": 0.17696946489076792,
+      "p_used": 0.17696946489076792,
+      "p_used_source": "verifier",
+      "holm_rank_in_family": 2,
+      "holm_multiplier": 8,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": 0.017656408376660666,
+      "verifier_match": true,
+      "halves": {
+        "half1": 0.03738900864928214,
+        "half2": 0.00036588070780153105,
+        "postpub": null
+      },
+      "net_sharpe": 0.4139536519659938,
+      "gross_sharpe": 0.4210298487764692,
+      "net_sharpe_2x_costs": 0.40687331025916784,
+      "breakeven_cost_bp": 22.873229643548303,
+      "alpha_ann": 0.017656408376660843,
+      "alpha_t": 0.926976126282071,
+      "alpha_benchmark": "SPY",
+      "max_drawdown": -0.2135605802976156,
+      "worst_day": -0.0586,
+      "skewness": -0.4287961120220926,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": true,
+        "c4_positive_alpha": true
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the predicted sign; half threshold 0.0088282; half1 0.037389 (ok), half2 0.000365881 (below)",
+        "c3_statistic": "alpha on SPY at 2x costs",
+        "c3_value_at_2x_costs": 0.016849192951029004,
+        "c4_alpha_ann": 0.017656408376660843,
+        "c4_benchmark": "SPY"
+      },
+      "c3_alternative": {
+        "statistic": "window net Sharpe ratio at 2x costs",
+        "value": 0.40687331025916784,
+        "positive": true
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": true,
+        "c4": true
+      },
+      "agrees_with_agent_criteria": true,
+      "secondary": {
+        "beta_on_spy": 0.3550598783573898,
+        "share_of_days_invested": 0.4964467005076142
+      },
+      "verdict": "not effective",
+      "reason": "Estimate 0.01766 (predicted sign), p used 0.1770, Holm p 1.0000. Fails c1, c2. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    },
+    "T9": {
+      "id": "T9",
+      "family": "T",
+      "group": "X3",
+      "hypothesis": "Put/call contrarian: hold SPY for 5 sessions when the equity put/call z > 0",
+      "statistic": "alpha (annualized x252) of daily net excess returns on SPY daily excess returns, Newey-West t with 5 lags",
+      "predicted_sign": "positive",
+      "estimate": -0.02051243645928109,
+      "t_stat": -1.2583218158158986,
+      "sample": "2004-11-01 to 2026-12-30",
+      "n_obs": 5576,
+      "sign_as_predicted": false,
+      "p_agent": 0.8958623027347152,
+      "p_verifier": 0.8958623027347192,
+      "p_used": 0.8958623027347192,
+      "p_used_source": "verifier",
+      "holm_rank_in_family": 5,
+      "holm_multiplier": 5,
+      "p_holm": 1.0,
+      "reject_at_5pct": false,
+      "verifier_estimate": -0.02051243645928145,
+      "verifier_match": true,
+      "halves": {
+        "half1": -0.01650104423500733,
+        "half2": -0.02473662640627532,
+        "postpub": null
+      },
+      "net_sharpe": 0.23885978045209383,
+      "gross_sharpe": 0.24446435561407395,
+      "net_sharpe_2x_costs": 0.2332550439844807,
+      "breakeven_cost_bp": null,
+      "alpha_ann": -0.02051243645928109,
+      "alpha_t": -1.2583218158158986,
+      "alpha_benchmark": "SPY",
+      "max_drawdown": -0.42522474847824776,
+      "worst_day": -0.119,
+      "skewness": -0.11013733629980724,
+      "criteria": {
+        "c1_holm_p_below_0_05": false,
+        "c2_sign_and_halves": false,
+        "c3_positive_at_2x_costs": false,
+        "c4_positive_alpha": false
+      },
+      "criteria_inputs": {
+        "c2": "full-sample estimate has the wrong sign",
+        "c3_statistic": "alpha on SPY at 2x costs",
+        "c3_value_at_2x_costs": -0.021368852767195936,
+        "c4_alpha_ann": -0.02051243645928109,
+        "c4_benchmark": "SPY"
+      },
+      "c3_alternative": {
+        "statistic": "daily net Sharpe ratio at 2x costs",
+        "value": 0.2332550439844807,
+        "positive": true
+      },
+      "agent_criteria": {
+        "c2": false,
+        "c3": false,
+        "c4": false
+      },
+      "agrees_with_agent_criteria": true,
+      "secondary": {
+        "beta_on_spy": 0.6799168917214778,
+        "mean_weight_invested": 0.44609038737446194
+      },
+      "verdict": "not effective",
+      "reason": "Estimate -0.02051 (wrong sign), p used 0.8959, Holm p 1.0000. Fails c1, c2, c3, c4. Raw p is not below 0.05, so the rule is not weak either: not effective."
+    }
+  },
+  "verdict_counts": {
+    "M": {
+      "mechanism supported": 0,
+      "mechanism not supported": 3
+    },
+    "T": {
+      "promising": 0,
+      "weak": 0,
+      "not effective": 9
+    }
+  },
+  "deviations": [
+    {
+      "group": "X1",
+      "item": "T3 alpha lags",
+      "what": "The daily alphas of strategy (b) on SPY and of (b) on (a) use 5 Newey-West lags.",
+      "why": "The prereg gives no lag for them; 5 lags as for T1 and the T5 alpha (clarification 8). Detail filled in."
+    },
+    {
+      "group": "X1",
+      "item": "T2 risk-free rate",
+      "what": "Monthly excess returns use the French monthly RF, carried forward for 2026-11 and 2026-12.",
+      "why": "The prereg says only French RF; the daily RF is rounded to 1 bp a day. With compounded daily RF the verifier finds alpha 2.15% a year (t 1.11), so nothing changes."
+    },
+    {
+      "group": "X1",
+      "item": "H(t-1) median",
+      "what": "The expanding median of GEX includes GEX(t-1) itself (at least 250 values).",
+      "why": "Convention of clarifications 3 and 7. Excluding it changes H on 0 of 3688 M2 days and 0 M3 months."
+    },
+    {
+      "group": "X1",
+      "item": "2x costs (listed in conventions, not in deviations)",
+      "what": "2x costs doubles the per-side cost and keeps borrow at 1x; T1 also reports 2x costs with 2x borrow.",
+      "why": "Reading of 'twice these costs'. X3 doubles both; only T1 and T7 hold shorts and c3 fails for both under either reading."
+    },
+    {
+      "group": "X1V",
+      "item": "verification output location",
+      "what": "A statistics-only JSON in results/ and the full output in data/private_results/.",
+      "why": "The task asked for a public JSON; DATA_LICENSES.md rule 9 keeps verification output private."
+    },
+    {
+      "group": "X1V",
+      "item": "timing checks for T1 and T3",
+      "what": "The extra-lag and future checks shift only the GEX input; the registered delayed versions shift the whole position.",
+      "why": "Shifting r(t) in T1 would use the target itself."
+    },
+    {
+      "group": "X2",
+      "item": "T4 and T6 computed twice",
+      "what": "After the first verification the primaries were recomputed once with the strict expanding window (58 and 34 pairs at the first forecast) for the regression, the prevailing mean and the weight variance. The first run (59 and 35 pairs; T4 R2_OS -0.0658, p 0.639; T6 -0.0176, p 0.218) stays in the output as a labelled sensitivity.",
+      "why": "The prereg defines expanding as data before the decision date, and clarification 9 dates all inputs at the session before the decision; the first run used a target return that ends at the decision close. The labels are the same under both windows. The audit uses the repaired (strict) numbers."
+    },
+    {
+      "group": "X2",
+      "item": "criterion 4 for T4 and T6",
+      "what": "Alpha on French MKT, not on SPY.",
+      "why": "Clarification 2 makes French MKT the traded series; SPY NAV starts in 2003-12, after the T4 evaluation start. The audit uses the same benchmark."
+    },
+    {
+      "group": "X2",
+      "item": "criterion 3 for T4, T5 and T6",
+      "what": "The agent required both the primary-type statistic (CER gain for T4 and T6, Sharpe difference for T5) and the rule's own net Sharpe to be positive at 2x costs, and also reported the literal Sharpe-only reading.",
+      "why": "R2_OS has no cost dimension. The audit scores c3 on the Sharpe difference (T5) and the net CER gain (T4, T6); the booleans are the same as the agent's."
+    },
+    {
+      "group": "X2",
+      "item": "missing index closes",
+      "what": "The last earlier close is used for VIX in the T4 decision of 1997-11 and for COR3M in one T6 training month (2008-09).",
+      "why": "The value dated at the session before is missing in the clean Cboe panel."
+    },
+    {
+      "group": "X2",
+      "item": "diagnostic added after the T5 result",
+      "what": "T5 without the one flagged SVXY NAV day: Sharpe difference -0.171.",
+      "why": "Added only to show that the flagged print does not drive the result; the primary is unchanged."
+    },
+    {
+      "group": "X2",
+      "item": "interpretations of open details",
+      "what": "The weight variance uses the regression window (from 1990); R2_OS uses unrestricted forecasts; the T4 and T6 monthly alphas use Newey-West with 3 lags; the T4 and T6 break-even uses the CER gain; their worst day comes from a daily version with the monthly weight held fixed; the T5 t is the estimate over the bootstrap sd; the T5 leverage regimes split by return date.",
+      "why": "The prereg leaves these open (listed by X2 as interpretations). Sensitivities are listed under sensitivities_noted."
+    },
+    {
+      "group": "X2V",
+      "item": "verification output location",
+      "what": "A statistics-only JSON in results/ and the full output in data/private_results/.",
+      "why": "As for X1V."
+    },
+    {
+      "group": "X2V",
+      "item": "verification script edited after its first run",
+      "what": "Brought in line with the repaired X2 result; no statistic's implementation changed.",
+      "why": "Allowed by the re-verification task; every change is listed in its JSON."
+    },
+    {
+      "group": "X3",
+      "item": "T7 cash week after trading began",
+      "what": "The one cash week in 2014 (N < 10 after an issuer-wide flow error) carries the cost of closing the positions, and the next week the cost of reopening them.",
+      "why": "Costs are charged on every weight change. Negligible effect."
+    },
+    {
+      "group": "X3",
+      "item": "2x costs",
+      "what": "2x costs doubles both the per-side cost and the borrow rate; T7 also reports the trading cost doubled with borrow at 1x.",
+      "why": "Reading of 'twice these costs' under the 'Costs and borrow' table. c3 fails under both readings."
+    },
+    {
+      "group": "X3",
+      "item": "T7 boundary ties",
+      "what": "Funds tied at a quintile boundary share the slots (24 of 1096 weeks).",
+      "why": "The prereg gives no tie rule. Breaking ties by ticker gives net Sharpe -0.348 (t -1.61)."
+    },
+    {
+      "group": "X3",
+      "item": "exploratory VIX positioning",
+      "what": "'Next week' of SVXY is the next COT holding window.",
+      "why": "Same point-in-time timing as T8."
+    },
+    {
+      "group": "X3V",
+      "item": "verification output location (not listed by X3V)",
+      "what": "The statistics-only JSON was written to results/ and was byte-identical to the full output in data/private_results/, until the public rounding of 2027-01-02 (revisions[2]).",
+      "why": "The task asked for a public JSON; DATA_LICENSES.md rule 9 says verification output goes to data/private_results/. The content passes the statistics-only scan."
+    },
+    {
+      "group": "audit",
+      "item": "criterion 3 reading",
+      "what": "c3 uses the primary net statistic at 2x costs: net Sharpe for T1 and T7, alpha for T2, T8 and T9, the Sharpe difference for T3 and T5, the net CER gain for T4 and T6.",
+      "why": "As the audit task specifies for the prereg's 'its Sharpe ratio (or alpha)'. The rule's own Sharpe at 2x costs would make c3 true for T3, T5 and T6 (tests.*.c3_alternative); no verdict changes because c1 and c2 fail for every T test."
+    },
+    {
+      "group": "audit",
+      "item": "criterion 4 benchmark",
+      "what": "Alpha net of 1x costs on SPY for T1, T2, T3 (strategy b), T7, T8 and T9; on buy-and-hold SVXY for T5; on French MKT for T4 and T6.",
+      "why": "The prereg names SPY for all but T5. T4 and T6 trade French MKT (clarification 2), and SPY NAV starts after the T4 evaluation start."
+    },
+    {
+      "group": "audit",
+      "item": "p used for Holm",
+      "what": "The larger of the agent's and the verifier's one-sided p. The agent's p is read from its public JSON at full precision, the verifier's as printed in its JSON (6 significant digits for X1V and X2V, which makes the verifier's value the larger one for T1 by rounding). The structured results round the X1 agent p-values to 4 digits; using those would change only the M1 Holm p (0.6822 instead of 0.6821). For T3 and T5 the two bootstrap p-values come from different draw streams.",
+      "why": "As the audit task specifies. No decision depends on the rounding."
+    },
+    {
+      "group": "audit",
+      "item": "criterion 2",
+      "what": "c2 is false when the full-sample estimate has the wrong sign; otherwise each half, and the post-publication part for T4 and T7, must have the same sign and at least half the full-sample size.",
+      "why": "The prereg's criterion 2 with clarification 15 halves."
+    },
+    {
+      "group": "audit",
+      "item": "2x costs for rules with shorts",
+      "what": "For T1 and T7, c3 uses each group's own primary 2x-cost number (X1: cost doubled, borrow 1x; X3: both doubled); the other variant is shown as the alternative and is negative too.",
+      "why": "The groups read 'twice these costs' differently; the verdict does not depend on it."
+    },
+    {
+      "group": "audit",
+      "item": "no script under experiments/",
+      "what": "The audit numbers come from a scratch script that reads only the six public JSONs, DATA_LICENSES.md and the structured results handed to the audit.",
+      "why": "The audit task names no script under experiments/, and only named scripts may be written there."
+    }
+  ],
+  "completeness_gaps": [
+    {
+      "gap": "Prereg 'Every net result is also shown at twice these costs, with its break-even cost': several exploratory net results have neither. X2: the SVXY rule 'VIX6M > VIX9D', the SVXY expiry-week rule, and the monthly weight rules of T4 with last-session VIX, VVIX/VIX and SKEW. X3: the SPY own-flow rule, the two VIX-positioning SVXY rules and the total put/call rule on French MKT. All nine primary T tests and the X1 exploratory rules have both.",
+      "status": "resolved",
+      "resolved_on": "2027-01-02",
+      "resolved_by": "X2 and X3 completeness agents (experiment scripts re-run offline; registered tests unchanged)",
+      "where": [
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "exploratory_no_claims.rule_hold_if_vix6m_above_vix9d.costs_2x_and_breakeven"
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "exploratory_no_claims.rule_hold_only_in_monthly_expiry_weeks.costs_2x_and_breakeven"
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "exploratory_no_claims.t4_with_vix_of_last_session.costs_2x_and_breakeven"
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "exploratory_no_claims.vvix_over_vix_next_month_mkt.costs_2x_and_breakeven"
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "exploratory_no_claims.skew_next_month_mkt.costs_2x_and_breakeven"
+        },
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "exploratory.SPY_own_flows_next_week.rule_hold_spy_next_week_if_outflow",
+          "fields": [
+            "cost_per_side_bp",
+            "gross",
+            "net_2x_costs",
+            "alpha_spy_gross",
+            "alpha_spy_net_2x_costs",
+            "breakeven_cost_bp_alpha",
+            "breakeven_cost_bp_net_sharpe"
+          ]
+        },
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "exploratory.VIX_positioning_next_window_SVXY.VIX_lev_net_oi.rule_hold_svxy_if_z_pos",
+          "fields": [
+            "cost_per_side_bp",
+            "gross",
+            "net_2x_costs",
+            "alpha_on_svxy_gross",
+            "alpha_on_svxy_net_2x_costs",
+            "breakeven_cost_bp_alpha",
+            "breakeven_cost_bp_net_sharpe",
+            "breakeven_note"
+          ]
+        },
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "exploratory.VIX_positioning_next_window_SVXY.VIX_nc_net_oi.rule_hold_svxy_if_z_pos",
+          "fields": [
+            "cost_per_side_bp",
+            "gross",
+            "net_2x_costs",
+            "alpha_on_svxy_gross",
+            "alpha_on_svxy_net_2x_costs",
+            "breakeven_cost_bp_alpha",
+            "breakeven_cost_bp_net_sharpe",
+            "breakeven_note"
+          ]
+        },
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "exploratory.putcall_total_on_french_MKT",
+          "fields": [
+            "cost_per_side_bp",
+            "daily_gross",
+            "daily_net_2x_costs",
+            "alpha_mkt_gross_nw5",
+            "alpha_mkt_net_2x_costs_nw5",
+            "breakeven_cost_bp_alpha",
+            "breakeven_cost_bp_net_sharpe",
+            "breakeven_note"
+          ]
+        },
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "exploratory.costs_note"
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "added_after_audit"
+        },
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "added_after_audit"
+        }
+      ],
+      "detail": "All nine exploratory net results named here now show results before costs and at 2x costs, with break-even costs per side and a reason for each null break-even. Each null belongs to a statistic that is already at or below zero before costs. No X2 or X3 exploratory rule holds a short, so 2x costs doubles the per-side trading cost only. A scan of the exploratory sections of the three experiment JSONs finds no other net result without both. The SPY own-flow rule (notes[2]) keeps an alpha of 3.56% a year at 2x costs (t 1.81) and breaks even at 14.7 bp per side on alpha and 29.0 bp on net Sharpe. No claim: exploratory."
+    },
+    {
+      "gap": "T5: the two leverage regimes report the Sharpe difference, both Sharpe ratios and the alpha, but no bootstrap p-value per regime. If 'reported separately' in the T5 row covers the p-value, it is missing.",
+      "status": "resolved",
+      "resolved_on": "2027-01-02",
+      "resolved_by": "X2 completeness agent",
+      "where": [
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "tests.T5.leverage_regimes.minus_1x_2011_10_04_to_2018_02_27",
+          "fields": [
+            "p_one_sided_bootstrap_centred",
+            "bootstrap_sd",
+            "t_stat_estimate_over_bootstrap_sd",
+            "bootstrap"
+          ]
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "tests.T5.leverage_regimes.minus_0_5x_from_2018_02_28",
+          "fields": [
+            "p_one_sided_bootstrap_centred",
+            "bootstrap_sd",
+            "t_stat_estimate_over_bootstrap_sd",
+            "bootstrap"
+          ]
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "tests.T5.leverage_regimes_note"
+        },
+        {
+          "file": "results/X2_volatility_premia.json",
+          "key": "added_after_audit.verification"
+        }
+      ],
+      "detail": "Each regime now has the centred one-sided bootstrap p of its Sharpe difference, with the primary settings (paired stationary bootstrap, resampled within the regime): 0.8768 for the -1x regime (difference -0.299) and 0.6802 for the -0.5x regime (-0.108). Reported, not scored: c2 uses the halves. Each regime uses a new generator with the same seed, so each p is valid on its own but the two draw streams are not independent. X2V does not check these fields; the X2 JSON reports a one-off cross-check with the X2V functions that agrees up to Monte Carlo noise."
+    },
+    {
+      "gap": "Exploratory put/call test on French MKT 'from 1995': it starts 1996-08-01, because total_pc starts in 1995-09 and the registered z needs 200 values first (data limit, disclosed by X3).",
+      "status": "not resolved",
+      "reason": "data limit",
+      "where": [
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "exploratory.putcall_total_on_french_MKT.sample_start"
+        },
+        {
+          "file": "results/X3_flows_positioning.json",
+          "key": "exploratory.putcall_total_on_french_MKT.part_before_2004_11"
+        }
+      ],
+      "detail": "Not resolvable without changing the registered construction: total_pc starts in 1995-09 and the registered z needs at least 200 values (clarification 13), so the test starts on 1996-08-01. The X3 JSON gives the start date but no sentence on the reason; the reason is stated here. Exploratory only, no claim."
+    },
+    {
+      "gap": "Verification timing: X1V ran no timing check for M3, because the M3 primary has no signal; the secondary split (GEX of the session before expiry) was not shifted.",
+      "status": "resolved",
+      "resolved_on": "2027-01-02",
+      "resolved_by": "X1 completeness agent",
+      "where": [
+        {
+          "file": "results/X1V_verify.json",
+          "key": "checks.M3.timing",
+          "fields": [
+            "window_check",
+            "split_timing",
+            "secondary_by_gex_session",
+            "summary"
+          ]
+        },
+        {
+          "file": "results/X1V_verify.json",
+          "key": "deviations[2]"
+        },
+        {
+          "file": "results/X1V_verify.json",
+          "key": "method[2]"
+        }
+      ],
+      "private_rows": "data/private_results/X1V_verify_m3_timing.parquet (git-ignored)",
+      "detail": "X1V now checks the M3 windows against the session calendar and the experiment's private M3 rows. The pre window is the 5 sessions ending on expiry day in 187 of 187 months, the post window the 5 sessions after it in 187, and no month has overlapping windows. The secondary's GEX split is usable when the post window starts in 176 of 176 months. Shifted versions, as diagnostics with no claim: registered -0.012 (Welch t -0.07, placebo percentile 48.5); GEX of expiry day (look-ahead) -0.302 (t -1.74); GEX two sessions before expiry +0.353 (t 1.85, nominal one-sided p 0.032, placebo percentile 99.5). X1V's verdict look_ahead_found stays false. See sensitivities_noted."
+    }
+  ],
+  "compliance": {
+    "problems": [
+      {
+        "problem": "results/X3_flows_positioning.json gives the net return of dated strategy weeks in text: deviations[0] and implementation_choices[4] state the formation date of the one T7 cash week after trading began and the size of the cost-only return in that week and in the next one. The output rules allow no values keyed by date. Minor (a cost, not a market return; not repeated here). Not fixed by the audit.",
+        "status": "removed",
+        "resolved_on": "2027-01-02",
+        "resolved_by": "X3 completeness agent",
+        "where": [
+          {
+            "file": "results/X3_flows_positioning.json",
+            "key": "deviations[0].what"
+          },
+          {
+            "file": "results/X3_flows_positioning.json",
+            "key": "implementation_choices[4]"
+          },
+          {
+            "file": "results/X3_flows_positioning.json",
+            "key": "added_after_audit.changes[1]"
+          }
+        ],
+        "detail": "Both texts now name only the year of the cash week and give no cost size. The summary's own deviation for this item is shortened in the same way. data_issues[1] of the X3 JSON still names the issuer-wide error day and the formation date of the cash week with its fund count, but no return or cost. The audit did not flag it; the main session may still trim it."
+      },
+      {
+        "problem": "DATA_LICENSES.md rule 9 says verification scripts write only to data/private_results/ and refuse results/. X1V, X2V and X3V all write a public JSON to results/ because their task asked for it. X1V and X2V list this as a deviation and keep a separate full private file; X3V lists no deviation and its public file is byte-identical to its full private output. The content is statistics only.",
+        "status": "resolved",
+        "detail": "DATA_LICENSES.md rule 9 now describes the round-4 scripts: X1-X3 write statistics only to results/ and their series and figures to data/private_results/; X1V and X2V write a statistics-only copy to results/ and their full output to data/private_results/; X3V wrote the same statistics-only document to both places until revisions[2] made its public copy a rounded copy, which rule 9 now also describes. The three public verifier JSONs were not changed for this item.",
+        "where": [
+          {
+            "file": "results/X1V_verify.json",
+            "key": "deviations[0]"
+          },
+          {
+            "file": "results/X2V_verify.json",
+            "key": "deviations[0]"
+          }
+        ],
+        "resolved_on": "2027-01-02",
+        "resolved_by": "main session"
+      },
+      {
+        "problem": "Each verifier re-ran its group's experiment script in place (python3 -B), which rewrote the experiment's output files, files of another agent, with identical content apart from time stamps. The X3 JSON now on disk comes from the X3V re-run (both carry the same generated_utc); X1V compared hashes of copies taken before its re-run; X2V reports restoring the X2 originals. No content changed.",
+        "status": "content identical apart from time stamps",
+        "where": [
+          {
+            "file": "results/X1V_verify.json",
+            "key": "compliance.experiment_rerun"
+          },
+          {
+            "file": "results/X3V_verify.json",
+            "key": "compliance.agent_rerun"
+          },
+          {
+            "file": "results/X2V_verify.json",
+            "key": "compliance.agent_script_rerun"
+          }
+        ],
+        "detail": "Confirmed again after the completeness round. results/X1_dealer_gamma.json was last written before the audit ran, and X1V now compares stored hashes instead of re-running X1. X3V was re-run with --run-agent: its re-run of X3 gave 0 differing fields, and the X3 agent then restored its own in-place run byte for byte. So the X3 JSON on disk now comes from the X3 script's own run and no longer shares generated_utc with X3V. X2V was not re-run; the X2 JSON comes from the X2 script's own offline re-run."
+      },
+      {
+        "problem": "Borderline, not a breach on a literal reading: results/X3_flows_positioning.json (detail.T9 and the exploratory total put/call block) and results/X3V_verify.json give, for each dated put/call source change, the relative change of the put/call mean over 20, 60 and 120 sessions with two-sample t-statistics. These are data-quality statistics keyed by a date; they are relative changes, not levels.",
+        "status": "kept; rounded",
+        "resolved_on": "2027-01-02",
+        "resolved_by": "X3 completeness agent",
+        "where": [
+          {
+            "file": "results/X3_flows_positioning.json",
+            "key": "detail.T9.source_changes_equity_pc"
+          },
+          {
+            "file": "results/X3_flows_positioning.json",
+            "key": "exploratory.putcall_total_on_french_MKT.source_changes_total_pc"
+          },
+          {
+            "file": "results/X3V_verify.json",
+            "key": "T9.source_changes_equity_pc"
+          },
+          {
+            "file": "results/X3_flows_positioning.json",
+            "key": "added_after_audit.changes[2]"
+          },
+          {
+            "file": "results/X3V_verify.json",
+            "key": "added_after_audit"
+          }
+        ],
+        "detail": "Kept as data-quality statistics. Relative changes are rounded to 2 significant digits and Welch t to 1 decimal in both files; the X3 JSON also rounds the Welch p to 2 decimals, so a p-value does not give back a more precise t. The percentile and signal-share fields are unchanged."
+      },
+      {
+        "problem": "Borderline, not a breach on a literal reading: results/X2_volatility_premia.json names the single flagged SVXY NAV day in checks.svxy_nav_vs_uvxy_implied and in data_issues and says the T5 rule was in cash that day, and results/X2V_verify.json keys leave-out statistics by that day and by named months. No return or level is given for any date.",
+        "status": "kept",
+        "detail": "Unchanged. No return or level is given for the flagged day."
+      }
+    ],
+    "checks": [
+      "Six public JSONs scanned in code: no en or em dashes, no NaN or Infinity tokens, no absolute paths, no numeric lists longer than 2 apart from four line numbers in a script scan (X3V), no date keys, no level values (key-name hits are coefficients, counts and shares), keys that contain dates only for named subsamples, calendar checks and the leave-out keys listed under problems, figures only under data/private_results/figures/ with the group prefix.",
+      "Attribution texts present verbatim for every source each file uses: SqueezeMetrics (X1, X1V), Cboe (all six), ProShares (X1, X1V, X2, X2V, X3), SSGA and other ETF issuers (all six), CFTC (X3, X3V), Ken French Data Library (all six).",
+      "Six scripts scanned: no forbidden input names (y3_, yahoo_, stk_, etf_ret_d, etf_dollarvol_d, etf_premium_d, p2_library, crypto_, data/raw/binance, data/quarantine, data/cache_) outside their own scan lists, no network libraries or calls, no src/core.py or round 1 to 3 module, no fetch script run. X2 and X2V import nyse_sessions from src/fetch_cboe_indices.py, as the task allows (the module imports requests at top level but runs nothing on import). X3V uses subprocess only to re-run the X3 script."
+    ]
+  },
+  "unresolved_disagreements": [],
+  "sensitivities_noted": [
+    "T6: with Campbell-Thompson forecast restrictions (not registered; the X2 script used unrestricted forecasts from its first run) the verifier finds R2_OS 0.036 with a Clark-West p of 0.006, which truncation inflates (unadjusted equal-accuracy test p 0.060); the second half is below half the full-sample value, so c2 would still fail. On that unregistered reading T6 would read as weak (nominal p below 0.05; Holm p about 0.058 with the other eight p-values unchanged), not promising. For T4 the restricted variant stays negative (-0.0006).",
+    "T4: with the weight variance taken over all French monthly data since 1926 instead of the regression window, the net CER gain is -0.0021 and the alpha 0.53% a year (t 0.29), so the audit's c3 would turn false. No verdict change.",
+    "T4 and T6 with the first run's inclusive window: R2_OS -0.0658 (p 0.639) and -0.0176 (p 0.218). Same labels.",
+    "T8 and T9 with an assumed 2% SPY dividend yield (price returns omit distributions on both sides, as registered): T8 alpha 2.05% a year (t 1.06, p 0.145), T9 alpha -2.52% (t -1.53). No verdict change.",
+    "T5 is sensitive to signal timing around volatility spikes: one more session of lag gives -0.039 and the same-day signal (not tradable) +0.051, against -0.207 registered; the registered timing follows the prereg.",
+    "T1 delayed lower bound: net Sharpe 0.093 (t 0.38). T3 delayed lower bound: Sharpe difference -0.0067 (bootstrap p 0.80).",
+    "M3 secondary and the GEX session (X1V checks.M3.timing, added on 2027-01-02; unregistered diagnostics, no claim): with GEX two sessions before expiry the high-minus-low difference is +0.353 (Welch t 1.85, nominal one-sided p 0.032, placebo percentile 99.5), against -0.012 (t -0.07, percentile 48.5) for the registered split and -0.302 (t -1.74) with GEX of expiry day (look-ahead). GEX of the session before expiry is measured after 4 of the 5 pre-window returns, so the split can move with the pre-window variance, the denominator of the ratio. The M3 primary has no signal and is unchanged."
+  ],
+  "notes": [
+    "T3: with the registered c(t) of clarification 4 the realized mean weight is 0.876 for both (a) and (b), not 1; both strategies are treated the same way.",
+    "The first verification of X2 flagged the T4 and T6 training window (major); after the repair the re-verification matched every reported digit. All other primaries matched on the first verification. The T3 and T5 bootstrap p-values differ between agent and verifier by Monte Carlo noise (T3 is identical with the agent's index generator).",
+    "Exploratory results are not part of the Holm families and carry no claims. The largest exploratory numbers: VIX1D/VIX and next-day variance (slope t 3.29 with the M1 controls, a variance relation), the SPY own-flow rule (alpha 3.8% a year, t 1.95, one of many cuts), SKEW and next-day SVXY (t -2.12, in sample)."
+  ],
+  "summary": "Round 4 ran 3 mechanism (M) and 9 tradable (T) tests on compliant data, each reproduced by an independent verifier (T4 and T6 were recomputed once after the first verification found a training-window error; the repaired numbers match). No test survives. In family M, M1 has the predicted negative sign (GEX rank coefficient -0.089, p 0.227, Holm p 0.68), while M2 (+0.150, p 0.967) and M3 (-0.029, p 0.631) have the wrong sign: no mechanism is supported. In family T only T2 (DIX timing, alpha 2.2% a year, p 0.133) and T8 (COT contrarian, alpha 1.8% a year, p 0.177) have the predicted sign; T4 and T6 have negative out-of-sample R2 (Clark-West p 0.685 and 0.322), and T1, T3, T5, T7 and T9 are on the wrong side with p above 0.89. Holm-adjusted p is 1.0 for every T test. Criterion 2 fails for all nine, so no rule is promising, and no raw p is below 0.05, so none is weak: all nine T rules are not effective. The gamma sign rule T1 loses significantly (net Sharpe -0.67, t -2.59), the ETF flow reversal T7 loses after costs (net Sharpe -0.34, gross 0.21), and T2 and T8 earn nearly all their alpha in the first half (second-half alpha 0.6% and 0.04% a year). After the audit (2027-01-02) the completeness agents added 2x-cost results and break-even costs for nine exploratory rules, bootstrap p-values for the two T5 leverage regimes (0.877 and 0.680) and an M3 timing check in X1V. No registered number changed, and Holm recomputed from the final files is unchanged."
+}

@@ -1,0 +1,1443 @@
+{
+ "prefix": "X3",
+ "title": "Round 4 group X3: external fields that should reverse (ETF flows, futures positioning, option demand); tests T7, T8, T9",
+ "family": "T",
+ "prereg": "report/PREREG_round4.md (tables T7-T9; clarifications 1, 8, 10-15)",
+ "script": "experiments/X3_flows_positioning.py",
+ "generated_utc": "2027-01-02T07:56:42Z",
+ "run_seconds": 2.4,
+ "holm_note": "Raw one-sided p-values; Holm's correction (criterion 1) is applied later by the audit.",
+ "added_after_audit": {
+  "date": "2027-01-02",
+  "note": "Added after the round-4 audit (results/X_round4_summary.json). T7, T8 and T9 are unchanged.",
+  "changes": [
+   "Four exploratory net results now also show gross and 2x-cost results and break-even costs, as the pre-registration asks for every net result: the SPY own-flow rule, the two VIX-positioning SVXY rules and the total put/call rule on French MKT (definitions in exploratory.costs_note).",
+   "deviations[0] and implementation_choices[4] no longer give the formation date of the T7 cash week or the size of the cost-only return in that week and the next one.",
+   "The put/call source-change statistics (detail.T9 and the exploratory total put/call block) are rounded: relative changes to 2 significant digits, t-statistics to 1 decimal and p-values to 2 decimals (so a p-value does not give back a more precise t-statistic)."
+  ]
+ },
+ "inputs": [
+  "data/clean/etf_nav_d.parquet",
+  "data/clean/etf_flow_known_d.parquet",
+  "data/clean/etf_aum_known_d.parquet",
+  "data/clean/etf_flow_flags_d.parquet",
+  "data/clean/etf_flow_meta.csv",
+  "data/clean/cftc_cot_net_w.parquet",
+  "data/clean/cboe_putcall_d.parquet",
+  "data/clean/factors_d.parquet"
+ ],
+ "attribution": {
+  "SSGA and other ETF issuers": "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.",
+  "ProShares": "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+  "Cboe": "Source: Cboe. VIX® is a registered trademark of Cboe Exchange, Inc.",
+  "CFTC": "Source: CFTC Commitments of Traders.",
+  "Ken French Data Library": "Portfolio and factor returns: Ken French Data Library (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), used under the library's academic-use permission; not redistributed."
+ },
+ "terms_note": "Statistics only. No series, no values keyed by date, no levels of NAV, AUM, flows, put/call ratios or positions; series and figures are in data/private_results/.",
+ "implementation_choices": [
+  "Costs are charged on |change in target weight| at each rebalance (weights not drifted within the week), to the period that starts at that rebalance; the first entry is charged, no final exit.",
+  "2x costs doubles both the per-side trading cost and the borrow rate; T7 also reports trading cost doubled with borrow at 1x (net_2x_trading_cost_only).",
+  "Break-even cost: the uniform per-side cost (bp, the same for all funds in T7) at which the primary net statistic is zero, with borrow at its table rate; T7 also reports it as a multiple of the cost table.",
+  "T7 boundary ties (equal signals, in practice funds with zero 5-day flow) share the remaining slots of the side equally, so each side always carries floor(N/5) fund-equivalents of equal weight.",
+  "T7 requires a NAV at the rebalance close (binds only on 2026-12-31, after the last evaluated rebalance); weeks are labelled by their end date and the sample holds weeks ending 2006-01-01 to 2026-12-31, including the early weeks with N < 10 as zero-return (cash) weeks. A cash week that follows an active week carries the cost of closing the positions, and the next active week the cost of reopening them; this happens once, in 2014 (see deviations); the effect is negligible.",
+  "Exploratory VIX positioning: 'next week' is the next COT holding window as in T8 (about one week); SVXY buy-and-hold over the same windows is the benchmark of the rule's alpha.",
+  "T7 weekly return = equal-weight buy-and-hold legs from rebalance close to rebalance close (mean of fund NAV returns per leg); the daily P&L used for the worst day sums exactly to the weekly return (cost on the first day of the week, borrow spread over its days).",
+  "T8 windows are selected by entry close (2007-06-01 onward); the window return is compounded; net = position x (SPY window return - RF window return) - 1 bp x |change of position|. Alphas at window frequency are annualized with 52; the daily check uses 5 Newey-West lags.",
+  "T8 and T9 carry positions decided before the sample start into it (continuing strategy).",
+  "T9: the 10-value mean uses the last 10 available equity_pc values on NYSE sessions; z = (mean - its mean over the last 252 sessions) / its standard deviation there (ddof 1, at least 200 values); entry signal at close t = 1 if z dated t-1 > 0; weight on t -> t+1 = mean of the entry signals of t-4..t.",
+  "z-scores use ddof 1; skewness is bias-corrected; maximum drawdown is on compounded net excess returns (weekly for T7, daily for T8 and T9); the worst day of T7 is from its daily P&L.",
+  "Newey-West without small-sample correction (equal to statsmodels HAC with its default settings)."
+ ],
+ "tests": [
+  {
+   "id": "T7",
+   "family": "T",
+   "predicted_sign": "+",
+   "statistic_name": "net Sharpe ratio (sqrt 52) of weekly long-short net returns; Newey-West t (4 lags) of the mean weekly net return",
+   "estimate": -0.3422399640359427,
+   "t_stat": -1.5765171714212043,
+   "p_one_sided": 0.9425466676918502,
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "n_obs": 1096,
+   "net_sharpe": -0.3422399640359427,
+   "gross_sharpe": 0.20824417415229307,
+   "net_sharpe_2x_costs": -0.8918367922746404,
+   "primary_net_at_2x_costs": -0.8918367922746404,
+   "alpha_ann": -0.05218387463994918,
+   "alpha_t": -1.8659107626745064,
+   "breakeven_cost_bp": 1.2127650379317674,
+   "half1_estimate": -0.027744051409260284,
+   "half2_estimate": -0.6411441838352671,
+   "postpub_estimate": -1.131608147297275,
+   "max_drawdown": -0.7107396278201011,
+   "skewness": -0.18119477061301986,
+   "worst_day": -0.0643,
+   "notes": "29 funds of clarification 10 (XL* 2 bp and 0.5% borrow, others 5 bp and 1%). At the last session of each week: signal = sum of the 5 rows of etf_flow_known_d ending at that row / etf_aum_known_d 5 rows earlier (all 5 flows present, AUM > 0, at least 60 rows with a known flow); long the floor(N/5) lowest, short the floor(N/5) highest, equal weights, held to the next rebalance close; N < 10 is cash. Weekly net = long-leg NAV return - short-leg NAV return - costs - borrow. Post-publication part: weeks ending from 2021-07-01. Survivorship bias: today's funds only.",
+   "sign_as_predicted": false,
+   "criterion2_halves_ok": false,
+   "criterion3_2x_costs_ok": false,
+   "criterion4_alpha_ok": false,
+   "nominal_p_below_0_05": false
+  },
+  {
+   "id": "T8",
+   "family": "T",
+   "predicted_sign": "+",
+   "statistic_name": "alpha (annualized x52) of holding-window net excess returns on holding-window SPY excess returns, Newey-West t with 4 lags",
+   "estimate": 0.017656408376660843,
+   "t_stat": 0.926976126282071,
+   "p_one_sided": 0.1769694648907656,
+   "sample_start": "2007-06-04",
+   "sample_end": "2026-12-30",
+   "n_obs": 1020,
+   "net_sharpe": 0.4139536519659938,
+   "gross_sharpe": 0.4210298487764692,
+   "net_sharpe_2x_costs": 0.40687331025916784,
+   "primary_net_at_2x_costs": 0.016849192951029004,
+   "alpha_ann": 0.017656408376660843,
+   "alpha_t": 0.926976126282071,
+   "breakeven_cost_bp": 22.873229643548303,
+   "half1_estimate": 0.03738900864928214,
+   "half2_estimate": 0.00036588070780153105,
+   "postpub_estimate": null,
+   "max_drawdown": -0.2135605802976156,
+   "skewness": -0.4287961120220926,
+   "worst_day": -0.0586,
+   "notes": "z of SP500_lev_net_oi (TFF leveraged funds, futures only, net / OI) over the reports of the 364 days up to and including the report date (at least 40). If z < 0 hold SPY from the close of the first session after avail_close of the report to the close of the first session after avail_close of the next report, else cash; 1 bp per side. Alpha of compounded window net excess returns on compounded window SPY excess returns, Newey-West 4 lags, annualized x52.",
+   "sign_as_predicted": true,
+   "criterion2_halves_ok": false,
+   "criterion3_2x_costs_ok": true,
+   "criterion4_alpha_ok": true,
+   "nominal_p_below_0_05": false
+  },
+  {
+   "id": "T9",
+   "family": "T",
+   "predicted_sign": "+",
+   "statistic_name": "alpha (annualized x252) of daily net excess returns on SPY daily excess returns, Newey-West t with 5 lags",
+   "estimate": -0.02051243645928109,
+   "t_stat": -1.2583218158158986,
+   "p_one_sided": 0.8958623027347152,
+   "sample_start": "2004-11-01",
+   "sample_end": "2026-12-30",
+   "n_obs": 5576,
+   "net_sharpe": 0.23885978045209383,
+   "gross_sharpe": 0.24446435561407395,
+   "net_sharpe_2x_costs": 0.2332550439844807,
+   "primary_net_at_2x_costs": -0.021368852767195936,
+   "alpha_ann": -0.02051243645928109,
+   "alpha_t": -1.2583218158158986,
+   "breakeven_cost_bp": null,
+   "half1_estimate": -0.01650104423500733,
+   "half2_estimate": -0.02473662640627532,
+   "postpub_estimate": null,
+   "max_drawdown": -0.42522474847824776,
+   "skewness": -0.11013733629980724,
+   "worst_day": -0.119,
+   "notes": "equity_pc on NYSE sessions; 10-value mean of the last 10 available values; z over the last 252 sessions (at least 200 values), dated t-1 for the decision at close t; weight on close t to t+1 = mean of the last five entry signals (1 if z > 0); 1 bp per side. Alpha of daily net excess returns on SPY daily excess returns, Newey-West 5 lags, annualized x252.",
+   "sign_as_predicted": false,
+   "criterion2_halves_ok": false,
+   "criterion3_2x_costs_ok": false,
+   "criterion4_alpha_ok": false,
+   "nominal_p_below_0_05": false
+  }
+ ],
+ "detail": {
+  "T7": {
+   "label": "T7 primary: 5-day flow / AUM, no flags masked",
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "n_weeks": 1096,
+   "net": {
+    "sharpe": -0.3422399640359427,
+    "nw_t_mean": -1.5765171714212043,
+    "p_one_sided": 0.9425466676918502,
+    "mean_ann": -0.04444063380695407,
+    "vol_ann": 0.12985226296449365,
+    "n": 1096
+   },
+   "gross": {
+    "sharpe": 0.20824417415229307,
+    "nw_t_mean": 0.9597766363236457,
+    "p_one_sided": 0.16858382169830083,
+    "mean_ann": 0.027027786567278344,
+    "vol_ann": 0.12978892051747098,
+    "n": 1096
+   },
+   "net_2x_costs": {
+    "sharpe": -0.8918367922746404,
+    "nw_t_mean": -4.102908374944489,
+    "p_one_sided": 0.999979600557409,
+    "mean_ann": -0.1159090541811865,
+    "vol_ann": 0.1299666656334721,
+    "n": 1096
+   },
+   "net_2x_trading_cost_only": {
+    "sharpe": -0.8278379379237976,
+    "nw_t_mean": -3.809493649584819,
+    "p_one_sided": 0.999930374158487,
+    "mean_ann": -0.10757868617632035,
+    "vol_ann": 0.12995138450180926,
+    "n": 1096
+   },
+   "alpha_spy_net": {
+    "alpha_ann": -0.05218387463994918,
+    "alpha_t": -1.8659107626745064,
+    "p_one_sided": 0.9689730742190601,
+    "beta": 0.09435456313777871,
+    "beta_t": 2.5081324157271223,
+    "r2": 0.016544620723198844,
+    "n": 1096
+   },
+   "breakeven_cost_bp": 1.2127650379317674,
+   "breakeven_cost_multiple_of_table": 0.2961354977031871,
+   "n_active_weeks": 1061,
+   "n_flat_weeks": 35,
+   "active_weeks_start": "2006-09-01",
+   "mean_N_active_weeks": 26.45523091423186,
+   "mean_funds_per_side_active_weeks": 4.735155513666353,
+   "min_N_active_weeks": 15,
+   "max_N_active_weeks": 29,
+   "turnover_mean_per_week": 2.9648425732823545,
+   "turnover_ann": 154.17181381068244,
+   "cost_drag_ann_1x": 0.06313805236936626,
+   "borrow_drag_ann_1x": 0.008330368004866182,
+   "weeks_with_boundary_ties": 24,
+   "half1": {
+    "start": "2006-01-06",
+    "end": "2016-07-01",
+    "sharpe": -0.027744051409260284,
+    "nw_t_mean": -0.09203793913874654,
+    "p_one_sided": 0.536666051785569,
+    "mean_ann": -0.0035046708498867093,
+    "vol_ann": 0.12632152378138015,
+    "n": 548
+   },
+   "half2": {
+    "start": "2016-07-08",
+    "end": "2026-12-31",
+    "sharpe": -0.6411441838352671,
+    "nw_t_mean": -2.0722541709188023,
+    "p_one_sided": 0.9808791280423554,
+    "mean_ann": -0.08537659676402144,
+    "vol_ann": 0.13316286557152607,
+    "n": 548
+   },
+   "postpub": {
+    "start": "2021-07-02",
+    "end": "2026-12-31",
+    "sharpe": -1.131608147297275,
+    "nw_t_mean": -3.2942955673034464,
+    "p_one_sided": 0.9995066565619768,
+    "mean_ann": -0.14427468369334306,
+    "vol_ann": 0.12749526771959685,
+    "n": 288
+   },
+   "max_drawdown_weekly_net": -0.7107396278201011,
+   "skewness_weekly_net": -0.18119477061301986,
+   "worst_week_net": -0.126,
+   "alpha_spy_gross": {
+    "alpha_ann": 0.019274464921025834,
+    "alpha_t": 0.6900856735605987,
+    "p_one_sided": 0.24507015599093507,
+    "beta": 0.0944774019789677,
+    "beta_t": 2.5160130455806984,
+    "r2": 0.01660392213639461,
+    "n": 1096
+   },
+   "alpha_spy_net_2x_costs": {
+    "alpha_ann": -0.12364221420092428,
+    "alpha_t": -4.410031729125632,
+    "p_one_sided": 0.9999948322262879,
+    "beta": 0.0942317242965896,
+    "beta_t": 2.5000704027763048,
+    "r2": 0.01647253225525791,
+    "n": 1096
+   },
+   "alpha_half1": {
+    "alpha_ann": -0.009187426162361774,
+    "alpha_t": -0.24622553771818806,
+    "p_one_sided": 0.5972461761250898,
+    "beta": 0.10289637259831859,
+    "beta_t": 2.132165364892139,
+    "r2": 0.02196208738798089,
+    "n": 548
+   },
+   "alpha_half2": {
+    "alpha_ann": -0.09477721532339302,
+    "alpha_t": -2.3016540606015674,
+    "p_one_sided": 0.9893226555815506,
+    "beta": 0.0863212099441057,
+    "beta_t": 1.4816159854351245,
+    "r2": 0.012438102565355269,
+    "n": 548
+   },
+   "alpha_postpub": {
+    "alpha_ann": -0.1524289153118412,
+    "alpha_t": -3.5032029544921746,
+    "p_one_sided": 0.9997701504702008,
+    "beta": 0.10962642464987285,
+    "beta_t": 1.8663512595063605,
+    "r2": 0.01995290169347852,
+    "n": 288
+   },
+   "mean_short_notional": 1.0,
+   "flat_weeks_after_first_active": 1,
+   "worst_day_net": -0.0643,
+   "skewness_daily_net": -0.050220227028811903,
+   "n_days": 5281,
+   "check_daily_sums_equal_weekly_gross_max_abs_diff": 3.469446951953614e-18,
+   "nav_cells_forward_filled_inside_holding_weeks": 0,
+   "robustness_tie_break_by_ticker": {
+    "note": "same rule with boundary ties broken by ticker order (exactly floor(N/5) funds per side); the primary shares tied slots equally",
+    "net": {
+     "sharpe": -0.3478971676850804,
+     "nw_t_mean": -1.6050302367483886,
+     "p_one_sided": 0.9457564247030936,
+     "mean_ann": -0.04523266872892104,
+     "vol_ann": 0.13001735262721675,
+     "n": 1096
+    },
+    "gross_sharpe": 0.20174401845656106,
+    "weeks_that_differ_from_primary": 24
+   },
+   "fund_weeks_excluded_by_nav_rule_in_sample": 0,
+   "survivorship": {
+    "n_funds_in_universe": 29,
+    "n_funds_with_shares_data_by_2006": 21,
+    "later_entrants_first_shares_month": [
+     "XAR (2011-09)",
+     "XHE (2011-01)",
+     "XHS (2011-09)",
+     "XLC (2018-06)",
+     "XLRE (2015-10)",
+     "XSW (2011-09)",
+     "XTL (2011-01)",
+     "XTN (2011-01)"
+    ],
+    "note": "The universe (clarification 10) holds only SPDR sector and industry funds that exist today; funds that closed before 2027 are not in the issuer files, so the cross-section has survivorship bias (a closed fund is missing in the weeks it would have been ranked). A fund enters once it has 60 rows of known flows."
+   }
+  },
+  "T8": {
+   "statistic": "alpha (annualized x52) of holding-window net excess returns on holding-window SPY excess returns, Newey-West t with 4 lags",
+   "sample_start": "2007-06-04",
+   "sample_end": "2026-12-30",
+   "n_windows": 1020,
+   "alpha_net": {
+    "alpha_ann": 0.017656408376660843,
+    "alpha_t": 0.926976126282071,
+    "p_one_sided": 0.1769694648907656,
+    "beta": 0.3550598783573898,
+    "beta_t": 6.368468953566975,
+    "r2": 0.3543043210025948,
+    "n": 1020
+   },
+   "alpha_gross": {
+    "alpha_ann": 0.018463623802292654,
+    "alpha_t": 0.96929845810321,
+    "p_one_sided": 0.16619814919289982,
+    "beta": 0.35503881079659527,
+    "beta_t": 6.3681943212959045,
+    "r2": 0.354163338517001,
+    "n": 1020
+   },
+   "alpha_net_2x_costs": {
+    "alpha_ann": 0.016849192951029004,
+    "alpha_t": 0.8846351311469786,
+    "p_one_sided": 0.18817672626726079,
+    "beta": 0.3550809459181844,
+    "beta_t": 6.368740661546045,
+    "r2": 0.3544415937467116,
+    "n": 1020
+   },
+   "breakeven_cost_bp": 22.873229643548303,
+   "half1": {
+    "start": "2007-06-04",
+    "end": "2017-04-03",
+    "alpha_ann": 0.03738900864928214,
+    "alpha_t": 1.2926754505757683,
+    "p_one_sided": 0.09806166595935256,
+    "beta": 0.39156971111571637,
+    "beta_t": 5.141077357382811,
+    "r2": 0.39174293432354745,
+    "n": 510
+   },
+   "half2": {
+    "start": "2017-04-03",
+    "end": "2026-12-30",
+    "alpha_ann": 0.00036588070780153105,
+    "alpha_t": 0.014578811293281355,
+    "p_one_sided": 0.49418410179803196,
+    "beta": 0.31173648295095163,
+    "beta_t": 3.930897133135518,
+    "r2": 0.31045671789506823,
+    "n": 510
+   },
+   "window_net": {
+    "sharpe": 0.4139536519659938,
+    "nw_t_mean": 2.054533463409982,
+    "p_one_sided": 0.019962044007848123,
+    "mean_ann": 0.04673237978884152,
+    "vol_ann": 0.11289278296469905,
+    "n": 1020
+   },
+   "window_gross": {
+    "sharpe": 0.4210298487764692,
+    "nw_t_mean": 2.0898273643768257,
+    "p_one_sided": 0.018316655140334207,
+    "mean_ann": 0.04753786998491995,
+    "vol_ann": 0.11290855060055012,
+    "n": 1020
+   },
+   "window_net_2x_costs": {
+    "sharpe": 0.40687331025916784,
+    "nw_t_mean": 2.019213688674841,
+    "p_one_sided": 0.021732507085464967,
+    "mean_ann": 0.045926889592763066,
+    "vol_ann": 0.11287761677832549,
+    "n": 1020
+   },
+   "daily_check_alpha_net_nw5": {
+    "alpha_ann": 0.01844331302699363,
+    "alpha_t": 0.916316518240316,
+    "p_one_sided": 0.17975045336632844,
+    "beta": 0.34353458856674624,
+    "beta_t": 9.962723255101478,
+    "r2": 0.3433749842000102,
+    "n": 4925
+   },
+   "daily_net": {
+    "sharpe": 0.4066680634551918,
+    "nw_t_mean": 1.9201203223853578,
+    "p_one_sided": 0.0274213514334384,
+    "mean_ann": 0.047238575828763625,
+    "vol_ann": 0.11616003338793941,
+    "n": 4925
+   },
+   "daily_net_2x_costs": {
+    "sharpe": 0.39972382859200867,
+    "nw_t_mean": 1.8873721764367795,
+    "p_one_sided": 0.029555142366196295,
+    "mean_ann": 0.04643012912825601,
+    "vol_ann": 0.11615551990433517,
+    "n": 4925
+   },
+   "daily_sample_start": "2007-06-05",
+   "daily_sample_end": "2026-12-30",
+   "n_days": 4925,
+   "share_of_days_invested": 0.4964467005076142,
+   "share_of_windows_invested": 0.49901960784313726,
+   "switches_per_year": 8.084467005076142,
+   "mean_window_length_sessions": 4.828431372549019,
+   "max_drawdown_daily_net": -0.2135605802976156,
+   "skewness_daily_net": -0.27807932867493557,
+   "skewness_window_net": -0.4287961120220926,
+   "worst_day_net": -0.0586,
+   "first_report_with_z": "2007-03-13",
+   "min_reports_in_z_window_in_sample": 49,
+   "max_reports_in_z_window_in_sample": 54,
+   "report_gaps_longer_than_7_days_in_sample": 11,
+   "avail_close_not_a_session": 0,
+   "reports_sharing_an_entry_close": 0,
+   "entries_later_than_avail_date": 21,
+   "share_z_negative_in_sample": 0.49951028403525954
+  },
+  "T9": {
+   "statistic": "alpha (annualized x252) of daily net excess returns on SPY daily excess returns, Newey-West t with 5 lags",
+   "sample_start": "2004-11-01",
+   "sample_end": "2026-12-30",
+   "n_days": 5576,
+   "alpha_net": {
+    "alpha_ann": -0.02051243645928109,
+    "alpha_t": -1.2583218158158986,
+    "p_one_sided": 0.8958623027347152,
+    "beta": 0.6799168917214778,
+    "beta_t": 22.394543924098066,
+    "r2": 0.710021018645236,
+    "n": 5576
+   },
+   "alpha_gross": {
+    "alpha_ann": -0.019656020151366287,
+    "alpha_t": -1.2056492943506867,
+    "p_one_sided": 0.8860236281309177,
+    "beta": 0.6799223283632843,
+    "beta_t": 22.395104159953668,
+    "r2": 0.7100299257567398,
+    "n": 5576
+   },
+   "alpha_net_2x_costs": {
+    "alpha_ann": -0.021368852767195936,
+    "alpha_t": -1.3109965475610523,
+    "p_one_sided": 0.9050705349893386,
+    "beta": 0.6799114550796723,
+    "beta_t": 22.393982626282266,
+    "r2": 0.7100112471730193,
+    "n": 5576
+   },
+   "breakeven_cost_bp": null,
+   "half1": {
+    "start": "2004-11-01",
+    "end": "2015-11-25",
+    "alpha_ann": -0.01650104423500733,
+    "alpha_t": -0.719367103525296,
+    "p_one_sided": 0.7640426198571154,
+    "beta": 0.6768172208124624,
+    "beta_t": 17.21319708253474,
+    "r2": 0.7093541833814352,
+    "n": 2788
+   },
+   "half2": {
+    "start": "2015-11-27",
+    "end": "2026-12-30",
+    "alpha_ann": -0.02473662640627532,
+    "alpha_t": -1.0495414613186915,
+    "p_one_sided": 0.8530355083944705,
+    "beta": 0.6837392692610428,
+    "beta_t": 14.475469191544727,
+    "r2": 0.7108562563637637,
+    "n": 2788
+   },
+   "daily_net": {
+    "sharpe": 0.23885978045209383,
+    "nw_t_mean": 1.31606655741866,
+    "p_one_sided": 0.09407585219385184,
+    "mean_ann": 0.036516049722079766,
+    "vol_ann": 0.15287651044878808,
+    "n": 5576
+   },
+   "daily_gross": {
+    "sharpe": 0.24446435561407395,
+    "nw_t_mean": 1.3469204347553092,
+    "p_one_sided": 0.08900292969513007,
+    "mean_ann": 0.03737292203197932,
+    "vol_ann": 0.15287677394973054,
+    "n": 5576
+   },
+   "daily_net_2x_costs": {
+    "sharpe": 0.2332550439844807,
+    "nw_t_mean": 1.2852080892775992,
+    "p_one_sided": 0.0993597888064201,
+    "mean_ann": 0.03565917741218017,
+    "vol_ann": 0.15287634000554653,
+    "n": 5576
+   },
+   "mean_weight_invested": 0.44609038737446194,
+   "share_of_days_with_position": 0.5322812051649928,
+   "share_of_entry_signals_z_pos": 0.44558006096467634,
+   "turnover_ann": 8.568723098995696,
+   "max_drawdown_daily_net": -0.42522474847824776,
+   "skewness_daily_net": -0.11013733629980724,
+   "worst_day_net": -0.119,
+   "source_changes_equity_pc": [
+    {
+     "boundary_first_date_of_new_source": "2006-11-01",
+     "from_source": "csv_equitypcarchive_2003_2012",
+     "to_source": "csv_equitypc_2006_2019",
+     "w20": {
+      "n_before": 20,
+      "n_after": 20,
+      "relative_change_of_mean": -0.023,
+      "welch_t": -0.7,
+      "welch_p_two_sided": 0.49
+     },
+     "w60": {
+      "n_before": 60,
+      "n_after": 60,
+      "relative_change_of_mean": -0.096,
+      "welch_t": -4.3,
+      "welch_p_two_sided": 0.0
+     },
+     "w120": {
+      "n_before": 120,
+      "n_after": 120,
+      "relative_change_of_mean": -0.028,
+      "welch_t": -1.5,
+      "welch_p_two_sided": 0.14
+     },
+     "w60_abs_relative_change_percentile_among_all_dates": 0.7132,
+     "share_of_entry_signals_z_pos_in_252_sessions_after": 0.3849
+    },
+    {
+     "boundary_first_date_of_new_source": "2019-10-07",
+     "from_source": "csv_equitypc_2006_2019",
+     "to_source": "json_daily_2019_",
+     "w20": {
+      "n_before": 20,
+      "n_after": 20,
+      "relative_change_of_mean": -0.085,
+      "welch_t": -2.7,
+      "welch_p_two_sided": 0.01
+     },
+     "w60": {
+      "n_before": 60,
+      "n_after": 60,
+      "relative_change_of_mean": -0.14,
+      "welch_t": -6.5,
+      "welch_p_two_sided": 0.0
+     },
+     "w120": {
+      "n_before": 120,
+      "n_after": 120,
+      "relative_change_of_mean": -0.064,
+      "welch_t": -2.7,
+      "welch_p_two_sided": 0.01
+     },
+     "w60_abs_relative_change_percentile_among_all_dates": 0.8662,
+     "share_of_entry_signals_z_pos_in_252_sessions_after": 0.1706
+    }
+   ],
+   "first_session_with_z": "2004-08-18",
+   "putcall_rows_not_nyse_sessions_dropped": [
+    "2025-01-09"
+   ]
+  }
+ },
+ "exploratory": {
+  "note": "Exploratory, no claims (pre-registration section 'Secondary and exploratory analyses').",
+  "costs_note": "Added after the audit. The four exploratory long-or-cash rules (SPY own flows, the two VIX-positioning SVXY rules and total put/call on French MKT) also show gross and 2x-cost results and break-even costs, with the definitions of the primary tests. 2x costs doubles the per-side cost (these rules hold no shorts, so there is no borrow). breakeven_cost_bp_alpha is the per-side cost in bp at which the net alpha on the rule's benchmark is zero (as T8 and T9); breakeven_cost_bp_net_sharpe is the per-side cost at which the mean net excess return, and so the net Sharpe ratio, is zero (as T7). A break-even is null when its statistic is not positive at zero cost; breakeven_note then gives the reason.",
+  "T7_flow_1d": {
+   "label": "exploratory: T7 with 1-day flow / AUM",
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "n_weeks": 1096,
+   "net": {
+    "sharpe": -0.31687585708657584,
+    "nw_t_mean": -1.3813734408586327,
+    "p_one_sided": 0.9164179161371382,
+    "mean_ann": -0.04214343607124632,
+    "vol_ann": 0.13299667718052757,
+    "n": 1096
+   },
+   "gross": {
+    "sharpe": 0.1802314928034445,
+    "nw_t_mean": 0.7856162554302635,
+    "p_one_sided": 0.2160461691393396,
+    "mean_ann": 0.02398518011835272,
+    "vol_ann": 0.13307985050376456,
+    "n": 1096
+   },
+   "net_2x_costs": {
+    "sharpe": -0.8143442679512132,
+    "nw_t_mean": -3.5484697574600634,
+    "p_one_sided": 0.9998062617541017,
+    "mean_ann": -0.10827205226084537,
+    "vol_ann": 0.13295611760520412,
+    "n": 1096
+   },
+   "net_2x_trading_cost_only": {
+    "sharpe": -0.7548057357949379,
+    "nw_t_mean": -3.28910752030265,
+    "p_one_sided": 0.999497471893949,
+    "mean_ann": -0.10034901941453166,
+    "vol_ann": 0.13294681618820395,
+    "n": 1096
+   },
+   "alpha_spy_net": {
+    "alpha_ann": -0.04532495941597805,
+    "alpha_t": -1.4799225587463143,
+    "p_one_sided": 0.930553042677261,
+    "beta": 0.038768165911312664,
+    "beta_t": 1.245560008733856,
+    "r2": 0.00266255736852139,
+    "n": 1096
+   },
+   "breakeven_cost_bp": 1.0592296057227457,
+   "breakeven_cost_multiple_of_table": 0.27595543845523485,
+   "n_active_weeks": 1062,
+   "n_flat_weeks": 34,
+   "active_weeks_start": "2006-09-01",
+   "mean_N_active_weeks": 26.455743879472692,
+   "mean_funds_per_side_active_weeks": 4.735404896421845,
+   "min_N_active_weeks": 15,
+   "max_N_active_weeks": 29,
+   "turnover_mean_per_week": 2.9161519454363085,
+   "turnover_ann": 151.63990116268803,
+   "cost_drag_ann_1x": 0.05820558334328533,
+   "borrow_drag_ann_1x": 0.007923032846313694,
+   "weeks_with_boundary_ties": 173,
+   "half1": {
+    "start": "2006-01-06",
+    "end": "2016-07-01",
+    "sharpe": -0.28275000000544726,
+    "nw_t_mean": -0.8827962718156135,
+    "p_one_sided": 0.8113268224063752,
+    "mean_ann": -0.039188285336195935,
+    "vol_ann": 0.13859694194674077,
+    "n": 548
+   },
+   "half2": {
+    "start": "2016-07-08",
+    "end": "2026-12-31",
+    "sharpe": -0.3543375851294775,
+    "nw_t_mean": -1.0787210505342502,
+    "p_one_sided": 0.8596439506587383,
+    "mean_ann": -0.04509858680629668,
+    "vol_ann": 0.1272757638448581,
+    "n": 548
+   },
+   "postpub": {
+    "start": "2021-07-02",
+    "end": "2026-12-31",
+    "sharpe": -0.3838767534873359,
+    "nw_t_mean": -0.9145806104025769,
+    "p_one_sided": 0.8197940792017808,
+    "mean_ann": -0.048766099080364514,
+    "vol_ann": 0.127035822402237,
+    "n": 288
+   },
+   "max_drawdown_weekly_net": -0.7231021240816482,
+   "skewness_weekly_net": -0.10141200080752054,
+   "worst_week_net": -0.122
+  },
+  "T7_flow_10d": {
+   "label": "exploratory: T7 with 10-day flow / AUM",
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "n_weeks": 1096,
+   "net": {
+    "sharpe": -0.2103769244231176,
+    "nw_t_mean": -0.9818793086727453,
+    "p_one_sided": 0.8369203447536973,
+    "mean_ann": -0.026688819810472594,
+    "vol_ann": 0.1268619164561751,
+    "n": 1096
+   },
+   "gross": {
+    "sharpe": 0.2200682717873656,
+    "nw_t_mean": 1.02626956726884,
+    "p_one_sided": 0.15238226896356444,
+    "mean_ann": 0.02790869539634006,
+    "vol_ann": 0.12681835127648933,
+    "n": 1096
+   },
+   "net_2x_costs": {
+    "sharpe": -0.6403082388589144,
+    "nw_t_mean": -2.989574679090808,
+    "p_one_sided": 0.9986031692628521,
+    "mean_ann": -0.08128633501728524,
+    "vol_ann": 0.12694875699576294,
+    "n": 1096
+   },
+   "net_2x_trading_cost_only": {
+    "sharpe": -0.573991185197777,
+    "nw_t_mean": -2.6805462469826518,
+    "p_one_sided": 0.9963248946391423,
+    "mean_ann": -0.07286001202458454,
+    "vol_ann": 0.12693576818515004,
+    "n": 1096
+   },
+   "alpha_spy_net": {
+    "alpha_ann": -0.033458576829550335,
+    "alpha_t": -1.2044472050104955,
+    "p_one_sided": 0.8857916119091569,
+    "beta": 0.08249226388027985,
+    "beta_t": 1.6244453423841931,
+    "r2": 0.01324933110671589,
+    "n": 1096
+   },
+   "breakeven_cost_bp": 1.7333897021478375,
+   "breakeven_cost_multiple_of_table": 0.42195948316198484,
+   "n_active_weeks": 1060,
+   "n_flat_weeks": 36,
+   "active_weeks_start": "2006-09-01",
+   "mean_N_active_weeks": 26.454716981132076,
+   "mean_funds_per_side_active_weeks": 4.7349056603773585,
+   "min_N_active_weeks": 15,
+   "max_N_active_weeks": 29,
+   "turnover_mean_per_week": 2.1614355231143554,
+   "turnover_ann": 112.39464720194648,
+   "cost_drag_ann_1x": 0.04617119221411192,
+   "borrow_drag_ann_1x": 0.00842632299270073,
+   "weeks_with_boundary_ties": 9,
+   "half1": {
+    "start": "2006-01-06",
+    "end": "2016-07-01",
+    "sharpe": -0.056076881247685235,
+    "nw_t_mean": -0.19753585474160898,
+    "p_one_sided": 0.5782958869338273,
+    "mean_ann": -0.007112889737321492,
+    "vol_ann": 0.1268417497382686,
+    "n": 548
+   },
+   "half2": {
+    "start": "2016-07-08",
+    "end": "2026-12-31",
+    "sharpe": -0.3644620673512302,
+    "nw_t_mean": -1.1392548498720374,
+    "p_one_sided": 0.8727015629287938,
+    "mean_ann": -0.04626474988362371,
+    "vol_ann": 0.12693982180328964,
+    "n": 548
+   },
+   "postpub": {
+    "start": "2021-07-02",
+    "end": "2026-12-31",
+    "sharpe": -1.2686815089012549,
+    "nw_t_mean": -3.391413911856771,
+    "p_one_sided": 0.9996523349825022,
+    "mean_ann": -0.14849566017692536,
+    "vol_ann": 0.11704723300139408,
+    "n": 288
+   },
+   "max_drawdown_weekly_net": -0.6282112352473512,
+   "skewness_weekly_net": 0.4717766223405103,
+   "worst_week_net": -0.0869
+  },
+  "T7_flow_20d": {
+   "label": "exploratory: T7 with 20-day flow / AUM",
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "n_weeks": 1096,
+   "net": {
+    "sharpe": 0.028069584610913415,
+    "nw_t_mean": 0.1281781367434745,
+    "p_one_sided": 0.44900400084285325,
+    "mean_ann": 0.0035853287673937584,
+    "vol_ann": 0.12773002583015708,
+    "n": 1096
+   },
+   "gross": {
+    "sharpe": 0.37176123165444386,
+    "nw_t_mean": 1.6956871859102678,
+    "p_one_sided": 0.04497256826599361,
+    "mean_ann": 0.0474849638038901,
+    "vol_ann": 0.12772973554173045,
+    "n": 1096
+   },
+   "net_2x_costs": {
+    "sharpe": -0.3155300583935951,
+    "nw_t_mean": -1.4419602887104859,
+    "p_one_sided": 0.9253432116425242,
+    "mean_ann": -0.040314306269102596,
+    "vol_ann": 0.12776692805226864,
+    "n": 1096
+   },
+   "net_2x_trading_cost_only": {
+    "sharpe": -0.2492177912671901,
+    "nw_t_mean": -1.1392530833086632,
+    "p_one_sided": 0.8727011946268841,
+    "mean_ann": -0.03184046198686414,
+    "vol_ann": 0.12776159288213706,
+    "n": 1096
+   },
+   "alpha_spy_net": {
+    "alpha_ann": -0.0010745510870626784,
+    "alpha_t": -0.03778019204534282,
+    "p_one_sided": 0.515068531223126,
+    "beta": 0.05678254589063361,
+    "beta_t": 1.494497906883844,
+    "r2": 0.006192610510532992,
+    "n": 1096
+   },
+   "breakeven_cost_bp": 4.546314767270543,
+   "breakeven_cost_multiple_of_table": 1.1012067392444254,
+   "n_active_weeks": 1058,
+   "n_flat_weeks": 38,
+   "active_weeks_start": "2006-09-01",
+   "mean_N_active_weeks": 26.453686200378073,
+   "mean_funds_per_side_active_weeks": 4.734404536862003,
+   "min_N_active_weeks": 15,
+   "max_N_active_weeks": 29,
+   "turnover_mean_per_week": 1.6501581508515815,
+   "turnover_ann": 85.80822384428224,
+   "cost_drag_ann_1x": 0.03542579075425791,
+   "borrow_drag_ann_1x": 0.008473844282238444,
+   "weeks_with_boundary_ties": 6,
+   "half1": {
+    "start": "2006-01-06",
+    "end": "2016-07-01",
+    "sharpe": 0.05074330331985512,
+    "nw_t_mean": 0.17531236279254864,
+    "p_one_sided": 0.4304170990515549,
+    "mean_ann": 0.006285232357132424,
+    "vol_ann": 0.12386328728963723,
+    "n": 548
+   },
+   "half2": {
+    "start": "2016-07-08",
+    "end": "2026-12-31",
+    "sharpe": 0.006728389812375151,
+    "nw_t_mean": 0.020611832504612647,
+    "p_one_sided": 0.4917776507490908,
+    "mean_ann": 0.0008854251776550826,
+    "vol_ann": 0.13159540430112635,
+    "n": 548
+   },
+   "postpub": {
+    "start": "2021-07-02",
+    "end": "2026-12-31",
+    "sharpe": -0.39824024397606833,
+    "nw_t_mean": -1.0127619328481194,
+    "p_one_sided": 0.8444130562250336,
+    "mean_ann": -0.0537765356447306,
+    "vol_ann": 0.13503541256358367,
+    "n": 288
+   },
+   "max_drawdown_weekly_net": -0.5099174757271856,
+   "skewness_weekly_net": 0.4519577951790568,
+   "worst_week_net": -0.108
+  },
+  "T7_flags_masked": {
+   "label": "exploratory: T7 5-day flow with flagged flow cells set to zero (every flag except GAP and FIRST_OBS; ROUND_TRIP uses later data)",
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "n_weeks": 1096,
+   "net": {
+    "sharpe": -0.38577757685962427,
+    "nw_t_mean": -1.7996485067890358,
+    "p_one_sided": 0.9640419216624633,
+    "mean_ann": -0.04990730234752254,
+    "vol_ann": 0.12936807461384067,
+    "n": 1096
+   },
+   "gross": {
+    "sharpe": 0.16364802321606273,
+    "nw_t_mean": 0.7638841231829844,
+    "p_one_sided": 0.22246814981203722,
+    "mean_ann": 0.02115577522170468,
+    "vol_ann": 0.1292760817145523,
+    "n": 1096
+   },
+   "net_2x_costs": {
+    "sharpe": -0.9340513845408839,
+    "nw_t_mean": -4.35123642192559,
+    "p_one_sided": 0.9999932314006391,
+    "mean_ann": -0.12097037991674973,
+    "vol_ann": 0.1295114829000661,
+    "n": 1096
+   },
+   "net_2x_trading_cost_only": {
+    "sharpe": -0.870056844133247,
+    "nw_t_mean": -4.054151094044055,
+    "p_one_sided": 0.9999748416559668,
+    "mean_ann": -0.11266989329874491,
+    "vol_ann": 0.1294971633847521,
+    "n": 1096
+   },
+   "alpha_spy_net": {
+    "alpha_ann": -0.057433224581330475,
+    "alpha_t": -2.0866766018175396,
+    "p_one_sided": 0.9815413111431985,
+    "beta": 0.0917064469380805,
+    "beta_t": 2.487460777620182,
+    "r2": 0.015746192276351767,
+    "n": 1096
+   },
+   "breakeven_cost_bp": 0.8376678922968737,
+   "breakeven_cost_multiple_of_table": 0.20482405854931393,
+   "n_active_weeks": 1061,
+   "n_flat_weeks": 35,
+   "active_weeks_start": "2006-09-01",
+   "mean_N_active_weeks": 26.45523091423186,
+   "mean_funds_per_side_active_weeks": 4.735155513666353,
+   "min_N_active_weeks": 15,
+   "max_N_active_weeks": 29,
+   "turnover_mean_per_week": 2.951254199976828,
+   "turnover_ann": 153.46521839879506,
+   "cost_drag_ann_1x": 0.06276259095122234,
+   "borrow_drag_ann_1x": 0.008300486618004867,
+   "weeks_with_boundary_ties": 26,
+   "half1": {
+    "start": "2006-01-06",
+    "end": "2016-07-01",
+    "sharpe": -0.1636430185320223,
+    "nw_t_mean": -0.5591473584303489,
+    "p_one_sided": 0.7119694219355721,
+    "mean_ann": -0.020419040196193783,
+    "vol_ann": 0.12477794885088919,
+    "n": 548
+   },
+   "half2": {
+    "start": "2016-07-08",
+    "end": "2026-12-31",
+    "sharpe": -0.5934344315130713,
+    "nw_t_mean": -1.9108704006193624,
+    "p_one_sided": 0.9719893811402821,
+    "mean_ann": -0.07939556449885128,
+    "vol_ann": 0.13378995265983734,
+    "n": 548
+   },
+   "postpub": {
+    "start": "2021-07-02",
+    "end": "2026-12-31",
+    "sharpe": -1.0879086747954316,
+    "nw_t_mean": -3.1167794024619364,
+    "p_one_sided": 0.9990858083456962,
+    "mean_ann": -0.13973915102257875,
+    "vol_ann": 0.12844750139422778,
+    "n": 288
+   },
+   "max_drawdown_weekly_net": -0.7297990753627263,
+   "skewness_weekly_net": -0.18003844181191178,
+   "worst_week_net": -0.126,
+   "masked_flow_cells_in_universe": 654
+  },
+  "SPY_own_flows_next_week": {
+   "label": "exploratory: SPY 5-day flow / AUM at the last session of each week vs SPY excess return over the next week",
+   "sample_start": "2006-06-16",
+   "sample_end": "2026-12-31",
+   "n_weeks": 1072,
+   "slope_per_1sd_of_signal_weekly_return": -0.0013851253224114327,
+   "slope_nw4_t": -1.683013239695668,
+   "slope_p_one_sided_negative": 0.04618626421932365,
+   "rule_hold_spy_next_week_if_outflow": {
+    "net": {
+     "sharpe": 0.6408649395274264,
+     "nw_t_mean": 2.950316500448004,
+     "p_one_sided": 0.0015872427588477956,
+     "mean_ann": 0.07855353326723315,
+     "vol_ann": 0.12257424056488168,
+     "n": 1072
+    },
+    "alpha_spy": {
+     "alpha_ann": 0.03840364445457678,
+     "alpha_t": 1.9480194531732449,
+     "p_one_sided": 0.025706317763993042,
+     "beta": 0.47244841210765165,
+     "beta_t": 10.834753818349022,
+     "r2": 0.47230252162195197,
+     "n": 1072
+    },
+    "share_of_weeks_invested": 0.5102611940298507,
+    "cost_per_side_bp": 1.0,
+    "gross": {
+     "sharpe": 0.6637054256881768,
+     "nw_t_mean": 3.0549119209788453,
+     "p_one_sided": 0.0011256331326272464,
+     "mean_ann": 0.08135726461051672,
+     "vol_ann": 0.1225803819912422,
+     "n": 1072
+    },
+    "net_2x_costs": {
+     "sharpe": 0.6180168459457381,
+     "nw_t_mean": 2.845648799520077,
+     "p_one_sided": 0.0022160523376939583,
+     "mean_ann": 0.07574980192394953,
+     "vol_ann": 0.12256915393306347,
+     "n": 1072
+    },
+    "alpha_spy_gross": {
+     "alpha_ann": 0.041206125428331845,
+     "alpha_t": 2.0894794721329593,
+     "p_one_sided": 0.018332291963112684,
+     "beta": 0.4724631253513424,
+     "beta_t": 10.836518926400002,
+     "r2": 0.4722846118558963,
+     "n": 1072
+    },
+    "alpha_spy_net_2x_costs": {
+     "alpha_ann": 0.03560116348082184,
+     "alpha_t": 1.8064373200947461,
+     "p_one_sided": 0.03542502827275928,
+     "beta": 0.4724336988639611,
+     "beta_t": 10.832966318653915,
+     "r2": 0.4723123042524372,
+     "n": 1072
+    },
+    "breakeven_cost_bp_alpha": 14.703445202383827,
+    "breakeven_cost_bp_net_sharpe": 29.017496560578234
+   }
+  },
+  "VIX_positioning_next_window_SVXY": {
+   "label": "exploratory: z of VIX futures net positioning / OI (364-day window as T8) vs the SVXY excess return over the next holding window (entry at the close of the first session after avail_close); positive slope = less crowded short volatility, better SVXY",
+   "svxy_eras": "SVXY -1x until 2018-02-27, -0.5x from 2018-02-28 (ProShares)",
+   "VIX_lev_net_oi": {
+    "sample_start": "2011-10-10",
+    "sample_end": "2026-12-31",
+    "n_windows": 793,
+    "slope_all": {
+     "slope": 0.00043710951220213713,
+     "nw4_t": 0.13472285182551313,
+     "p_one_sided_positive": 0.4464155023814853
+    },
+    "slope_era_minus1x": {
+     "slope": 0.0025063007385583134,
+     "nw4_t": 0.39550631177818346,
+     "n": 331,
+     "p_one_sided_positive": 0.34623463220905415
+    },
+    "slope_era_minus0p5x": {
+     "slope": -0.0016399360427545523,
+     "nw4_t": -1.028447300920553,
+     "n": 462,
+     "p_one_sided_positive": 0.8481302659370282
+    },
+    "rule_hold_svxy_if_z_pos": {
+     "net": {
+      "sharpe": 0.31643475972113994,
+      "nw_t_mean": 1.7466736992310168,
+      "p_one_sided": 0.04034697753894264,
+      "mean_ann": 0.20167827694486626,
+      "vol_ann": 0.6373455214673522,
+      "n": 793
+     },
+     "buy_and_hold_svxy": {
+      "sharpe": 0.5788405527775314,
+      "nw_t_mean": 3.015553918674229,
+      "p_one_sided": 0.0012825516383896697,
+      "mean_ann": 0.4220747866471604,
+      "vol_ann": 0.7291728000428789,
+      "n": 793
+     },
+     "alpha_on_svxy": {
+      "alpha_ann": -0.12010510421061896,
+      "alpha_t": -1.54099593113714,
+      "p_one_sided": 0.9383411118661973,
+      "beta": 0.7623847510808182,
+      "beta_t": 5.675204220659204,
+      "r2": 0.7607806279075265,
+      "n": 793
+     },
+     "share_of_windows_invested": 0.575031525851198,
+     "max_drawdown_daily_net": -0.9714362125162235,
+     "cost_per_side_bp": 5.0,
+     "gross": {
+      "sharpe": 0.3216383064914127,
+      "nw_t_mean": 1.7758228324370593,
+      "p_one_sided": 0.03788106156957928,
+      "mean_ann": 0.20498975235470235,
+      "vol_ann": 0.6373300325786141,
+      "n": 793
+     },
+     "net_2x_costs": {
+      "sharpe": 0.31123035767903867,
+      "nw_t_mean": 1.7175206034194817,
+      "p_one_sided": 0.04294204660704987,
+      "mean_ann": 0.1983668015350302,
+      "vol_ann": 0.6373632797723388,
+      "n": 793
+     },
+     "alpha_on_svxy_gross": {
+      "alpha_ann": -0.11677624573401688,
+      "alpha_t": -1.4982229637064417,
+      "p_one_sided": 0.9329623343630017,
+      "beta": 0.7623435662782295,
+      "beta_t": 5.674251390073173,
+      "r2": 0.7607354084511536,
+      "n": 793
+     },
+     "alpha_on_svxy_net_2x_costs": {
+      "alpha_ann": -0.12343396268721993,
+      "alpha_t": -1.5837324763007026,
+      "p_one_sided": 0.9433726944854629,
+      "beta": 0.7624259358834059,
+      "beta_t": 5.6761566374366135,
+      "r2": 0.7608204284774691,
+      "n": 793
+     },
+     "breakeven_cost_bp_alpha": null,
+     "breakeven_cost_bp_net_sharpe": 309.5142300405159,
+     "breakeven_note": "breakeven_cost_bp_alpha is null: the gross alpha on buy-and-hold SVXY is already negative, so no cost level gives a positive net alpha."
+    }
+   },
+   "VIX_nc_net_oi": {
+    "sample_start": "2011-10-10",
+    "sample_end": "2026-12-31",
+    "n_windows": 793,
+    "slope_all": {
+     "slope": 0.004504115371785175,
+     "nw4_t": 1.0558593178708013,
+     "p_one_sided_positive": 0.14551624644546646
+    },
+    "slope_era_minus1x": {
+     "slope": 0.010216032285959836,
+     "nw4_t": 1.2451454850477048,
+     "n": 331,
+     "p_one_sided_positive": 0.10653913856297553
+    },
+    "slope_era_minus0p5x": {
+     "slope": 0.0005384391024532712,
+     "nw4_t": 0.2444812033242534,
+     "n": 462,
+     "p_one_sided_positive": 0.4034290789679978
+    },
+    "rule_hold_svxy_if_z_pos": {
+     "net": {
+      "sharpe": 0.38626379589259074,
+      "nw_t_mean": 2.059732502782458,
+      "p_one_sided": 0.019712060186047962,
+      "mean_ann": 0.24476527018564,
+      "vol_ann": 0.6336738591304645,
+      "n": 793
+     },
+     "buy_and_hold_svxy": {
+      "sharpe": 0.5788405527775314,
+      "nw_t_mean": 3.015553918674229,
+      "p_one_sided": 0.0012825516383896697,
+      "mean_ann": 0.4220747866471604,
+      "vol_ann": 0.7291728000428789,
+      "n": 793
+     },
+     "alpha_on_svxy": {
+      "alpha_ann": -0.07333498960556888,
+      "alpha_t": -0.9005597956791291,
+      "p_one_sided": 0.8160887905023833,
+      "beta": 0.7536585217944547,
+      "beta_t": 5.442145011514856,
+      "r2": 0.7521051547015964,
+      "n": 793
+     },
+     "share_of_windows_invested": 0.4880201765447667,
+     "max_drawdown_daily_net": -0.9714362125162235,
+     "cost_per_side_bp": 5.0,
+     "gross": {
+      "sharpe": 0.391490217794026,
+      "nw_t_mean": 2.0876810402989503,
+      "p_one_sided": 0.018413308114724348,
+      "mean_ann": 0.24807674559547604,
+      "vol_ann": 0.6336729101261892,
+      "n": 793
+     },
+     "net_2x_costs": {
+      "sharpe": 0.38103601685416666,
+      "nw_t_mean": 2.031766892104652,
+      "p_one_sided": 0.021088630194162065,
+      "mean_ann": 0.241453794775804,
+      "vol_ann": 0.6336770911297217,
+      "n": 793
+     },
+     "alpha_on_svxy_gross": {
+      "alpha_ann": -0.07001976393585364,
+      "alpha_t": -0.8594729852816231,
+      "p_one_sided": 0.8049601909599151,
+      "beta": 0.7536496364973517,
+      "beta_t": 5.4422268062370085,
+      "r2": 0.7520896735301925,
+      "n": 793
+     },
+     "alpha_on_svxy_net_2x_costs": {
+      "alpha_ann": -0.07665021527528386,
+      "alpha_t": -0.9416635378168551,
+      "p_one_sided": 0.8268175357543319,
+      "beta": 0.753667407091558,
+      "beta_t": 5.442062858926907,
+      "r2": 0.7521152165552495,
+      "n": 793
+     },
+     "breakeven_cost_bp_alpha": null,
+     "breakeven_cost_bp_net_sharpe": 374.5713237951495,
+     "breakeven_note": "breakeven_cost_bp_alpha is null: the gross alpha on buy-and-hold SVXY is already negative, so no cost level gives a positive net alpha."
+    }
+   }
+  },
+  "putcall_total_on_french_MKT": {
+   "label": "exploratory: T9 construction with total_pc on French daily MKT (excess return), 1 bp per side",
+   "sample_start": "1996-08-01",
+   "sample_end": "2026-10-30",
+   "n_days": 7611,
+   "alpha_mkt_net_nw5": {
+    "alpha_ann": -0.008616358206265964,
+    "alpha_t": -0.5543611808038963,
+    "p_one_sided": 0.710334156311484,
+    "beta": 0.6008070378638628,
+    "beta_t": 22.022298547144466,
+    "r2": 0.6363156307800928,
+    "n": 7611
+   },
+   "daily_net": {
+    "sharpe": 0.3410428296235756,
+    "nw_t_mean": 2.0218216506037807,
+    "p_one_sided": 0.02159739011666783,
+    "mean_ann": 0.0494206070161608,
+    "vol_ann": 0.14491026558367637,
+    "n": 7611
+   },
+   "mean_weight_invested": 0.4599921166732361,
+   "cost_per_side_bp": 1.0,
+   "daily_gross": {
+    "sharpe": 0.3476537109848345,
+    "nw_t_mean": 2.0609120745659895,
+    "p_one_sided": 0.019655714569675627,
+    "mean_ann": 0.0503781474182105,
+    "vol_ann": 0.1449089879567203,
+    "n": 7611
+   },
+   "daily_net_2x_costs": {
+    "sharpe": 0.334431817779633,
+    "nw_t_mean": 1.9827230602227808,
+    "p_one_sided": 0.02369918614585558,
+    "mean_ann": 0.04846306661411114,
+    "vol_ann": 0.1449116502606367,
+    "n": 7611
+   },
+   "alpha_mkt_gross_nw5": {
+    "alpha_ann": -0.007658685779864138,
+    "alpha_t": -0.4926967377083483,
+    "p_one_sided": 0.6888865584656089,
+    "beta": 0.6008056711287191,
+    "beta_t": 22.022807057647196,
+    "r2": 0.6363239562366019,
+    "n": 7611
+   },
+   "alpha_mkt_net_2x_costs_nw5": {
+    "alpha_ann": -0.009574030632668106,
+    "alpha_t": -0.6160341645590834,
+    "p_one_sided": 0.7310640142445269,
+    "beta": 0.6008084045990072,
+    "beta_t": 22.02178854943602,
+    "r2": 0.6363063654116914,
+    "n": 7611
+   },
+   "breakeven_cost_bp_alpha": null,
+   "breakeven_cost_bp_net_sharpe": 52.61203319502076,
+   "breakeven_note": "breakeven_cost_bp_alpha is null: the gross alpha on French MKT is already negative, so no cost level gives a positive net alpha.",
+   "part_before_2004_11": {
+    "start": "1996-08-01",
+    "end": "2004-10-29",
+    "alpha_ann": -0.03500535509029679,
+    "alpha_t": -1.131311784917842,
+    "p_one_sided": 0.8710380570741262,
+    "beta": 0.5863919122236011,
+    "beta_t": 15.585246035117704,
+    "r2": 0.6166906467153748,
+    "n": 2076
+   },
+   "part_from_2004_11": {
+    "start": "2004-11-01",
+    "end": "2026-10-30",
+    "alpha_ann": 0.0010479023943573151,
+    "alpha_t": 0.05816229538827209,
+    "p_one_sided": 0.47680967688843345,
+    "beta": 0.6063448100856992,
+    "beta_t": 17.477458444732484,
+    "r2": 0.6439337482915475,
+    "n": 5535
+   },
+   "putcall_dates_not_in_french_calendar": 1,
+   "source_changes_total_pc": [
+    {
+     "boundary_first_date_of_new_source": "2003-10-17",
+     "from_source": "csv_pcratioarchive_1995_2003",
+     "to_source": "csv_totalpcarchive_2003_2012",
+     "w20": {
+      "n_before": 20,
+      "n_after": 20,
+      "relative_change_of_mean": -0.016,
+      "welch_t": -0.3,
+      "welch_p_two_sided": 0.76
+     },
+     "w60": {
+      "n_before": 60,
+      "n_after": 60,
+      "relative_change_of_mean": -0.054,
+      "welch_t": -1.6,
+      "welch_p_two_sided": 0.11
+     },
+     "w120": {
+      "n_before": 120,
+      "n_after": 120,
+      "relative_change_of_mean": -0.03,
+      "welch_t": -1.2,
+      "welch_p_two_sided": 0.21
+     },
+     "w60_abs_relative_change_percentile_among_all_dates": 0.4867,
+     "share_of_entry_signals_z_pos_in_252_sessions_after": 0.5357
+    },
+    {
+     "boundary_first_date_of_new_source": "2006-11-01",
+     "from_source": "csv_totalpcarchive_2003_2012",
+     "to_source": "csv_totalpc_2006_2019",
+     "w20": {
+      "n_before": 20,
+      "n_after": 20,
+      "relative_change_of_mean": 0.005,
+      "welch_t": 0.1,
+      "welch_p_two_sided": 0.91
+     },
+     "w60": {
+      "n_before": 60,
+      "n_after": 60,
+      "relative_change_of_mean": -0.067,
+      "welch_t": -2.6,
+      "welch_p_two_sided": 0.01
+     },
+     "w120": {
+      "n_before": 120,
+      "n_after": 120,
+      "relative_change_of_mean": -0.038,
+      "welch_t": -1.6,
+      "welch_p_two_sided": 0.12
+     },
+     "w60_abs_relative_change_percentile_among_all_dates": 0.568,
+     "share_of_entry_signals_z_pos_in_252_sessions_after": 0.496
+    },
+    {
+     "boundary_first_date_of_new_source": "2019-10-07",
+     "from_source": "csv_totalpc_2006_2019",
+     "to_source": "json_daily_2019_",
+     "w20": {
+      "n_before": 20,
+      "n_after": 20,
+      "relative_change_of_mean": -0.089,
+      "welch_t": -2.1,
+      "welch_p_two_sided": 0.04
+     },
+     "w60": {
+      "n_before": 60,
+      "n_after": 60,
+      "relative_change_of_mean": -0.095,
+      "welch_t": -3.8,
+      "welch_p_two_sided": 0.0
+     },
+     "w120": {
+      "n_before": 120,
+      "n_after": 120,
+      "relative_change_of_mean": -0.037,
+      "welch_t": -1.7,
+      "welch_p_two_sided": 0.1
+     },
+     "w60_abs_relative_change_percentile_among_all_dates": 0.7296,
+     "share_of_entry_signals_z_pos_in_252_sessions_after": 0.2579
+    }
+   ]
+  }
+ },
+ "deviations": [
+  {
+   "item": "T7 cash week after trading began",
+   "what": "One week in 2014 had fewer than 10 eligible funds after an issuer-wide error day was removed, so it is a cash week; the cost of closing and reopening the positions is charged.",
+   "why": "Cash means the positions are closed, and costs on weight changes are charged at every rebalance (clarification 1 and the cost rule). Effect on the statistics is negligible."
+  },
+  {
+   "item": "2x costs (T7)",
+   "what": "'2x costs' doubles both the per-side trading cost and the borrow rate; the variant with only the trading cost doubled is also reported (T7 net Sharpe -0.83 vs -0.89).",
+   "why": "The pre-registration shows net results 'at twice these costs' under a table headed 'Costs and borrow', while the task text separates costs from borrow. Both readings are reported; T8 and T9 have no short positions, so only T7 is affected."
+  },
+  {
+   "item": "T7 boundary ties",
+   "what": "In 24 of 1096 weeks signals tie at a quintile boundary (mostly funds with zero 5-day flow); the tied funds share the remaining slots equally, so a side then holds floor(N/5) fund-equivalents rather than exactly floor(N/5) funds.",
+   "why": "Ties have no natural order; sharing is symmetric and deterministic. Robustness with ties broken by ticker order: net Sharpe -0.348, NW t -1.61 (24 weeks differ)."
+  },
+  {
+   "item": "Exploratory VIX positioning and SVXY",
+   "what": "'Next-week SVXY' is measured over the next COT holding window (from the close of the first session after avail_close to the next such close; about one week, half a week at the very end).",
+   "why": "Keeps the positioning information point-in-time with the same timing as T8."
+  }
+ ],
+ "data_issues": [
+  "French daily RF is printed with 4 decimals (steps of 0.0001 per day), so daily cash returns and SPY excess returns carry a rounding error of up to 0.00005 per day; RF after 2026-10-30 is the last value carried forward (clarification 1).",
+  "SSGA issuer-wide error day (as-of 2014-10-07, D1): the flow of that day is removed for most funds (BAD_OBS; the next flow bridges it), so under clarification 11 (all five flows present) the T7 rebalance after it has N < 10 and its week is cash, with exit and re-entry costs. Cash weeks after trading began: week formed 2014-10-10 (N = 2).",
+  "State Street NAVs end 2026-12-30: the last T7 week (formed 2026-12-24) and the last T8 window end there, and T9 ends there. SVXY (ProShares) NAVs end 2026-12-31.",
+  "Issuer files carry no distributions: strategy and benchmark returns are NAV price returns (clarification 1), so SPY excess returns and long-only alphas exclude dividends on both sides.",
+  "Cboe put/call panel: the row dated 2025-01-09 (NYSE closed, national day of mourning) has zero volume and a ratio of 0; it is not an NYSE session and is dropped. equity_pc and total_pc are missing on 2003-10-20 (the 10-value mean carries the previous value).",
+  "equity_pc comes from three Cboe files (2003-2012 archive, 2006-2019 CSV, daily JSON from 2019-10-07); the level changes at the splices are in T9 source_changes_equity_pc. The 252-session z absorbs a level shift only after about a year.",
+  "cftc_cot_net_w keeps one report per avail_date (the later one when two reports become known before the same session); in the T8 sample 11 gaps between consecutive report dates are longer than 7 days (shutdown catch-ups and holidays). From 2026-12-14 the COT is semiweekly, so the last z windows hold a few more reports and the last windows are about half a week.",
+  "CFTC files hold the latest revised values, not the first release (D3 known issue).",
+  "ETF flows are dated by the issuer's as-of date, not by the date of the AP orders (the SSGA order lag is not estimated without a price reference; D1 known issue). The known panels are used as given (row d = as-of value of d-1, usable at the close of d); this alignment was checked: etf_nav_known_d row d equals etf_nav_d row d-1 for every cell.",
+  "T7 survivorship: the 29 funds are today's funds; closed SPDR industry funds are missing (clarification 10)."
+ ],
+ "literature": [
+  "\"ETF Arbitrage, Non-Fundamental Demand, and Return Predictability\", Review of Finance 25(4): 937-972 (2021), doi:10.1093/rof/rfaa027. Short high-flow, long low-flow ETFs; the T7 hypothesis and its post-publication date 2021-07.",
+  "\"The behavior and performance of major types of futures traders\", Journal of Futures Markets 23(1): 1-31 (2003), https://ideas.repec.org/a/wly/jfutmk/v23y2003i1p1-31.html. COT positions of speculators and hedgers (T8).",
+  "\"Investor sentiment, market timing, and futures returns\", Applied Financial Economics 13(12): 891-898 (2003), doi:10.1080/0960310032000129653. COT-based sentiment in S&P 500 index futures (T8).",
+  "\"S&P futures returns and contrary sentiment indicators\", Journal of Futures Markets 21(5): 447-462 (2001), https://ideas.repec.org/a/wly/jfutmk/v21y2001i5p447-462.html. Put/call ratio and VIX as contrarian indicators (T9).",
+  "\"The Information in Option Volume for Future Stock Prices\", Review of Financial Studies 19(3): 871-908 (2006), https://ideas.repec.org/a/oup/rfinst/v19y2006i3p871-908.html. Stock-level put/call information with the opposite sign to the contrarian market-level reading (T9 context)."
+ ],
+ "private_outputs": [
+  "data/private_results/X3_flows_positioning_series.parquet",
+  "data/private_results/figures/X3_cumulative_net.png"
+ ],
+ "seed": 20270102,
+ "public_rounding": "Worst-day, worst-week and worst-month values are given to 3 significant digits in this public copy. Full values are in the private copy or can be recomputed from the private series."
+}

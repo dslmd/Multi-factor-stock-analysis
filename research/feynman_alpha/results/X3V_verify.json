@@ -1,0 +1,862 @@
+{
+ "prefix": "X3V",
+ "title": "Independent verification of round 4 group X3 (T7, T8, T9)",
+ "verifies": {
+  "script": "experiments/X3_flows_positioning.py",
+  "public_json": "results/X3_flows_positioning.json"
+ },
+ "prereg": "report/PREREG_round4.md (tables T7-T9; clarifications 1, 8, 10-15)",
+ "script": "experiments/X3V_verify.py",
+ "generated_utc": "2027-01-02T07:57:55Z",
+ "inputs": [
+  "data/clean/etf_nav_d.parquet",
+  "data/clean/etf_nav_known_d.parquet",
+  "data/clean/etf_flow_known_d.parquet",
+  "data/clean/etf_aum_known_d.parquet",
+  "data/clean/etf_flow_meta.csv",
+  "data/clean/cftc_cot_net_w.parquet",
+  "data/clean/cboe_putcall_d.parquet",
+  "data/clean/factors_d.parquet"
+ ],
+ "attribution": {
+  "SSGA and other ETF issuers (round 4)": "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.",
+  "Cboe": "Source: Cboe. VIX® is a registered trademark of Cboe Exchange, Inc.",
+  "CFTC": "Source: CFTC Commitments of Traders.",
+  "Ken French Data Library": "Portfolio and factor returns: Ken French Data Library (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), used under the library's academic-use permission; not redistributed."
+ },
+ "terms_note": "Statistics only; series are in data/private_results/ (prefix X3V_).",
+ "added_after_audit": {
+  "date": "2027-01-02",
+  "note": "Added after the round-4 audit (results/X_round4_summary.json): the put/call source-change statistics in T9.source_changes_equity_pc are rounded (relative change to 2 significant digits, t-statistic to 1 decimal). No check changed."
+ },
+ "method_notes": [
+  "Own code written from the pre-registration before reading the experiment script; Newey-West with the Bartlett kernel and no small-sample correction; one-sided normal p-values; seed 20270102 for the random-shift placebos (200 offsets of at least 52 weeks, 52 reports or 252 sessions).",
+  "T7 is reproduced with both tie rules at a quintile boundary: shared slots (the experiment's choice) and ticker order (exactly floor(N/5) funds per side). The check numbers use shared slots.",
+  "Timing checks: extra lag = information one session older (T7 flow rows end one row earlier; T8 entry one session later; T9 z dated t-2); future signal = one session newer than allowed (T7 flow rows end one row later; T8 entry at avail_close; T9 z dated t)."
+ ],
+ "checks": [
+  {
+   "id": "T7",
+   "agent_estimate": -0.3422399640359427,
+   "agent_t": -1.5765171714212043,
+   "agent_p": 0.9425466676918502,
+   "reproduced_estimate": -0.3422399640359429,
+   "reproduced_t": -1.576517171421205,
+   "reproduced_p_one_sided": 0.9425466676918502,
+   "abs_diff_estimate": 2.220446049250313e-16,
+   "abs_diff_p": 0.0,
+   "match": true,
+   "n_obs_agent": 1096,
+   "n_obs_reproduced": 1096,
+   "sample_agent": "2006-01-06 to 2026-12-31",
+   "sample_reproduced": "2006-01-06 to 2026-12-31",
+   "criteria_reproduced": {
+    "sign_as_predicted": false,
+    "criterion2": false,
+    "criterion3": false,
+    "criterion4": false
+   },
+   "criteria_agent": {
+    "sign_as_predicted": false,
+    "criterion2": false,
+    "criterion3": false,
+    "criterion4": false
+   },
+   "criteria_agree": true,
+   "extra_lag_estimate": -0.2658614326969723,
+   "extra_lag_t": -1.3146898282183639,
+   "future_signal_estimate": -0.4026499567826132,
+   "future_signal_t": -1.811485506127222,
+   "random_shift_placebo_percentile": 88.0,
+   "random_shift_placebo": {
+    "n_draws": 200,
+    "min_offset_weeks": 52,
+    "percentile_of_real_net_sharpe": 88.0,
+    "placebo_net_sharpe_mean": -0.5528967066687082,
+    "placebo_net_sharpe_sd": 0.2134295863249347,
+    "placebo_net_sharpe_p05": -0.9169472083911058,
+    "placebo_net_sharpe_p95": -0.20979020813495694,
+    "placebo_gross_sharpe_mean": 0.016594494283583592
+   },
+   "secondary_max_abs_diff": 1.7763568394002505e-15,
+   "secondary_pairs_agent_vs_reproduced": {
+    "gross_sharpe": {
+     "agent": 0.20824417415229307,
+     "reproduced": 0.20824417415229285
+    },
+    "net_sharpe_2x": {
+     "agent": -0.8918367922746404,
+     "reproduced": -0.8918367922746409
+    },
+    "alpha_ann": {
+     "agent": -0.05218387463994918,
+     "reproduced": -0.052183874639949196
+    },
+    "alpha_t": {
+     "agent": -1.8659107626745064,
+     "reproduced": -1.8659107626745068
+    },
+    "breakeven_cost_bp": {
+     "agent": 1.2127650379317674,
+     "reproduced": 1.2127650379317656
+    },
+    "half1": {
+     "agent": -0.027744051409260284,
+     "reproduced": -0.027744051409260312
+    },
+    "half2": {
+     "agent": -0.6411441838352671,
+     "reproduced": -0.6411441838352676
+    },
+    "postpub": {
+     "agent": -1.131608147297275,
+     "reproduced": -1.1316081472972754
+    },
+    "max_drawdown": {
+     "agent": -0.7107396278201011,
+     "reproduced": -0.7107396278201004
+    },
+    "skewness": {
+     "agent": -0.18119477061301986,
+     "reproduced": -0.1811947706130195
+    },
+    "worst_day": {
+     "agent": -0.0643,
+     "reproduced": -0.0643
+    },
+    "mean_N_active": {
+     "agent": 26.45523091423186,
+     "reproduced": 26.45523091423186
+    },
+    "turnover_per_week": {
+     "agent": 2.9648425732823545,
+     "reproduced": 2.964842573282355
+    }
+   }
+  },
+  {
+   "id": "T8",
+   "agent_estimate": 0.017656408376660843,
+   "agent_t": 0.926976126282071,
+   "agent_p": 0.1769694648907656,
+   "reproduced_estimate": 0.017656408376660666,
+   "reproduced_t": 0.9269761262820622,
+   "reproduced_p_one_sided": 0.17696946489076792,
+   "abs_diff_estimate": 1.7694179454963432e-16,
+   "abs_diff_p": 2.3314683517128287e-15,
+   "match": true,
+   "n_obs_agent": 1020,
+   "n_obs_reproduced": 1020,
+   "sample_agent": "2007-06-04 to 2026-12-30",
+   "sample_reproduced": "2007-06-04 to 2026-12-30",
+   "criteria_reproduced": {
+    "sign_as_predicted": true,
+    "criterion2": false,
+    "criterion3": true,
+    "criterion4": true
+   },
+   "criteria_agent": {
+    "sign_as_predicted": true,
+    "criterion2": false,
+    "criterion3": true,
+    "criterion4": true
+   },
+   "criteria_agree": true,
+   "extra_lag_estimate": 0.006901287225748329,
+   "extra_lag_t": 0.3750789720472215,
+   "future_signal_estimate": 0.013533477270102769,
+   "future_signal_t": 0.7050090624348619,
+   "random_shift_placebo_percentile": 80.0,
+   "random_shift_placebo": {
+    "n_draws": 200,
+    "min_offset_reports": 52,
+    "percentile_of_real_alpha": 80.0,
+    "placebo_alpha_mean": -0.00032939388533160364,
+    "placebo_alpha_sd": 0.023472961098356032,
+    "placebo_alpha_p05": -0.03859008011126015,
+    "placebo_alpha_p95": 0.03956806974270087
+   },
+   "secondary_max_abs_diff": 1.2789769243681803e-13,
+   "secondary_pairs_agent_vs_reproduced": {
+    "net_sharpe": {
+     "agent": 0.4139536519659938,
+     "reproduced": 0.41395365196599193
+    },
+    "gross_sharpe": {
+     "agent": 0.4210298487764692,
+     "reproduced": 0.42102984877646743
+    },
+    "alpha_2x": {
+     "agent": 0.016849192951029004,
+     "reproduced": 0.01684919295102879
+    },
+    "breakeven_cost_bp": {
+     "agent": 22.873229643548303,
+     "reproduced": 22.873229643548175
+    },
+    "half1": {
+     "agent": 0.03738900864928214,
+     "reproduced": 0.03738900864928212
+    },
+    "half2": {
+     "agent": 0.00036588070780153105,
+     "reproduced": 0.00036588070780131703
+    },
+    "max_drawdown_daily": {
+     "agent": -0.2135605802976156,
+     "reproduced": -0.2135605802976156
+    },
+    "skewness_window": {
+     "agent": -0.4287961120220926,
+     "reproduced": -0.42879611202209605
+    },
+    "worst_day": {
+     "agent": -0.0586,
+     "reproduced": -0.0586
+    },
+    "daily_alpha_ann": {
+     "agent": 0.01844331302699363,
+     "reproduced": 0.018443313026992807
+    },
+    "share_days_invested": {
+     "agent": 0.4964467005076142,
+     "reproduced": 0.4964467005076142
+    }
+   }
+  },
+  {
+   "id": "T9",
+   "agent_estimate": -0.02051243645928109,
+   "agent_t": -1.2583218158158986,
+   "agent_p": 0.8958623027347152,
+   "reproduced_estimate": -0.02051243645928145,
+   "reproduced_t": -1.2583218158159206,
+   "reproduced_p_one_sided": 0.8958623027347192,
+   "abs_diff_estimate": 3.608224830031759e-16,
+   "abs_diff_p": 3.9968028886505635e-15,
+   "match": true,
+   "n_obs_agent": 5576,
+   "n_obs_reproduced": 5576,
+   "sample_agent": "2004-11-01 to 2026-12-30",
+   "sample_reproduced": "2004-11-01 to 2026-12-30",
+   "criteria_reproduced": {
+    "sign_as_predicted": false,
+    "criterion2": false,
+    "criterion3": false,
+    "criterion4": false
+   },
+   "criteria_agent": {
+    "sign_as_predicted": false,
+    "criterion2": false,
+    "criterion3": false,
+    "criterion4": false
+   },
+   "criteria_agree": true,
+   "extra_lag_estimate": -0.020816494867500066,
+   "extra_lag_t": -1.2744675249346782,
+   "future_signal_estimate": -0.024307823738481213,
+   "future_signal_t": -1.4875261288795616,
+   "random_shift_placebo_percentile": 16.0,
+   "random_shift_placebo": {
+    "n_draws": 200,
+    "min_offset_sessions": 252,
+    "percentile_of_real_alpha": 16.0,
+    "placebo_alpha_mean": -0.0003523710416962609,
+    "placebo_alpha_sd": 0.020159172294763897,
+    "placebo_alpha_p05": -0.033283750987536345,
+    "placebo_alpha_p95": 0.03130539498427971
+   },
+   "secondary_max_abs_diff": 3.0184188481996443e-16,
+   "secondary_pairs_agent_vs_reproduced": {
+    "net_sharpe": {
+     "agent": 0.23885978045209383,
+     "reproduced": 0.23885978045209383
+    },
+    "gross_sharpe": {
+     "agent": 0.24446435561407395,
+     "reproduced": 0.24446435561407395
+    },
+    "alpha_2x": {
+     "agent": -0.021368852767195936,
+     "reproduced": -0.021368852767196238
+    },
+    "half1": {
+     "agent": -0.01650104423500733,
+     "reproduced": -0.01650104423500723
+    },
+    "half2": {
+     "agent": -0.02473662640627532,
+     "reproduced": -0.024736626406275445
+    },
+    "max_drawdown": {
+     "agent": -0.42522474847824776,
+     "reproduced": -0.42522474847824776
+    },
+    "skewness": {
+     "agent": -0.11013733629980724,
+     "reproduced": -0.11013733629980724
+    },
+    "worst_day": {
+     "agent": -0.119,
+     "reproduced": -0.119
+    },
+    "mean_weight": {
+     "agent": 0.44609038737446194,
+     "reproduced": 0.44609038737446194
+    },
+    "turnover_ann": {
+     "agent": 8.568723098995696,
+     "reproduced": 8.568723098995696
+    }
+   }
+  }
+ ],
+ "T7": {
+  "reproduced_share_ties": {
+   "n_obs": 1096,
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "net_sharpe": -0.3422399640359429,
+   "nw_t": -1.576517171421205,
+   "p_one_sided": 0.9425466676918502,
+   "gross_sharpe": 0.20824417415229285,
+   "gross_nw_t": 0.9597766363236447,
+   "alpha_ann": -0.052183874639949196,
+   "alpha_t": -1.8659107626745068,
+   "beta": 0.0943545631377787,
+   "half1": -0.027744051409260312,
+   "half2": -0.6411441838352676,
+   "half1_t": -0.09203793913874594,
+   "half2_t": -2.0722541709188045,
+   "half1_range": "2006-01-06 to 2016-07-01",
+   "half2_range": "2016-07-08 to 2026-12-31",
+   "postpub": -1.1316081472972754,
+   "postpub_t": -3.2942955673034477,
+   "postpub_n": 288,
+   "max_drawdown": -0.7107396278201004,
+   "skewness": -0.1811947706130195,
+   "worst_week": -0.126,
+   "turnover_per_week": 2.964842573282355,
+   "cost_drag_ann": 0.06313805236936626,
+   "borrow_drag_ann": 0.008330368004866182,
+   "net_mean_ann": -0.04444063380695411,
+   "n_active": 1061,
+   "n_flat": 35,
+   "first_active_week": "2006-09-01",
+   "breakeven_cost_bp_uniform_borrow_kept": 1.2127650379317656,
+   "breakeven_multiple_of_cost_table_borrow_kept": 0.2961354977031867,
+   "breakeven_multiple_cost_and_borrow": 0.3781780320000335,
+   "net_sharpe_2x_costs": -0.8918367922746409,
+   "net_sharpe_2x_trading_cost_only": -0.8278379379237979,
+   "alpha_2x_ann": -0.12364221420092422,
+   "alpha_gross_ann": 0.019274464921025837,
+   "alpha_gross_t": 0.6900856735605988,
+   "alpha_postpub_ann": -0.1524289153118413,
+   "worst_day": -0.0643,
+   "n_days": 5281,
+   "daily_max_drawdown": -0.7165384901692238,
+   "mean_N_active": 26.45523091423186,
+   "mean_funds_per_side_active": 4.735155513666353,
+   "weeks_with_boundary_ties": 24,
+   "survivorship": {
+    "n_funds": 29,
+    "n_with_shares_data_by_2006": 21,
+    "n_later_entrants": 8
+   }
+  },
+  "reproduced_ticker_ties": {
+   "n_obs": 1096,
+   "sample_start": "2006-01-06",
+   "sample_end": "2026-12-31",
+   "net_sharpe": -0.3476712607090563,
+   "nw_t": -1.6031601761072771,
+   "p_one_sided": 0.9455503523948476,
+   "gross_sharpe": 0.20199817759933905,
+   "gross_nw_t": 0.9318887316724972,
+   "alpha_ann": -0.05298418929421281,
+   "alpha_t": -1.8939287942699126,
+   "beta": 0.0946198864142908,
+   "half1": -0.033287525955165875,
+   "half2": -0.646958132760437,
+   "half1_t": -0.11057597803811652,
+   "half2_t": -2.092534525881106,
+   "half1_range": "2006-01-06 to 2016-07-01",
+   "half2_range": "2016-07-08 to 2026-12-31",
+   "postpub": -1.1375001554993447,
+   "postpub_t": -3.306346694934615,
+   "postpub_n": 288,
+   "max_drawdown": -0.7160291615415567,
+   "skewness": -0.17698101474035324,
+   "worst_week": -0.126,
+   "turnover_per_week": 2.964993917274939,
+   "cost_drag_ann": 0.06314805352798054,
+   "borrow_drag_ann": 0.008330368004866182,
+   "net_mean_ann": -0.045219174612022614,
+   "n_active": 1061,
+   "n_flat": 35,
+   "first_active_week": "2006-09-01",
+   "breakeven_cost_bp_uniform_borrow_kept": 1.162856122538276,
+   "breakeven_multiple_of_cost_table_borrow_kept": 0.2839181560523278,
+   "breakeven_multiple_cost_and_borrow": 0.3673730666919821
+  },
+  "timing_share_ties": {
+   "extra_lag": {
+    "net_sharpe": -0.2658614326969723,
+    "nw_t": -1.3146898282183639,
+    "gross_sharpe": 0.2898090474456563,
+    "alpha_ann": -0.04011482002394325,
+    "alpha_t": -1.5958757130738772
+   },
+   "future_signal": {
+    "net_sharpe": -0.4026499567826132,
+    "nw_t": -1.811485506127222,
+    "gross_sharpe": 0.1575385594437025,
+    "alpha_ann": -0.05546053050440572,
+    "alpha_t": -1.9506966716948337
+   },
+   "future_signal_5_sessions": {
+    "net_sharpe": -2.679300100736964,
+    "nw_t": -11.899585264634137,
+    "gross_sharpe": -2.131466733376288,
+    "alpha_ann": -0.35359834500868276,
+    "alpha_t": -12.07558367662196
+   },
+   "random_shift": {
+    "n_draws": 200,
+    "min_offset_weeks": 52,
+    "percentile_of_real_net_sharpe": 88.0,
+    "placebo_net_sharpe_mean": -0.5528967066687082,
+    "placebo_net_sharpe_sd": 0.2134295863249347,
+    "placebo_net_sharpe_p05": -0.9169472083911058,
+    "placebo_net_sharpe_p95": -0.20979020813495694,
+    "placebo_gross_sharpe_mean": 0.016594494283583592
+   }
+  },
+  "timing_ticker_ties": {
+   "extra_lag": {
+    "net_sharpe": -0.2602264483882727,
+    "nw_t": -1.2880363167938074,
+    "gross_sharpe": 0.29474400761398173,
+    "alpha_ann": -0.039472340769899264,
+    "alpha_t": -1.5698504314271393
+   },
+   "future_signal": {
+    "net_sharpe": -0.4110250889898141,
+    "nw_t": -1.8523581892371634,
+    "gross_sharpe": 0.1468204570967583,
+    "alpha_ann": -0.05670636471577281,
+    "alpha_t": -1.9907584095905928
+   },
+   "future_signal_5_sessions": {
+    "net_sharpe": -2.6735815259847984,
+    "nw_t": -11.8760401218215,
+    "gross_sharpe": -2.1258165377676117,
+    "alpha_ann": -0.3528853118814221,
+    "alpha_t": -12.05240176074437
+   },
+   "random_shift": {
+    "n_draws": 200,
+    "min_offset_weeks": 52,
+    "percentile_of_real_net_sharpe": 86.0,
+    "placebo_net_sharpe_mean": -0.5525578363003183,
+    "placebo_net_sharpe_sd": 0.21328253252900378,
+    "placebo_net_sharpe_p05": -0.9259368709390853,
+    "placebo_net_sharpe_p95": -0.2163956695647949,
+    "placebo_gross_sharpe_mean": 0.016524658963664948
+   }
+  },
+  "sensitivity": {
+   "costs_on_drifted_weights": {
+    "net_sharpe": -0.34471809970546197,
+    "nw_t": -1.5879596688550233
+   },
+   "sample_by_formation_date": {
+    "n": 1095,
+    "net_sharpe": -0.3423964120326543,
+    "nw_t": -1.576525431272554
+   },
+   "drop_last_truncated_week": {
+    "n": 1095,
+    "net_sharpe": -0.345584467982969,
+    "nw_t": -1.5915948646037634
+   },
+   "active_weeks_only": {
+    "n": 1061,
+    "net_sharpe": -0.347541823857116,
+    "nw_t": -1.5755044530893414
+   },
+   "eligibility_before_rebalance_row": {
+    "net_sharpe": -0.3495524552243021,
+    "nw_t": -1.6096062540135385
+   }
+  }
+ },
+ "T8": {
+  "reproduced": {
+   "n_obs": 1020,
+   "sample_start": "2007-06-04",
+   "sample_end": "2026-12-30",
+   "alpha_ann": 0.017656408376660666,
+   "alpha_t": 0.9269761262820622,
+   "p_one_sided": 0.17696946489076792,
+   "beta": 0.35505987835738984,
+   "net_sharpe": 0.41395365196599193,
+   "net_sharpe_t": 2.0545334634099714,
+   "gross_sharpe": 0.42102984877646743,
+   "alpha_gross_ann": 0.018463623802292536,
+   "alpha_gross_t": 0.9692984581032046,
+   "alpha_2x_ann": 0.01684919295102879,
+   "alpha_2x_t": 0.8846351311469671,
+   "net_sharpe_2x": 0.406873310259166,
+   "breakeven_cost_bp": 22.873229643548175,
+   "alpha_ann_compounded_excess": 0.017666641839981234,
+   "alpha_t_compounded_excess": 0.9276719882849132,
+   "half1": 0.03738900864928212,
+   "half1_t": 1.292675450575768,
+   "half2": 0.00036588070780131703,
+   "half2_t": 0.014578811293272822,
+   "half1_range": "2007-06-04 to 2017-04-03",
+   "half2_range": "2017-04-03 to 2026-12-30",
+   "max_drawdown_window": -0.2107426198175817,
+   "skewness_window": -0.42879611202209605,
+   "share_windows_invested": 0.49901960784313726,
+   "mean_window_sessions": 4.828431372549019,
+   "daily_alpha_ann": 0.018443313026992807,
+   "daily_alpha_t": 0.9163165182402752,
+   "daily_net_sharpe": 0.4066680634551918,
+   "share_days_invested": 0.4964467005076142,
+   "worst_day": -0.0586,
+   "skewness_daily": -0.27807932867493557,
+   "max_drawdown_daily": -0.2135605802976156,
+   "switches_per_year": 8.084467005076142,
+   "daily_n": 4925
+  },
+  "timing": {
+   "extra_lag": {
+    "alpha_ann": 0.006901287225748329,
+    "alpha_t": 0.3750789720472215,
+    "net_sharpe": 0.3743503158686691,
+    "n_windows": 1020
+   },
+   "future_signal": {
+    "alpha_ann": 0.013533477270102769,
+    "alpha_t": 0.7050090624348619,
+    "net_sharpe": 0.39168001955165604,
+    "n_windows": 1020
+   },
+   "next_report_leak": {
+    "alpha_ann": 0.009001555223596273,
+    "alpha_t": 0.4679856374059328
+   },
+   "random_shift": {
+    "n_draws": 200,
+    "min_offset_reports": 52,
+    "percentile_of_real_alpha": 80.0,
+    "placebo_alpha_mean": -0.00032939388533160364,
+    "placebo_alpha_sd": 0.023472961098356032,
+    "placebo_alpha_p05": -0.03859008011126015,
+    "placebo_alpha_p95": 0.03956806974270087
+   }
+  },
+  "sensitivity": {
+   "z_window_both_ends_inclusive": {
+    "alpha_ann": 0.016163386786181733,
+    "alpha_t": 0.8428516070323397,
+    "n_sign_changes_vs_registered": 7
+   },
+   "windows_ending_from_2007_06": {
+    "n": 1021,
+    "alpha_ann": 0.018068982846806653,
+    "alpha_t": 0.9494336872783975
+   },
+   "entry_later_than_avail_date": 21,
+   "entry_earlier_than_avail_date": 0,
+   "entry_later_than_avail_date_in_sample": 20,
+   "report_gaps_longer_than_7_days_in_sample": 11,
+   "reports_in_z_window_min_max_in_sample": "49 to 54",
+   "first_report_with_z": "2007-03-13"
+  }
+ },
+ "T9": {
+  "reproduced": {
+   "n_obs": 5576,
+   "sample_start": "2004-11-01",
+   "sample_end": "2026-12-30",
+   "alpha_ann": -0.02051243645928145,
+   "alpha_t": -1.2583218158159206,
+   "p_one_sided": 0.8958623027347192,
+   "beta": 0.6799168917214778,
+   "net_sharpe": 0.23885978045209383,
+   "net_sharpe_t": 1.3160665574186592,
+   "gross_sharpe": 0.24446435561407395,
+   "alpha_gross_ann": -0.019656020151366586,
+   "alpha_gross_t": -1.2056492943507051,
+   "alpha_2x_ann": -0.021368852767196238,
+   "alpha_2x_t": -1.310996547561071,
+   "net_sharpe_2x": 0.2332550439844807,
+   "breakeven_cost_bp": null,
+   "half1": -0.01650104423500723,
+   "half1_t": -0.7193671035252917,
+   "half2": -0.024736626406275445,
+   "half2_t": -1.0495414613186969,
+   "half1_range": "2004-11-01 to 2015-11-25",
+   "half2_range": "2015-11-27 to 2026-12-30",
+   "max_drawdown": -0.42522474847824776,
+   "skewness": -0.11013733629980724,
+   "worst_day": -0.119,
+   "mean_weight": 0.44609038737446194,
+   "share_days_with_position": 0.5322812051649928,
+   "turnover_ann": 8.568723098995696,
+   "share_entry_signals_z_pos": 0.44558006096467634
+  },
+  "timing": {
+   "extra_lag": {
+    "alpha_ann": -0.020816494867500066,
+    "alpha_t": -1.2744675249346782,
+    "net_sharpe": 0.23368500546969226
+   },
+   "future_signal": {
+    "alpha_ann": -0.024307823738481213,
+    "alpha_t": -1.4875261288795616,
+    "net_sharpe": 0.2168805004071856
+   },
+   "future_signal_5_sessions": {
+    "alpha_ann": -0.11478267159694254,
+    "alpha_t": -7.612693607372812,
+    "net_sharpe": -0.3574118647126236
+   },
+   "random_shift": {
+    "n_draws": 200,
+    "min_offset_sessions": 252,
+    "percentile_of_real_alpha": 16.0,
+    "placebo_alpha_mean": -0.0003523710416962609,
+    "placebo_alpha_sd": 0.020159172294763897,
+    "placebo_alpha_p05": -0.033283750987536345,
+    "placebo_alpha_p95": 0.03130539498427971
+   }
+  },
+  "source_changes_equity_pc": [
+   {
+    "switch_date": "2006-11-01",
+    "from_source": "csv_equitypcarchive_2003_2012",
+    "to_source": "csv_equitypc_2006_2019",
+    "w60_relative_change": -0.096,
+    "welch_t": -4.3,
+    "percentile_among_all_60_session_changes": 0.7133613151451557,
+    "share_entry_signals_z_pos_252_after": 0.38492063492063494
+   },
+   {
+    "switch_date": "2019-10-07",
+    "from_source": "csv_equitypc_2006_2019",
+    "to_source": "json_daily_2019_",
+    "w60_relative_change": -0.14,
+    "welch_t": -6.5,
+    "percentile_among_all_60_session_changes": 0.8663868485484435,
+    "share_entry_signals_z_pos_252_after": 0.17063492063492064
+   }
+  ]
+ },
+ "mechanics": {
+  "known_panel_alignment_nav_known_row_d_equals_nav_row_d_minus_1": true,
+  "rf_last_french_date": "2026-10-30",
+  "rf_sessions_carried_forward": 42,
+  "rf_carried_value_equals_last_french_rf": true,
+  "last_state_street_nav": "2026-12-30",
+  "splits": {
+   "n_split_events": 17,
+   "funds_with_splits": [
+    "KIE",
+    "XAR",
+    "XBI",
+    "XES",
+    "XHE",
+    "XHS",
+    "XLB",
+    "XLE",
+    "XLK",
+    "XLU",
+    "XLY",
+    "XOP",
+    "XPH",
+    "XRT",
+    "XSD",
+    "XSW",
+    "XTN"
+   ],
+   "no_nav_move_above_10pct_on_split_days": true,
+   "no_flow_above_30pct_of_aum_on_split_days": true,
+   "n_split_days_with_flow_above_10pct_of_aum": 1
+  },
+  "nw_vs_statsmodels_hac": {
+   "T7": {
+    "mine_t": -1.576517171421205,
+    "statsmodels_t": -1.5765171714212056
+   },
+   "T8": {
+    "mine_t": 0.9269761262820622,
+    "statsmodels_t": 0.9269761262820657
+   },
+   "T9": {
+    "mine_t": -1.2583218158159206,
+    "statsmodels_t": -1.25832181581592
+   }
+  },
+  "dividend_sensitivity": {
+   "assumed_spy_dividend_yield": 0.02,
+   "T8_alpha_ann": 0.020518337926080463,
+   "T8_alpha_t": 1.0572316397524106,
+   "T8_p_one_sided": 0.14520294159181013,
+   "T9_alpha_ann": -0.0251889566206864,
+   "T9_alpha_t": -1.5306636000162928,
+   "T9_p_one_sided": 0.9370737228401373
+  }
+ },
+ "exploratory_spot_checks": {
+  "SPY_own_5day_flows": {
+   "n_weeks": 1072,
+   "sample": "2006-06-16 to 2026-12-31",
+   "slope_per_sd": -0.0013851253224114342,
+   "slope_t": -1.6830132396956707,
+   "rule_net_sharpe": 0.6408649395274264,
+   "rule_alpha_ann": 0.038403644454576766,
+   "rule_alpha_t": 1.948019453173244,
+   "share_invested": 0.5102611940298507
+  },
+  "total_pc_on_french_MKT": {
+   "sample": "1996-08-01 to 2026-10-30",
+   "n_days": 7611,
+   "alpha_ann": -0.008616358206265962,
+   "alpha_t": -0.5543611808038962,
+   "net_sharpe": 0.3410428296235756,
+   "beta": 0.6008070378638626
+  },
+  "agent_values": {
+   "SPY_own_flows_slope_t": -1.683013239695668,
+   "SPY_own_flows_rule_alpha_ann": 0.03840364445457678,
+   "SPY_own_flows_rule_alpha_t": 1.9480194531732449,
+   "total_pc_alpha_ann": -0.008616358206265964,
+   "total_pc_alpha_t": -0.5543611808038963
+  },
+  "T7_flow_windows": {
+   "T7_flow_1d": {
+    "net_sharpe": -0.31687585708657606,
+    "nw_t": -1.381373440858634,
+    "agent_net_sharpe": -0.31687585708657584,
+    "agent_nw_t": -1.3813734408586327
+   },
+   "T7_flow_10d": {
+    "net_sharpe": -0.21037692442311798,
+    "nw_t": -0.9818793086727482,
+    "agent_net_sharpe": -0.2103769244231176,
+    "agent_nw_t": -0.9818793086727453
+   },
+   "T7_flow_20d": {
+    "net_sharpe": 0.028069584610913204,
+    "nw_t": 0.1281781367434729,
+    "agent_net_sharpe": 0.028069584610913415,
+    "agent_nw_t": 0.1281781367434745
+   }
+  },
+  "match": true
+ },
+ "compliance": {
+  "agent_script_scan": {
+   "forbidden_name_hits": {},
+   "network_pattern_hits": {
+    "https?://": [
+     100,
+     110,
+     114,
+     117
+    ]
+   },
+   "round13_pattern_hits": {},
+   "file_literals": [
+    "X3_flows_positioning.json",
+    "X3_flows_positioning_series.parquet",
+    "cboe_putcall_d.parquet",
+    "cftc_cot_net_w.parquet",
+    "data/clean/cboe_putcall_d.parquet",
+    "data/clean/cftc_cot_net_w.parquet",
+    "data/clean/etf_aum_known_d.parquet",
+    "data/clean/etf_flow_flags_d.parquet",
+    "data/clean/etf_flow_known_d.parquet",
+    "data/clean/etf_flow_meta.csv",
+    "data/clean/etf_nav_d.parquet",
+    "data/clean/factors_d.parquet",
+    "etf_aum_known_d.parquet",
+    "etf_flow_flags_d.parquet",
+    "etf_flow_known_d.parquet",
+    "etf_flow_meta.csv",
+    "etf_nav_d.parquet",
+    "factors_d.parquet"
+   ],
+   "imports": [
+    "__future__",
+    "data_terms",
+    "datetime",
+    "json",
+    "math",
+    "matplotlib",
+    "matplotlib.pyplot",
+    "numpy",
+    "pandas",
+    "pathlib",
+    "re",
+    "scipy",
+    "sys",
+    "time"
+   ],
+   "n_lines": 1247
+  },
+  "agent_public_json_scan": {
+   "issues": [],
+   "longest_numeric_list": 0,
+   "date_like_keys": [],
+   "n_date_like_keys": 0,
+   "attribution_present": {
+    "SSGA and other ETF issuers (round 4)": true,
+    "ProShares": true,
+    "Cboe": true,
+    "CFTC": true,
+    "Ken French Data Library": true
+   },
+   "suspicious_level_fields": [],
+   "non_ascii": [
+    "®"
+   ]
+  },
+  "agent_rerun": {
+   "returncode": 0,
+   "seconds": 5.5,
+   "n_differing_fields": 0,
+   "differing_fields": [],
+   "text_identical_except_time_stamps": true,
+   "private_series_identical": true,
+   "reproduces_json": true
+  }
+ },
+ "issues": [
+  {
+   "severity": "minor",
+   "test_id": "T7",
+   "problem": "The pre-registration does not say how to break ties at a quintile boundary (24 of 1,096 weeks, mostly funds with zero 5-day flow). The primary shares tied slots; breaking ties by ticker gives net Sharpe -0.348 (t -1.60) against -0.342 (t -1.58).",
+   "fix": "None needed; the choice is disclosed and the verdict is the same under both rules."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T8",
+   "problem": "Data note says 21 entries fall one session after avail_date; that count covers all reports from 2006. Inside the T8 sample it is 20.",
+   "fix": "Say 'from 2006' or give the in-sample count; no effect on any statistic."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T8",
+   "problem": "NAV price returns omit dividends on both sides (registered in clarification 1). With an assumed constant 2% SPY dividend yield the T8 alpha is 0.0205 (t 1.06) and the T9 alpha -0.0252 (t -1.53), because the omission shifts alpha by about yield x (mean weight - beta).",
+   "fix": "None needed for the verdict; mention the direction of the bias next to the T8 and T9 alphas."
+  }
+ ],
+ "seed": 20270102,
+ "run_seconds": 25.6,
+ "public_rounding": "Worst-day, worst-week and worst-month values are given to 3 significant digits in this public copy. Full values are in the private copy or can be recomputed from the private series."
+}

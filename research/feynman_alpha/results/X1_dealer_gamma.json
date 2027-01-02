@@ -1,0 +1,716 @@
+{
+ "prefix": "X1",
+ "title": "Dealer gamma as a restoring force: M1, M2, M3, T1, T2, T3 (round 4, group X1)",
+ "generated_utc": "2027-01-02T06:41:58Z",
+ "script": "experiments/X1_dealer_gamma.py",
+ "how_to_run": "python3 -B experiments/X1_dealer_gamma.py",
+ "prereg": "report/PREREG_round4.md (tables and clarifications 1-8, 14, 15)",
+ "inputs": [
+  "data/clean/gex_dix_d.parquet",
+  "data/clean/cboe_indices_d.parquet (VIX, VIX1D)",
+  "data/clean/etf_nav_d.parquet (SPY, SSO, UPRO; returns only)",
+  "data/clean/factors_d.parquet (RF)",
+  "data/clean/factors_m.parquet (RF)"
+ ],
+ "attribution": [
+  "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not redistributed.",
+  "Source: Cboe. VIX\u00ae is a registered trademark of Cboe Exchange, Inc.",
+  "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.",
+  "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+  "Portfolio and factor returns: Ken French Data Library (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), used under the library's academic-use permission; not redistributed."
+ ],
+ "public_content": "statistics only: no daily or monthly series, no values keyed by date, no levels of GEX, DIX, VIX, NAV or prices; series are in the private outputs",
+ "conventions": [
+  "Returns are simple close-to-close returns: S&P 500 close from gex_dix_d for M1-M3 and for the T3 variance forecast; NAV of the fund traded (etf_nav_d, current split basis, price returns without distributions) for strategy and benchmark returns.",
+  "Timing: GEX, DIX and Cboe values dated t-1 are used for a decision at the close of t; realized variance windows end at the close of t; a weight set at the close of t earns the return of t+1.",
+  "Percentile rank of GEX(t-1): share of all GEX values dated up to t-1 that are <= GEX(t-1), at least 250 values. H(t-1) = 1 if GEX(t-1) is above the median of all GEX values dated up to t-1 (at least 250).",
+  "Realized variances are sums of squared daily returns, floored at 1e-8 before logs.",
+  "Newey-West: Bartlett kernel, no small-sample correction. One-sided p-values use the normal approximation in the predicted direction.",
+  "Excess return of a strategy on day t+1 = w(t) (r(t+1) - RF(t+1)) - cost x |w(t) - w(t-1)| - borrow; the cost of the trade at the close of t is charged on day t+1; borrow = annual rate / 252 per day on short notional. Gross = before costs and borrow. 2x costs doubles the per-side cost (borrow unchanged; T1 also shows 2x costs and 2x borrow).",
+  "RF: French daily RF for daily returns and French monthly RF for the monthly T2 returns; the last value is carried forward after 2026-10-30 (daily) and 2026-10 (monthly).",
+  "Sharpe ratios: mean / sample standard deviation of net excess returns, x sqrt(252) daily, x sqrt(12) monthly. Maximum drawdown of compounded net excess returns. Skewness bias-corrected.",
+  "Halves: the evaluation sample is split at its middle observation (first n // 2 observations, then the rest).",
+  "Break-even cost: per-side cost at which the primary net statistic reaches zero; null if the statistic is not positive at zero cost.",
+  "T3: regressions (a) and (b) are fitted on the same rows (M1 rows from 2012-05 whose 21-day target ended by the refit close); the refit at the last session of month m sets the weights from that close until the next refit; predictions start at the 2013-04-30 refit, so c(t) averages from that day."
+ ],
+ "tests": {
+  "M1": {
+   "id": "M1",
+   "family": "M",
+   "hypothesis": "Dealer gamma damps volatility beyond what VIX and recent realized variance predict",
+   "statistic_name": "coefficient on the expanding percentile rank of GEX(t-1) in the regression of log RV over t+1..t+21 on log VIX(t-1) and log RV over 1, 5 and 21 sessions ending at t; Newey-West t, 21 lags",
+   "predicted_sign": "negative",
+   "estimate": -0.08920953699996659,
+   "se": 0.11933825452980089,
+   "t_stat": -0.7475351248554535,
+   "p_one_sided": 0.2273703043163376,
+   "sign_as_predicted": true,
+   "sample_start": "2012-05-01",
+   "sample_end": "2026-12-01",
+   "n_obs": 3668,
+   "nw_lags": 21,
+   "coefficients": {
+    "const": {
+     "b": -10.945434235073208,
+     "t": -10.617076878275379
+    },
+    "gex_rank_lag1": {
+     "b": -0.08920953699996659,
+     "t": -0.7475351248554535
+    },
+    "log_vix_lag1": {
+     "b": 1.7240680782725804,
+     "t": 7.736081025875895
+    },
+    "log_rv1": {
+     "b": 0.007412777535863668,
+     "t": 1.5271516375954461
+    },
+    "log_rv5": {
+     "b": 0.025031590372293522,
+     "t": 0.7440721039186828
+    },
+    "log_rv21": {
+     "b": 0.030138222584653818,
+     "t": 0.48571616712469745
+    }
+   },
+   "r2": 0.40776445673798134,
+   "r2_without_gex_term": 0.4071100327492858,
+   "standardized_size": {
+    "rank_iqr_in_sample": 0.5543355350460014,
+    "rv_change_pct_from_rank_q25_to_q75": -4.824917455119959,
+    "rv_change_pct_95ci": [
+     -16.398836570169106,
+     8.351319118036503
+    ],
+    "note": "effect on 21-day realized variance of moving the GEX rank from its sample 25th to 75th percentile: 100 x (exp(coef x IQR) - 1)"
+   },
+   "halves": {
+    "half1": {
+     "start": "2012-05-01",
+     "end": "2019-08-14",
+     "n_obs": 1834,
+     "coef_gex_rank": 0.14116478057019322,
+     "nw_t": 0.557555040895551,
+     "p_one_sided": 0.7114258678766516
+    },
+    "half2": {
+     "start": "2019-08-15",
+     "end": "2026-12-01",
+     "n_obs": 1834,
+     "coef_gex_rank": -0.30546033214531576,
+     "nw_t": -2.0570909218888813,
+     "p_one_sided": 0.019838740393523843
+    }
+   }
+  },
+  "M2": {
+   "id": "M2",
+   "family": "M",
+   "hypothesis": "Return autocorrelation is more negative when dealer gamma is high",
+   "statistic_name": "c in r(t+1) = a + b r(t) + c r(t) H(t-1) + e (S&P 500 close); Newey-West t, 5 lags",
+   "predicted_sign": "negative",
+   "estimate": 0.1503875310994515,
+   "se": 0.08188693610542369,
+   "t_stat": 1.8365265358791552,
+   "p_one_sided": 0.966860089389904,
+   "sign_as_predicted": false,
+   "sample_start": "2012-05-01",
+   "sample_end": "2026-12-30",
+   "n_obs": 3688,
+   "nw_lags": 5,
+   "a": 0.000560260797435183,
+   "a_t": 3.2694266019272704,
+   "b": -0.1645977821182855,
+   "b_t": -2.1383854564152855,
+   "b_p_two_sided": 0.03248547187265245,
+   "b_plus_c": -0.014210251018833997,
+   "b_plus_c_t": -0.5373556649058351,
+   "b_plus_c_p_two_sided": 0.5910219616254375,
+   "share_days_H1": 0.6719088937093276,
+   "r2": 0.018565978806293404,
+   "note_sample_dates": "dates are decision dates t (the date of r(t)); the target r(t+1) runs to the next session",
+   "halves": {
+    "half1": {
+     "start": "2012-05-01",
+     "end": "2019-08-28",
+     "n_obs": 1844,
+     "c": 0.09142855828058263,
+     "nw_t_c": 1.3579715863132351,
+     "p_one_sided": 0.9127636498489992
+    },
+    "half2": {
+     "start": "2019-08-29",
+     "end": "2026-12-30",
+     "n_obs": 1844,
+     "c": 0.17151746669520423,
+     "nw_t_c": 1.6473821641736255,
+     "p_one_sided": 0.9502602404732456
+    }
+   }
+  },
+  "M3": {
+   "id": "M3",
+   "family": "M",
+   "hypothesis": "Volatility rises when the monthly option expiry removes gamma",
+   "statistic_name": "mean over months of log(RV of the 5 sessions after the monthly expiry / RV of the 5 sessions up to and including it), S&P 500 close; t from the monthly values",
+   "predicted_sign": "positive",
+   "estimate": -0.028558235379264715,
+   "se": 0.08569473642016778,
+   "t_stat": -0.33325542002068276,
+   "p_one_sided": 0.630529256259038,
+   "sign_as_predicted": false,
+   "sample_start": "2011-06",
+   "sample_end": "2026-12",
+   "n_obs": 187,
+   "ratio_of_rv_implied_by_mean": 0.9718456966954317,
+   "share_months_positive": 0.47058823529411764,
+   "n_expiries_moved_off_friday": 5,
+   "halves": {
+    "half1": {
+     "start": "2011-06",
+     "end": "2019-02",
+     "n_months": 93,
+     "mean": -0.17156922515788603,
+     "t": -1.30054231257102,
+     "p_one_sided": 0.9032924179992767
+    },
+    "half2": {
+     "start": "2019-03",
+     "end": "2026-12",
+     "n_months": 94,
+     "mean": 0.11293136089107339,
+     "t": 1.0417241633147951,
+     "p_one_sided": 0.1487697914312695
+    }
+   },
+   "secondary_high_vs_low_gex": {
+    "statistic": "mean(log ratio | GEX of the session before expiry above its expanding median) minus mean(log ratio | below); Welch t; predicted positive",
+    "months_with_H": 176,
+    "first_month": "2012-05",
+    "last_month": "2026-12",
+    "n_high": 129,
+    "n_low": 47,
+    "mean_high": -0.029867877622776588,
+    "mean_low": -0.018187700054289865,
+    "difference": -0.011680177568486723,
+    "se": 0.170178739222334,
+    "welch_t": -0.06863476378930555,
+    "welch_df": 120.72283647561038,
+    "p_one_sided": 0.5273598267001073,
+    "p_one_sided_student_welch_df": 0.5273030504208969
+   },
+   "exploratory_quarterly_vs_other": {
+    "label": "exploratory, no claim",
+    "n_quarterly": 63,
+    "n_other": 124,
+    "mean_quarterly": -0.1321549817964992,
+    "mean_other": 0.024075595461749557,
+    "difference": -0.15623057725824877,
+    "welch_t": -0.835456881253119,
+    "welch_df": 115.08500676065238,
+    "p_two_sided": 0.4034605148390905
+   }
+  },
+  "T1": {
+   "id": "T1",
+   "family": "T",
+   "rule": "at the close of t hold -sign(r(t)) if GEX(t-1) > 0 and +sign(r(t)) if GEX(t-1) < 0 (0 if r(t) or GEX(t-1) is zero or missing), r(t) the SPY NAV return; held to the close of t+1; SPY cost 1 bp per side, borrow 0.25% a year on shorts",
+   "statistic_name": "net Sharpe ratio (annualized, sqrt(252)) of daily net excess returns; Newey-West t of the mean, 5 lags",
+   "predicted_sign": "positive",
+   "estimate": -0.6709912663535911,
+   "t_stat": -2.593659653392116,
+   "p_one_sided": 0.9952519780649681,
+   "sign_as_predicted": false,
+   "sample_start": "2011-05-04",
+   "sample_end": "2026-12-30",
+   "n_obs": 3938,
+   "primary": {
+    "n_obs": 3938,
+    "net_sharpe": -0.6709912663535911,
+    "net_mean_ann": -0.11619320052288883,
+    "nw_t_mean": -2.593659653392116,
+    "p_one_sided": 0.9952519780649681,
+    "gross_sharpe": -0.5146469615979631,
+    "net_sharpe_2x_costs": -0.8194412345625247,
+    "breakeven_cost_bp_per_side": null,
+    "alpha_on_spy_ann": -0.11544597108648218,
+    "alpha_on_spy_t": -2.59115578304284,
+    "beta_on_spy": -0.007034234407751335,
+    "turnover_mean_abs_dw_per_day": 1.021584560690706,
+    "turnover_per_year": 257.43930929405786,
+    "max_drawdown": -0.8766295758438255,
+    "worst_day": -0.12,
+    "skewness": -0.9452668393050749,
+    "half1_net_sharpe": -0.45871681779950024,
+    "half2_net_sharpe": -0.8423895075225942,
+    "sample_start": "2011-05-04",
+    "sample_end": "2026-12-30",
+    "half1_range": [
+     "2011-05-04",
+     "2019-03-01"
+    ],
+    "half2_range": [
+     "2019-03-04",
+     "2026-12-30"
+    ],
+    "net_sharpe_2x_costs_and_2x_borrow": -0.8272052922669414,
+    "share_return_days_long": 0.46089385474860334,
+    "share_return_days_short": 0.5388522092432707,
+    "share_return_days_flat": 0.00025393600812595224,
+    "share_decisions_follow_regime_gex_negative": 0.08963941086846115,
+    "share_decisions_fade_regime_gex_positive": 0.9101066531234129,
+    "net_mean_ann_on_fade_days": -0.043242941660513616,
+    "net_mean_ann_on_follow_days": -0.8571130899372673,
+    "n_follow_days": 353
+   },
+   "delayed_lower_bound": {
+    "n_obs": 3937,
+    "net_sharpe": 0.09313771565189459,
+    "net_mean_ann": 0.016130209437292254,
+    "nw_t_mean": 0.38381544188967753,
+    "p_one_sided": 0.3505576210438062,
+    "gross_sharpe": 0.24963498611826773,
+    "net_sharpe_2x_costs": -0.05553805228007024,
+    "breakeven_cost_bp_per_side": 1.6264044694851783,
+    "alpha_on_spy_ann": 0.018243892643616085,
+    "alpha_on_spy_t": 0.4203209651828709,
+    "beta_on_spy": -0.019813045304467126,
+    "turnover_mean_abs_dw_per_day": 1.0218440436880873,
+    "turnover_per_year": 257.504699009398,
+    "max_drawdown": -0.4160423455266329,
+    "worst_day": -0.0949,
+    "skewness": -0.25298406174711013,
+    "half1_net_sharpe": 0.07841655483026416,
+    "half2_net_sharpe": 0.10580720977922255,
+    "sample_start": "2011-05-05",
+    "sample_end": "2026-12-30",
+    "half1_range": [
+     "2011-05-05",
+     "2019-03-01"
+    ],
+    "half2_range": [
+     "2019-03-04",
+     "2026-12-30"
+    ]
+   },
+   "criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion4_alpha_ok": false
+   },
+   "postpub_part": null
+  },
+  "T2": {
+   "id": "T2",
+   "family": "T",
+   "rule": "at each month-end close t hold SPY for the next month if the mean of DIX over the 20 sessions ending t-1 is above the median of all values of that 20-session mean dated up to t-1 (at least 252), else cash; SPY cost 1 bp per side",
+   "statistic_name": "alpha (annualized, x12) of monthly net excess returns on SPY monthly excess returns; Newey-West t, 3 lags",
+   "predicted_sign": "positive",
+   "estimate": 0.02159220238824974,
+   "t_stat": 1.1129165654940099,
+   "p_one_sided": 0.1328721323783934,
+   "sign_as_predicted": true,
+   "sample_start": "2012-06",
+   "sample_end": "2026-12",
+   "n_obs": 175,
+   "primary": {
+    "n_obs": 175,
+    "alpha_ann": 0.02159220238824974,
+    "alpha_t": 1.1129165654940099,
+    "p_one_sided": 0.1328721323783934,
+    "beta": 0.6528649805345597,
+    "beta_t": 7.023650859997982,
+    "r2": 0.6463184348425661,
+    "alpha_ann_2x_costs": 0.021408835697586212,
+    "alpha_t_2x_costs": 1.1043767268546465,
+    "alpha_ann_gross": 0.02177556907891333,
+    "alpha_t_gross": 1.1214385488245773,
+    "breakeven_cost_bp_per_side": 118.754224118405,
+    "net_sharpe": 0.8272724575926929,
+    "net_sharpe_2x_costs": 0.8257556120832708,
+    "gross_sharpe": 0.8287881340685589,
+    "spy_sharpe_same_months": 0.7926317383151716,
+    "share_months_invested": 0.6914285714285714,
+    "n_switches": 26,
+    "turnover_per_year": 1.782857142857143,
+    "skewness_monthly": -0.15595410221433512,
+    "worst_month": -0.0977,
+    "halves": {
+     "half1": {
+      "start": "2012-06",
+      "end": "2019-08",
+      "n_months": 87,
+      "alpha_ann": 0.051371203310451224,
+      "alpha_t": 2.09990623938319,
+      "net_sharpe": 1.3512769313322617
+     },
+     "half2": {
+      "start": "2019-09",
+      "end": "2026-12",
+      "n_months": 88,
+      "alpha_ann": 0.006404691006022076,
+      "alpha_t": 0.3148799634468111,
+      "net_sharpe": 0.6301201250090059
+     }
+    },
+    "worst_day": -0.0598,
+    "max_drawdown_daily_compounded": -0.25748867742402226,
+    "skewness_daily": -0.13388317957873885,
+    "n_days": 3666,
+    "sample_start": "2012-06",
+    "sample_end": "2026-12",
+    "label": "DIX 20-session mean"
+   },
+   "criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": true,
+    "criterion4_alpha_ok": true
+   },
+   "postpub_part": null,
+   "note_last_month": "the last SPY NAV is 2026-12-30, so the 2026-12 holding month ends at that close"
+  },
+  "T3": {
+   "id": "T3",
+   "family": "T",
+   "rule": "volatility-managed SPY: weight(t) = min(2, c(t) / predicted variance(t)), predicted daily variance = exp(fitted log RV over t+1..t+21) / 21 from the M1 regression refitted at each month end on rows whose 21-day target has ended, (a) without and (b) with the GEX rank term; c(t) = 1 / mean of 1 / predicted variance over all days up to t; SPY cost 1 bp per side",
+   "statistic_name": "net Sharpe(b) minus net Sharpe(a), annualized, daily net excess returns; centred stationary bootstrap p (paired, mean block 21, 5000 draws); t_stat field holds the Ledoit-Wolf (2008) HAC z (prewhitened QS kernel)",
+   "predicted_sign": "positive",
+   "estimate": -0.018757690208549116,
+   "t_stat": -1.9163202684476823,
+   "p_one_sided": 0.9756,
+   "sign_as_predicted": false,
+   "sample_start": "2013-05-01",
+   "sample_end": "2026-12-30",
+   "n_obs": 3438,
+   "primary": {
+    "sample_start": "2013-05-01",
+    "sample_end": "2026-12-30",
+    "n_obs": 3438,
+    "sharpe_diff_net": -0.018757690208549116,
+    "sharpe_diff_net_2x_costs": -0.019188086085417666,
+    "sharpe_diff_gross": -0.01832688305291086,
+    "bootstrap": {
+     "estimate": -0.018757690208549116,
+     "p_one_sided_centred": 0.9756,
+     "boot_se": 0.009211296174929313,
+     "n_draws": 5000,
+     "mean_block": 21,
+     "seed": 20270102
+    },
+    "net_sharpe_a": 0.5654890422331912,
+    "net_sharpe_b": 0.5467313520246421,
+    "gross_sharpe_a": 0.5866968832142041,
+    "gross_sharpe_b": 0.5683700001612932,
+    "net_sharpe_2x_costs_a": 0.5442808007638279,
+    "net_sharpe_2x_costs_b": 0.5250927146784102,
+    "spy_sharpe_same_days": 0.6269219189008655,
+    "breakeven_cost_bp_per_side": null,
+    "breakeven_note": "difference not positive at zero cost",
+    "max_drawdown_a": -0.18604359736030307,
+    "worst_day_a": -0.0508,
+    "skewness_a": -0.6905478081507948,
+    "turnover_mean_abs_dw_per_day_a": 0.08837739470128345,
+    "max_drawdown_b": -0.19165477754791171,
+    "worst_day_b": -0.0496,
+    "skewness_b": -0.6983596152728929,
+    "turnover_mean_abs_dw_per_day_b": 0.09040350319426364,
+    "ledoit_wolf_2008_hac": {
+     "diff_per_period": -0.0011817953007559126,
+     "diff_annualized": -0.01876041879830957,
+     "qs_prewhitened": {
+      "se_per_period": 0.0006167003085101361,
+      "z": -1.9163202684476823,
+      "p_one_sided": 0.972337828734787,
+      "p_two_sided": 0.05532434253042605,
+      "bandwidth": 0.5868351002372886
+     },
+     "parzen_no_prewhitening": {
+      "se_per_period": 0.0006208752336487189,
+      "z": -1.9034344369170848,
+      "p_one_sided": 0.9715080594525881,
+      "p_two_sided": 0.056983881094823705,
+      "bandwidth": 1.1097867188523316
+     }
+    },
+    "alpha_b_on_spy_ann": 0.005226419284951246,
+    "alpha_b_on_spy_t": 0.2857872828577694,
+    "beta_b_on_spy": 0.48850372826302424,
+    "alpha_a_on_spy_ann": 0.006919058256801455,
+    "alpha_a_on_spy_t": 0.382687772535111,
+    "alpha_b_on_a_ann": -0.0019382484118309561,
+    "alpha_b_on_a_t": -1.8846482660049713,
+    "beta_b_on_a": 1.0021593448866513,
+    "alpha_nw_lags": 5,
+    "half1": {
+     "start": "2013-05-01",
+     "end": "2020-02-27",
+     "sharpe_diff_net": -0.021642963431530937,
+     "net_sharpe_a": 0.7123076569842304,
+     "net_sharpe_b": 0.6906646935526994
+    },
+    "half2": {
+     "start": "2020-02-28",
+     "end": "2026-12-30",
+     "sharpe_diff_net": -0.013895401589416101,
+     "net_sharpe_a": 0.4040693276819899,
+     "net_sharpe_b": 0.3901739260925738
+    },
+    "mean_weight_a": 0.8758051039638245,
+    "share_days_weight_capped_a": 0.014543339150668994,
+    "mean_weight_b": 0.8760687439801196,
+    "share_days_weight_capped_b": 0.015415939499709133,
+    "corr_weights_a_b": 0.9972060895576705,
+    "corr_net_a_b": 0.9993649450701685
+   },
+   "delayed_lower_bound": {
+    "sample_start": "2013-05-02",
+    "sample_end": "2026-12-30",
+    "n_obs": 3437,
+    "sharpe_diff_net": -0.006723735960013522,
+    "sharpe_diff_net_2x_costs": -0.007149361296861834,
+    "sharpe_diff_gross": -0.006298334448897602,
+    "bootstrap": {
+     "estimate": -0.006723735960013522,
+     "p_one_sided_centred": 0.7958,
+     "boot_se": 0.008331380301262032,
+     "n_draws": 5000,
+     "mean_block": 21,
+     "seed": 20270102
+    },
+    "net_sharpe_a": 0.586651312827826,
+    "net_sharpe_b": 0.5799275768678125,
+    "gross_sharpe_a": 0.6074581817961188,
+    "gross_sharpe_b": 0.6011598473472212,
+    "net_sharpe_2x_costs_a": 0.5658432270829403,
+    "net_sharpe_2x_costs_b": 0.5586938657860785,
+    "spy_sharpe_same_days": 0.631051086325405,
+    "breakeven_cost_bp_per_side": null,
+    "breakeven_note": "difference not positive at zero cost",
+    "max_drawdown_a": -0.18052832671903496,
+    "worst_day_a": -0.0498,
+    "skewness_a": -0.6818585633487385,
+    "turnover_mean_abs_dw_per_day_a": 0.08837980047145937,
+    "max_drawdown_b": -0.1792278082927723,
+    "worst_day_b": -0.0491,
+    "skewness_b": -0.6814496567988174,
+    "turnover_mean_abs_dw_per_day_b": 0.09040555962510266
+   },
+   "refits": {
+    "n_refits": 164,
+    "first_refit": "2013-04-30",
+    "last_refit": "2026-11-30",
+    "rows_in_first_fit": 229,
+    "rows_in_last_fit": 3646,
+    "gex_coef_mean": -0.02491102674689225,
+    "gex_coef_min": -0.49129186375769907,
+    "gex_coef_max": 0.3655066600517388,
+    "share_refits_gex_coef_negative": 0.6463414634146342
+   },
+   "criteria": {
+    "criterion2_halves_ok": false,
+    "criterion3_2x_costs_ok": false,
+    "criterion4_alpha_ok": true
+   },
+   "postpub_part": null
+  }
+ },
+ "holm_note": "Holm's correction within each family is applied later by the audit; raw one-sided p-values are reported here",
+ "exploratory": {
+  "label": "exploratory analyses named in the prereg; labelled, no claims, not part of the Holm families",
+  "T1_on_SSO_UPRO": {
+   "SSO": {
+    "same_day": {
+     "n_obs": 3938,
+     "net_sharpe": -0.8313801121523404,
+     "nw_t_mean": -3.2263067606437024,
+     "p_one_sided": 0.9993730056138188,
+     "gross_sharpe": -0.5304795446515213,
+     "net_sharpe_2x_costs": -1.0541369200531403,
+     "breakeven_cost_bp_per_side": null,
+     "alpha_on_spy_ann": -0.28611694233385826,
+     "alpha_on_spy_t": -3.2308645076883935,
+     "max_drawdown": -0.9960101094495752,
+     "worst_day": -0.239,
+     "skewness": -0.9300485747255518,
+     "sample_start": "2011-05-04",
+     "sample_end": "2026-12-30"
+    },
+    "delayed": {
+     "n_obs": 3937,
+     "net_sharpe": -0.05087211006625474,
+     "nw_t_mean": -0.20969152280385797,
+     "p_one_sided": 0.5830457788649132,
+     "gross_sharpe": 0.25042209664221216,
+     "net_sharpe_2x_costs": -0.27407095571374873,
+     "breakeven_cost_bp_per_side": 2.316539942314903,
+     "alpha_on_spy_ann": -0.013775099810151051,
+     "alpha_on_spy_t": -0.1590397616644647,
+     "max_drawdown": -0.8322204497182445,
+     "worst_day": -0.191,
+     "skewness": -0.27460582020137103,
+     "sample_start": "2011-05-05",
+     "sample_end": "2026-12-30"
+    }
+   },
+   "UPRO": {
+    "same_day": {
+     "n_obs": 3938,
+     "net_sharpe": -0.7290035459590289,
+     "nw_t_mean": -2.823021240770124,
+     "p_one_sided": 0.9976213290170547,
+     "gross_sharpe": -0.528487812752286,
+     "net_sharpe_2x_costs": -0.8775482189078186,
+     "breakeven_cost_bp_per_side": null,
+     "alpha_on_spy_ann": -0.37626001677099447,
+     "alpha_on_spy_t": -2.8247054310294444,
+     "max_drawdown": -0.9997268507970336,
+     "worst_day": -0.36,
+     "skewness": -0.9387597624754501,
+     "sample_start": "2011-05-04",
+     "sample_end": "2026-12-30"
+    },
+    "delayed": {
+     "n_obs": 3937,
+     "net_sharpe": 0.05042535775391523,
+     "nw_t_mean": 0.20792500765303662,
+     "p_one_sided": 0.4176437612947369,
+     "gross_sharpe": 0.2511816354042991,
+     "net_sharpe_2x_costs": -0.09834711945393602,
+     "breakeven_cost_bp_per_side": 4.016703866063702,
+     "alpha_on_spy_ann": 0.03194041439599824,
+     "alpha_on_spy_t": 0.24576481229638425,
+     "max_drawdown": -0.9242250784198462,
+     "worst_day": -0.286,
+     "skewness": -0.2598794271193945,
+     "sample_start": "2011-05-05",
+     "sample_end": "2026-12-30"
+    }
+   },
+   "costs": "SSO and UPRO: 3 bp per side, borrow 5% a year on shorts; signal identical to T1 (SPY NAV)"
+  },
+  "T1_with_H": {
+   "same_day": {
+    "n_obs": 3689,
+    "net_sharpe": -0.6991303066860808,
+    "nw_t_mean": -2.703563942057548,
+    "p_one_sided": 0.9965699876079446,
+    "gross_sharpe": -0.5381729280906078,
+    "net_sharpe_2x_costs": -0.8524607090503878,
+    "breakeven_cost_bp_per_side": null,
+    "alpha_on_spy_ann": -0.11123242379423491,
+    "alpha_on_spy_t": -2.5169476917400706,
+    "half1_net_sharpe": -0.44499531253649033,
+    "half2_net_sharpe": -0.8907325174974228,
+    "sample_start": "2012-04-30",
+    "sample_end": "2026-12-30"
+   },
+   "T1_sign_rule_same_days_net_sharpe": -0.6628602542709663,
+   "T1_sign_rule_same_days_nw_t": -2.470200474129788,
+   "share_decisions_fade": 0.6719978313906207,
+   "delayed": {
+    "n_obs": 3688,
+    "net_sharpe": -0.2864365601086633,
+    "nw_t_mean": -1.2073414303461836,
+    "p_one_sided": 0.8863496592727822,
+    "gross_sharpe": -0.1256061799875246,
+    "net_sharpe_2x_costs": -0.4396118421541398,
+    "breakeven_cost_bp_per_side": null,
+    "alpha_on_spy_ann": -0.040074050029686725,
+    "alpha_on_spy_t": -0.9644115817690321,
+    "half1_net_sharpe": -0.622749995589219,
+    "half2_net_sharpe": -0.07560243871588616,
+    "sample_start": "2012-05-01",
+    "sample_end": "2026-12-30"
+   }
+  },
+  "T2_DIX_60": {
+   "sample_start": "2012-08",
+   "sample_end": "2026-12",
+   "n_obs": 173,
+   "alpha_ann": -0.02288666989098971,
+   "alpha_t": -1.3494526880208941,
+   "p_one_sided": 0.9114041964137404,
+   "net_sharpe": 0.4565258853854527,
+   "gross_sharpe": 0.4572530514105254,
+   "share_months_invested": 0.6994219653179191,
+   "alpha_ann_2x_costs": -0.02296558725787379,
+   "breakeven_cost_bp_per_side": null,
+   "spy_sharpe_same_months": 0.7737769482706064
+  },
+  "VIX1D_over_VIX_next_day_rv": {
+   "target": "log of the squared S&P 500 return of t+1 (floored at 1e-8); predictor log(VIX1D(t-1) / VIX(t-1))",
+   "sample_start": "2022-05-16",
+   "sample_end": "2026-12-30",
+   "n_obs": 1161,
+   "nw_lags": 5,
+   "coef_no_controls": 2.320641784835133,
+   "t_no_controls": 6.6383494951904884,
+   "r2_no_controls": 0.0393054020079916,
+   "coef_with_m1_controls": 1.2760527684305032,
+   "t_with_m1_controls": 3.2890895621889076,
+   "r2_with_controls": 0.09629432700756979,
+   "controls": "log VIX(t-1), log RV over 1, 5 and 21 sessions ending at t"
+  }
+ },
+ "checks": {
+  "H_convention_sensitivity": {
+   "used": "median of all GEX values dated up to t-1, GEX(t-1) included (as clarifications 3 and 7)",
+   "m2_decision_days_where_H_changes_if_GEX_t_minus_1_excluded_from_median": 0,
+   "m2_decision_days": 3688,
+   "m3_months_where_H_changes_if_excluded": 0
+  },
+  "sessions_in_span": 3941,
+  "span": [
+   "2011-05-02",
+   "2026-12-31"
+  ],
+  "spy_nav_last_date": "2026-12-30",
+  "corr_spy_nav_return_vs_spx_close_return": 0.9986298063353967,
+  "days_abs_diff_spy_vs_spx_return_gt_20bp": 63,
+  "gex_rows_exactly_zero": 1,
+  "share_sessions_gex_negative_in_T1_decisions": 0.08961665397308961,
+  "spx_zero_return_days": 1,
+  "rf": {
+   "rf_daily_last_date": "2026-10-30",
+   "rf_daily_missing_sessions_before_last_date": 0,
+   "rf_daily_sessions_carried_forward": 42,
+   "rf_monthly_last_month": "2026-10"
+  },
+  "rf_daily_resolution": "the daily French RF in factors_d is rounded to whole basis points per day"
+ },
+ "deviations": [
+  "T3 alpha regressions (b on SPY, b on a): Newey-West lags are not given in the prereg; 5 lags are used, as for the other daily tests (T1 and the T5 alpha in clarification 8). Detail filled in, no test changed.",
+  "T2 monthly excess returns use the French monthly RF (carried forward for 2026-11 and 2026-12); the prereg says only 'French RF'. The daily RF is rounded to 1 bp per day, which compounds to errors of up to about 11 bp a month. Detail filled in, no test changed.",
+  "H(t-1) uses the median of all GEX values dated up to t-1 including GEX(t-1) itself, the convention of clarifications 3 and 7; the prereg wording '250 prior days' could also be read as excluding it. The number of days whose H would change is reported in checks. Interpretation, no test changed."
+ ],
+ "data_issues": [
+  "The last SPY NAV is 2026-12-30: T1 and T3 end on that day and the 2026-12 holding month of T2 ends at the 2026-12-30 close, one session short (the monthly RF of the month is carried forward in full).",
+  "The daily French RF is rounded to whole basis points per day; compounded over a month it differs from the monthly French RF by up to about 11 bp. Daily tests use the daily RF as registered; T2 uses the monthly RF.",
+  "SPY NAV returns are price returns: the NAV drops on SPY ex-dividend days (63 days with |SPY NAV return minus S&P 500 close return| > 20 bp). Strategy and benchmark returns both omit distributions (clarification 1). The T1 signal sign(r(t)) is biased negative on ex-dividend days.",
+  "GEX is exactly zero on one session; T1 holds no position on the next day (clarification 6); the M1 rank and H keep the value as printed.",
+  "The S&P 500 close is unchanged on one session, so the 1-day realized variance of that row is floored at 1e-8 (clarification 3).",
+  "D2 notes GEX spikes on monthly expiration Fridays in 2011-2014; values are used as printed."
+ ],
+ "literature": [
+  "Does option trading have a pervasive impact on underlying stock prices? Review of Financial Studies 34(4), 1952-1986, 2021 (option market maker hedge rebalancing and stock volatility; M1, M2).",
+  "Hedging demand and market intraday momentum. Journal of Financial Economics 142(1), 377-403, 2021 (gamma hedging demand and momentum when net gamma is negative; T1, M2).",
+  "Gamma fragility. University of St. Gallen, School of Finance working paper, 2020 (dealer gamma imbalance, momentum and reversal; T1, M2).",
+  "Stock price clustering on option expiration dates. Journal of Financial Economics 78(1), 49-87, 2005 (hedging around expiry; M3).",
+  "Pinning in the S&P 500 futures. Journal of Financial Economics 106(3), 566-585, 2012 (expiry effects in the index; M3).",
+  "Volatility-managed portfolios. Journal of Finance 72(4), 1611-1644, 2017 (weights proportional to 1 / predicted variance; T3).",
+  "A simple approximate long-memory model of realized volatility. Journal of Financial Econometrics 7(2), 174-196, 2009 (1, 5 and 21 day realized variance regressors; M1, T3).",
+  "Robust performance hypothesis testing with the Sharpe ratio. Journal of Empirical Finance 15(5), 850-859, 2008 (HAC test of a Sharpe ratio difference; T3).",
+  "The stationary bootstrap. Journal of the American Statistical Association 89(428), 1303-1313, 1994.",
+  "A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. Econometrica 55(3), 703-708, 1987.",
+  "Heteroskedasticity and autocorrelation consistent covariance matrix estimation. Econometrica 59(3), 817-858, 1991; and An improved heteroskedasticity and autocorrelation consistent covariance matrix estimator. Econometrica 60(4), 953-966, 1992 (prewhitened QS kernel used in the Ledoit-Wolf HAC test).",
+  "SqueezeMetrics white papers on GEX (2017) and DIX ('Short is long'); not peer reviewed (GEX and DIX definitions; T2)."
+ ],
+ "private_outputs": [
+  "data/private_results/X1_dealer_gamma_series.parquet",
+  "data/private_results/X1_dealer_gamma_monthly.parquet"
+ ],
+ "run_seconds": 1.7,
+ "public_rounding": "Worst-day, worst-week and worst-month values are given to 3 significant digits in this public copy. Full values are in the private copy or can be recomputed from the private series."
+}

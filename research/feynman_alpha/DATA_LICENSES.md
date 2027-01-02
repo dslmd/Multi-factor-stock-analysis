@@ -33,6 +33,7 @@ It follows a terms-of-use audit finished on 2027-01-02. It records our reading o
 | [Coinbase Exchange](#coinbase-exchange) | BTC-USD hourly candles for BTC16 (N10, N10V) | withdrawn; cache quarantined |
 | [Bitstamp](#bitstamp) | BTC/USD hourly candles (N12, N12V) | attribution |
 | [Binance Vision](#binance-vision) | BTCUSDT 5-minute klines (N7, round-4 crypto archive) | attribution (CC BY-NC-SA 4.0) |
+| [Tardis.dev](#tardisdev) | One free sample trade file and exchange metadata (D4V check) | attribution; derived statistics only |
 | [Cboe](#cboe) | Index closes, VX futures settlements, put/call archive | attribution; one private copy, statistics only |
 | [ProShares](#proshares) | Daily NAV, AUM and split files (N1, D1) | attribution; aggregates only |
 | [Direxion](#direxion) | Daily holdings files (N1, D1) | attribution; aggregates only |
@@ -182,6 +183,32 @@ under CC BY-NC-SA 4.0.
 BTCUSDT 5-minute klines were resampled to New York clock times and converted to returns.
 results/fig_N7_binned.png, results/fig_N7_gated_propagator.png and the N7 statistics in results/*.json are derived
 from these data and are licensed CC BY-NC-SA 4.0. Binance does not endorse this project."
+
+## Tardis.dev
+
+**Used.** One free first-of-month CSV file (SOLUSDT spot trades of 2023-06-01) from datasets.tardis.dev, and the
+public exchange metadata from api.tardis.dev, in the check of the round-4 crypto archive
+(`experiments/D4V_data_check.py`, 2027-01-02). They serve as an independent record of Binance's bars and symbol
+listings. The free tier then answered HTTP 429 with a Retry-After of about 13.5 days, so the other planned files were
+not fetched. The first run still sent 33 requests for other files after the first 429, before the script recorded the
+block. This departs from rule 3. No request has been sent since. The host that answered 429 stays blocked in
+`data/cache_D4V/_host_blocks.json` until 2027-01-15 20:32 UTC. The script allows one request per second to these
+hosts.
+
+**Terms.** The robots.txt of tardis.dev allows all paths. The robots.txt files of datasets.tardis.dev and
+api.tardis.dev, the two hosts that served data, were not read, although rule 5 asks for it. Read them before any
+further request to these hosts. The Tardis.dev Licence Agreement (last modification 2026-12-31) covers sample and
+trial data. Permitted use is internal business, research, educational or personal purposes. Clause 9.2 forbids
+redistribution, 9.3 allows derived statistics in charts, research reports, academic papers and similar work, and 9.5
+allows AI tools and agents as processing tools. The CSV documentation says the first day of each month is free
+without an API key.
+
+**Status.** Attribution. Derived statistics only. The CSV stays in `data/cache_D4V/tardis/` (git-ignored).
+`results/D4V_data_check.json`, which holds these statistics, and for now `experiments/D4V_data_check.py` are not
+committed until the owner decides whether Binance Vision terms 4.6 allow it.
+
+**Attribution.** "Derived statistics from one Tardis.dev free sample file (https://tardis.dev), used under the
+Tardis.dev Licence Agreement for internal research; no Tardis data are redistributed."
 
 ## Cboe
 
@@ -591,7 +618,9 @@ through the same list.
      single-instrument return series or per-event returns. Write such files with `private_path()` and their figures
      with `private_figure()` (both in `data/private_results/`).
    * `results/` holds only aggregates: Sharpe ratios, t-statistics, regression coefficients, counts and
-     portfolio-level statistics.
+     portfolio-level statistics. From round 4 on, a strategy's worst day, week or month is given to 3 significant
+     digits, because when the strategy holds one fund, a single return of that fund can be recovered from the full
+     value.
    * No figure may show a Dukascopy or Coinbase panel, or a daily path of a third-party series.
    * Nothing in `data/quarantine/` may be read.
 7. **WRDS.** WRDS data never go into AI tools. The account holder processes them on WRDS systems and exports only
@@ -617,4 +646,14 @@ through the same list.
    `--public-out` names another file, and `--public-out none` skips the copy. The snapshot in `results/` of the run of
    2027-01-01 was edited by hand with the same rules; a default run replaces it. The D1 and D2 report writers
    (`src/build_etf_flows.py`, `src/report_d2_data.py`) write the full report to `data/private_results/` and the public
-   copy through `public_report()`.
+   copy through `public_report()`. The round-4 experiment scripts X1-X3 and their verifiers X1V-X3V take no output
+   path argument (X3V has only `--run-agent`).
+   `experiments/X1_dealer_gamma.py`, `X2_volatility_premia.py` and `X3_flows_positioning.py` write statistics only to
+   `results/`, and their series and figures to `data/private_results/` (`private_path()`, `private_figure()`). The
+   round-4 verifiers `experiments/X1V_verify.py` and `X2V_verify.py` write a statistics-only copy to `results/` and
+   their full output and series to `data/private_results/`. `X3V_verify.py` writes its full output to
+   `data/private_results/X3V_verify_full.json`, a statistics-only copy to `results/X3V_verify.json` and its series
+   to `data/private_results/`. Since 2027-01-02 the copies these six scripts write to `results/` give worst-day,
+   worst-week and worst-month values to 3 significant digits (rule 6), and their key `public_rounding` says so.
+   The copies in `data/private_results/` are written without this rounding, and the full values can be recomputed
+   from the private series. So the two X3V files are no longer the same document.

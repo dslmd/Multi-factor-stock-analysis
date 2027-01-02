@@ -1,0 +1,1529 @@
+{
+ "prefix": "X2V",
+ "title": "Round 4 group X2 verification: independent re-implementation of T4, T5 and T6",
+ "generated_utc": "2027-01-02T07:17:18Z",
+ "runtime_seconds": 5.296698,
+ "prereg": "report/PREREG_round4.md (T4, T5, T6; clarifications 1, 8, 9, 14, 15)",
+ "verified": {
+  "script": "experiments/X2_volatility_premia.py",
+  "public_json": "results/X2_volatility_premia.json"
+ },
+ "script": "experiments/X2V_verify.py",
+ "private_outputs": [
+  "data/private_results/X2V_verify_monthly.parquet",
+  "data/private_results/X2V_verify_daily.parquet",
+  "data/private_results/X2V_verify_full.json"
+ ],
+ "inputs": [
+  "data/clean/cboe_indices_d.parquet (VIX, VIX3M, COR3M; VVIX and SKEW for exploratory spot checks)",
+  "data/clean/factors_d.parquet (MKT, RF)",
+  "data/clean/factors_m.parquet (MKT, RF)",
+  "data/clean/etf_nav_d.parquet (SVXY, returns only)",
+  "NYSE sessions: nyse_sessions() in src/fetch_cboe_indices.py (calendar only)"
+ ],
+ "attribution": [
+  "Source: Cboe. VIX® is a registered trademark of Cboe Exchange, Inc.",
+  "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+  "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.",
+  "Portfolio and factor returns: Ken French Data Library (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), used under the library's academic-use permission; not redistributed."
+ ],
+ "public_content": "statistics only: no series, no values keyed by date, no index, NAV or price levels",
+ "public_rounding": "Worst-day, worst-week and worst-month values are given to 3 significant digits in this public copy. Full values are in the private copy or can be recomputed from the private series.",
+ "method": {
+  "written_before_reading_agent_script": true,
+  "t4": "decision at each month's last session L; VRP = (VIX/100)^2/12 minus the sum of 21 squared French daily MKT returns ending at the session before L; VIX of that session (last earlier close if missing); target French monthly MKT excess return of the next month",
+  "t6": "as T4 with COR3M of the session before L; pairs from 2006-01",
+  "training_window": "strict (primary reading of this verification from the start, and now the agent's primary): pairs whose target month ended before the decision date; inclusive (the agent's first run, now its labelled sensitivity): also the pair whose target month ends at the decision close",
+  "r2_os": "1 - SSE(model) / SSE(prevailing mean), unrestricted forecasts, prevailing mean on the same window",
+  "clark_west": "adjusted loss differential, Newey-West 3 lags (no small-sample correction), one-sided p",
+  "weight_rule": "forecast / (2 x sample variance of the window's monthly MKT excess returns), clipped to [0, 1.5]; net = w x MKT excess - cost x |change in w|",
+  "cer": "12 x (mean - var) of monthly excess returns (gamma 2, population variance), strategy minus buy-and-hold MKT",
+  "t5": "position at close t = 1 if VIX3M/VIX of close t-1 > 1, held to close t+1; excess return = position x (SVXY NAV return - RF) - 5 bp x |change in position|; RF carried forward after 2026-10-30",
+  "halves": "first floor(n/2) observations, then the rest (T5 also with the middle day in the first half)"
+ },
+ "checks": {
+  "T4": {
+   "id": "T4",
+   "agent_primary": {
+    "estimate": -0.089393,
+    "t_stat": -0.482913,
+    "p_one_sided": 0.685421,
+    "half1": 0.020506,
+    "half2": -0.226856,
+    "postpub": -0.19133,
+    "gross_sharpe": 0.628484,
+    "net_sharpe": 0.626637,
+    "net_sharpe_2x": 0.62479,
+    "alpha_ann": 0.013917,
+    "alpha_t": 0.765375,
+    "breakeven_bp": 40.1061,
+    "max_drawdown": -0.598513,
+    "skewness": -0.495226,
+    "worst_day": -0.18,
+    "n_obs": 382,
+    "cer_gain_net": 0.014321,
+    "c2": false,
+    "c3": true,
+    "c4": true,
+    "training_window": "pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9",
+    "n_train_first_forecast": 58,
+    "largest_month_share_of_excess_sse": 1.07603,
+    "breakeven_bp_sharpe": 344.139,
+    "cer_gain_net_2x": 0.013956,
+    "mean_weight": 1.26068,
+    "beta": 1.17252,
+    "worst_month": -0.241,
+    "max_drawdown_daily": -0.650538,
+    "turnover_per_year": 3.65729
+   },
+   "agent_sensitivity_inclusive_window": {
+    "n_train_first_forecast": 59,
+    "estimate": -0.065784,
+    "t_stat": -0.355835,
+    "p_one_sided": 0.639018,
+    "half1": 0.01392,
+    "half2": -0.165292,
+    "postpub": -0.136826,
+    "net_sharpe": 0.633456,
+    "net_sharpe_2x": 0.631572,
+    "cer_gain_net": 0.015582,
+    "alpha_ann": 0.016347,
+    "alpha_t": 0.850647,
+    "mean_weight": 1.26205,
+    "gap_strict_minus_inclusive": -0.023609,
+    "gap_largest_month_share": 0.975533,
+    "c2": false,
+    "c3": true,
+    "c4": true
+   },
+   "reproduced_strict_window": {
+    "r2_os": -0.089393,
+    "cw_t": -0.482913,
+    "cw_p": 0.685421,
+    "n_obs": 382,
+    "sample": "1995-01 to 2026-10",
+    "n_train_first_forecast": 58,
+    "half_split": "191 months (1995-01 to 2010-11) and 191 months (2010-12 to 2026-10)",
+    "r2_os_first_half": 0.020506,
+    "cw_t_first_half": 1.561816,
+    "cw_p_first_half": 0.059166,
+    "r2_os_second_half": -0.226856,
+    "cw_t_second_half": -0.819506,
+    "cw_p_second_half": 0.793751,
+    "r2_os_postpub": -0.19133,
+    "cw_t_postpub": -0.742227,
+    "cw_p_postpub": 0.771025,
+    "n_postpub": 208,
+    "sharpe_gross": 0.628484,
+    "sharpe_net": 0.626637,
+    "sharpe_net_2x": 0.62479,
+    "sharpe_bh_mkt": 0.6131,
+    "cer_gain_gross": 0.014729,
+    "cer_gain_net": 0.01436,
+    "cer_gain_net_2x": 0.013992,
+    "cer_gain_net_total_returns": 0.014355,
+    "cer_gain_net_first_half": 0.02392,
+    "cer_gain_net_second_half": 0.004706,
+    "cer_gain_net_postpub": 0.015424,
+    "alpha_ann": 0.013917,
+    "alpha_t": 0.765375,
+    "alpha_p": 0.222024,
+    "beta": 1.172521,
+    "alpha_ann_2x": 0.013554,
+    "alpha_t_2x": 0.745454,
+    "breakeven_bp_cer": 39.885598,
+    "breakeven_bp_sharpe": 344.139487,
+    "max_drawdown_monthly": -0.598513,
+    "skewness_monthly": -0.493279,
+    "worst_month": -0.241,
+    "worst_day_daily_version": -0.18,
+    "max_drawdown_daily_version": -0.650538,
+    "mean_weight": 1.26068,
+    "share_w0": 0.052356,
+    "share_w_max": 0.596859,
+    "turnover_per_year": 3.636624,
+    "share_positive_slope": 0.918848,
+    "share_positive_slope_first_half": 1.0,
+    "share_positive_slope_second_half": 0.837696,
+    "largest_month_share_of_excess_sse": 1.076029,
+    "criterion2": false,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": true,
+    "criterion4_alpha_mkt": true,
+    "cer_gain_net_agent_convention": 0.014321,
+    "cer_gain_net_2x_agent_convention": 0.013956,
+    "breakeven_bp_cer_agent_convention": 40.10615,
+    "skewness_monthly_bias_corrected": -0.495226,
+    "turnover_per_year_incl_first_entry": 3.65729
+   },
+   "reproduced_inclusive_window": {
+    "r2_os": -0.065784,
+    "cw_t": -0.355835,
+    "cw_p": 0.639018,
+    "n_obs": 382,
+    "sample": "1995-01 to 2026-10",
+    "n_train_first_forecast": 59,
+    "half_split": "191 months (1995-01 to 2010-11) and 191 months (2010-12 to 2026-10)",
+    "r2_os_first_half": 0.01392,
+    "cw_t_first_half": 1.208122,
+    "cw_p_first_half": 0.1135,
+    "r2_os_second_half": -0.165292,
+    "cw_t_second_half": -0.752317,
+    "cw_p_second_half": 0.77407,
+    "r2_os_postpub": -0.136826,
+    "cw_t_postpub": -0.657681,
+    "cw_p_postpub": 0.744628,
+    "n_postpub": 208,
+    "sharpe_gross": 0.63534,
+    "sharpe_net": 0.633456,
+    "sharpe_net_2x": 0.631572,
+    "sharpe_bh_mkt": 0.6131,
+    "cer_gain_gross": 0.015995,
+    "cer_gain_net": 0.01562,
+    "cer_gain_net_2x": 0.015245,
+    "cer_gain_net_total_returns": 0.015629,
+    "cer_gain_net_first_half": 0.021638,
+    "cer_gain_net_second_half": 0.009542,
+    "cer_gain_net_postpub": 0.019797,
+    "alpha_ann": 0.016347,
+    "alpha_t": 0.850647,
+    "alpha_p": 0.197483,
+    "beta": 1.158334,
+    "alpha_ann_2x": 0.015977,
+    "alpha_t_2x": 0.831437,
+    "breakeven_bp_cer": 42.510337,
+    "breakeven_bp_sharpe": 340.342207,
+    "max_drawdown_monthly": -0.606283,
+    "skewness_monthly": -0.501442,
+    "worst_month": -0.241,
+    "worst_day_daily_version": -0.18,
+    "max_drawdown_daily_version": -0.654323,
+    "mean_weight": 1.262055,
+    "share_w0": 0.060209,
+    "share_w_max": 0.615183,
+    "turnover_per_year": 3.708448,
+    "share_positive_slope": 0.918848,
+    "share_positive_slope_first_half": 1.0,
+    "share_positive_slope_second_half": 0.837696,
+    "largest_month_share_of_excess_sse": 1.109964,
+    "criterion2": false,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": true,
+    "criterion4_alpha_mkt": true,
+    "cer_gain_net_agent_convention": 0.015582,
+    "cer_gain_net_2x_agent_convention": 0.015209,
+    "breakeven_bp_cer_agent_convention": 42.749717,
+    "skewness_monthly_bias_corrected": -0.503421,
+    "turnover_per_year_incl_first_entry": 3.730035
+   },
+   "match_primary_strict_window": {
+    "estimate_ok": true,
+    "p_ok": true,
+    "match": true
+   },
+   "match_sensitivity_inclusive_window": {
+    "estimate_ok": true,
+    "p_ok": true,
+    "match": true
+   },
+   "secondary_strict_window_vs_agent_primary": {
+    "t_stat": {
+     "agent": -0.482913,
+     "reproduced": -0.482913,
+     "abs_diff": 0.0
+    },
+    "half1": {
+     "agent": 0.020506,
+     "reproduced": 0.020506,
+     "abs_diff": 0.0
+    },
+    "half2": {
+     "agent": -0.226856,
+     "reproduced": -0.226856,
+     "abs_diff": 0.0
+    },
+    "postpub": {
+     "agent": -0.19133,
+     "reproduced": -0.19133,
+     "abs_diff": 0.0
+    },
+    "gross_sharpe": {
+     "agent": 0.628484,
+     "reproduced": 0.628484,
+     "abs_diff": 0.0
+    },
+    "net_sharpe": {
+     "agent": 0.626637,
+     "reproduced": 0.626637,
+     "abs_diff": 0.0
+    },
+    "net_sharpe_2x": {
+     "agent": 0.62479,
+     "reproduced": 0.62479,
+     "abs_diff": 0.0
+    },
+    "alpha_ann": {
+     "agent": 0.013917,
+     "reproduced": 0.013917,
+     "abs_diff": 0.0
+    },
+    "alpha_t": {
+     "agent": 0.765375,
+     "reproduced": 0.765375,
+     "abs_diff": 0.0
+    },
+    "beta": {
+     "agent": 1.17252,
+     "reproduced": 1.172521,
+     "abs_diff": 1e-06
+    },
+    "max_drawdown": {
+     "agent": -0.598513,
+     "reproduced": -0.598513,
+     "abs_diff": 0.0
+    },
+    "worst_month": {
+     "agent": -0.241,
+     "reproduced": -0.241,
+     "abs_diff": 0.0
+    },
+    "worst_day": {
+     "agent": -0.18,
+     "reproduced": -0.18,
+     "abs_diff": 0.0
+    },
+    "max_drawdown_daily": {
+     "agent": -0.650538,
+     "reproduced": -0.650538,
+     "abs_diff": 0.0
+    },
+    "mean_weight": {
+     "agent": 1.26068,
+     "reproduced": 1.26068,
+     "abs_diff": 0.0
+    },
+    "breakeven_bp_sharpe": {
+     "agent": 344.139,
+     "reproduced": 344.139487,
+     "abs_diff": 0.000487
+    },
+    "largest_month_share_of_excess_sse": {
+     "agent": 1.07603,
+     "reproduced": 1.076029,
+     "abs_diff": 1e-06
+    },
+    "n_train_first_forecast": {
+     "agent": 58,
+     "reproduced": 58,
+     "abs_diff": 0.0
+    },
+    "cer_gain_net": {
+     "agent": 0.014321,
+     "reproduced": 0.014321,
+     "abs_diff": 0.0
+    },
+    "cer_gain_net_2x": {
+     "agent": 0.013956,
+     "reproduced": 0.013956,
+     "abs_diff": 0.0
+    },
+    "breakeven_bp": {
+     "agent": 40.1061,
+     "reproduced": 40.10615,
+     "abs_diff": 5e-05
+    },
+    "skewness": {
+     "agent": -0.495226,
+     "reproduced": -0.495226,
+     "abs_diff": 0.0
+    },
+    "turnover_per_year": {
+     "agent": 3.65729,
+     "reproduced": 3.65729,
+     "abs_diff": 0.0
+    }
+   },
+   "secondary_largest_abs_diff": 0.000487,
+   "sensitivity_inclusive_window_vs_agent_block": {
+    "n_train_first_forecast": {
+     "agent": 59,
+     "reproduced": 59,
+     "abs_diff": 0.0
+    },
+    "estimate": {
+     "agent": -0.065784,
+     "reproduced": -0.065784,
+     "abs_diff": 0.0
+    },
+    "t_stat": {
+     "agent": -0.355835,
+     "reproduced": -0.355835,
+     "abs_diff": 0.0
+    },
+    "p_one_sided": {
+     "agent": 0.639018,
+     "reproduced": 0.639018,
+     "abs_diff": 0.0
+    },
+    "half1": {
+     "agent": 0.01392,
+     "reproduced": 0.01392,
+     "abs_diff": 0.0
+    },
+    "half2": {
+     "agent": -0.165292,
+     "reproduced": -0.165292,
+     "abs_diff": 0.0
+    },
+    "postpub": {
+     "agent": -0.136826,
+     "reproduced": -0.136826,
+     "abs_diff": 0.0
+    },
+    "net_sharpe": {
+     "agent": 0.633456,
+     "reproduced": 0.633456,
+     "abs_diff": 0.0
+    },
+    "net_sharpe_2x": {
+     "agent": 0.631572,
+     "reproduced": 0.631572,
+     "abs_diff": 0.0
+    },
+    "alpha_ann": {
+     "agent": 0.016347,
+     "reproduced": 0.016347,
+     "abs_diff": 0.0
+    },
+    "alpha_t": {
+     "agent": 0.850647,
+     "reproduced": 0.850647,
+     "abs_diff": 0.0
+    },
+    "mean_weight": {
+     "agent": 1.26205,
+     "reproduced": 1.262055,
+     "abs_diff": 5e-06
+    },
+    "cer_gain_net": {
+     "agent": 0.015582,
+     "reproduced": 0.015582,
+     "abs_diff": 0.0
+    },
+    "gap_strict_minus_inclusive": {
+     "agent": -0.023609,
+     "reproduced": -0.023609,
+     "abs_diff": 0.0
+    },
+    "gap_largest_month_share": {
+     "agent": 0.975533,
+     "reproduced": 0.975533,
+     "abs_diff": 0.0
+    }
+   },
+   "sensitivity_largest_abs_diff": 5e-06,
+   "window_gap_exact_decomposition": {
+    "r2_gap_strict_minus_inclusive": -0.023609,
+    "check_equals_r2_difference": 0.0,
+    "largest_single_month_contribution": -0.023031,
+    "largest_single_month_share": 0.975533,
+    "n_months_forecast_differs": 382
+   },
+   "timing": {
+    "registered_strict": -0.089393,
+    "extra_lag_strict": -0.060953,
+    "future_signal_strict": -0.113938,
+    "fast_engine_check_strict": 0.0,
+    "registered_inclusive": -0.065784,
+    "extra_lag_inclusive": -0.057247,
+    "future_signal_inclusive": -0.087101,
+    "fast_engine_check_inclusive": -0.0,
+    "placebo_percentile_strict": 2.0,
+    "placebo_median_strict": -0.006065,
+    "placebo_p95_strict": 0.001492,
+    "placebo_share_positive_strict": 0.105,
+    "placebo_percentile_inclusive": 3.5,
+    "placebo_median_inclusive": -0.006178,
+    "placebo_p95_inclusive": 0.001442,
+    "placebo_share_positive_inclusive": 0.11,
+    "placebo_offsets_months_min_max": [
+     12,
+     429
+    ],
+    "placebo_signal_months": 441
+   },
+   "sensitivities": {
+    "ct_restricted_strict": {
+     "r2_os": -0.000575,
+     "r2_os_first_half": 0.013884,
+     "r2_os_second_half": -0.01866,
+     "clark_west_t": 0.459409,
+     "clark_west_p": 0.32297,
+     "diebold_mariano_t": -0.036992,
+     "diebold_mariano_p": 0.514754,
+     "share_forecasts_truncated": 0.052356,
+     "share_wrong_sign_slope": 0.081152
+    },
+    "ct_restricted_inclusive_window": {
+     "r2_os": -0.002829,
+     "r2_os_first_half": 0.007355,
+     "r2_os_second_half": -0.015543,
+     "clark_west_t": 0.293511,
+     "clark_west_p": 0.384566,
+     "diebold_mariano_t": -0.18691,
+     "diebold_mariano_p": 0.574134,
+     "share_forecasts_truncated": 0.060209,
+     "share_wrong_sign_slope": 0.081152
+    },
+    "weight_variance_from_1926_strict": {
+     "mean_weight": 1.004788,
+     "sharpe_net": 0.569507,
+     "cer_gain_net": -0.002122,
+     "alpha_ann": 0.005265,
+     "alpha_t": 0.286732
+    },
+    "weight_variance_from_1926_inclusive_window": {
+     "mean_weight": 1.00961,
+     "sharpe_net": 0.577307,
+     "cer_gain_net": -0.00076,
+     "alpha_ann": 0.007208,
+     "alpha_t": 0.38483
+    },
+    "r2_without_targets_2020_03_to_2020_06_strict": 0.021869,
+    "r2_without_targets_2020_03_to_2020_06_inclusive_window": 0.01816
+   },
+   "criteria_strict_window": {
+    "criterion2": false,
+    "criterion3_agent_rule": true,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": true,
+    "criterion4_alpha_mkt": true
+   },
+   "criteria_inclusive_window": {
+    "criterion2": false,
+    "criterion3_agent_rule": true,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": true,
+    "criterion4_alpha_mkt": true
+   },
+   "criteria_agree_with_agent": true,
+   "criteria_agree_with_agent_sensitivity": true,
+   "notes": "Agent primary (strict window, 58 pairs at the first forecast) reproduced exactly: R2_OS -0.0894 (agent -0.0894), Clark-West t -0.48, p 0.685 (agent 0.685); halves 0.0205 and -0.2269; post-publication -0.1913. 23 secondary numbers agree to the agent's 6 significant digits (largest absolute difference 4.9e-04, rounding). The agent's sensitivity block (first-run inclusive window, 59 pairs) equals this script's inclusive window (R2_OS -0.0658, p 0.639) and the first run's numbers. Timing, strict window: one more session of lag -0.0610, signal one session late -0.1139, registered -0.0894: the later signal does not help, so there is no look-ahead signature. Placebo percentile 2.0 (median placebo R2_OS -0.0061): the VRP forecasts do worse than most circular shifts, mainly because of 2020 (without target months 2020-03 to 2020-06: 0.0219)."
+  },
+  "T5": {
+   "id": "T5",
+   "agent": {
+    "estimate": -0.207392,
+    "t_stat": -1.48101,
+    "p_one_sided": 0.9134,
+    "half1": -0.295248,
+    "half2": -0.076246,
+    "postpub": null,
+    "gross_sharpe": 0.393273,
+    "net_sharpe": 0.38162,
+    "net_sharpe_2x": 0.369964,
+    "alpha_ann": -0.01731,
+    "alpha_t": -0.22328,
+    "breakeven_bp": null,
+    "max_drawdown": -0.978959,
+    "skewness": -7.02909,
+    "worst_day": -0.962,
+    "n_obs": 3833,
+    "c2": false,
+    "c3": false,
+    "c4": false
+   },
+   "reproduced": {
+    "estimate": -0.207392,
+    "n_obs": 3833,
+    "sample": "2011-10-04 to 2026-12-31",
+    "sharpe_rule_net": 0.38162,
+    "sharpe_bh_net": 0.589012,
+    "sharpe_rule_gross": 0.393273,
+    "sharpe_rule_net_2x": 0.369964,
+    "estimate_gross": -0.19578,
+    "estimate_net_2x": -0.219006,
+    "boot_p_centred": 0.9086,
+    "boot_sd": 0.138119,
+    "t_boot": -1.501542,
+    "boot_share_below_zero": 0.9576,
+    "alpha_ann": -0.017325,
+    "alpha_t": -0.223463,
+    "beta": 0.495391,
+    "alpha_ann_2x": -0.023425,
+    "alpha_t_2x": -0.301673,
+    "max_drawdown": -0.978959,
+    "worst_day": -0.962,
+    "skewness": -7.02634,
+    "bh_max_drawdown": -0.971436,
+    "bh_skewness": 13.491686,
+    "share_days_invested": 0.930603,
+    "switches_per_year": 12.294286,
+    "half_split": "1916 days (2011-10-04 to 2019-05-16) and 1917 days (2019-05-17 to 2026-12-31)",
+    "half1_estimate": -0.295248,
+    "half2_estimate": -0.076246,
+    "half1_estimate_alt_split": -0.295632,
+    "half2_estimate_alt_split": -0.075898,
+    "regime_minus_1x": {
+     "n_days": 1610,
+     "first": "2011-10-04",
+     "last": "2018-02-27",
+     "sharpe_diff_net": -0.299117,
+     "sharpe_rule_net": 0.511929,
+     "sharpe_bh_net": 0.811046,
+     "alpha_ann": -0.023095,
+     "alpha_t": -0.130635,
+     "share_days_invested": 0.948447
+    },
+    "regime_minus_0_5x": {
+     "n_days": 2223,
+     "first": "2018-02-28",
+     "last": "2026-12-31",
+     "sharpe_diff_net": -0.108185,
+     "sharpe_rule_net": 0.247997,
+     "sharpe_bh_net": 0.356182,
+     "alpha_ann": -0.020647,
+     "alpha_t": -0.341998,
+     "share_days_invested": 0.917679
+    },
+    "breakeven_bp": null,
+    "breakeven_bp_rule_sharpe": 169.147366,
+    "diag_estimate_without_2018_02_06": -0.17077,
+    "criterion2": false,
+    "criterion3_literal_rule_sharpe_2x": true,
+    "criterion3_sharpe_diff_2x": false,
+    "criterion4_alpha_svxy": false,
+    "rf_carried_forward_days": 42,
+    "ratio_missing": 0
+   },
+   "match": {
+    "estimate_ok": true,
+    "p_ok": true,
+    "match": true
+   },
+   "secondary_vs_agent": {
+    "half1": {
+     "agent": -0.295248,
+     "reproduced": -0.295248,
+     "abs_diff": 0.0
+    },
+    "half2": {
+     "agent": -0.076246,
+     "reproduced": -0.076246,
+     "abs_diff": 0.0
+    },
+    "gross_sharpe": {
+     "agent": 0.393273,
+     "reproduced": 0.393273,
+     "abs_diff": 0.0
+    },
+    "net_sharpe": {
+     "agent": 0.38162,
+     "reproduced": 0.38162,
+     "abs_diff": 0.0
+    },
+    "net_sharpe_2x": {
+     "agent": 0.369964,
+     "reproduced": 0.369964,
+     "abs_diff": 0.0
+    },
+    "alpha_ann": {
+     "agent": -0.01731,
+     "reproduced": -0.01731,
+     "abs_diff": 0.0
+    },
+    "alpha_t": {
+     "agent": -0.22328,
+     "reproduced": -0.22328,
+     "abs_diff": 0.0
+    },
+    "max_drawdown": {
+     "agent": -0.978959,
+     "reproduced": -0.978959,
+     "abs_diff": 0.0
+    },
+    "worst_day": {
+     "agent": -0.962,
+     "reproduced": -0.962,
+     "abs_diff": 0.0
+    },
+    "skewness": {
+     "agent": -7.02909,
+     "reproduced": -7.029091,
+     "abs_diff": 1e-06
+    },
+    "t_stat": {
+     "agent": -1.48101,
+     "reproduced": -1.501542,
+     "abs_diff": 0.020532
+    }
+   },
+   "timing": {
+    "registered": -0.207392,
+    "extra_lag": -0.039215,
+    "extra_lag_rule_sharpe": 0.549796,
+    "future_signal": 0.05065,
+    "future_signal_rule_sharpe": 0.639661,
+    "two_extra_lags": -0.093977,
+    "two_extra_lags_rule_sharpe": 0.495035,
+    "placebo_percentile": 0.0,
+    "placebo_median": -0.037024,
+    "placebo_p95": 0.062385,
+    "placebo_offsets_days_min_max": [
+     254,
+     3575
+    ]
+   },
+   "diagnostics_named_subsamples": {
+    "without_2018_02_05_and_2018_02_06": -0.16526,
+    "without_2018_02_06": -0.17077,
+    "without_all_of_2018_02": -0.151543,
+    "boot_p_centred_this_seed_stream": 0.9086
+   },
+   "criteria": {
+    "criterion2": false,
+    "criterion3_agent_rule": false,
+    "criterion3_literal_rule_sharpe_2x": true,
+    "criterion3_sharpe_diff_2x": false,
+    "criterion4_alpha_svxy": false
+   },
+   "criteria_agree_with_agent": true,
+   "notes": "Unchanged by the repair: the agent's T5 block is identical to its first run. Exact reproduction of the estimate (-0.2074), halves, regimes, alpha, drawdown, worst day and skewness; centred bootstrap p 0.9086 with this script's own draws (agent 0.9134, Monte Carlo noise). Timing: one more session of lag -0.0392, same-day signal 0.0506, placebo percentile 0.0. The registered alignment follows the prereg; the rule goes to cash right after volatility spikes and misses the rebounds, which is why it sits below every placebo."
+  },
+  "T6": {
+   "id": "T6",
+   "agent_primary": {
+    "estimate": -0.027801,
+    "t_stat": 0.463301,
+    "p_one_sided": 0.321574,
+    "half1": -0.059082,
+    "half2": -0.004551,
+    "postpub": null,
+    "gross_sharpe": 0.763758,
+    "net_sharpe": 0.761085,
+    "net_sharpe_2x": 0.758411,
+    "alpha_ann": 0.013049,
+    "alpha_t": 0.505062,
+    "breakeven_bp": null,
+    "max_drawdown": -0.255005,
+    "skewness": 0.559628,
+    "worst_day": -0.18,
+    "n_obs": 214,
+    "cer_gain_net": -0.014452,
+    "c2": false,
+    "c3": false,
+    "c4": true,
+    "training_window": "pairs whose target month ended before the decision date (target month <= decision month - 1); the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9",
+    "n_train_first_forecast": 34,
+    "largest_month_share_of_excess_sse": 0.964864,
+    "breakeven_bp_sharpe": 290.27,
+    "cer_gain_net_2x": -0.014886,
+    "mean_weight": 0.516017,
+    "beta": 0.829404,
+    "worst_month": -0.201,
+    "max_drawdown_daily": -0.430004,
+    "turnover_per_year": 4.37539
+   },
+   "agent_sensitivity_inclusive_window": {
+    "n_train_first_forecast": 35,
+    "estimate": -0.01757,
+    "t_stat": 0.777409,
+    "p_one_sided": 0.218459,
+    "half1": -0.035945,
+    "half2": -0.003996,
+    "postpub": null,
+    "net_sharpe": 0.75975,
+    "net_sharpe_2x": 0.757158,
+    "cer_gain_net": -0.014751,
+    "alpha_ann": 0.012589,
+    "alpha_t": 0.488624,
+    "mean_weight": 0.523731,
+    "gap_strict_minus_inclusive": -0.010231,
+    "gap_largest_month_share": 1.48167,
+    "c2": false,
+    "c3": false,
+    "c4": true
+   },
+   "reproduced_strict_window": {
+    "r2_os": -0.027801,
+    "cw_t": 0.463301,
+    "cw_p": 0.321574,
+    "n_obs": 214,
+    "sample": "2009-01 to 2026-10",
+    "n_train_first_forecast": 34,
+    "half_split": "107 months (2009-01 to 2017-11) and 107 months (2017-12 to 2026-10)",
+    "r2_os_first_half": -0.059082,
+    "cw_t_first_half": 0.104461,
+    "cw_p_first_half": 0.458402,
+    "r2_os_second_half": -0.004551,
+    "cw_t_second_half": 1.035081,
+    "cw_p_second_half": 0.150316,
+    "sharpe_gross": 0.763758,
+    "sharpe_net": 0.761085,
+    "sharpe_net_2x": 0.758411,
+    "sharpe_bh_mkt": 0.892894,
+    "cer_gain_gross": -0.013999,
+    "cer_gain_net": -0.01444,
+    "cer_gain_net_2x": -0.01488,
+    "cer_gain_net_total_returns": -0.014315,
+    "cer_gain_net_first_half": -0.014801,
+    "cer_gain_net_second_half": -0.014094,
+    "alpha_ann": 0.013049,
+    "alpha_t": 0.505062,
+    "alpha_p": 0.306758,
+    "beta": 0.829404,
+    "alpha_ann_2x": 0.0126,
+    "alpha_t_2x": 0.487945,
+    "breakeven_bp_cer": null,
+    "breakeven_bp_sharpe": 290.270453,
+    "max_drawdown_monthly": -0.255005,
+    "skewness_monthly": 0.555697,
+    "worst_month": -0.201,
+    "worst_day_daily_version": -0.18,
+    "max_drawdown_daily_version": -0.430004,
+    "mean_weight": 0.516017,
+    "share_w0": 0.46729,
+    "share_w_max": 0.205607,
+    "turnover_per_year": 4.37539,
+    "share_positive_slope": 0.962617,
+    "share_positive_slope_first_half": 0.925234,
+    "share_positive_slope_second_half": 1.0,
+    "largest_month_share_of_excess_sse": 0.964864,
+    "criterion2": false,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": false,
+    "criterion4_alpha_mkt": true,
+    "cer_gain_net_agent_convention": -0.014452,
+    "cer_gain_net_2x_agent_convention": -0.014886,
+    "breakeven_bp_cer_agent_convention": null,
+    "skewness_monthly_bias_corrected": 0.559628,
+    "turnover_per_year_incl_first_entry": 4.37539
+   },
+   "reproduced_inclusive_window": {
+    "r2_os": -0.017571,
+    "cw_t": 0.777409,
+    "cw_p": 0.218459,
+    "n_obs": 214,
+    "sample": "2009-01 to 2026-10",
+    "n_train_first_forecast": 35,
+    "half_split": "107 months (2009-01 to 2017-11) and 107 months (2017-12 to 2026-10)",
+    "r2_os_first_half": -0.035945,
+    "cw_t_first_half": 0.360326,
+    "cw_p_first_half": 0.359302,
+    "r2_os_second_half": -0.003996,
+    "cw_t_second_half": 1.013343,
+    "cw_p_second_half": 0.155448,
+    "sharpe_gross": 0.762341,
+    "sharpe_net": 0.75975,
+    "sharpe_net_2x": 0.757158,
+    "sharpe_bh_mkt": 0.892894,
+    "cer_gain_gross": -0.014311,
+    "cer_gain_net": -0.014738,
+    "cer_gain_net_2x": -0.015165,
+    "cer_gain_net_total_returns": -0.014605,
+    "cer_gain_net_first_half": -0.01242,
+    "cer_gain_net_second_half": -0.017057,
+    "alpha_ann": 0.012589,
+    "alpha_t": 0.488624,
+    "alpha_p": 0.312554,
+    "beta": 0.830154,
+    "alpha_ann_2x": 0.012154,
+    "alpha_t_2x": 0.471984,
+    "breakeven_bp_cer": null,
+    "breakeven_bp_sharpe": 298.577454,
+    "max_drawdown_monthly": -0.254692,
+    "skewness_monthly": 0.526265,
+    "worst_month": -0.201,
+    "worst_day_daily_version": -0.18,
+    "max_drawdown_daily_version": -0.429593,
+    "mean_weight": 0.523731,
+    "share_w0": 0.448598,
+    "share_w_max": 0.205607,
+    "turnover_per_year": 4.241231,
+    "share_positive_slope": 0.96729,
+    "share_positive_slope_first_half": 0.934579,
+    "share_positive_slope_second_half": 1.0,
+    "largest_month_share_of_excess_sse": 1.333867,
+    "criterion2": false,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": false,
+    "criterion4_alpha_mkt": true,
+    "cer_gain_net_agent_convention": -0.014751,
+    "cer_gain_net_2x_agent_convention": -0.015171,
+    "breakeven_bp_cer_agent_convention": null,
+    "skewness_monthly_bias_corrected": 0.529987,
+    "turnover_per_year_incl_first_entry": 4.241231
+   },
+   "match_primary_strict_window": {
+    "estimate_ok": true,
+    "p_ok": true,
+    "match": true
+   },
+   "match_sensitivity_inclusive_window": {
+    "estimate_ok": true,
+    "p_ok": true,
+    "match": true
+   },
+   "secondary_strict_window_vs_agent_primary": {
+    "t_stat": {
+     "agent": 0.463301,
+     "reproduced": 0.463301,
+     "abs_diff": 0.0
+    },
+    "half1": {
+     "agent": -0.059082,
+     "reproduced": -0.059082,
+     "abs_diff": 0.0
+    },
+    "half2": {
+     "agent": -0.004551,
+     "reproduced": -0.004551,
+     "abs_diff": 0.0
+    },
+    "postpub": {
+     "agent": null,
+     "reproduced": null,
+     "both_null": true
+    },
+    "gross_sharpe": {
+     "agent": 0.763758,
+     "reproduced": 0.763758,
+     "abs_diff": 0.0
+    },
+    "net_sharpe": {
+     "agent": 0.761085,
+     "reproduced": 0.761085,
+     "abs_diff": 0.0
+    },
+    "net_sharpe_2x": {
+     "agent": 0.758411,
+     "reproduced": 0.758411,
+     "abs_diff": 0.0
+    },
+    "alpha_ann": {
+     "agent": 0.013049,
+     "reproduced": 0.013049,
+     "abs_diff": 0.0
+    },
+    "alpha_t": {
+     "agent": 0.505062,
+     "reproduced": 0.505062,
+     "abs_diff": 0.0
+    },
+    "beta": {
+     "agent": 0.829404,
+     "reproduced": 0.829404,
+     "abs_diff": 0.0
+    },
+    "max_drawdown": {
+     "agent": -0.255005,
+     "reproduced": -0.255005,
+     "abs_diff": 0.0
+    },
+    "worst_month": {
+     "agent": -0.201,
+     "reproduced": -0.201,
+     "abs_diff": 0.0
+    },
+    "worst_day": {
+     "agent": -0.18,
+     "reproduced": -0.18,
+     "abs_diff": 0.0
+    },
+    "max_drawdown_daily": {
+     "agent": -0.430004,
+     "reproduced": -0.430004,
+     "abs_diff": 0.0
+    },
+    "mean_weight": {
+     "agent": 0.516017,
+     "reproduced": 0.516017,
+     "abs_diff": 0.0
+    },
+    "breakeven_bp_sharpe": {
+     "agent": 290.27,
+     "reproduced": 290.270453,
+     "abs_diff": 0.000453
+    },
+    "largest_month_share_of_excess_sse": {
+     "agent": 0.964864,
+     "reproduced": 0.964864,
+     "abs_diff": 0.0
+    },
+    "n_train_first_forecast": {
+     "agent": 34,
+     "reproduced": 34,
+     "abs_diff": 0.0
+    },
+    "cer_gain_net": {
+     "agent": -0.014452,
+     "reproduced": -0.014452,
+     "abs_diff": 0.0
+    },
+    "cer_gain_net_2x": {
+     "agent": -0.014886,
+     "reproduced": -0.014886,
+     "abs_diff": 0.0
+    },
+    "breakeven_bp": {
+     "agent": null,
+     "reproduced": null,
+     "both_null": true
+    },
+    "skewness": {
+     "agent": 0.559628,
+     "reproduced": 0.559628,
+     "abs_diff": 0.0
+    },
+    "turnover_per_year": {
+     "agent": 4.37539,
+     "reproduced": 4.37539,
+     "abs_diff": 0.0
+    }
+   },
+   "secondary_largest_abs_diff": 0.000453,
+   "sensitivity_inclusive_window_vs_agent_block": {
+    "n_train_first_forecast": {
+     "agent": 35,
+     "reproduced": 35,
+     "abs_diff": 0.0
+    },
+    "estimate": {
+     "agent": -0.01757,
+     "reproduced": -0.017571,
+     "abs_diff": 0.0
+    },
+    "t_stat": {
+     "agent": 0.777409,
+     "reproduced": 0.777409,
+     "abs_diff": 0.0
+    },
+    "p_one_sided": {
+     "agent": 0.218459,
+     "reproduced": 0.218459,
+     "abs_diff": 0.0
+    },
+    "half1": {
+     "agent": -0.035945,
+     "reproduced": -0.035945,
+     "abs_diff": 0.0
+    },
+    "half2": {
+     "agent": -0.003996,
+     "reproduced": -0.003996,
+     "abs_diff": 0.0
+    },
+    "postpub": {
+     "agent": null,
+     "reproduced": null,
+     "both_null": true
+    },
+    "net_sharpe": {
+     "agent": 0.75975,
+     "reproduced": 0.75975,
+     "abs_diff": 0.0
+    },
+    "net_sharpe_2x": {
+     "agent": 0.757158,
+     "reproduced": 0.757158,
+     "abs_diff": 0.0
+    },
+    "alpha_ann": {
+     "agent": 0.012589,
+     "reproduced": 0.012589,
+     "abs_diff": 0.0
+    },
+    "alpha_t": {
+     "agent": 0.488624,
+     "reproduced": 0.488624,
+     "abs_diff": 0.0
+    },
+    "mean_weight": {
+     "agent": 0.523731,
+     "reproduced": 0.523731,
+     "abs_diff": 0.0
+    },
+    "cer_gain_net": {
+     "agent": -0.014751,
+     "reproduced": -0.014751,
+     "abs_diff": 0.0
+    },
+    "gap_strict_minus_inclusive": {
+     "agent": -0.010231,
+     "reproduced": -0.010231,
+     "abs_diff": 0.0
+    },
+    "gap_largest_month_share": {
+     "agent": 1.48167,
+     "reproduced": 1.48167,
+     "abs_diff": 0.0
+    }
+   },
+   "sensitivity_largest_abs_diff": 0.0,
+   "window_gap_exact_decomposition": {
+    "r2_gap_strict_minus_inclusive": -0.010231,
+    "check_equals_r2_difference": 0.0,
+    "largest_single_month_contribution": -0.015159,
+    "largest_single_month_share": 1.48167,
+    "n_months_forecast_differs": 214
+   },
+   "timing": {
+    "registered_strict": -0.027801,
+    "extra_lag_strict": -0.022153,
+    "future_signal_strict": -0.02862,
+    "fast_engine_check_strict": -0.0,
+    "registered_inclusive": -0.017571,
+    "extra_lag_inclusive": -0.014682,
+    "future_signal_inclusive": -0.018512,
+    "fast_engine_check_inclusive": -0.0,
+    "placebo_percentile_strict": 40.5,
+    "placebo_median_strict": -0.023613,
+    "placebo_p95_strict": -0.007323,
+    "placebo_share_positive_strict": 0.01,
+    "placebo_percentile_inclusive": 65.0,
+    "placebo_median_inclusive": -0.021172,
+    "placebo_p95_inclusive": -0.00833,
+    "placebo_share_positive_inclusive": 0.01,
+    "placebo_offsets_months_min_max": [
+     12,
+     237
+    ],
+    "placebo_signal_months": 249
+   },
+   "sensitivities": {
+    "ct_restricted_strict": {
+     "r2_os": 0.036443,
+     "r2_os_first_half": 0.071767,
+     "r2_os_second_half": 0.010187,
+     "clark_west_t": 2.489615,
+     "clark_west_p": 0.006394,
+     "diebold_mariano_t": 1.557713,
+     "diebold_mariano_p": 0.059651,
+     "share_forecasts_truncated": 0.46729,
+     "share_wrong_sign_slope": 0.037383
+    },
+    "ct_restricted_inclusive_window": {
+     "r2_os": 0.02805,
+     "r2_os_first_half": 0.054041,
+     "r2_os_second_half": 0.008848,
+     "clark_west_t": 2.372019,
+     "clark_west_p": 0.008846,
+     "diebold_mariano_t": 1.31131,
+     "diebold_mariano_p": 0.094877,
+     "share_forecasts_truncated": 0.448598,
+     "share_wrong_sign_slope": 0.03271
+    },
+    "weight_variance_from_1926_strict": {
+     "mean_weight": 0.451453,
+     "sharpe_net": 0.75076,
+     "cer_gain_net": -0.021256,
+     "alpha_ann": 0.013208,
+     "alpha_t": 0.544274
+    },
+    "weight_variance_from_1926_inclusive_window": {
+     "mean_weight": 0.456017,
+     "sharpe_net": 0.744698,
+     "cer_gain_net": -0.022671,
+     "alpha_ann": 0.012077,
+     "alpha_t": 0.50086
+    }
+   },
+   "criteria_strict_window": {
+    "criterion2": false,
+    "criterion3_agent_rule": false,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": false,
+    "criterion4_alpha_mkt": true
+   },
+   "criteria_inclusive_window": {
+    "criterion2": false,
+    "criterion3_agent_rule": false,
+    "criterion3_literal_sharpe_2x": true,
+    "criterion3_cer_gain_2x": false,
+    "criterion4_alpha_mkt": true
+   },
+   "criteria_agree_with_agent": true,
+   "criteria_agree_with_agent_sensitivity": true,
+   "notes": "Agent primary (strict window, 34 pairs) reproduced exactly: R2_OS -0.0278 (agent -0.0278), Clark-West t 0.46, p 0.322 (agent 0.322); halves -0.0591 and -0.0046. 23 secondary numbers agree to 6 significant digits (largest absolute difference 4.5e-04). Sensitivity block (inclusive window, 35 pairs) reproduced exactly (R2_OS -0.0176, p 0.218). Timing, strict window: one more session of lag -0.0222, one session late -0.0286, registered -0.0278; placebo percentile 40.5. No look-ahead signature. Campbell-Thompson forecast restrictions (not registered) would make R2_OS positive; see issues."
+  }
+ },
+ "exploratory_spot_checks": {
+  "t4_with_vix_of_last_session": {
+   "r2_os": {
+    "agent": -0.100625,
+    "reproduced": -0.100625,
+    "abs_diff": 0.0
+   },
+   "cw_p": {
+    "agent": 0.582473,
+    "reproduced": 0.582473,
+    "abs_diff": 0.0
+   },
+   "r2_os_first_half": {
+    "agent": 0.039489,
+    "reproduced": 0.039489,
+    "abs_diff": 0.0
+   },
+   "r2_os_second_half": {
+    "agent": -0.275882,
+    "reproduced": -0.275882,
+    "abs_diff": 0.0
+   },
+   "sharpe_net": {
+    "agent": 0.654524,
+    "reproduced": 0.654524,
+    "abs_diff": 0.0
+   },
+   "alpha_ann": {
+    "agent": 0.023099,
+    "reproduced": 0.023098,
+    "abs_diff": 0.0
+   },
+   "alpha_t": {
+    "agent": 1.12347,
+    "reproduced": 1.123469,
+    "abs_diff": 1e-06
+   },
+   "share_positive_slope": {
+    "agent": 0.997382,
+    "reproduced": 0.997382,
+    "abs_diff": 0.0
+   },
+   "r2_os_postpub": {
+    "agent": -0.233909,
+    "reproduced": -0.233909,
+    "abs_diff": 0.0
+   },
+   "cer_gain_net": {
+    "agent": 0.019003,
+    "reproduced_population_variance": 0.019038,
+    "note": "the agent uses ddof 1 and a buy-and-hold entry cost; small differences are that convention"
+   },
+   "n_train_first_forecast": 58
+  },
+  "vvix_over_vix_next_month_mkt": {
+   "r2_os": {
+    "agent": -0.041038,
+    "reproduced": -0.041038,
+    "abs_diff": 0.0
+   },
+   "cw_p": {
+    "agent": 0.806549,
+    "reproduced": 0.806549,
+    "abs_diff": 0.0
+   },
+   "r2_os_first_half": {
+    "agent": -0.094483,
+    "reproduced": -0.094483,
+    "abs_diff": 0.0
+   },
+   "r2_os_second_half": {
+    "agent": -0.00115,
+    "reproduced": -0.00115,
+    "abs_diff": 0.0
+   },
+   "sharpe_net": {
+    "agent": 0.724305,
+    "reproduced": 0.724305,
+    "abs_diff": 0.0
+   },
+   "alpha_ann": {
+    "agent": -0.007328,
+    "reproduced": -0.007328,
+    "abs_diff": 0.0
+   },
+   "alpha_t": {
+    "agent": -0.292455,
+    "reproduced": -0.292455,
+    "abs_diff": 0.0
+   },
+   "share_positive_slope": {
+    "agent": 0.602804,
+    "reproduced": 0.602804,
+    "abs_diff": 0.0
+   },
+   "cer_gain_net": {
+    "agent": -0.01068,
+    "reproduced_population_variance": -0.010621,
+    "note": "the agent uses ddof 1 and a buy-and-hold entry cost; small differences are that convention"
+   },
+   "n_train_first_forecast": 32
+  },
+  "skew_next_month_mkt": {
+   "r2_os": {
+    "agent": -0.008993,
+    "reproduced": -0.008993,
+    "abs_diff": 0.0
+   },
+   "cw_p": {
+    "agent": 0.869976,
+    "reproduced": 0.869976,
+    "abs_diff": 0.0
+   },
+   "r2_os_first_half": {
+    "agent": -0.006456,
+    "reproduced": -0.006456,
+    "abs_diff": 0.0
+   },
+   "r2_os_second_half": {
+    "agent": -0.012166,
+    "reproduced": -0.012166,
+    "abs_diff": 0.0
+   },
+   "sharpe_net": {
+    "agent": 0.521292,
+    "reproduced": 0.521292,
+    "abs_diff": 0.0
+   },
+   "alpha_ann": {
+    "agent": -0.015308,
+    "reproduced": -0.015308,
+    "abs_diff": 0.0
+   },
+   "alpha_t": {
+    "agent": -1.56415,
+    "reproduced": -1.564146,
+    "abs_diff": 4e-06
+   },
+   "share_positive_slope": {
+    "agent": 0.015707,
+    "reproduced": 0.015707,
+    "abs_diff": 0.0
+   },
+   "cer_gain_net": {
+    "agent": -0.005615,
+    "reproduced_population_variance": -0.005565,
+    "note": "the agent uses ddof 1 and a buy-and-hold entry cost; small differences are that convention"
+   },
+   "n_train_first_forecast": 58
+  },
+  "svxy_expiry_week_rule": {
+   "share_days_invested": {
+    "agent": 0.233499,
+    "reproduced": 0.233499,
+    "abs_diff": 0.0
+   },
+   "sharpe_net": {
+    "agent": 0.418116,
+    "reproduced": 0.418116,
+    "abs_diff": 0.0
+   },
+   "sharpe_diff_vs_buy_and_hold": {
+    "agent": -0.170896,
+    "reproduced": -0.170896,
+    "abs_diff": 0.0
+   },
+   "alpha_ann": {
+    "agent": 0.055811,
+    "reproduced": 0.055811,
+    "abs_diff": 0.0
+   },
+   "alpha_t": {
+    "agent": 0.938771,
+    "reproduced": 0.938771,
+    "abs_diff": 0.0
+   },
+   "max_drawdown": {
+    "agent": -0.447849,
+    "reproduced": -0.447849,
+    "abs_diff": 0.0
+   }
+  },
+  "largest_abs_diff_excluding_cer": 4e-06,
+  "note": "exploratory, no claims; reproduced with this script's own code; monthly analyses on the strict training window (as the repaired experiment)"
+ },
+ "mechanics": {
+  "calendar": {
+   "cboe_rows_not_sessions": 0,
+   "sessions_without_cboe_row_1990_on": 0,
+   "french_rows_not_sessions_1989_on": 0,
+   "sessions_without_french_row": 0,
+   "etf_calendar_rows_not_sessions": 0,
+   "french_daily_last": "2026-10-30",
+   "french_monthly_last": "2026-10"
+  },
+  "t4_sample": "1995-01 to 2026-10 (382 months); post-publication part 2009-07 to 2026-10 (208 months); 191 months (1995-01 to 2010-11) and 191 months (2010-12 to 2026-10)",
+  "t6_sample": "2009-01 to 2026-10 (214 months); 107 months (2009-01 to 2017-11) and 107 months (2017-12 to 2026-10)",
+  "t5_sample": "2011-10-04 to 2026-12-31 (3833 return days); 1916 days (2011-10-04 to 2019-05-16) and 1917 days (2019-05-17 to 2026-12-31)",
+  "t5_regimes": {
+   "regime_minus_1x": {
+    "n_days": 1610,
+    "first": "2011-10-04",
+    "last": "2018-02-27"
+   },
+   "regime_minus_0_5x": {
+    "n_days": 2223,
+    "first": "2018-02-28",
+    "last": "2026-12-31"
+   }
+  },
+  "costs": "T4, T6: 1 bp per side x |change in weight| each month, first entry included; T5: 5 bp per side x |change in position|, buy-and-hold pays one entry; 2x costs double both",
+  "borrow": "no short positions (T4, T6 weights in [0, 1.5]; T5 long SVXY or cash), so no borrow applies",
+  "leverage_financing": "weights above 1 earn w x MKT excess return, i.e. financed at RF (clarification 1)",
+  "rf_carried_forward_sessions_t5": 42,
+  "svxy_splits": "etf_nav_d is on the current split basis; SVXY returns on and around its five split dates (2012-10-05, 2014-01-24, 2017-07-17, 2018-09-18, 2024-04-11) show no split-sized jumps",
+  "missing_input_closes": {
+   "T4_decision_months_last_earlier_close_used": [
+    "1997-11"
+   ],
+   "T6_decision_months_last_earlier_close_used": [
+    "2008-09"
+   ]
+  },
+  "t5_signal_missing_days": 0,
+  "alpha_regressions": "T4, T6: monthly net excess return on French MKT excess return, NW 3 lags, x12; T5: daily rule net excess return on SVXY excess return, NW 5 lags, x252",
+  "bootstrap": "stationary, mean block 21, 5000 draws, seed 20270102, paired, centred one-sided p (clarification 14); this seed stream differs from the agent's, so p differs by Monte Carlo noise"
+ },
+ "compliance": {
+  "agent_public_json": {
+   "numeric_lists_longer_than_2": [],
+   "date_keys": [],
+   "level_like_numeric_keys": [],
+   "en_or_em_dashes": 0,
+   "nan_or_inf_tokens": 0,
+   "absolute_paths": 0,
+   "png_or_image_refs_outside_private": [],
+   "attribution_present": {
+    "Cboe": true,
+    "ProShares": true,
+    "SSGA and other ETF issuers (round 4)": true,
+    "Ken French Data Library": true
+   }
+  },
+  "agent_script": {
+   "forbidden_pattern_hits": {},
+   "clean_files_read": [
+    "cboe_indices_d.parquet",
+    "factors_d.parquet",
+    "factors_m.parquet",
+    "etf_nav_d.parquet"
+   ],
+   "imports": [
+    "__future__",
+    "datetime",
+    "json",
+    "matplotlib",
+    "matplotlib.pyplot",
+    "numpy",
+    "pandas",
+    "pathlib",
+    "scipy",
+    "src.data_terms",
+    "src.fetch_cboe_indices",
+    "sys",
+    "time"
+   ],
+   "en_or_em_dashes": 0
+  },
+  "agent_script_rerun": {
+   "command": "python3 -B experiments/X2_volatility_premia.py",
+   "script_version": "repaired (strict training window for T4 and T6, inclusive window as a sensitivity)",
+   "runtime_seconds_approx": 3,
+   "json_identical_except_generated_utc_and_runtime": true,
+   "n_json_differences": 0,
+   "private_series_parquet_identical": true,
+   "private_figures_identical_md5": true,
+   "deterministic": true,
+   "code_change_against_first_run": "one computational change: the training window of expanding_oos ends at target month m-1 (strict) instead of m; the rest of the diff adds the inclusive-window sensitivity, the window checks, figure labels and texts. T5 and the daily exploratory outputs are identical to the first run."
+  },
+  "structured_result_vs_agent_json": {
+   "n_fields_compared": 79,
+   "mismatches": [],
+   "first_run_primary_vs_sensitivity_block": {
+    "n_fields_compared": 18,
+    "mismatches": []
+   }
+  }
+ },
+ "m1_m2_timing": "M1 and M2 belong to group X1; not part of this verification",
+ "resolved_issues": [
+  {
+   "severity": "major",
+   "test_id": "T4",
+   "status": "resolved",
+   "problem": "First verification: the agent's expanding regression, prevailing mean and weight variance at the decision close of month m included the pair whose target is month m itself (59 pairs at the first forecast), while the prereg's 'expanding' (estimated only on data before the decision date) and clarification 9 give 58.",
+   "evidence": "The repaired primary uses the strict window for the regression, the prevailing mean and the weight variance (58 pairs at the first forecast; the agent's code asserts the window at every forecast). R2_OS -0.0894, Clark-West t -0.48, p 0.685, halves 0.0205 and -0.2269, post-publication -0.1913: equal to this script's strict window to every reported digit. The first-run window is kept as a labelled sensitivity (tests.T4.sensitivity_inclusive_window), which equals this script's inclusive window, and the recomputation is listed under deviations. The exploratory monthly analyses use the same strict window (spot checks match). Label unchanged: not effective (nominal p far above 0.05; criterion 2 fails)."
+  },
+  {
+   "severity": "major",
+   "test_id": "T6",
+   "status": "resolved",
+   "problem": "First verification: same training-window convention as T4 (35 pairs at the first forecast; the prereg's reading gives 34).",
+   "evidence": "The repaired primary uses the strict window (34 pairs). R2_OS -0.0278, Clark-West t 0.46, p 0.322, halves -0.0591 and -0.0046: equal to this script's strict window to every reported digit. The first-run window is kept as a labelled sensitivity (tests.T6.sensitivity_inclusive_window) and equals this script's inclusive window; the recomputation is listed under deviations. Label unchanged: not effective."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "minor",
+   "test_id": "T6",
+   "problem": "Criterion 3 scored false by requiring the CER gain over buy-and-hold MKT to stay positive at 2x costs as well as the Sharpe ratio. The prereg text ('net of twice the costs its Sharpe ratio (or alpha) is still positive') is met literally: net Sharpe at 2x costs 0.758 (alpha at 2x 0.0126). The agent reports both readings and lists the choice as a deviation; the label is unchanged because criterion 2 fails and p >= 0.05.",
+   "fix": "Let the audit score criterion 3 on the literal reading (true) or keep the stricter reading with the deviation note; either way the test is not effective."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T5",
+   "problem": "Criterion 3 scored false by requiring the Sharpe difference (not only the rule's own Sharpe) to be positive at 2x costs; the rule's own net Sharpe at 2x costs is 0.370. Reported both ways by the agent; no effect on the label.",
+   "fix": "None needed beyond keeping both readings visible."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T4",
+   "problem": "Criterion 4 uses alpha on French MKT instead of SPY (T4 and T6 trade French MKT per clarification 2; SPY NAV starts in 2003-12 and carries no distributions). Listed as a deviation by the agent; sensible. The positive alpha (0.0139 a year, t 0.77) comes with beta 1.17, so the weight rule's gain over buy-and-hold is mostly leverage.",
+   "fix": "None."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T5",
+   "problem": "The T5 statistic is sensitive to the signal timing around volatility spikes: one more session of lag gives -0.0392, the same-day (too late) signal gives 0.0506, against -0.2074 registered; the registered statistic lies below all 200 circular-shift placebos. The registered timing matches the prereg exactly (VIX3M/VIX of close t-1, held from close t to t+1); the rule goes to cash just after spikes and misses short-volatility rebounds. Without the two spike days of 2018-02-05 and 2018-02-06 the difference stays negative (-0.1653). No look-ahead. Unchanged by the repair.",
+   "fix": "None for the primary; the audit may mention the timing sensitivity when reporting T5."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T4",
+   "problem": "Small secondary convention differences, all explained: CER uses sample variance (ddof 1) and a buy-and-hold entry cost in the agent's code (this verification reproduces its CER gain exactly with those conventions); skewness is bias-corrected in the agent's code; turnover per year counts the first entry. The CER-based break-even (40.1 bp agent, 39.9 bp with population variance and no entry cost for buy-and-hold) is a documented choice because R2_OS has no cost dimension.",
+   "fix": "None."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T6",
+   "problem": "Sensitivity outside the registered statistic: with Campbell-Thompson forecast restrictions (negative forecasts set to zero, prevailing mean when the slope is negative; the prereg names none) T6 gives R2_OS 0.0364 (strict window) and 0.0280 (inclusive). The Clark-West p of those truncated forecasts is 0.006 and 0.009, but its adjustment term is built for unrestricted nested forecasts and is inflated by truncation; the unadjusted Diebold-Mariano p is 0.060 and 0.095. The second half (0.0102, strict) is below half the full-sample value, so criterion 2 would fail too, and the weight rule (which already clips at zero) loses CER against buy-and-hold. The unrestricted reading is the standard meaning of the statistic and was in the agent's first-run script; switching now would be re-tuning after seeing results.",
+   "fix": "None for the primary; the audit may note the sensitivity. For T4 the restricted variant stays negative (-0.0006, strict)."
+  },
+  {
+   "severity": "minor",
+   "test_id": "T4",
+   "problem": "The weight rule's CER gain depends on the window of the 'expanding variance of monthly MKT'. The agent uses the regression window (from 1990); with all French monthly data since 1926 (strict window) the mean weight falls from 1.26 to 1.00 and the net CER gain over buy-and-hold becomes -0.0021 (alpha 0.0053, t 0.29), so the agent's stricter criterion-3 reading (CER gain at 2x costs > 0) would flip to false; the literal Sharpe reading and criterion 4 stay true. Both windows are defensible; the verdict is unchanged.",
+   "fix": "None; documented interpretation. Shows that T4's CER gain is leverage, not timing."
+  }
+ ],
+ "revision": {
+  "date": "2027-01-02",
+  "why": "re-verification after the repair of the two major issues (T4 and T6 training window)",
+  "script_changes": [
+   "AGENT_STRUCTURED holds the repaired structured numbers; the first-run numbers are kept (AGENT_STRUCTURED_FIRST_RUN) and checked against the agent's sensitivity block",
+   "monthly_check compares the agent's primary with this script's strict window and the agent's sensitivity block with this script's inclusive window; the label 'agent window' became 'inclusive window'; secondary numbers are compared on the strict window with the agent's conventions",
+   "the R2 gap between the windows is split exactly by target month (each window's own prevailing-mean SSE as denominator), as in the agent's sensitivity block; the months stay in the private output",
+   "exploratory spot checks: monthly analyses on the strict window with the agent's values read from its JSON; VVIX/VIX and SKEW next-month analyses added (VVIX and SKEW are read only for them)",
+   "AGENT_RERUN refreshed with the re-run of the repaired script; docstring and output list corrected"
+  ],
+  "not_changed": "no statistic's implementation changed. Checked once against the first verification's public JSON: the strict and inclusive reproductions of T4 and T6, the T5 reproduction (same seed and code, so the same bootstrap draws) and all timing blocks are identical."
+ },
+ "deviations": [
+  {
+   "item": "output location",
+   "what": "This verification writes a statistics-only public file to results/ as the task asks, and its full output to data/private_results/X2V_verify_full.json.",
+   "why": "DATA_LICENSES.md rule 9 keeps full verification output private; the task asks for a public statistics-only JSON. Both are met."
+  },
+  {
+   "item": "verification script edited after its first run",
+   "what": "see revision.script_changes",
+   "why": "the task allows bringing the verifier in line with the repaired result and asks to note each change; the re-implementation of every statistic is unchanged"
+  }
+ ],
+ "verdict": {
+  "T4": "reproduced (strict window, exact); not effective: R2_OS negative, p far above 0.05, criterion 2 fails",
+  "T5": "reproduced (exact estimate; bootstrap p within Monte Carlo noise); not effective",
+  "T6": "reproduced (strict window, exact); not effective: R2_OS negative, p above 0.3, criterion 2 fails"
+ },
+ "summary": "Both major issues are resolved as the prereg asks: the repaired T4 and T6 primaries use the strict expanding window (pairs whose target month ended before the decision date; 58 and 34 pairs at the first forecast) for the regression, the prevailing mean and the weight variance, and equal this script's strict window to every reported digit (T4 R2_OS -0.0894, p 0.685; T6 -0.0278, p 0.322). The first-run window is kept as a labelled sensitivity that also matches exactly (T4 -0.0658, T6 -0.0176), and the recomputation is listed as a deviation. T5 is unchanged and reproduced exactly (bootstrap p 0.909 here, 0.913 agent). The extra-lag and late-signal checks show no look-ahead. All three stay not effective (every one-sided p at least 0.32; criterion 2 fails). The agent's script is deterministic, reads only allowed inputs, and its public JSON is statistics only with the required attributions. The remaining issues are minor and change no label."
+}
