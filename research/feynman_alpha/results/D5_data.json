@@ -77,12 +77,111 @@
   },
   "robots": {
    "https://www.dukascopy.com/robots.txt": "'User-agent: *' with an empty 'Disallow:' (no path disallowed for generic agents); two named AI crawlers get Crawl-delay: 10",
-   "https://datafeed.dukascopy.com/robots.txt": "none (HTTP 503 at 21:32 UTC, HTTP 404 at 21:55 UTC)"
+   "https://datafeed.dukascopy.com/robots.txt": "none (HTTP 503 at 21:30 UTC, HTTP 404 at 21:55 UTC)"
   },
   "conclusion": "automated download forbidden without prior express written consent -> not downloaded"
  },
  "requests_made_to_dukascopy": {
-  "summary": "D5 sent 17 requests to Dukascopy hosts on 2027-01-01, one at a time with a generic 'research-script/1.0' user agent: robots.txt x3 on www, 2 on datafeed, 1 on freeserv; llms.txt x2; the Terms of Use, the disclaimer, the historical-data page x3, the widget page x2, one forum thread (HTTP 410); and 2 datafeed candle files.",
+  "summary": "D5 sent 17 requests to Dukascopy hosts on 2027-01-01: robots.txt x2 on www, x2 on datafeed and x1 on freeserv; llms.txt x2; the Terms of Use, the disclaimer, the historical-data page x3, the widget page x2, one forum thread (HTTP 410); and 2 datafeed candle files. Fourteen were sent with curl and the generic 'research-script/1.0' user agent, one at a time. Three (the disclaimer, the first historical-data page read and the forum thread) went through a page-fetch tool that sets its own user agent; the disclaimer and that page read were sent in the same step, so they may have overlapped. Recounted on 2027-01-02 from the D5 session log, one request per page fetched (the log does not show redirect hops).",
+  "itemised": [
+   {
+    "what": "robots.txt",
+    "host": "www.dukascopy.com",
+    "n": 2,
+    "client": "curl",
+    "http": [
+     200,
+     200
+    ]
+   },
+   {
+    "what": "robots.txt",
+    "host": "datafeed.dukascopy.com",
+    "n": 2,
+    "client": "curl",
+    "http": [
+     503,
+     404
+    ]
+   },
+   {
+    "what": "robots.txt",
+    "host": "freeserv.dukascopy.com",
+    "n": 1,
+    "client": "curl",
+    "http": [
+     404
+    ]
+   },
+   {
+    "what": "llms.txt",
+    "host": "www.dukascopy.com",
+    "n": 2,
+    "client": "curl",
+    "http": [
+     200,
+     200
+    ]
+   },
+   {
+    "what": "Terms of Use page",
+    "host": "www.dukascopy.com",
+    "n": 1,
+    "client": "curl",
+    "http": [
+     200
+    ]
+   },
+   {
+    "what": "disclaimer page",
+    "host": "www.dukascopy.com",
+    "n": 1,
+    "client": "page-fetch tool",
+    "http": [
+     "content returned"
+    ]
+   },
+   {
+    "what": "historical-data page",
+    "host": "www.dukascopy.com",
+    "n": 3,
+    "client": "page-fetch tool x1, then curl x2",
+    "http": [
+     "content returned",
+     200,
+     200
+    ]
+   },
+   {
+    "what": "widget page",
+    "host": "www.dukascopy.com",
+    "n": 2,
+    "client": "curl",
+    "http": [
+     200,
+     200
+    ]
+   },
+   {
+    "what": "forum thread",
+    "host": "www.dukascopy.com",
+    "n": 1,
+    "client": "page-fetch tool",
+    "http": [
+     410
+    ]
+   },
+   {
+    "what": "datafeed candle file",
+    "host": "datafeed.dukascopy.com",
+    "n": 2,
+    "client": "curl",
+    "http": [
+     503,
+     200
+    ]
+   }
+  ],
   "datafeed_candle_requests": [
    {
     "url": "https://datafeed.dukascopy.com/datafeed/USA500IDXUSD/2024/00/02/BID_candles_min_1.bi5",
@@ -830,7 +929,7 @@
   "reason": "These numbers were computed in round 3 from Dukascopy CFD caches downloaded without the written consent that Dukascopy's Terms of Use require. They are kept only as provisional, labelled [CFD] numbers; no new work may use the caches.",
   "quarantine": "The round-3 Dukascopy caches (data/cache_N2*/duka_raw, cfd_*.parquet, data/cache_N7V, data/cache_N12V duka files) were moved to data/quarantine/dukascopy/ (same relative paths, git-ignored) on 2027-01-02; paths in this file refer to their old locations.",
   "note": "No raw Dukascopy prices are stored in this file (only counts, bp differences and correlations).",
-  "hand_edits": "Edited by hand on 2027-01-02 to match the current src/fetch_dukascopy.py: title, fetcher.commands, fetcher.download_gate, terms_of_use.robots (www line), the last selftest_results entry (offline selftest run on 2027-01-02, 26/26 passed), the end of checks_done[2] and known_issues[1], and how_to_enable. The report command was not re-run; generated_utc and all other fields are unchanged. Second edit on 2027-01-02: the Yahoo-derived parts listed in yahoo_sections, and how_to_enable (option B now names the private report). From now on src/fetch_dukascopy.py writes its full report to data/private_results/D5_data.json (build and update; --report under results/ or report/ is refused), and the `report` command writes this public copy through public_report(), which drops price levels (price_median_by_year, scale.median_price, scale.raw_median_integer) and machine paths. 2027-01-02 (lead): coverage_and_missing set to the current static_report() text.",
+  "hand_edits": "Edited by hand on 2027-01-02 to match the current src/fetch_dukascopy.py: title, fetcher.commands, fetcher.download_gate, terms_of_use.robots (www line), the last selftest_results entry (offline selftest run on 2027-01-02, 26/26 passed), the end of checks_done[2] and known_issues[1], and how_to_enable. The report command was not re-run; generated_utc and all other fields are unchanged. Second edit on 2027-01-02: the Yahoo-derived parts listed in yahoo_sections, and how_to_enable (option B now names the private report). From now on src/fetch_dukascopy.py writes its full report to data/private_results/D5_data.json (build and update; --report under results/ or report/ is refused), and the `report` command writes this public copy through public_report(), which drops price levels (price_median_by_year, scale.median_price, scale.raw_median_integer) and machine paths. 2027-01-02 (lead): coverage_and_missing set to the current static_report() text. 2027-01-02 (request recount): requests_made_to_dukascopy.summary said 'robots.txt x3 on www', so its items added up to 18, not the stated 17. The D5 session log (private) shows 17 requests, with robots.txt x2 on www. The summary now says so, and requests_made_to_dukascopy.itemised lists the 17 requests by page, host, client and HTTP status. The summary also says that 14 requests used curl with 'research-script/1.0' and 3 went through a page-fetch tool with its own user agent. terms_of_use.robots: the datafeed robots.txt 503 came at 21:30 UTC, not 21:32 (same log). src/fetch_dukascopy.py now writes the same text. Its selftest gained 6 checks on 2027-01-02 (public-copy scrub and the full overnight-move count; offline run, 32 of 32 passed); selftest_results in this file is still the 26-check run.",
   "yahoo_sections": "calendar_check_vs_SPY, etf_index_ratio_drift, the last sources entry, checks_done 3-4, publication_timing ('rth, trade_date') and known_issues 6, 9, 10 and 11 came from the frozen round-3 Yahoo files. On 2027-01-02 they were replaced by hand with the text of the current static_report() in src/fetch_dukascopy.py (Yahoo data are frozen and not used for new analysis); the old values were removed, and two round-4 results are kept as provisional text (calendar identical to SPY trading days 2000-2026; about 2.5 bp daily MAD noise of the index/ETF close ratio)."
  }
 }

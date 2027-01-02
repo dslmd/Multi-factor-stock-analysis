@@ -44,7 +44,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
-from data_terms import DEFAULT_UA, RateLimiter, sec_user_agent, yahoo_blocked  # noqa: E402
+from data_terms import DEFAULT_UA, RateLimiter, get_checked, sec_user_agent, yahoo_blocked  # noqa: E402
 
 CACHE = ROOT / "data" / "cache_N1"
 (CACHE / "proshares").mkdir(parents=True, exist_ok=True)
@@ -142,7 +142,8 @@ def cached_get(url: str, sec: bool = True, binary: bool = False):
     for attempt in range(3):
         limiter.wait()
         try:
-            r = requests.get(url, headers=headers, timeout=120)
+            with requests.Session() as s:     # one request; every hop passes check_fetch_allowed()
+                r = get_checked(s, url, headers=headers, timeout=120)
         except requests.RequestException as e:
             print("err", e, url)
             time.sleep(3 * (attempt + 1))
@@ -166,8 +167,9 @@ def proshares_aum(t: str) -> pd.Series | None:
     p = CACHE / "proshares" / f"{t}.csv"
     if not p.exists() or p.stat().st_size < 1000:
         WEB_LIMIT.wait()
-        r = requests.get(f"https://accounts.profunds.com/etfdata/ByFund/{t}-historical_nav.csv", headers=UA_WEB,
-                         timeout=120)
+        with requests.Session() as s:         # one request; every hop passes check_fetch_allowed()
+            r = get_checked(s, f"https://accounts.profunds.com/etfdata/ByFund/{t}-historical_nav.csv",
+                            headers=UA_WEB, timeout=120)
         if r.status_code == 429:
             raise RuntimeError(f"HTTP 429 from ProShares for {t}; stopped instead of retrying.")
         if r.status_code != 200:

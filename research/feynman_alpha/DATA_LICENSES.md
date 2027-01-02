@@ -10,7 +10,8 @@ It follows a terms-of-use audit finished on 2027-01-02. It records our reading o
   to `data/private_results/figures/`, and the raw Dukascopy and Coinbase files to `data/quarantine/`. Files removed
   from the current tree are still in the git history. Whether to purge the history is the owner's decision.
 * The attribution texts cite works by title, journal and link. The linked pages name the creators. CC BY 4.0 and
-  CC BY-NC 4.0 (section 3(a)(2)) allow attribution through such a link.
+  CC BY-NC 4.0 (section 3(a)(2)) allow attribution through such a link. Links are cited as they are, even when the
+  address holds a user name or a product name (for example the WRDS AI-policy pages).
 
 ## Status labels
 
@@ -80,8 +81,9 @@ pacing would not change this.
 * Since 2027-01-02 round-4 code does not read the Yahoo panels (rule 8 below). The D1 and D3 builders take NYSE
   sessions from the rules-based calendar `nyse_sessions()` in `src/fetch_cboe_indices.py`, D1 checks premiums only
   against closes in the issuers' own files, D2 uses Cboe's own index files as the reference, and D5 skips the checks
-  that need a reference close. The round-4 results files of 2027-01-01 still hold their Yahoo-based checks and stay
-  labelled provisional until they are regenerated (`results/data_provenance.json`).
+  that need a reference close. D1 and D2 were regenerated on 2027-01-02 and hold no Yahoo-derived figure. The other
+  round-4 results files of 2027-01-01 (D1V, D2V, D3, D3V, D5 and D5V) still hold Yahoo-based checks and stay labelled
+  provisional until they are regenerated (`results/data_provenance.json`).
 * Near-raw series left the public tree: the N3 and N5 daily return files, the N9 event file, the `etf_*` columns of
   the R5 event file, the E7 `series_skip1` series, the N4V yearly return series, raw values in the D1V and D2V checks,
   and single-instrument figures. No Yahoo data are redistributed.
@@ -193,7 +195,11 @@ them, except as fair use. The materials are "not intended for trading purposes".
 
 **Status.** Attribution; one private copy; statistics only.
 
-* Only summary statistics are published.
+* Only summary statistics are published: aggregates, counts, flags, size classes and rounded relative differences.
+  Since 2027-01-02 the public D2V check (`results/D2V_data_check.json`) gives single-session put/call volumes and
+  per-date one-day changes only as size classes or bounds. `experiments/D2V_data_check.py --check-public FILE` lists
+  the single values of its full output that appear in FILE. The public D2 report (`results/D2_data.json`) and the
+  public D2V check carry the attribution text below under the key `attribution`.
 * Daily derived series (the N3 and N5 daily return files, the E5 rolling VIX means) and figures that trace index paths
   were moved to `data/private_results/`.
 * The code reads Cboe index history files only from `data/raw/cboe_indices/`: the round-4 fetcher
@@ -223,8 +229,14 @@ files from the Data Downloads page (D1).
 
 **Terms.** The ProShares terms say the content is "provided for information, education and non-commercial purposes
 only". They grant no permission to "copy, publish, reproduce, distribute, modify, post, 'mirror' on any server" any
-of it without written permission. Hyperlinks to the ProShares site need permission, so this repository does not link
-to it.
+of it without written permission. Hyperlinks to ProShares.com need permission. So the public results and the report
+do not link to ProShares.com. `results/D1_data.json` and `results/D1V_data_check.json` name the page instead (for
+example the Data Downloads page or a fund page), and the addresses stay in the private copies in
+`data/private_results/`. The attribution text names proshares.com without a link, and the D1V check quotes one
+robots.txt line that holds the name. Only code holds addresses on the site: `experiments/D1V_data_check.py` holds the
+pages it requests, and `src/build_etf_flows.py` holds the source notes of its private report. The two bulk files
+come from accounts.profunds.com, which the hyperlink clause does not name. The public D1 and D1V files give addresses
+on that host.
 
 **Status.** Attribution. Private, non-commercial research; aggregates only. No NAV, AUM or shares series is committed.
 
@@ -265,6 +277,10 @@ User-Agent. Single observations (NAVs, closes, share counts) were removed from t
 2027-01-02 `src/build_etf_flows.py` writes its full report to `data/private_results/D1_data.json` and the public copy
 through `public_report()`, which drops such values on every run. Its premium and NAV-versus-price checks use only
 closes printed in the issuers' own files (VanEck today) and are skipped for the other funds.
+`experiments/D1V_data_check.py` writes its public copy the same way. Its `public_report()` also replaces values per
+fund and date that give a price, a return or a one-day change (premiums, NAV and share differences, flow gaps in USD)
+with pass/fail flags, size classes or counts. The public D1 and D1V reports carry the ProShares, Direxion and issuer
+attribution texts under the key `attribution`.
 
 **Attribution.** "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR,
 VanEck, ProShares, Direxion), used for non-commercial research and not redistributed."
@@ -280,7 +296,8 @@ or offering "the complete or substantially complete file as a download, API, or 
 **Status.** Attribution; statistics only. The series is not republished. Single GEX values were removed from the
 public D2 reports. Since 2027-01-02 `src/report_d2_data.py` writes its full report to
 `data/private_results/D2_data.json` and the public copy through `public_report()`, which drops single values on
-every run.
+every run. Both copies carry the attribution text below under the key `attribution`. Since 2027-01-02 so do the
+output of `experiments/D2V_data_check.py` and its public snapshot `results/D2V_data_check.json`.
 
 **Attribution.** "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not
 redistributed."
@@ -498,17 +515,54 @@ No script may contact these hosts. The column "In code" shows which ones `check_
 | KraneShares `/product-json/` | Disallowed in robots.txt. | yes |
 | Grayscale, theocc.com | They answer scripts with a bot check. Never try to get past a bot check. | yes |
 
-Since 2027-01-02 `DO_NOT_FETCH` lists every host above, subdomains included; the hosts added then are finra.org,
+Since 2027-01-02 `DO_NOT_FETCH` lists every host above, subdomains included. The hosts added then are finra.org,
 blackrock.com, ishares.com, invesco.com, spdrgoldshares.com, graniteshares.com, rexshares.com, tradretfs.com,
-uscfinvestments.com, grayscale.com and theocc.com, and a path rule refuses KraneShares `/product-json/`. Redirects
-are checked hop by hop: `get_checked()` (used by the CFTC fetcher and the D2V check) and `guard_session()` in
-`src/data_terms.py`, and the hand-written redirect loops in the D1V check and the ETF issuer fetcher, call
-`check_fetch_allowed()` before every hop. The path rule also resolves `.` and `..` segments. Section N
-of `experiments/D1V_data_check.py` never requests a page on these hosts, with or without `--refresh`: it reads a copy
+uscfinvestments.com, grayscale.com and theocc.com. A path rule refuses KraneShares `/product-json/`. The lists match
+host names; they do not look up addresses.
+
+`check_fetch_allowed()` in `src/data_terms.py` judges the URL that requests will really send. It prepares the URL the
+way requests does and reads the host of the result with both urllib3 and urllib. It applies `DO_NOT_FETCH` to that
+host. It applies the path rule to the path after percent escapes are decoded, a decoded backslash is read as `/`,
+`//` is merged and `.` and `..` segments are resolved. It refuses a URL as unsafe if it is not an absolute http or
+https URL, if it holds a backslash, whitespace, a control character or an invisible format character, if its host
+part holds `%`, non-ASCII text or a character other than letters, digits and `. - : @ [ ] _ ~`, if urllib3 and urllib
+read different hosts, or if preparing changes the host or gives a different result a second time. On a host with a
+path rule it also refuses a path that holds or decodes to a backslash or to non-ASCII text (invalid or overlong UTF-8
+included), a path with a `%u` escape, and a path that is still encoded after 6 rounds of decoding. Servers read such
+paths in different ways. It returns the prepared URL, and that string is the one that is sent. The scripts below
+send every request and every redirect hop through one of these:
+
+* `get_checked()` follows redirects by hand and sends the checked URL on each hop. The CFTC, Cboe index, Cboe
+  put/call, SqueezeMetrics and Wikipedia pageviews fetchers use it, and so does `wiki_get()`, which
+  `src/build_yahoo.py` and `experiments/E7_fetch_sp500_added.py` call. `experiments/N5_lib.py` uses it through the
+  Cboe index fetcher. `experiments/N1_fetch_aum.py`, `experiments/N7_crypto_to_gated_equities.py`,
+  `experiments/R5_fomc_retarded_propagator.py`, `experiments/D2V_data_check.py` and `experiments/D5V_data_check.py`
+  use it directly. Since 2027-01-02 it also checks each redirect target in a response hook, which runs before
+  requests reads the Location. So a Location that requests cannot parse is refused (`DataTermsBlocked`) instead of
+  raising another error. Response hooks of the caller and of the session still run.
+* `urlopen_checked()` does the same for urllib. Its redirect handler checks every target and requests the checked URL.
+  A Location it cannot parse is refused.
+  `experiments/N12_cross_asset_thermometer.py` and `experiments/N12V_verify.py` use it for the Bitstamp API.
+* Hand-written redirect loops run `u = check_fetch_allowed(u)` before every hop and send `u`. The ETF issuer fetcher,
+  `experiments/D1V_data_check.py` and `experiments/D3V_data_check.py` use them. The ETF issuer fetcher and D1V run
+  their loops on a `guard_session()` session, and D3V adds a response hook of its own. So a Location that cannot be
+  parsed is refused there too, instead of raising another error.
+* `guard_session()` adds a response hook that checks each redirect target before requests follows it. It is a second
+  line of defence, behind `get_checked()` in `wiki_get()` and behind the hand-written loops of the ETF issuer fetcher
+  and D1V.
+
+Not covered yet: `src/fetch_binance.py` (D4, still being built) sends its requests without these checks and lets
+requests follow redirects. It must send them through `get_checked()` before D4 is final. The download in
+`src/fetch_dukascopy.py` stays disabled: it raises before any request, and its request code uses `get_checked()`. The
+offline self-test `src/selftest_data_terms.py` tries several thousand bypass forms of the listed hosts and path (paths
+a server may read as `/product-json/` included), checks that the URLs the fetch scripts use still pass, follows
+redirects through fake transports (Locations that cannot be parsed included), and scans the fetch scripts for network
+calls that skip these guards. It reports the unguarded call in `src/fetch_binance.py` separately. Section N of
+`experiments/D1V_data_check.py` never requests a page on these hosts, with or without `--refresh`: it reads a copy
 saved earlier in `data/cache_D1V/tou/` if there is one and otherwise marks the page not_checked. Its other pages are
-read from the cache, and requested when no cached copy exists or with `--refresh`. `experiments/D2V_data_check.py` requests pages
-only with `--network`, and then skips theocc.com. `experiments/D3V_data_check.py` refuses finra.org through the same
-list.
+read from the cache, and requested when no cached copy exists or with `--refresh`. `experiments/D2V_data_check.py`
+requests pages only with `--network`, and then skips theocc.com. `experiments/D3V_data_check.py` refuses finra.org
+through the same list.
 
 ## Rules for scripts
 
@@ -528,8 +582,9 @@ list.
    * Everywhere: honour HTTP 429 and `Retry-After`. Never retry from another IP address.
 4. **Caching.** Download each file once. Re-check it with conditional requests (`If-None-Match`,
    `If-Modified-Since`). Record the URL, date and checksum in a manifest.
-5. **New hosts.** Read the host's terms and robots.txt first, add the host to this file, and call
-   `check_fetch_allowed(url)` before the first request.
+5. **New hosts.** Read the host's terms and robots.txt first and add the host to this file. Send every request
+   through `get_checked()` (or `urlopen_checked()` with urllib), so that the first URL and every redirect hop pass
+   `check_fetch_allowed()` and the checked URL is the one sent.
 6. **What goes into the repository.**
    * `data/` stays git-ignored.
    * No raw or near-raw third-party series: no prices, closes, NAVs, AUM, share counts, index levels,
@@ -553,8 +608,13 @@ list.
      `y3_hourly_close.parquet` in `consistency_checks()`. These reads must be removed, or made opt-in and
      provisional like the D1V and D2V cross-checks, before D4 is final.
 9. **Verification scripts.** Verification scripts write their full output to `data/private_results/` by default
-   (`private_path()`), refuse any output path under `results/` or `report/`, and check this again right before the
-   write. They never overwrite the redacted public snapshots in `results/`, which are edited by hand.
-   `experiments/D1V_data_check.py`, `D2V_data_check.py`, `D3V_data_check.py` and `D5V_data_check.py` do so today.
-   The D1 and D2 report writers (`src/build_etf_flows.py`, `src/report_d2_data.py`) write the full report to
-   `data/private_results/` and the public copy through `public_report()`.
+   (`private_path()`), refuse any full-output path under `results/` or `report/`, and check this again right before
+   the write. `experiments/D1V_data_check.py`, `D2V_data_check.py`, `D3V_data_check.py` and `D5V_data_check.py` do so
+   today. D2V, D3V and D5V never write to `results/`: their public snapshots there are edited by hand.
+   `experiments/D2V_data_check.py --check-public results/D2V_data_check.json` checks its snapshot for single values of
+   the full output. Since 2027-01-02 D1V also writes a public copy through `public_report()`: a run without `--out`
+   writes it to `results/D1V_data_check.json`, and a run with `--out` writes it next to the full output.
+   `--public-out` names another file, and `--public-out none` skips the copy. The snapshot in `results/` of the run of
+   2027-01-01 was edited by hand with the same rules; a default run replaces it. The D1 and D2 report writers
+   (`src/build_etf_flows.py`, `src/report_d2_data.py`) write the full report to `data/private_results/` and the public
+   copy through `public_report()`.

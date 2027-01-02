@@ -2,13 +2,30 @@
 Cboe put/call volumes and open interest) -> data/private_results/D2V_data_check.json (change with --out). The public
 results/ copy is a hand-redacted snapshot: the script refuses to write anywhere under results/ or report/.
 
-    python3 -I experiments/D2V_data_check.py             # offline checks (+ network results cached earlier)
-    python3 -I experiments/D2V_data_check.py --use-frozen-yahoo   # also the Yahoo cross-checks (provisional)
-    python3 -I experiments/D2V_data_check.py --network   # also: re-run the three D2 fetchers in update mode into
-                                                         # temporary folders, fresh re-downloads for byte comparison,
-                                                         # re-open terms / robots pages (~35 polite requests;
-                                                         # do-not-fetch hosts such as theocc.com are skipped and
-                                                         # every redirect hop is checked, src/data_terms.py)
+    python3 -B -I experiments/D2V_data_check.py             # offline checks (+ network results cached earlier)
+    python3 -B -I experiments/D2V_data_check.py --use-frozen-yahoo   # also the Yahoo cross-checks (provisional)
+    python3 -B -I experiments/D2V_data_check.py --network   # also: re-run the three D2 fetchers in update mode into
+                                                            # temporary folders, fresh re-downloads for byte
+                                                            # comparison, re-open terms / robots pages (~35 polite
+                                                            # requests)
+    python3 -B -I experiments/D2V_data_check.py --check-public results/D2V_data_check.json
+                                                            # only list private-only fields found in a public copy
+
+Public copy. The private output holds single Cboe values and per-date one-day changes (single volumes and open
+interest, the rows around the 2025-01-09 closure, the values next to the single-day stale prints). They stay out of
+the public copy (DATA_LICENSES rule 6). The script writes public-safe fields next to them (size classes, bounds and
+findings in words; names ending in _class or _findings). PRIVATE_ONLY_FIELDS and PRIVATE_ONLY_ROW_VALUES list the
+fields that must not be copied (all single values this script writes). --check-public FILE reads FILE and lists any
+of them found in it (exit code 1 if there is one); text fields are not checked. Both copies carry the attribution
+texts of the D2 report (key attribution).
+
+With --network, every request is sent by data_terms.get_checked() (src/data_terms.py). It follows redirects by hand:
+the first URL and each redirect target pass data_terms.check_fetch_allowed() before they are requested, and the
+checked URL is the one sent. A do-not-fetch URL raises DataTermsBlocked and is not requested. network_terms() calls
+get_checked() itself. It calls check_fetch_allowed() first, so a do-not-fetch host such as theocc.com is skipped
+without a request. network_update_tests() re-runs src/fetch_squeezemetrics.py, src/fetch_cboe_indices.py and
+src/fetch_cboe_putcall.py. Each of them sends every request through its PoliteSession.get(), which calls
+get_checked().
 
 It never writes to data/clean, data/raw or any D2 file. Network artefacts are cached in data/cache_D2V/, temporary
 fetcher runs go to a tempfile.mkdtemp() folder that is deleted afterwards. Single process, 1 thread, < 1 GB RAM.
@@ -87,11 +104,122 @@ if WEB_EVIDENCE_FILE.exists():
     WEB_EVIDENCE.update({k: v for k, v in json.loads(WEB_EVIDENCE_FILE.read_text()).items()
                          if k in ("sp500_close", "vix_close")})
 
+# Fields of the private output that must not be copied to the public results/ copy (see the module docstring):
+# object path ('[]' = every item of a list, '*' = every value of a dict) -> keys. --check-public lists any of them
+# found in a file. They are the fields of data_terms_redaction.removed in the public copy that this script writes.
+PRIVATE_ONLY_FIELDS = {
+    "independent_sources.web_evidence.sp500_close[]": ("value",),
+    "independent_sources.web_evidence.vix_close[]": ("close", "low", "high"),
+    "spot_checks.gex_dix_price_vs_yahoo_GSPC.random_spot_checks[]": ("squeezemetrics", "yahoo_GSPC"),
+    "spot_checks.gex_dix_price_vs_yahoo_GSPC.published_closes_in_third_party_documents[]": (
+        "published_close", "squeezemetrics", "yahoo_y3"),
+    "spot_checks.cboe_closes_vs_yahoo.*": ("worst",),
+    "spot_checks.cboe_closes_vs_yahoo.*.random_spot_checks[]": ("cboe", "yahoo"),
+    "spot_checks.cboe_closes_vs_yahoo.VIX_published_values_in_third_party_documents[]": (
+        "published_close", "cboe_close", "yahoo_y3", "published_low_high", "cboe_low_high"),
+    "spot_checks.gex_record_2020-10-13": ("gex_2020-10-13_bn", "previous_max_bn"),
+    "timing.y3_2026-12-30_row": ("y3_GSPC", "official_close_AP", "squeezemetrics"),
+    "timing.oi_lag_tests": ("rows_around_2025-01-09_closure",),
+    "quality.putcall_row_2025-01-09": ("total_total_vol", "total_pc", "spx_total_vol", "median_total_vol_2024_2025",
+                                       "total_vol_vs_median_2024_2025"),
+    "quality.cboe_indices_d_single_day_flat_repeats.rows[]": ("value", "previous_close", "next_open", "next_close",
+                                                              "yahoo_close", "next_open_vs_value_pct",
+                                                              "next_close_vs_value_pct", "yahoo_vs_value_pct"),
+    "quality.ranges": ("dix_min_max", "putcall_pc_max"),
+    "quality.gex_one_day_spike_and_revert": ("examples_bn",),
+}
+# Lists of [date, run length, repeated value]: the public copy keeps [date, run length] only.
+PRIVATE_ONLY_ROW_VALUES = ("quality.gex_dix_d_repeated_values.*",
+                           "quality.cboe_indices_d_runs_of_3plus_identical_closes_after_cleaning.*",
+                           "quality.cboe_putcall_d_runs_of_3plus_identical_values.*")
+
 
 # ============================================================================ helpers
 def _yahoo_skip() -> dict:
     return {"skipped": f"{YAHOO_NOTE}; pass --use-frozen-yahoo for the provisional cross-check on the frozen "
                        "round-3 Yahoo files"}
+
+
+def _web_evidence_skip() -> dict | None:
+    """Skip note for a check that needs the private web-evidence file; None when the file is there."""
+    if WEB_EVIDENCE_FILE.exists():
+        return None
+    return {"skipped": "private web-evidence file missing (" + _rel(WEB_EVIDENCE_FILE) + ")"}
+
+
+def _change_class(x) -> str | None:
+    """Size class of a relative change x (0.05 = 5%), absolute value: 'equal', '< 5%', '5-20%' or '>= 20%'. A single
+    value of this kind is a one-day change of the source, which the public copy may not hold."""
+    if x is None or not np.isfinite(x):
+        return None
+    a = abs(float(x))
+    if a == 0:
+        return "equal"
+    return "< 5%" if a < 0.05 else ("5-20%" if a < 0.20 else ">= 20%")
+
+
+def _pct_bound(x: float) -> str:
+    """'below X%' with X = x in percent rounded up to one significant digit (0.0035 -> 'below 0.4%'); 'at most X%'
+    when x equals X. A bound, not the value."""
+    p = abs(float(x)) * 100
+    if p == 0:
+        return "0%"
+    e = int(np.floor(np.log10(p)))
+    m = int(np.ceil(round(p / 10 ** e, 9)))
+    if m == 10:
+        m, e = 1, e + 1
+    b = m * 10.0 ** e
+    txt = f"{b:.{max(0, -e)}f}%"
+    return ("below " if p < b else "at most ") + txt
+
+
+def _closure_findings(rows: pd.DataFrame) -> dict:
+    """Public-safe reading of the put/call rows around the 2025-01-09 closure, in words (no value, no ratio)."""
+    try:
+        v07, v09 = (float(rows.at[pd.Timestamp(d), "total_total_vol"]) for d in ("2025-01-07", "2025-01-09"))
+        o09, o10 = (float(rows.at[pd.Timestamp(d), "total_total_oi"]) for d in ("2025-01-09", "2025-01-10"))
+    except (KeyError, TypeError, ValueError):
+        return {"skipped": "the rows 2025-01-07, 2025-01-09 and 2025-01-10 are not all in cboe_putcall_d"}
+    tiny = v09 < 0.01 * v07
+    flat = abs(o10 / o09 - 1) < 0.001
+    return {"total_vol_2025-01-09_vs_2025-01-07": "below 1%" if tiny else "1% or more",
+            "total_oi_row_2025-01-10_vs_row_2025-01-09": "within 0.1%" if flat else "more than 0.1% apart",
+            "reading": ("total volume on the closure day (global-trading-hours index trading only) is tiny, and total "
+                        "OI barely moves from the 2025-01-09 row to the 2025-01-10 row, as expected if OI dated t is "
+                        "the close of t-1" if tiny and flat else
+                        "the closure day does not show the expected pattern (tiny volume, flat OI on the next row)")}
+
+
+def _walk(rep: dict, path: str) -> list:
+    """The objects at `path` in `rep` ('[]' = every item of a list, '*' = every value of a dict)."""
+    objs = [rep]
+    for part in path.split("."):
+        nxt = []
+        for o in objs:
+            if part == "*":
+                nxt += list(o.values()) if isinstance(o, dict) else []
+                continue
+            many = part.endswith("[]")
+            v = o.get(part[:-2] if many else part) if isinstance(o, dict) else None
+            if many:
+                nxt += v if isinstance(v, list) else []
+            elif v is not None:
+                nxt.append(v)
+        objs = nxt
+    return objs
+
+
+def public_copy_problems(rep: dict) -> list[str]:
+    """Fields of PRIVATE_ONLY_FIELDS, and repeated values of PRIVATE_ONLY_ROW_VALUES, found in `rep` (a report meant
+    for results/); an empty list if there are none. Text fields are not checked."""
+    probs = []
+    for path, keys in PRIVATE_ONLY_FIELDS.items():
+        probs += [f"{path}.{k}" for o in _walk(rep, path) if isinstance(o, dict) for k in keys if k in o]
+    for path in PRIVATE_ONLY_ROW_VALUES:
+        rows = [r for o in _walk(rep, path) if isinstance(o, list) for r in o]
+        probs += [f"{path} (repeated value in a row)" for r in rows
+                  if isinstance(r, list) and len(r) > 2]
+    return sorted(set(probs))
 
 
 def public_target(path: Path) -> bool:
@@ -182,7 +310,7 @@ def spot_price_vs_yahoo(g: pd.DataFrame, yc: pd.DataFrame, rng) -> dict:
             "dates_over_5bp": {str(k.date()): v for k, v in big.items()},
             "median_abs_bp_if_yahoo_shifted": shift, "random_spot_checks": spots,
             "n_spot_within_1bp": int(sum(x["abs_diff_bp"] <= 1 for x in spots)),
-            "published_closes_in_third_party_documents": web}
+            "published_closes_in_third_party_documents": _web_evidence_skip() or web}
 
 
 def spot_cboe_vs_yahoo(ohlc: pd.DataFrame, yc: pd.DataFrame, rng) -> dict:
@@ -216,7 +344,7 @@ def spot_cboe_vs_yahoo(ohlc: pd.DataFrame, yc: pd.DataFrame, rng) -> dict:
             rec.update({"published_low_high": [e["low"], e["high"]], "cboe_low_high": [float(row["LOW"]), float(row["HIGH"])]})
         rec["match_cboe"] = bool(row is not None and abs(float(row["CLOSE"]) - e["close"]) < 0.006)
         web.append(rec)
-    out["VIX_published_values_in_third_party_documents"] = web
+    out["VIX_published_values_in_third_party_documents"] = _web_evidence_skip() or web
     return out
 
 
@@ -598,9 +726,10 @@ def timing_checks(g, pc) -> dict:
                  "expiration row itself",
         "vix_monthly_wednesday_expirations": drop_test("vix_total_oi", [e for e in vix_exp if e >= pd.Timestamp("2019-10-10")]),
         "spx_monthly_third_friday": drop_test("spx_total_oi", [e for e in spx_exp if e >= pd.Timestamp("2019-10-10")]),
-        "equity_monthly_third_friday": drop_test("equity_total_oi", [e for e in spx_exp if e >= pd.Timestamp("2019-10-10")]),
-        "rows_around_2025-01-09_closure": pc.loc["2025-01-07":"2025-01-13", ["total_total_vol", "total_total_oi",
-                                                                              "spx_total_oi"]].to_dict(orient="index")}
+        "equity_monthly_third_friday": drop_test("equity_total_oi", [e for e in spx_exp if e >= pd.Timestamp("2019-10-10")])}
+    rows = pc.loc["2025-01-07":"2025-01-13", ["total_total_vol", "total_total_oi", "spx_total_oi"]]
+    out["oi_lag_tests"]["rows_around_2025-01-09_closure"] = rows.to_dict(orient="index")   # private copy only
+    out["oi_lag_tests"]["closure_2025-01-09_findings"] = _closure_findings(rows)          # public-safe reading
     # GEX open-interest snapshot: regression of daily GEX change on SPX call / put OI changes (Cboe JSON)
     import statsmodels.api as sm
     df = pd.DataFrame({"gex": g["gex"] / 1e9, "px": g["price"]}).join(q[["spx_call_oi", "spx_put_oi"]], how="inner").dropna()
@@ -626,8 +755,8 @@ def timing_checks(g, pc) -> dict:
         y = pd.read_parquet(CLEAN / "y3_daily_close.parquet", columns=["^GSPC"])
         off = next((e["value"] for e in WEB_EVIDENCE["sp500_close"] if e["date"] == "2026-12-30"), None)  # AP wrap
     if USE_FROZEN_YAHOO and off is None:
-        out["y3_2026-12-30_row"] = {"skipped": "the private web-evidence file (" + WEB_EVIDENCE_FILE.name
-                                    + ") is missing"}
+        out["y3_2026-12-30_row"] = _web_evidence_skip() or {
+            "skipped": "no 2026-12-30 close in the private web-evidence file (" + WEB_EVIDENCE_FILE.name + ")"}
     elif USE_FROZEN_YAHOO:
         # bp differences only: no index level in the output
         out["y3_2026-12-30_row"] = {
@@ -682,23 +811,33 @@ def single_day_flat_repeats(ohlc: pd.DataFrame, clean: pd.DataFrame, yc: pd.Data
             if pd.isna(clean.at[t, sym]) if t in clean.index else True:
                 continue
             i = df.index.get_loc(t)
+            # value, previous_close, next_open, next_close and yahoo_close stay in the private copy; the public copy
+            # keeps the flag and the size classes (the value equals the previous close, so the changes against it
+            # are one-day changes of the panel)
             row = {"symbol": sym, "date": str(t.date()), "value": float(df.c.iloc[i]),
                    "previous_close": float(df.c.iloc[i - 1]), "next_open": float(df.o.iloc[i + 1]),
                    "next_close": float(df.c.iloc[i + 1])}
             ysym = "^" + sym
             if yc is not None and ysym in yc.columns and t in yc.index and pd.notna(yc.at[t, ysym]):
                 row["yahoo_close"] = float(yc.at[t, ysym])
+            row["equals_previous_close"] = bool(row["value"] == row["previous_close"])
+            for k, name in (("next_open", "next_open_vs_value_class"), ("next_close", "next_close_vs_value_class"),
+                            ("yahoo_close", "yahoo_vs_value_class")):
+                if k in row:
+                    row[name] = _change_class(row[k] / row["value"] - 1 if row["value"] else np.nan)
             hits.append(row)
     by_sym = {}
     for r in hits:
         by_sym[r["symbol"]] = by_sym.get(r["symbol"], 0) + 1
-    # relative wording only: no index level in the note
+    # classes only: no index level and no one-day change in the note
     ex = next((r for r in hits if r["symbol"] == "VXN" and r["date"] == "2010-04-27"), None)
     if ex and "yahoo_close" in ex:
         eg = (f"; e.g. VXN 2010-04-27 equals the previous close while Yahoo's value is "
-              f"{ex['yahoo_close'] / ex['value'] - 1:.1%} higher and close to the next open")
+              f"{ex['yahoo_vs_value_class']} {'higher' if ex['yahoo_close'] > ex['value'] else 'lower'}"
+              + (" and close to the next open" if abs(ex["yahoo_close"] / ex["next_open"] - 1) < 0.01 else ""))
     elif ex:
-        eg = f"; e.g. VXN 2010-04-27 equals the previous close while the next open is {ex['next_open'] / ex['value'] - 1:.1%} higher"
+        eg = (f"; e.g. VXN 2010-04-27 equals the previous close while the next open is {ex['next_open_vs_value_class']} "
+              f"{'higher' if ex['next_open'] > ex['value'] else 'lower'}")
     else:
         eg = " (a value equal to the previous close between two real sessions)"
     note = "single stale prints left in cboe_indices_d" + eg + ". D2's filter only removes runs of >= 4."
@@ -759,9 +898,16 @@ def quality_checks(g, clean, ohlc, flags, pc, yc) -> dict:
     # non-session row kept in the put/call panel
     if pd.Timestamp("2025-01-09") in pc.index:
         r = pc.loc["2025-01-09"]
+        # the single values and the median stay in the private copy: the median of an odd number of sessions is
+        # itself one session's volume, and with the ratio it gives the 2025-01-09 volume. The public copy keeps
+        # the bound in total_vol_vs_median_2024_2025_class.
+        med = float(pc.loc["2024-07-01":"2025-06-30", "total_total_vol"].median())
         out["putcall_row_2025-01-09"] = {"total_total_vol": float(r.total_total_vol), "total_pc": float(r.total_pc),
                                          "spx_total_vol": float(r.spx_total_vol),
-                                         "median_total_vol_2024_2025": float(pc.loc["2024-07-01":"2025-06-30", "total_total_vol"].median()),
+                                         "median_total_vol_2024_2025": med,
+                                         "total_vol_vs_median_2024_2025_class": (
+                                             _pct_bound(float(r.total_total_vol) / med) + " of the 2024-2025 median"
+                                             if med > 0 else None),
                                          "note": "NYSE closed (national day of mourning); only GTH index trading. Kept "
                                                  "in cboe_putcall_d (dropped in the Cboe index panels)."}
     # additivity of the put/call product groups: total = index + etp + equity
@@ -965,15 +1111,25 @@ def network_terms(log) -> dict:
     return out
 
 
+# terms pages cached by network_terms() in data/cache_D2V/terms/, with the URL each one was fetched from
+TERMS_PAGES = {"squeezemetrics_terms.html": "https://squeezemetrics.com/monitor/terms",
+               "squeezemetrics_docs.html": "https://squeezemetrics.com/monitor/docs",
+               "cboe_terms.html": "https://www.cboe.com/terms/"}
+
+
 def terms_verification(net_terms: dict | None) -> dict:
+    """Re-check D2's quotes against the cached pages. Each quote is searched in its own page: the terms quotes of a
+    source in the page of its terms_url, the refresh quotes in the SqueezeMetrics docs page, and the put/call CSV
+    header quotes in the raw CSV files. A quote whose page is missing from the cache comes out not_checked, and so do
+    the other results that need that page."""
     d = CACHE / "terms"
     out = {"fetch": net_terms}
-    if not (d / "squeezemetrics_terms.html").exists():
-        return out
-
-    missing = [n for n in ("squeezemetrics_docs.html", "cboe_terms.html") if not (d / n).exists()]
+    missing = [n for n in TERMS_PAGES if not (d / n).exists()]
     if missing:
-        out["pages_missing_from_cache"] = missing      # quotes that need them come out not_checked
+        out["pages_missing_from_cache"] = missing      # quotes from these pages come out not_checked
+
+    def not_checked(page):
+        return f"not_checked ({page} is missing from the cache)"
 
     def norm(name):
         import html as _h
@@ -984,39 +1140,53 @@ def terms_verification(net_terms: dict | None) -> dict:
         t = _h.unescape(re.sub(r"(?s)<[^>]+>", " ", t))
         return re.sub(r"\s+", " ", t).replace("’", "'").replace("“", '"').replace("”", '"')
 
-    sq, sd, cb = norm("squeezemetrics_terms.html"), norm("squeezemetrics_docs.html"), norm("cboe_terms.html")
+    text = {n: norm(n) for n in TERMS_PAGES}
+    sq, cb = text["squeezemetrics_terms.html"], text["cboe_terms.html"]
     csv_hdr = " ".join((RAW / "cboe_putcall" / "archive" / f).read_bytes().decode("latin-1").splitlines()[0]
                        for f in ("totalpc.csv", "totalpcarchive.csv", "pcratioarchive.csv"))
     squash = lambda t: re.sub(r"[^a-z0-9]+", "", t.lower())  # noqa: E731  (punctuation / spacing insensitive)
     d2 = json.loads((RESULTS / "D2_data.json").read_text())
     res = []
     for src in d2["sources"]:
-        for q in src.get("terms_quotes", []) + src.get("refresh_guidance_quotes (docs)", []):
-            if q.startswith("see "):
-                continue
-            body = q.split(" (header of")[0].replace("[you agree] ", "")
-            body = body.replace("reporte[d ...]", "reported")
-            hay = csv_hdr if "(header of" in q else (sq + " " + sd + " " + cb)
-            exact = re.sub(r"\s+", " ", body).strip().replace("’", "'") in hay
-            loose = squash(body) in squash(hay)
-            rec = {"source": src["name"], "quote": q[:170], "found_verbatim": bool(exact),
-                   "found_ignoring_punctuation": bool(loose)}
-            if missing and not loose and "(header of" not in q:
-                rec["status"] = "not_checked (a cached terms page is missing)"
-            res.append(rec)
+        terms_page = next((n for n, u in TERMS_PAGES.items() if (src.get("terms_url") or "").startswith(u)), None)
+        for field, page in (("terms_quotes", terms_page),
+                            ("refresh_guidance_quotes (docs)", "squeezemetrics_docs.html")):
+            for q in src.get(field, []):
+                if q.startswith("see "):
+                    continue
+                header = "(header of" in q
+                rec = {"source": src["name"], "quote": q[:170]}
+                if not header and (page is None or page in missing):
+                    rec.update({"found_verbatim": None, "found_ignoring_punctuation": None,
+                                "status": not_checked(page) if page else "not_checked (no cached page for this quote)"})
+                    res.append(rec)
+                    continue
+                body = q.split(" (header of")[0].replace("[you agree] ", "")
+                body = body.replace("reporte[d ...]", "reported")
+                hay = csv_hdr if header else text[page]
+                rec["found_verbatim"] = bool(re.sub(r"\s+", " ", body).strip().replace("’", "'") in hay)
+                rec["found_ignoring_punctuation"] = bool(squash(body) in squash(hay))
+                res.append(rec)
     out["d2_quotes_rechecked"] = res
-    out["cboe_terms_last_updated"] = (re.search(r"Last Updated: ([A-Za-z]+ \d+, \d{4})", cb) or [None, None])[1]
-    out["cboe_terms_mentions_robots_or_automated"] = bool(re.search(r"\b(robot|spider|scrap|crawl|automated)", cb, re.I))
+    if "cboe_terms.html" in missing:
+        out["cboe_terms_last_updated"] = out["cboe_terms_mentions_robots_or_automated"] = not_checked("cboe_terms.html")
+    else:
+        out["cboe_terms_last_updated"] = (re.search(r"Last Updated: ([A-Za-z]+ \d+, \d{4})", cb) or [None, None])[1]
+        out["cboe_terms_mentions_robots_or_automated"] = bool(re.search(r"\b(robot|spider|scrap|crawl|automated)", cb,
+                                                                        re.I))
     out["cboe_terms_key_restriction"] = ("You may not otherwise copy, reproduce, alter, store either in hard copy or in an "
                                          "electronic retrieval system, ... create a derivative work ... use to verify or "
                                          "correct other data or information, publish ... without Cboe's prior written consent")
     out["cboe_robots_txt"] = (d / "cboe_robots.txt").read_text(errors="replace").strip() if (d / "cboe_robots.txt").exists() else None
-    out["squeezemetrics_extra_terms_not_quoted_by_D2"] = [
-        q for q in ("You may publish charts, commentary, and limited excerpts based on it if you credit SqueezeMetrics "
-                    "and link to the source file.",
-                    "This permission covers only that public CSV, not subscriber data, other Platform content, our "
-                    "software, or our trademarks.",
-                    "We may limit traffic that burdens the Platform.") if q in sq]
+    if "squeezemetrics_terms.html" in missing:
+        out["squeezemetrics_extra_terms_not_quoted_by_D2"] = not_checked("squeezemetrics_terms.html")
+    else:
+        out["squeezemetrics_extra_terms_not_quoted_by_D2"] = [
+            q for q in ("You may publish charts, commentary, and limited excerpts based on it if you credit "
+                        "SqueezeMetrics and link to the source file.",
+                        "This permission covers only that public CSV, not subscriber data, other Platform content, our "
+                        "software, or our trademarks.",
+                        "We may limit traffic that burdens the Platform.") if q in sq]
     return out
 
 
@@ -1028,7 +1198,16 @@ def main(argv=None):
                     "results/ and report/ are refused")
     ap.add_argument("--use-frozen-yahoo", action="store_true",
                     help="also run the Yahoo cross-checks on the frozen round-3 Yahoo files (results are provisional)")
+    ap.add_argument("--check-public", metavar="FILE", default=None,
+                    help="only list the private-only fields (PRIVATE_ONLY_FIELDS) found in FILE; exit 1 if any")
     a = ap.parse_args(argv)
+    if a.check_public is not None:
+        p = Path(a.check_public)
+        found = public_copy_problems(json.loads(p.read_text()))
+        for f in found:
+            print(f"private-only field in {_rel(p)}: {f}")
+        print(f"{_rel(p)}: {len(found)} private-only field(s) found")
+        return 1 if found else 0
     if a.out is not None and public_target(Path(a.out)):
         print(f"REFUSED: {_rel(Path(a.out))} is under results/ or report/. The public copy is a hand-redacted snapshot "
               f"and is never overwritten by this script. Nothing was written. Default output: "
@@ -1064,6 +1243,9 @@ def main(argv=None):
     R = {"prefix": "D2V", "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
          "verifies": "results/D2_data.json (D2: SqueezeMetrics DIX/GEX, Cboe index histories, Cboe put/call)",
          "script": "experiments/D2V_data_check.py", "seed": SEED}
+    # the D2 attribution texts (trusted project code); both copies carry them
+    from report_d2_data import ATTRIBUTION
+    R["attribution"] = ATTRIBUTION
     R["independent_sources"] = {
         "used": [("Yahoo Finance closes on disk (frozen files y3_daily_close / y3_daily_adjclose, stk_ret_d; 2026-12-30 "
                   "intraday row dropped); --use-frozen-yahoo, provisional") if USE_FROZEN_YAHOO else

@@ -110,7 +110,8 @@ class Fetcher:
         for k in range(MAX_TRIES):
             self._wait()
             try:
-                # redirects followed by hand: every hop passes data_terms.check_fetch_allowed() before it is sent
+                # redirects followed by hand: every hop passes data_terms.check_fetch_allowed(), which returns
+                # the URL that is sent
                 r = get_checked(self.s, url, headers=headers or {}, timeout=(20, 300))
             except requests.RequestException as e:
                 wait = min(2 ** (k + 1), 60)

@@ -18,9 +18,12 @@ Single process, light memory (< 1 GB).
 
 Time convention of every output panel
   Index: tz-naive DatetimeIndex = trading date on the NYSE calendar (US/Eastern).
-  etf_*_d.parquet (no "_known"): value AS OF the 4:00 pm ET NAV strike of date t, i.e. the
-      issuer's own date stamp. NOT usable at the close of t: issuers publish it in the
-      evening of t (ProShares about 21:40 ET) or the night after (SSGA about 01:00 ET on t+1).
+  etf_*_d.parquet (no "_known"): value AS OF the official NAV of date t (4:00 pm ET for most
+      funds; earlier for some commodity funds, for example AGQ 1:25 pm ET, UCO and BOIL 2:30 pm
+      ET, GLD and GLDM the LBMA Gold Price PM, about 10:00 am ET), i.e. the issuer's own date
+      stamp (Direxion: the trading day before the file's TradeDate). NOT usable at the close of
+      t: issuers publish it in the evening of t (ProShares about 21:40 ET) or the night after
+      (SSGA about 01:00 ET on t+1). etf_flow_meta.csv has no per-fund strike-time column yet.
   etf_*_known_d.parquet: the same numbers moved to the first trading date d on which they
       were public: d = t+1 for every issuer. ProShares / SSGA / VanEck files are posted in the
       evening of t or the night after, i.e. before the open of d; the Direxion holdings file
@@ -42,9 +45,12 @@ Outputs (--out-dir, default data/clean/): etf_shares_d, etf_nav_d, etf_aum_d, et
   nav / aum / flow, etf_flow_meta.csv, etf_splits.csv.
 Reports: the full report goes to data/private_results/D1_data.json (--report-dir; git-ignored).
   results/D1_data.json (--public-dir) is the copy made by public_report(): raw prices, NAVs, AUM,
-  share counts and index levels are dropped, counts, date ranges, summary statistics and check
-  results are kept, and paths are relative to the project root. For a test run, point --out-dir,
-  --report-dir and --public-dir at a scratch folder and --compare-dir at data/clean (the current build).
+  share counts and index levels are dropped, and so are lists that tie a fund or a date to a
+  return, a change or a raw level, and addresses on the ProShares site; counts, date ranges,
+  summary statistics and check results are kept (other numbers rounded to 4 significant digits),
+  and paths are relative to the project root. Both copies carry the attribution texts of
+  DATA_LICENSES.md. For a test run, point --out-dir, --report-dir and --public-dir at a scratch
+  folder and --compare-dir at data/clean (the current build).
 """
 from __future__ import annotations
 
@@ -175,8 +181,10 @@ SOURCES = {
         "content": "Daily holdings file with a 'Shares Outstanding:' header line; net assets implied by "
                    "MarketValue/HoldingsPercent. No history: forward snapshots only.",
         "publication": "File stamped TradeDate d posted about 15:10 GMT (10:10 ET) on d (SOXL 2026-12-31: Last-Modified "
-                       "Thu 31 Dec 2026 15:10:37 GMT); net assets match the close of d-1 (SOXL on 2026-12-30: implied "
-                       "NAV 0.11% above the Yahoo close). As-of date = d-1, known date = d.",
+                       "Thu 31 Dec 2026 15:10:37 GMT). Its net assets are those of the close of d-1: for 5 of 5 funds "
+                       "checked (files stamped 2026-12-31), the implied NAV agrees within 0.02% with the NAV that the "
+                       "Direxion product page shows for 2026-12-30 (the pages print 2 decimals). As-of date = d-1, "
+                       "known date = d.",
         "known_shift_trading_days": 1,
     },
     "manual": {
@@ -187,6 +195,23 @@ SOURCES = {
         "publication": "Not verified; assumed public before the open of t+1.",
         "known_shift_trading_days": 1,
     },
+}
+
+# etf_flow_meta.csv column publication_rule. Round-4 experiments read data/clean while this note is written
+# (2027-01-02), so the file must stay byte-identical: while FREEZE_META_PUBLICATION_RULE is True, the column keeps
+# the text of the previous build (read from etf_flow_meta.csv in --compare-dir) for every issuer that has one there.
+# Set it to False at the next full rebuild; the column then takes SOURCES[issuer]["publication"], as the reports do.
+FREEZE_META_PUBLICATION_RULE = True
+
+# Attribution texts of DATA_LICENSES.md (sections ProShares, Direxion, "SSGA and other ETF issuers"), by issuer.
+_ATTR_ISSUERS = ("Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, "
+                 "VanEck, ProShares, Direxion), used for non-commercial research and not redistributed.")
+ATTRIBUTION = {
+    "proshares": ("ProShares", "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial "
+                               "research and not redistributed."),
+    "direxion": ("Direxion", "Direxion daily holdings files, used for non-commercial research."),
+    "ssga": ("SSGA and other ETF issuers", _ATTR_ISSUERS),
+    "vaneck": ("SSGA and other ETF issuers", _ATTR_ISSUERS),
 }
 
 SKIPPED = [
@@ -558,8 +583,7 @@ def detect_splits(nav: pd.Series, shares: pd.Series, aum: pd.Series, ref: pd.Ser
     close that moved with NAV or a split-adjusted close that did not jump, or (b) a share jump of the
     same ratio with continuous net assets, or (c) for unlevered funds only, a move of more than 80 %
     within 0.06 of the ratio (an unlevered ETF cannot move that much in a day). (b) and (c) use NAV,
-    shares and net assets only. Until 2027-01-02 `ref` was the Yahoo split-adjusted return (no longer read); in
-    the rebuild without it, (b) confirmed all 14 SSGA splits that the Yahoo return had confirmed (same dates, same q)."""
+    shares and net assets only. Until 2027-01-02 `ref` was the Yahoo split-adjusted return (no longer read)."""
     v = pd.DataFrame({"nav": nav, "sh": shares, "aum": aum}).dropna(subset=["nav"])
     v = v[v["nav"] > 0]
     if len(v) < 3:
@@ -733,7 +757,7 @@ def build(args):
                                    "note": f"NAV ratio matched a round split ratio; confirmed by {how}"})
             if sps:
                 F[t] = factor_from_splits(idx, sps)
-        # vaneck: NAV already restated by VanEck (checked against Yahoo in the round-4 build); direxion: raw snapshots (F=1)
+        # vaneck: history already restated by VanEck to the current split basis; direxion: raw snapshots (F=1)
     SH0 = snap_implied_shares(SH0, NAV0, IMPL, F)
     restated = issuer.isin(["proshares", "vaneck"])
     NAV = NAV0.copy()
@@ -943,10 +967,23 @@ def build(args):
                           "dlog_nav_adj": None if pd.isna(rn.loc[dt, t]) else round(float(rn.loc[dt, t]), 4),
                           "issuer_close_dlog": None if pd.isna(rc.loc[dt, t]) else round(float(rc.loc[dt, t]), 4)})
     rdf = pd.DataFrame(resid)
+
+    def abs_buckets(col):
+        """Number of split events by bucket of |col| (the public copy shows these counts, not the events)."""
+        a = pd.to_numeric(rdf[col], errors="coerce").abs() if len(rdf) else pd.Series(dtype=float)
+        edges = [(0.0, 0.01, "< 0.01"), (0.01, 0.05, "0.01-0.05"), (0.05, 0.1, "0.05-0.1"), (0.1, 0.35, "0.1-0.35"),
+                 (0.35, np.inf, ">= 0.35")]
+        out = {lab: int(((a >= lo) & (a < hi)).sum()) for lo, hi, lab in edges}
+        out["missing"] = int(a.isna().sum())
+        return out
+
     checks["split_days"] = {
         "n_split_events_in_data": int(len(rdf)),
         "n_with_abs_dlog_shares_gt_0.35": int((rdf["dlog_shares_adj"].abs() > 0.35).sum()) if len(rdf) else 0,
         "n_with_abs_dlog_nav_minus_issuer_close_gt_0.1": int(((rdf["dlog_nav_adj"] - rdf["issuer_close_dlog"]).abs() > 0.1).sum()) if len(rdf) else 0,
+        "n_by_abs_dlog_shares_adj": abs_buckets("dlog_shares_adj"),
+        "n_by_abs_dlog_nav_adj": abs_buckets("dlog_nav_adj"),
+        # private copy only: public_report() drops this list (one-day changes of single funds)
         "worst": rdf.assign(a=rdf["dlog_shares_adj"].abs()).sort_values("a", ascending=False).head(8).drop(columns="a").to_dict("records") if len(rdf) else [],
     }
     # residual unexplained jumps anywhere (possible missed splits)
@@ -1044,6 +1081,16 @@ def build(args):
     # ================================================================ meta CSV
     # the columns in_y3_meta, y3_category, leverage_now and underlying (from the Yahoo-based y3_meta.csv and
     # y3_leverage_history.csv) were dropped on 2027-01-02; price_reference says which checks could run
+    pub_rule = {k: v.get("publication", "") for k, v in SOURCES.items()}
+    prev_meta = cmp_dir / "etf_flow_meta.csv"
+    if FREEZE_META_PUBLICATION_RULE and prev_meta.exists():    # see the note at FREEZE_META_PUBLICATION_RULE
+        try:
+            pm_ = pd.read_csv(prev_meta, usecols=["issuer", "publication_rule"], dtype=str, keep_default_na=False)
+            for iss_, txt in pm_.drop_duplicates("issuer").itertuples(index=False):
+                if iss_ in pub_rule and txt:
+                    pub_rule[iss_] = txt
+        except (ValueError, KeyError, OSError):    # no such column or unreadable: the current texts
+            pass
     rows = []
     for t in tick:
         v = valid[t]
@@ -1071,7 +1118,7 @@ def build(args):
             "shares_source": {"proshares": "AUM/NAV (printed thousands as check)", "vaneck": "AUM/NAV (no shares column)",
                               "ssga": "printed shares outstanding", "direxion": "printed 'Shares Outstanding' line"}.get(iss, "printed"),
             "known_shift_trading_days": 1,
-            "publication_rule": SOURCES.get(iss if iss in SOURCES else "manual", {}).get("publication", ""),
+            "publication_rule": pub_rule.get(iss if iss in SOURCES else "manual", ""),
             "order_lag_L_issuer_estimate": timing.get("issuer_L", {}).get(iss),
             "median_abs_premium": round(float(prem[t].abs().median()), 5) if prem[t].notna().any() else None,
             "cu_unit": cu.get(t, {}).get("unit"),
@@ -1234,10 +1281,13 @@ def make_report(args, t0, meta, written, checks, timing, revisions, issuer, tick
                 cov[grp][t] = {"issuer": None, "status": "not covered",
                                "reason": SKIPPED_ISSUER_OF.get(t, "no allowed issuer source found")}
     series = []
+    asof_nav = ("as of the official NAV of t (4:00 pm ET for most funds; earlier for some commodity funds, for example "
+                "AGQ 1:25 pm ET, UCO and BOIL 2:30 pm ET, GLD and GLDM the LBMA Gold Price PM, about 10:00 am ET); "
+                "public in the evening of t or the night after (Direxion: about 10:10 ET on t+1)")
     desc = {
-        "etf_shares_d": ("shares outstanding, current split basis", "shares", "as of 4:00 pm ET NAV of t; public evening of t / night after"),
-        "etf_nav_d": ("NAV per share, current split basis", "USD", "as of 4:00 pm ET NAV of t; public evening of t / night after"),
-        "etf_aum_d": ("net assets = shares * NAV", "USD", "as of 4:00 pm ET NAV of t; public evening of t / night after"),
+        "etf_shares_d": ("shares outstanding, current split basis", "shares", asof_nav),
+        "etf_nav_d": ("NAV per share, current split basis", "USD", asof_nav),
+        "etf_aum_d": ("net assets = shares * NAV", "USD", asof_nav),
         "etf_flow_d": ("primary-market flow (shares_t - shares_prev) * NAV_t, BAD_OBS removed (flow bridges them, GAP flag)", "USD", "as of t (issuer date stamp); not known at close of t"),
         "etf_flow_raw_d": ("flow from every printed value (no BAD_OBS removal)", "USD", "as of t (issuer date stamp)"),
         "etf_flow_flags_d": ("bitmask of data-quality flags, see flag_bits", "int", "as of t"),
@@ -1263,9 +1313,10 @@ def make_report(args, t0, meta, written, checks, timing, revisions, issuer, tick
         "Survivorship: every universe is the issuer's CURRENT fund list (ProShares bulk file and SSGA product list contain "
         "only live funds; funds closed before 2027-01-01 are missing). The fetcher archives rows of funds that disappear "
         "from the ProShares file from now on (proshares/delisted_rows.csv.gz).",
-        "Coverage gaps by terms of use: no iShares (IWM, TLT, IEF, EEM, FXI, HYG, SOXX ...), Invesco (QQQ), GLD, GraniteShares, "
-        "REX, Tradr, USCF, KraneShares, Grayscale data (automated download forbidden or blocked). iShares files downloaded "
-        "by hand can be dropped into data/raw/etf_issuers/manual/ishares/.",
+        "Coverage gaps by terms of use: no data from iShares (IWM, TLT, IEF, EEM, FXI, HYG, SOXX ...), Invesco (QQQ), "
+        "GraniteShares, REX, Tradr, USCF, KraneShares or Grayscale, and none from the SPDR Gold Shares site "
+        "(spdrgoldshares.com), because automated download is forbidden or blocked there. GLD and GLDM are covered from "
+        "ssga.com. iShares files downloaded by hand can be dropped into data/raw/etf_issuers/manual/ishares/.",
         "Direxion publishes no history: only forward daily snapshots (first snapshot 2026-12-31). No Direxion flows until the "
         "collector has run on consecutive trading days (run fetch_etf_issuers.py --sources direxion every trading day after 11:00 ET).",
         "SSGA shares outstanding / TNA start 2006-05-31 for the old funds (NAV earlier). Some SPDR funds have gaps; see "
@@ -1276,6 +1327,10 @@ def make_report(args, t0, meta, written, checks, timing, revisions, issuer, tick
         "basis, which rounds to 0 for heavy reverse splitters). Implied shares are exact to about 1e-5 relative.",
         "Publication times are verified on one or two recent days only (HTTP Last-Modified); historical publication delays "
         "are unknown. manifest.jsonl accumulates Last-Modified evidence on every run.",
+        "NAV strike times differ by fund: 4:00 pm ET for most, earlier for some commodity funds (for example AGQ 1:25 pm "
+        "ET, UCO and BOIL 2:30 pm ET, GLD and GLDM the LBMA Gold Price PM, about 10:00 am ET). For these funds a "
+        "close-versus-NAV comparison mixes in the price move after the strike. etf_flow_meta.csv has no per-fund "
+        "strike-time column yet.",
         "Which day's orders a printed share count contains (order lag L) is estimated statistically (timing tests); issuers "
         "differ. Flows in the as-of panels are not aligned to order dates. The tests need a premium, so they run only for "
         "issuers that print a close (VanEck); the ProShares and SSGA estimates of the 2027-01-01 build used Yahoo closes.",
@@ -1300,8 +1355,8 @@ def make_report(args, t0, meta, written, checks, timing, revisions, issuer, tick
         "signals. Young funds have huge relative flows (EXTREME_FLOW) that are real.",
     ]
     signals = [
-        "ETF flow reversal (Brown, Davies, Ringgenberg 2021 'ETF arbitrage, non-fundamental demand and return predictability'): "
-        "sort ETFs on past 1-20 day flow/AUM from the *_known_d panels; cross-section of ~190 SPDR + 165 ProShares + 4 VanEck funds.",
+        "ETF flow reversal (paper 'ETF arbitrage, non-fundamental demand and return predictability', Review of Finance "
+        "2021): sort ETFs on past 1-20 day flow/AUM from the *_known_d panels; cross-section of ~190 SPDR + 165 ProShares + 4 VanEck funds.",
         "Leveraged-ETF rebalancing demand with exact daily AUM: demand_t = sum_i AUM_{i,t-1} * L_i (L_i - 1) * r_t (ProShares "
         "UltraPro/Ultra/Short families, daily since 2006; AUM_{t-1} is public the evening before, so the imbalance estimate is "
         "available intraday on t for MOC trading). Direxion AUM accumulates forward.",
@@ -1315,11 +1370,17 @@ def make_report(args, t0, meta, written, checks, timing, revisions, issuer, tick
         "close, at present VanEck).",
         "Volatility ETP (UVXY, SVXY, VIXY, VIXM) AUM and flows vs VIX futures roll demand.",
     ]
+    attribution = {}                      # DATA_LICENSES.md texts for every issuer whose files are used
+    for i in sorted(set(issuer.dropna())):
+        lab, txt = ATTRIBUTION.get(i, (str(i), "no attribution text in DATA_LICENSES.md yet: add one before "
+                                               "results from these files are published"))
+        attribution.setdefault(lab, txt)
     rep = {
         "prefix": "D1",
         "title": "Daily ETF shares outstanding, NAV, AUM and primary-market flows from official issuer files",
         "generated_utc": utcnow(), "build_seconds": round((datetime.now(timezone.utc) - t0).total_seconds(), 1),
         "scripts": {"fetch": "src/fetch_etf_issuers.py", "build": "src/build_etf_flows.py"},
+        "attribution": attribution,
         "how_to_update": "python -I src/fetch_etf_issuers.py  (downloads what is older than 12 h, then rebuilds). Daily "
                          "Direxion snapshots: python -I src/fetch_etf_issuers.py --sources direxion (after 11:00 ET). "
                          "Offline rebuild from data/raw: python -I src/build_etf_flows.py (--out-dir, --report-dir, "
@@ -1365,32 +1426,113 @@ RAW_VALUE_KEYS = {"nav", "nav_raw", "aum", "aum_reported", "tna", "shares", "sha
 _ABS_PATH = re.compile(r"(?<![\w.])/(?:home|tmp|root|Users|mnt|var|private)/[^\s\"',;)]*")
 
 
+# A list of records (dicts or tuples) that ties a fund or a date to a return, a change or a raw level holds
+# per-fund, per-date values (for example one-day returns on split days); the public copy keeps only its length.
+# The same holds for a dict keyed by dates with such values.
+_ID_KEYS = {"ticker", "fund", "symbol", "stock", "date"}
+_DATE_STR = re.compile(r"^\d{4}-\d{2}-\d{2}")
+_TICKER_STR = re.compile(r"^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z]{1,2})?$")
+_CHANGE_KEY = re.compile(r"(^|_)dlog|^ret|return|(^|_)change$|_chg$|rel_dev|rel_diff|premium|_minus_1$", re.I)
+_LEVEL_KEY = re.compile(r"(^|_)(nav|aum|tna|shares|close|price|level|flow|assets)(_|$)|_usd$", re.I)
+# Addresses on the ProShares site: its terms ask for permission before linking, so the public copy names the page
+# only. "proshares.com Data Downloads" in the attribution text has no scheme and no host prefix and is kept.
+_PROSHARES_URL = re.compile(r"(?:https?://(?:[\w-]+\.)*|(?<![\w./@-])(?:[\w-]+\.)+)proshares\.com(?:/[^\s\"'<>),;]*)?",
+                            re.I)
+
+
+def _is_num(v) -> bool:
+    return isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, (bool, np.bool_))
+
+
+def _is_fund_date_record(r) -> bool:
+    """True for a record that names a fund or a date and carries a return-like, change-like or level-like number."""
+    if isinstance(r, dict):
+        ident = any(k in _ID_KEYS for k in r) or any(isinstance(v, str) and _DATE_STR.match(v) for v in r.values())
+        value = any(isinstance(k, str) and _is_num(v) and (k in RAW_VALUE_KEYS or _CHANGE_KEY.search(k) or
+                                                           _LEVEL_KEY.search(k)) for k, v in r.items())
+        return bool(ident and value)
+    if isinstance(r, (list, tuple)):
+        ident = any(isinstance(v, str) and (_DATE_STR.match(v) or _TICKER_STR.match(v)) for v in r)
+        return bool(ident and any(isinstance(v, (float, np.floating)) for v in r))
+    return False
+
+
+def _is_dated_values(d: dict) -> bool:
+    """True for a dict keyed by dates whose values are fractional numbers or records with such numbers."""
+    if not d or not all(isinstance(k, str) and _DATE_STR.match(k) for k in d):
+        return False
+    return any((isinstance(v, (float, np.floating)) and np.isfinite(v) and not float(v).is_integer()) or
+               (isinstance(v, dict) and _is_fund_date_record({"date": k, **v})) or
+               (isinstance(v, (list, tuple)) and any(_is_fund_date_record(x) for x in v)) for k, v in d.items())
+
+
+def _dropped(n: int) -> dict:
+    return {"n_records": int(n), "values": "private copy only (values per fund and date)"}
+
+
+def _proshares_page(m) -> str:
+    u, tail = m.group(0), ""
+    while u and u[-1] in ".:":                    # sentence punctuation after the address
+        u, tail = u[:-1], u[-1] + tail
+    low = u.lower()
+    kind = ("robots.txt" if "robots.txt" in low else "terms page" if ("terms" in low or "/legal" in low) else
+            "Data Downloads page" if "data-downloads" in low else "sitemap" if "sitemap" in low else
+            "fund page" if ("/our-etfs/" in low or "/funds/" in low) else "site")
+    return f"ProShares {kind} (address in the private copy)" + tail
+
+
+def _scrub_str(x: str) -> str:
+    x = x.replace(str(ROOT) + "/", "")
+    x = _ABS_PATH.sub(lambda m: "<outside project>/" + m.group(0).rstrip("/").rsplit("/", 1)[-1], x)
+    return _PROSHARES_URL.sub(_proshares_page, x)
+
+
+def _round_sig(x, sig: int = 4):
+    x = float(x)
+    return float(f"{x:.{sig}g}") if np.isfinite(x) else x
+
+
 def _scrub(x):
-    """Public copy of one report node: keys in RAW_VALUE_KEYS dropped, paths made relative to the project root."""
+    """Public copy of one report node: keys in RAW_VALUE_KEYS dropped, per-fund per-date record lists reduced to
+    their length, ProShares addresses replaced by the page name, paths made relative to the project root, floats
+    rounded to 4 significant digits."""
     if isinstance(x, dict):
-        return {k: _scrub(v) for k, v in x.items() if k not in RAW_VALUE_KEYS}
-    if isinstance(x, list):
+        if _is_dated_values(x):
+            return _dropped(len(x))
+        return {(_scrub_str(k) if isinstance(k, str) else k): _scrub(v) for k, v in x.items() if k not in RAW_VALUE_KEYS}
+    if isinstance(x, (list, tuple)):
+        if any(_is_fund_date_record(v) for v in x):
+            return _dropped(len(x))
         return [_scrub(v) for v in x]
     if isinstance(x, str):
-        x = x.replace(str(ROOT) + "/", "")
-        return _ABS_PATH.sub(lambda m: "<outside project>/" + m.group(0).rstrip("/").rsplit("/", 1)[-1], x)
+        return _scrub_str(x)
+    if isinstance(x, (float, np.floating)):
+        return _round_sig(x)
     return x
 
 
 def public_report(rep: dict, full_copy: Path) -> dict:
-    """The copy for results/ (public repository): the same redaction as the hand edit of 2027-01-02, done in code.
-    The two texts edited by hand then (SOXL implied NAV and close; two GLD share counts) are now written without
-    raw values in SOURCES and known_issues."""
+    """The copy for results/ (public repository), made in code on every run (first done by hand on 2027-01-02).
+    checks.split_days keeps the event counts and the counts by bucket; its list of events stays in the full copy."""
     pub = _scrub(rep)
+    sd = pub.get("checks", {}).get("split_days")
+    if isinstance(sd, dict):
+        sd.pop("worst", None)
+        sd["largest_events"] = "private copy only"
     pub["data_terms_redaction"] = {
         "date": "2027-01-02",
         "applied": "in code on every run: public_report() in src/build_etf_flows.py",
         "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, "
-                  "index levels) may not be republished under the issuers' terms, so the public copy carries none.",
-        "removed": "keys holding raw values (" + ", ".join(sorted(RAW_VALUE_KEYS)) + ") and absolute paths; the "
-                   "report texts are written without raw values",
-        "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, "
-                "correlations, t-statistics, aggregates over many observations, terms quotes",
+                  "index levels, one-day changes) may not be republished under the issuers' terms, so the public copy "
+                  "carries none. The ProShares terms ask for permission before linking to their site.",
+        "removed": ["keys holding raw values (" + ", ".join(sorted(RAW_VALUE_KEYS)) + ")",
+                    "lists and date-keyed tables that tie a fund or a date to a return, a change or a raw level (only "
+                    "their length is kept), for example checks.split_days.worst",
+                    "addresses on the ProShares site (the text names the page; the address is in the private copy)",
+                    "absolute paths"],
+        "kept": "counts, date ranges, file names, other URLs, pass/fail flags, aggregate percent, bp and relative "
+                "differences, correlations, t-statistics, aggregates over many observations, terms quotes and the "
+                "attribution texts; other numbers are rounded to 4 significant digits",
         "full_copy": _disp(full_copy) + " (git-ignored; private use only)"}
     return pub
 

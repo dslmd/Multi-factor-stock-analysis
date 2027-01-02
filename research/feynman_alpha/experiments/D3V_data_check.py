@@ -87,15 +87,42 @@ def _host_of(url: str) -> str:
 
 
 def fetch_refusal(url: str) -> str | None:
-    """None if the URL may be fetched; otherwise the note recorded instead of a request."""
-    host = _host_of(url)
+    """None if the URL may be fetched; otherwise the note recorded instead of a request. The host rules of this script
+    apply to the host of the URL that check_fetch_allowed() returns, which is the URL that is sent."""
     try:
-        check_fetch_allowed(url)
-    except DataTermsBlocked:
+        host = _host_of(check_fetch_allowed(url))
+    except DataTermsBlocked as e:
+        try:
+            host = _host_of(url)
+        except ValueError:
+            host = "?"
+        if isinstance(e, data_terms.DataTermsUnsafeURL):
+            return f"skipped: URL refused by the data-terms guard ({host})"
         return f"skipped: do-not-fetch host ({host})"
     if _host_in(host, EXTRA_DO_NOT_FETCH):
         return f"skipped: do-not-fetch host ({host}; DATA_LICENSES.md)"
     return None
+
+
+def _unsafe_location_hook(resp, *args, **kwargs):
+    """Session response hook. requests reads the Location of a redirect right after the response hooks, even with
+    allow_redirects=False, and raises ValueError or UnicodeDecodeError on one it cannot read (a bracketed host that is
+    not an IP address, bytes that are not UTF-8, a bad port). Here data_terms.redirect_target() and
+    check_fetch_allowed() read it first: an unsafe Location raises DataTermsBlocked (the response is closed first). A
+    do-not-fetch target is left to Web._send, which refuses it with its own note before any request."""
+    try:
+        nxt = data_terms.redirect_target(resp)
+        if nxt:
+            try:
+                check_fetch_allowed(nxt)
+            except data_terms.DataTermsUnsafeURL:
+                raise
+            except DataTermsBlocked:
+                pass
+    except DataTermsBlocked:
+        resp.close()
+        raise
+    return resp
 
 
 class Web:
@@ -105,6 +132,7 @@ class Web:
         self.offline = offline
         self.min_interval = min_interval
         self.s = requests.Session()
+        self.s.hooks["response"].append(_unsafe_location_hook)
         self.s.headers.update({"User-Agent": UA, "Accept-Encoding": "gzip, deflate"})
         self.last: dict[str, float] = {}
         self.n_requests = 0
@@ -132,20 +160,38 @@ class Web:
                           "an identifying User-Agent with contact details); no request sent")
 
     def _send(self, method: str, url: str, params, headers):
-        """One request. Redirects are followed by hand, so every hop passes fetch_refusal() first."""
-        r = self.s.request(method, url, params=params, headers=headers, timeout=(20, 180), allow_redirects=False)
+        """One request. Redirects are followed by hand: every hop passes fetch_refusal(), and the URL that
+        check_fetch_allowed() returns is the one sent (query parameters are encoded into it first). A Location that
+        cannot be read safely is refused by the session hook (_unsafe_location_hook)."""
+        loc_note = "skipped: redirect Location refused by the data-terms guard (redirect target)"
+        try:
+            u = check_fetch_allowed(data_terms.url_with_params(url, params))
+        except DataTermsBlocked:
+            return None, "skipped: URL refused by the data-terms guard"
+        try:
+            r = self.s.request(method, u, headers=headers, timeout=(20, 180), allow_redirects=False)
+        except DataTermsBlocked:                          # from the hook: the request was sent, the Location refused
+            self.n_requests += 1
+            return None, loc_note
         self.n_requests += 1
         for _ in range(5):
-            loc = r.headers.get("Location") if r.status_code in (301, 302, 303, 307, 308) else None
-            if not loc:
+            try:
+                nxt = data_terms.redirect_target(r)      # built as requests builds it
+            except DataTermsBlocked:
+                return None, loc_note
+            if not nxt:
                 return r, None
-            nxt = urllib.parse.urljoin(r.url, loc)
             note = fetch_refusal(nxt)
             h2, note2 = self._headers_for(nxt)
             if note or note2:
                 return None, (note or note2) + " (redirect target)"
-            r = self.s.request("GET" if r.status_code == 303 else method, nxt, headers=h2, timeout=(20, 180),
-                               allow_redirects=False)
+            u = check_fetch_allowed(nxt)
+            try:
+                r = self.s.request("GET" if r.status_code == 303 else method, u, headers=h2, timeout=(20, 180),
+                                   allow_redirects=False)
+            except DataTermsBlocked:
+                self.n_requests += 1
+                return None, loc_note
             self.n_requests += 1
         return r, None
 
@@ -1392,6 +1438,43 @@ def update_mode_tests(work: Path, do_network: bool, rerun: bool = False) -> tupl
 
 
 # ============================================================================ G. terms of use
+# The CFTC robots.txt disallows four named AI training crawlers ('User-agent: <name>' groups with 'Disallow: /' under
+# '# Training crawlers'). Public files do not name AI products, so the names are kept as SHA-256 hashes of their
+# lower-case form; terms_check() compares the hashes of the names it finds in the file, and the public output gives
+# the finding in words.
+ROBOTS_AI_AGENTS_SHA256 = frozenset({
+    "561241e9a2171da4b0f14e674483fa0241b391c9b874db2755b08d846d292b54",
+    "6165b860e1132185e587a90a850c4a78e5407733c183079fb9bfb6be0c27b942",
+    "79dc3b06bcce5bd682b17bfe0ffc59ed4ad319d9c5e633198674266c9adaaf34",
+    "f55bfdf4fe881b7e2e6a988392ab13a7a17587119355f5930ceac03818c9f126"})
+ROBOTS_AI_CRAWLERS_QUOTE = {
+    "text": "four named AI training crawlers get 'Disallow: /' in their own 'User-agent' groups (names not quoted)",
+    "agents_sha256": ROBOTS_AI_AGENTS_SHA256}
+
+
+def _sha_name(name: str) -> str:
+    return hashlib.sha256(name.strip().lower().encode()).hexdigest()
+
+
+def _robots_full_disallow_agents(body: str) -> set:
+    """Lower-case user-agent names of the robots.txt groups that hold 'Disallow: /' (the whole site)."""
+    out, group, in_rules = set(), [], False
+    for line in body.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        k, v = (x.strip() for x in line.split(":", 1))
+        if k.lower() == "user-agent":
+            if in_rules:
+                group, in_rules = [], False
+            group.append(v.lower())
+        else:
+            in_rules = True
+            if k.lower() == "disallow" and v == "/":
+                out.update(group)
+    return out
+
+
 TERMS = [
     ("CFTC web policy", "https://www.cftc.gov/WebPolicy/index.htm",
      ["Government information at the CFTC website is in the public domain. Public domain information may be freely "
@@ -1406,8 +1489,7 @@ TERMS = [
       "grants nor restricts permission via Content-Signal with respect to the corresponding use.",
       "ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN "
       "UNION DIRECTIVE 2019/790",
-      "# Training crawlers", "User-agent: ClaudeBot Disallow: /", "User-agent: anthropic-ai Disallow: /",
-      "User-agent: Claude-Web Disallow: /", "User-agent: GPTBot Disallow: /"]),
+      "# Training crawlers", ROBOTS_AI_CRAWLERS_QUOTE]),
     ("CFTC PRE robots.txt", "https://publicreporting.cftc.gov/robots.txt", ["Crawl-delay: 1"]),
     ("FINRA terms of use", "https://www.finra.org/terms-of-use",
      ["the content and material provided through the FINRA Website shall be used ONLY for your own non-commercial personal "
@@ -1452,8 +1534,11 @@ def terms_check(web: Web) -> tuple[list, dict]:
             tl = norm(re.sub(r"\s+", " ", body))
         else:
             t = tl = norm(html_text(body))
+        hashes = {_sha_name(a) for a in _robots_full_disallow_agents(body)}
         row = {"source": name, "url": url, "http_status": r.get("status"),
-               "quotes": [{"text": q, "found": norm(q) in tl or norm(q) in t} for q in quotes]}
+               "quotes": [{"text": q["text"], "found": bool(body) and q["agents_sha256"] <= hashes}
+                          if isinstance(q, dict) else {"text": q, "found": norm(q) in tl or norm(q) in t}
+                          for q in quotes]}
         if r.get("skipped"):                              # do-not-fetch host or no WIKI_USER_AGENT: not re-opened
             row["skipped"] = r["skipped"]
         rows.append(row)
@@ -1764,10 +1849,9 @@ def timing_synthesis(L: pd.DataFrame, W: pd.DataFrame, sess: pd.DatetimeIndex, d
     return out, syn, inv
 
 
-def _robots_disallowed_agents() -> list:
-    """Agent names in the verbatim '# Training crawlers' robots.txt lines quoted in TERMS (evidence)."""
-    quotes = next(q for name, _, q in TERMS if name == "CFTC robots.txt")
-    return [q.split()[1] for q in quotes if q.startswith("User-agent: ") and q.endswith("Disallow: /") and "*" not in q]
+def _names_listed_crawler(text: str) -> bool:
+    """True if `text` names one of the AI training crawlers of ROBOTS_AI_AGENTS_SHA256 (compared by hash)."""
+    return any(_sha_name(t) in ROBOTS_AI_AGENTS_SHA256 for t in set(re.findall(r"[A-Za-z][A-Za-z0-9-]+", text)))
 
 
 def terms_synthesis(det: dict, d3: dict) -> tuple[list, dict]:
@@ -1781,11 +1865,10 @@ def terms_synthesis(det: dict, d3: dict) -> tuple[list, dict]:
     missing = {p["source"]: [q["text"] for q in p["quotes"] if not q["found"]] for p in checked
                if not all(q["found"] for q in p["quotes"])}
     d3_terms = json.dumps(d3.get("terms_of_use", {}))
-    agents = _robots_disallowed_agents()
     d3_has = {"condition_of_access_preamble": "As a condition of accessing" in d3_terms,
               "content_signal_line_incl_use_reference": "use=reference" in d3_terms,
               "ai_train_definition": "training or fine-tuning" in d3_terms,
-              "ai_training_crawler_disallow_list": (any(a in d3_terms for a in agents)
+              "ai_training_crawler_disallow_list": (_names_listed_crawler(d3_terms)
                                                     or "training crawler" in d3_terms.lower()),
               "definition_of_use_signal": "how AI systems may consume" in d3_terms,
               "ai_input_not_set_neither_grants_nor_restricts": "ai-input" in d3_terms,

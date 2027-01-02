@@ -21,6 +21,7 @@ Data licence: pageview data are CC0 1.0 (https://dumps.wikimedia.org/legal.html)
 What it does: one request per article title for the whole history (daily, en.wikipedia, all-access, agent=user,
 from 2015-07-01), <= 1 request per second (limit 200/min), retries with backoff, honours Retry-After, keeps one raw
 JSON per title under data/raw/wikimedia/pageviews/ and only fetches the missing tail on re-runs (update mode).
+Every request goes through data_terms.get_checked(): the URL and every redirect hop pass check_fetch_allowed().
 
 Timing: a value is the number of views during UTC day t (00:00-24:00 UTC, i.e. 19:00/20:00 ET on t-1 to t).  The
 API normally has day t within ~24 h after the UTC day ends; treat it as known no earlier than the US session of
@@ -126,8 +127,22 @@ def load_raw(path: Path) -> pd.Series:
     return pd.Series(d, dtype="float64").rename(index=pd.Timestamp).sort_index()
 
 
+def _data_terms():
+    """src/data_terms.py, imported on first use (data_terms imports check_user_agent from this module)."""
+    for name in ("data_terms", "src.data_terms"):
+        m = sys.modules.get(name)
+        if m is not None:
+            return m
+    src = str(Path(__file__).resolve().parent)
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    import data_terms
+    return data_terms
+
+
 def fetch(ua: str, end: str, keys: list[str] | None = None) -> list[dict]:
     import requests
+    get_checked = _data_terms().get_checked     # every hop passes check_fetch_allowed(); the checked URL is sent
     s = requests.Session()
     s.headers.update({"User-Agent": ua, "Accept": "application/json"})
     RAW.mkdir(parents=True, exist_ok=True)
@@ -149,7 +164,7 @@ def fetch(ua: str, end: str, keys: list[str] | None = None) -> list[dict]:
                     time.sleep(wait)
                 last_t = time.monotonic()
                 try:
-                    r = s.get(url, timeout=(20, 60))
+                    r = get_checked(s, url, timeout=(20, 60))
                 except requests.RequestException:
                     time.sleep(min(2 ** (k + 1), 60))
                     continue
@@ -212,10 +227,7 @@ def selftest() -> None:
 
 def user_agent() -> str:
     """The identifying User-Agent from WIKI_USER_AGENT (data_terms.wiki_user_agent()); exits if it is not usable."""
-    src = str(Path(__file__).resolve().parent)
-    if src not in sys.path:
-        sys.path.insert(0, src)
-    from data_terms import wiki_user_agent     # imported here: data_terms imports check_user_agent from this module
+    wiki_user_agent = _data_terms().wiki_user_agent   # imported here: data_terms imports check_user_agent from here
     try:
         return wiki_user_agent()
     except RuntimeError as err:

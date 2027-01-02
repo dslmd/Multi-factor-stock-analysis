@@ -52,8 +52,8 @@ import statsmodels.api as sm  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
-from data_terms import (DEFAULT_UA, check_fetch_allowed, dukascopy_blocked, private_figure,  # noqa: E402
-                        retry_after_seconds, yahoo_blocked)
+from data_terms import (DEFAULT_UA, DataTermsBlocked, check_fetch_allowed, dukascopy_blocked,  # noqa: E402
+                        private_figure, retry_after_seconds, urlopen_checked, yahoo_blocked)
 
 warnings.filterwarnings("ignore")
 NAME = "N12V_verify"
@@ -601,7 +601,8 @@ def capacity(pos, days):
 # ============================================================================ claim 2 (BTC -> SPY monthly)
 def _bitstamp_download(t0: int, t1: int) -> list:
     """Bitstamp public API hourly OHLC rows with bar start in [t0, t1) (unix seconds): sequential requests with the
-    generic User-Agent research-script/1.0, the do-not-fetch list checked first, HTTP 429 answered by Retry-After."""
+    generic User-Agent research-script/1.0, the do-not-fetch list checked first and on every redirect hop
+    (urlopen_checked), HTTP 429 answered by Retry-After."""
     import urllib.error
     rows, t = [], t0
     while t < t1:
@@ -609,9 +610,11 @@ def _bitstamp_download(t0: int, t1: int) -> list:
         for att in range(6):
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_UA})
-                with urllib.request.urlopen(req, timeout=30) as f:
+                with urlopen_checked(req, timeout=30) as f:   # every redirect hop is checked as well
                     d = json.loads(f.read().decode())
                 break
+            except DataTermsBlocked:
+                raise                  # a do-not-fetch or unsafe URL, or a redirect to one: stop, no retry
             except urllib.error.HTTPError as e:
                 log("bitstamp retry", att, e)
                 time.sleep(max(retry_after_seconds(e, default=3.0 * (att + 1)), 1.0) if e.code == 429 else 3 * (att + 1))

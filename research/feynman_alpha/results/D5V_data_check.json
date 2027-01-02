@@ -826,7 +826,7 @@
    "id": "T4",
    "what": "llms.txt quotes verbatim; completeness",
    "verdict": "minor_issue",
-   "detail": "byte-identical to D5 archive: True; D5 quotes missing: []. Not recorded by D5: llms.txt also says 'Use your real name in User-Agent. We can only make room for a crawler we recognise.' D5's 17 page/feed requests used the generic 'research-script/1.0' (required by this project's rules), so the note should record this conflict. llms.txt covers page reading only and is not a data licence (D5 says so)."
+   "detail": "byte-identical to D5 archive: True; D5 quotes missing: []. Not recorded by D5: llms.txt also says 'Use your real name in User-Agent. We can only make room for a crawler we recognise.' Of D5's 17 page and feed requests (requests_made_to_dukascopy), 14 were sent with curl and the generic 'research-script/1.0' (required by this project's rules), and 3 through a page-fetch tool that sets its own user agent, so the note should record this conflict. llms.txt covers page reading only and is not a data licence (D5 says so)."
   },
   {
    "id": "T5",
@@ -1004,9 +1004,9 @@
   },
   {
    "id": "M1",
-   "what": "D5 request count ('17 requests') vs its own itemisation",
-   "verdict": "minor_issue",
-   "detail": "'D5 sent 17 requests to Dukascopy hosts on 2027-01-01, one at a time with a generic 'research-script/1.0' user agent: robots.txt x3 on www, 2 on datafeed, 1 on freeserv; llms.txt x2; the Terms of Use, the disclaimer, the historical-data page x3, the widget page x2, one forum thread (HTTP 410); and 2 datafeed candle files.' -- the listed items add up to 18 under the natural reading (3+2+1 robots, 2 llms, terms, disclaimer, 3 historical-data page, 2 widget page, forum thread, 2 candle files). Either the total or one item count is off by one; only D5's own log could settle it."
+   "what": "D5 request count (summary) vs its own itemisation",
+   "verdict": "pass",
+   "detail": "requests_made_to_dukascopy.itemised adds up to 17; the summary states 17. (On 2027-01-01 the summary listed robots.txt x3 on www, so its items added up to 18 against a stated 17; D5 recounted its session log on 2027-01-02: robots.txt x2 on www.)"
   },
   {
    "id": "M2",
@@ -1046,7 +1046,7 @@
   "reason": "These numbers were computed in round 3 from Dukascopy CFD caches downloaded without the written consent that Dukascopy's Terms of Use require. They are kept only as provisional, labelled [CFD] numbers; no new work may use the caches.",
   "quarantine": "The round-3 Dukascopy caches (data/cache_N2*/duka_raw, cfd_*.parquet, data/cache_N7V, data/cache_N12V duka files) were moved to data/quarantine/dukascopy/ (same relative paths, git-ignored) on 2027-01-02; paths in this file refer to their old locations.",
   "note": "No raw Dukascopy prices are stored in this file; the builder tests use synthetic bi5 files.",
-  "hand_edits": "Edited by hand on 2027-01-02 to match the current scripts: check T3 (crawler names paraphrased); checks U1, U3 and S1, the 'update' block and the 'selftest' block, all replaced by an offline run of the new update_checks and selftest_check on 2027-01-02 (fake in-process network, scratch folders): download and update are disabled, raise DataTermsBlocked before any request and write nothing; U4 removed, because the resume / update logic it tested cannot run any more. D5V itself was not re-run; generated_utc and all other entries are from the 2027-01-01 run. Second edit on 2027-01-02: the per-date lists in drift.spot_checks (dates, premium_bp, abs_daily_change_bp; 20 dates per series) were removed; n and the summary statistics stay. The current script no longer computes the drift block.",
+  "hand_edits": "Edited by hand on 2027-01-02 to match the current scripts: check T3 (crawler names paraphrased); checks U1, U3 and S1, the 'update' block and the 'selftest' block, all replaced by an offline run of the new update_checks and selftest_check on 2027-01-02 (fake in-process network, scratch folders): download and update are disabled, raise DataTermsBlocked before any request and write nothing; U4 removed, because the resume / update logic it tested cannot run any more. D5V itself was not re-run; generated_utc and all other entries are from the 2027-01-01 run. Second edit on 2027-01-02: the per-date lists in drift.spot_checks (dates, premium_bp, abs_daily_change_bp; 20 dates per series) were removed; n and the summary statistics stay. The current script no longer computes the drift block. Third edit on 2027-01-02 (repair after verification): in T4, 'D5's 17 page/feed requests used the generic 'research-script/1.0'' was wrong; D5's itemisation shows 14 requests sent with curl and that user agent and 3 through a page-fetch tool with its own user agent. M1 now gives what the current misc_checks() code gives on the current results/D5_data.json (it sums requests_made_to_dukascopy.itemised: 17, as the summary states); the 2027-01-01 finding (items adding up to 18) is kept in its text. Both texts were computed offline from results/D5_data.json with the current script's code; D5V was not re-run.",
   "yahoo_checks": "K3, D1, D2 and the 'drift' block were computed from the frozen round-3 Yahoo files. They are provisional. The current script skips them (Yahoo data are frozen and not used for new analysis). The VOLIDXUSD point in F2 was fixed in the fetcher on 2027-01-02 (default 2 decimals)."
  }
 }

@@ -4,6 +4,19 @@
  "verifies": "results/D2_data.json (D2: SqueezeMetrics DIX/GEX, Cboe index histories, Cboe put/call)",
  "script": "experiments/D2V_data_check.py",
  "seed": 20270101,
+ "attribution": [
+  {
+   "source": "Cboe",
+   "applies_to": "Cboe index histories (cboe_indices_d, cboe_indices_ohlc_d) and put/call data (cboe_putcall_d)",
+   "text": "Source: Cboe. VIX\u00ae is a registered trademark of Cboe Exchange, Inc."
+  },
+  {
+   "source": "SqueezeMetrics",
+   "applies_to": "DIX and GEX (gex_dix_d)",
+   "text": "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not redistributed.",
+   "link": "https://squeezemetrics.com/monitor/static/DIX.csv"
+  }
+ ],
  "independent_sources": {
   "used": [
    "Yahoo Finance closes on disk (y3_daily_close / y3_daily_adjclose, stk_ret_d; 2026-12-30 intraday row dropped)",
@@ -838,13 +851,14 @@
     ],
     "n_spot_within_0.05pct": 25,
     "worst_yahoo_vs_cboe_pct": {
-     "2010-04-27": 19.6,
-     "2017-02-21": -5.16,
-     "2017-02-14": 5.3,
-     "2017-02-16": -3.38,
-     "2019-03-05": -2.57,
-     "2017-02-17": 1.99
-    }
+     "2010-04-27": "5-20%",
+     "2017-02-21": "5-20%",
+     "2017-02-14": "5-20%",
+     "2017-02-16": "< 5%",
+     "2019-03-05": "< 5%",
+     "2017-02-17": "< 5%"
+    },
+    "worst_yahoo_vs_cboe_note": "VXN entries are size classes. On 2010-04-27 Cboe's value is a stale print equal to the previous close (quality.cboe_indices_d_single_day_flat_repeats), and in Feb 2017 Yahoo repeats one stale value, so a single entry, or the quotient of two Feb 2017 entries, would be a one-day change."
    },
    "VIX_published_values_in_third_party_documents": [
     {
@@ -2309,32 +2323,10 @@
     "median_dlogOI_on_next_session_row": -0.1915,
     "share_drop_larger_on_next_row": 1.0
    },
-   "rows_around_2025-01-09_closure": {
-    "2025-01-07 00:00:00": {
-     "total_total_vol_rel_to_2025-01-07": 1.0,
-     "total_total_oi_rel_to_2025-01-07": 1.0,
-     "spx_total_oi_rel_to_2025-01-07": 1.0
-    },
-    "2025-01-08 00:00:00": {
-     "total_total_vol_rel_to_2025-01-07": 0.7801,
-     "total_total_oi_rel_to_2025-01-07": 1.0175,
-     "spx_total_oi_rel_to_2025-01-07": 1.0352
-    },
-    "2025-01-09 00:00:00": {
-     "total_total_vol_rel_to_2025-01-07": 0.0029,
-     "total_total_oi_rel_to_2025-01-07": 1.0349,
-     "spx_total_oi_rel_to_2025-01-07": 1.0377
-    },
-    "2025-01-10 00:00:00": {
-     "total_total_vol_rel_to_2025-01-07": 1.1017,
-     "total_total_oi_rel_to_2025-01-07": 1.0344,
-     "spx_total_oi_rel_to_2025-01-07": 1.0333
-    },
-    "2025-01-13 00:00:00": {
-     "total_total_vol_rel_to_2025-01-07": 0.808,
-     "total_total_oi_rel_to_2025-01-07": 1.0192,
-     "spx_total_oi_rel_to_2025-01-07": 1.0384
-    }
+   "closure_2025-01-09_findings": {
+    "total_vol_2025-01-09_vs_2025-01-07": "below 1%",
+    "total_oi_row_2025-01-10_vs_row_2025-01-09": "within 0.1%",
+    "reading": "total volume on the closure day (global-trading-hours index trading only) is tiny, and total OI barely moves from the 2025-01-09 row to the 2025-01-10 row, as expected if OI dated t is the close of t-1"
    }
   },
   "gex_oi_snapshot_regression": {
@@ -2515,152 +2507,152 @@
      "symbol": "VXN",
      "date": "2010-04-27",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 19.43,
-     "next_close_vs_value_pct": 15.16,
-     "yahoo_vs_value_pct": 19.6
+     "next_open_vs_value_class": "5-20%",
+     "next_close_vs_value_class": "5-20%",
+     "yahoo_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXD",
      "date": "2010-04-27",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 29.03,
-     "next_close_vs_value_pct": 19.77
+     "next_open_vs_value_class": ">= 20%",
+     "next_close_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXD",
      "date": "2021-11-05",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 0.0,
-     "next_close_vs_value_pct": 7.58
+     "next_open_vs_value_class": "equal",
+     "next_close_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXD",
      "date": "2023-12-07",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 0.0,
-     "next_close_vs_value_pct": 28.1
+     "next_open_vs_value_class": "equal",
+     "next_close_vs_value_class": ">= 20%"
     },
     {
      "symbol": "VXEEM",
      "date": "2019-12-17",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 0.0,
-     "next_close_vs_value_pct": -2.59
+     "next_open_vs_value_class": "equal",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXEFA",
      "date": "2019-05-02",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 25.19,
-     "next_close_vs_value_pct": 21.98
+     "next_open_vs_value_class": ">= 20%",
+     "next_close_vs_value_class": ">= 20%"
     },
     {
      "symbol": "VXSLV",
      "date": "2017-06-09",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": -4.35,
-     "next_close_vs_value_pct": -1.09
+     "next_open_vs_value_class": "< 5%",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2018-07-09",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 4.99,
-     "next_close_vs_value_pct": 3.8
+     "next_open_vs_value_class": "< 5%",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2018-09-10",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 0.0,
-     "next_close_vs_value_pct": 3.23
+     "next_open_vs_value_class": "equal",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2018-10-12",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": -6.28,
-     "next_close_vs_value_pct": -7.78
+     "next_open_vs_value_class": "5-20%",
+     "next_close_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXSLV",
      "date": "2018-11-07",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": -0.88,
-     "next_close_vs_value_pct": -3.18
+     "next_open_vs_value_class": "< 5%",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2018-11-09",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 8.24,
-     "next_close_vs_value_pct": 6.19
+     "next_open_vs_value_class": "5-20%",
+     "next_close_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXSLV",
      "date": "2019-01-24",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": -1.01,
-     "next_close_vs_value_pct": 1.24
+     "next_open_vs_value_class": "< 5%",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2019-01-29",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 0.0,
-     "next_close_vs_value_pct": 2.3
+     "next_open_vs_value_class": "equal",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2019-06-04",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 8.04,
-     "next_close_vs_value_pct": 5.55
+     "next_open_vs_value_class": "5-20%",
+     "next_close_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXSLV",
      "date": "2019-06-14",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": -0.38,
-     "next_close_vs_value_pct": -0.6
+     "next_open_vs_value_class": "< 5%",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2019-08-06",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 12.99,
-     "next_close_vs_value_pct": 14.82
+     "next_open_vs_value_class": "5-20%",
+     "next_close_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXSLV",
      "date": "2019-12-13",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": -4.34,
-     "next_close_vs_value_pct": -4.05
+     "next_open_vs_value_class": "< 5%",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2020-02-12",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 0.0,
-     "next_close_vs_value_pct": -1.33
+     "next_open_vs_value_class": "equal",
+     "next_close_vs_value_class": "< 5%"
     },
     {
      "symbol": "VXSLV",
      "date": "2020-02-14",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 0.0,
-     "next_close_vs_value_pct": 16.58
+     "next_open_vs_value_class": "equal",
+     "next_close_vs_value_class": "5-20%"
     },
     {
      "symbol": "VXGOG",
      "date": "2015-04-27",
      "equals_previous_close": true,
-     "next_open_vs_value_pct": 2.79,
-     "next_close_vs_value_pct": 0.46
+     "next_open_vs_value_class": "< 5%",
+     "next_close_vs_value_class": "< 5%"
     }
    ],
-   "note": "single stale prints left in cboe_indices_d; e.g. VXN 2010-04-27 equals the previous close while Yahoo's value is 19.6% higher and close to the next open. D2's filter only removes runs of >= 4."
+   "note": "single stale prints left in cboe_indices_d; e.g. VXN 2010-04-27 equals the previous close while Yahoo's value is 5-20% higher and close to the next open. D2's filter only removes runs of >= 4."
   },
   "cboe_putcall_d_runs_of_3plus_identical_values": {
    "total_pc": [
@@ -3040,9 +3032,8 @@
    "note": "both filters decide whether value t is bad using later values (t+1 for spikes, the length of the run that continues after t for stale runs); D2 discloses this only for the spike filter. Real-time backtests should use cboe_indices_ohlc_d['CLOSE'] (or apply the filters causally)."
   },
   "putcall_row_2025-01-09": {
-   "median_total_vol_2024_2025": 9439493.0,
-   "note": "NYSE closed (national day of mourning); only GTH index trading. Kept in cboe_putcall_d (dropped in the Cboe index panels).",
-   "total_vol_vs_median_2024_2025": 0.0035
+   "total_vol_vs_median_2024_2025_class": "below 0.4% of the 2024-2025 median",
+   "note": "NYSE closed (national day of mourning); only GTH index trading. Kept in cboe_putcall_d (dropped in the Cboe index panels)."
   },
   "putcall_identity_total_eq_index_plus_etp_plus_equity": {
    "2006": {
@@ -3389,7 +3380,7 @@
    "id": "1c_spot_cboe_indices",
    "what": "Spot check: Cboe index closes vs Yahoo (VIX, VIX3M, VIX9D, VVIX, VXN), an older on-disk copy, third-party documents and a fresh re-download",
    "verdict": "minor_issue",
-   "detail": "25/25 random dates within 0.05% for each of the 5 symbols. Full overlap within 0.05%: VIX 99.83%, VIX3M 99.72%, VIX9D 98.71%, VVIX 99.82%, VXN 99.59%. Days off by more than 1%: VIX 4, VIX3M 3, VIX9D 27 (2018-19, unresolved), VVIX 2 (2019-08-12: Cboe 4.7% above Yahoo, unresolved), VXN 8. For VIX 2026-02-06, Cboe's close, high and low match a published Investing.com history; Yahoo's close (14.7% higher) is wrong. VXN Feb-2017: Yahoo repeats one stale value. VXN 2010-04-27 is a Cboe stale print: it equals the previous close, while Yahoo's value is 19.6% higher and close to the next open (see 4b). Against a 2026-12-30 copy in data/raw/other, VIX, VIX3M, VIX9D, VVIX and SKEW have 0 changed closes. Raw vs clean: 0 mismatches in all 38 symbols (950/950 spots). Every index shows a same-session peak against r or |r|, and no next-session correlation is above 0.15."
+   "detail": "25/25 random dates within 0.05% for each of the 5 symbols. Full overlap within 0.05%: VIX 99.83%, VIX3M 99.72%, VIX9D 98.71%, VVIX 99.82%, VXN 99.59%. Days off by more than 1%: VIX 4, VIX3M 3, VIX9D 27 (2018-19, unresolved), VVIX 2 (2019-08-12: Cboe 4.7% above Yahoo, unresolved), VXN 8. For VIX 2026-02-06, Cboe's close, high and low match a published Investing.com history; Yahoo's close (14.7% higher) is wrong. VXN Feb-2017: Yahoo repeats one stale value. VXN 2010-04-27 is a Cboe stale print: it equals the previous close, while Yahoo's value is 5-20% higher and close to the next open (see 4b). Against a 2026-12-30 copy in data/raw/other, VIX, VIX3M, VIX9D, VVIX and SKEW have 0 changed closes. Raw vs clean: 0 mismatches in all 38 symbols (950/950 spots). Every index shows a same-session peak against r or |r|, and no next-session correlation is above 0.15."
   },
   {
    "id": "1d_spot_putcall",
@@ -3437,19 +3428,19 @@
    "id": "4a_quality_calendar_duplicates_gaps",
    "what": "Duplicates, calendar, gaps",
    "verdict": "minor_issue",
-   "detail": "No duplicate dates and no weekend rows in any panel. gex_dix_d and the Cboe panels contain exactly the NYSE sessions (no rows on the closures 2012-10-29/30, 2018-12-05, 2025-01-09). cboe_putcall_d has 1 non-session row (2025-01-09). total_pc is missing 4 sessions as rows (1996-12-16, 1998-06-11, 2000-10-18, 2002-03-28) and is NaN on 2003-10-20. The gaps D2 lists are confirmed: no VXFXI or VXGDX values 2022-02-14..2025-09-15, no VXSLV values 2022-02-14..2025-05-14, and no SKEW values 2000-09-20..29. For VVIX, 61 sessions are missing in 2006 after its first value on 2006-03-06; D2 says 66."
+   "detail": "No duplicate dates and no weekend rows in any panel. gex_dix_d and the Cboe panels contain exactly the NYSE sessions (no rows on the closures 2012-10-29/30, 2018-12-05, 2025-01-09). cboe_putcall_d has 1 non-session row (2025-01-09). total_pc is missing 4 sessions as rows (1996-12-16, 1998-06-11, 2000-10-18, 2002-03-28) and is NaN on 2003-10-20. The gaps D2 lists are confirmed: no VXFXI or VXGDX values 2022-02-14..2025-09-15, no VXSLV values 2022-02-14..2025-05-14, and no SKEW values 2000-09-20..29. For VVIX, 61 sessions are missing in 2006 after its first value on 2006-03-06; D2 said 66 in 2006 (corrected on 2027-01-02: 66 missing sessions in all, 61 of them in 2006)."
   },
   {
    "id": "4b_quality_stale_values",
    "what": "Stale / carry-forward values",
    "verdict": "fail",
-   "detail": "21 single-day stale prints remain in cboe_indices_d. In each, the raw bar is flat (O=H=L=C) at the previous close, with real bars on both sides, so D2's filter (runs of 4 or more) cannot see it: VXN 2010-04-27 (about 16% below the true value), VXD 2010-04-27, 2021-11-05 and 2023-12-07, VXEEM 2019-12-17, VXEFA 2019-05-02, VXGOG 2015-04-27, and VXSLV 14 rows 2017-2020. Also present: 3-day repeats in VIX (1995, 2005), VVIX (2013-14), OVX, GVZ, VXSLV (8 runs) and VXTH, and 5 three-day repeats in early total_pc (1996-2002). No repeated DIX or GEX values."
+   "detail": "21 single-day stale prints remain in cboe_indices_d. In each, the raw bar is flat (O=H=L=C) at the previous close, with real bars on both sides, so D2's filter (runs of 4 or more) cannot see it: VXN 2010-04-27 (5-20% below the true value), VXD 2010-04-27, 2021-11-05 and 2023-12-07, VXEEM 2019-12-17, VXEFA 2019-05-02, VXGOG 2015-04-27, and VXSLV 14 rows 2017-2020. Also present: 3-day repeats in VIX (1995, 2005), VVIX (2013-14), OVX, GVZ, VXSLV (8 runs) and VXTH, and 5 three-day repeats in early total_pc (1996-2002). No repeated DIX or GEX values."
   },
   {
    "id": "4c_quality_outliers_ranges_splits",
    "what": "Outliers, impossible values, splits",
    "verdict": "minor_issue",
-   "detail": "Splits do not apply (index levels and aggregates). Moves with robust z above 10 are reported, not removed: VIX 2018-02-05 and 2024-12-18, VIX and VVIX together on 2026-11-05, SKEW in thin 1990-91 data (all look genuine), and 22 GEX jumps, 16 of them in Dec 2020 - Dec 2021 when GEX levels were high. GEX also has 41 one-session spike-and-revert events (in and out moves more than 4x the rolling median change). Only 17 fall on monthly-expiration Fridays, and they occur across 2011-2026, including 8 in 2026, all on Fridays (e.g. 2026-05-08, when GEX rose about 2.5-fold for one session and fell back). D2 notes such spikes only for monthly-expiration Fridays in 2011-2014. No DIX outliers; DIX stays in a plausible range. No non-positive Cboe values after cleaning and no negative put/call values. The largest P/C ratios are plausible (the total ratio peaks on 2022-12-28)."
+   "detail": "Splits do not apply (index levels and aggregates). Moves with robust z above 10 are reported, not removed: VIX 2018-02-05 and 2024-12-18, VIX and VVIX together on 2026-11-05, SKEW in thin 1990-91 data (all look genuine), and 22 GEX jumps, 16 of them in Dec 2020 - Dec 2021 when GEX levels were high. GEX also has 41 one-session spike-and-revert events (in and out moves more than 4x the rolling median change). Only 17 fall on monthly-expiration Fridays, and they occur across 2011-2026, including 8 in 2026, all on Fridays (e.g. 2026-05-08). D2 notes such spikes only for monthly-expiration Fridays in 2011-2014. No DIX outliers; DIX stays in a plausible range. No non-positive Cboe values after cleaning and no negative put/call values. The largest P/C ratios are plausible (the total ratio peaks on 2022-12-28)."
   },
   {
    "id": "4d_quality_putcall_splices",
@@ -3496,7 +3487,7 @@
  ],
  "timing_verdict": "Mostly right: nothing D2 dates t was found to contain later information, provided every value dated t is used only from session t+1 on, never at or before the 16:00 ET close of t, as D2 itself advises. Confirmed: the S&P price is the 16:00 ET close of t (a one-day shift gives 49 bp errors). Cboe closes are 16:15 ET values, and the history files were last modified by 17:31 ET, or 21:11-21:31 ET for VIX, SKEW, DSPX, VIXEQ and VXTH. Put/call OI dated t is the close of t-1 (100% of 3x87 expirations). 97.7% of live put/call JSON files were written the same evening (21:07-23:46 ET). Corrections and caveats: (1) HTTP Last-Modified is an UPPER bound on first availability; D2 calls it a lower bound. (2) DIX/GEX: the 18:24 ET Last-Modified matches D2's 18:10-19:00 ET, but the vendor says publication can slip to the next market day and only one publication time has been seen. Backtests should trade DIX(t)/GEX(t) at the close of t+1, or at the open of t+1 with a last-available fallback. (3) dDIX(t) co-moves most with r(t-1) (+0.29), against r(t) (-0.16) and not with r(t+1) (+0.02). This is no look-ahead sign, but whether row t uses FINRA session t or t-1 is unverified, and the same-day relation is not a forecast. (4) 3 of 603 put/call files were last written after 09:30 ET on t+1. Files before 2024-07 were regenerated in Aug 2024, and the 2006-11..2012-05 volumes are next-day OCC cleared counts. (5) Both cleaning filters in cboe_indices_d use future data: the spike filter (disclosed) and the stale-run filter (not disclosed). Use cboe_indices_ohlc_d CLOSE for real-time tests. (6) Drop the 2025-01-09 put/call row (NYSE closed). (7) No point-in-time vintages exist before 2027-01-01. Values before launch (Cboe) and the early DIX/GEX history are back-calculations.",
  "fixes_needed": [
-  "cboe_indices_d: set to NaN or flag the 21 single-day stale prints (raw bar O=H=L=C at the previous close, real bars on both sides): VXN 2010-04-27 (about 16% below the true value), VXD 2010-04-27 / 2021-11-05 / 2023-12-07, VXEEM 2019-12-17, VXEFA 2019-05-02, VXGOG 2015-04-27, VXSLV 14 rows 2017-2020. Extend the stale filter to flat bars that repeat the previous close (runs of 1-3).",
+  "cboe_indices_d: set to NaN or flag the 21 single-day stale prints (raw bar O=H=L=C at the previous close, real bars on both sides): VXN 2010-04-27 (5-20% below the true value), VXD 2010-04-27 / 2021-11-05 / 2023-12-07, VXEEM 2019-12-17, VXEFA 2019-05-02, VXGOG 2015-04-27, VXSLV 14 rows 2017-2020. Extend the stale filter to flat bars that repeat the previous close (runs of 1-3).",
   "Disclose that the stale-run filter (94 rows) also uses future data (the length of the run after t), not only the spike filter. Recommend cboe_indices_ohlc_d['CLOSE'] for real-time backtests, or make both filters causal.",
   "cboe_putcall_d: drop or flag the 2025-01-09 row (NYSE closed; only a small volume of global-trading-hours index trading) and store 0/0 ratios as NaN (equity_pc and etp_pc are 0.0 there).",
   "fetch_cboe_indices.py: --start/--end truncate the panel written to data/clean (a Dec-2026 window wrote a 22-row panel). Make them a fetch/report window, or write to a separate file, and correct how_to_update.",
@@ -3506,7 +3497,7 @@
   "D2_data.json put/call notes: the archive difference is partly documented in the CSV headers (OCC cleared volume 2006-11-01..2012-05-31, preliminary after; ETP its own category from 2012-06-11, with equity/index redefined). Replace 'cause not documented' and add that the ~+5% gap starts abruptly in 2010-03 and lasts through the 2012-06 overlap. The 2003-2012 archive header is complete, not 'truncated in the file'. The totalpc.csv quote reads 'claim demand' (no comma).",
   "D2_data.json survivorship: 'DIX/GEX cover the S&P 500 as it was each day' is not stated by SqueezeMetrics (their docs say only 'an S&P 500 aggregate'), so mark it unverified. Note that the 2011-2016 DIX/GEX history predates the vendor's papers and is probably back-calculated, and that the 38 Cboe indices are today's still-served list (VXO, old ICJ/JCJ/KCJ and TYVIX are unavailable).",
   "D2_data.json Cboe terms: the summary omits that the terms also forbid, without written consent, storing in an electronic retrieval system, altering, derivative works and 'use to verify or correct other data', and that the Materials are 'not intended for trading purposes'. The kept versions, cleaned panels and trading research need the user's decision or a Cboe 'Request to Use Cboe Content'.",
-  "D2_data.json GEX note: one-session spike-and-revert events are not limited to monthly-expiration Fridays in 2011-2014. There are 41 across 2011-2026 (17 on monthly-expiration Fridays, 8 on Fridays in 2026, e.g. 2026-05-08, about 2.5-fold up for one session and back). Signals built on GEX levels should be tested with those sessions excluded or winsorised.",
+  "D2_data.json GEX note: one-session spike-and-revert events are not limited to monthly-expiration Fridays in 2011-2014. There are 41 across 2011-2026 (17 on monthly-expiration Fridays, 8 on Fridays in 2026, e.g. 2026-05-08). Signals built on GEX levels should be tested with those sessions excluded or winsorised.",
   "fetch_squeezemetrics.py: enforce the vendor's schedule, not only the 15-minute guard: at most one check an hour after 19:00 ET, and no checks once the latest session's row is present or on non-session days.",
   "fetch_cboe_putcall.py: do not re-request NYSE holidays as 'absent' dates (2026-12-25 was requested again and got a 403).",
   "Open items, not fixable here: VIX9D differs from Yahoo by more than 1% on 27 days in 2018-19, and VVIX on 2019-08-12 (Cboe 4.7% above Yahoo). Neither source is confirmed; an independent Cboe copy (e.g. a Wayback capture, unreachable here) would settle it."
@@ -3524,21 +3515,25 @@
    "spot_checks.cboe_closes_vs_yahoo.*.random_spot_checks: cboe, yahoo (index closes) (250 fields)",
    "spot_checks.cboe_closes_vs_yahoo.VIX_published_values_in_third_party_documents: published/Cboe/Yahoo closes, low/high (14 fields)",
    "spot_checks.gex_record_2020-10-13: GEX values (2 fields)",
-   "timing.oi_lag_tests.rows_around_2025-01-09_closure: Cboe volume / OI values (replaced by ratios to the first row) (15 fields)",
+   "timing.oi_lag_tests.rows_around_2025-01-09_closure: Cboe volume / OI values (15 fields), and then the ratios to the first row that had replaced them (15 fields); now closure_2025-01-09_findings (findings in words)",
    "timing.y3_2026-12-30_row: y3_GSPC, official_close_AP, squeezemetrics (replaced by bp differences) (3 fields)",
    "quality.gex_dix_d_repeated_values: repeated values (date and run length kept) (1 fields)",
    "quality.cboe_indices_d_runs_of_3plus_identical_closes_after_cleaning: repeated closes (date and run length kept) (18 fields)",
    "quality.cboe_indices_d_single_day_flat_repeats.rows: value, previous_close, next_open, next_close, yahoo_close (85 fields)",
+   "quality.cboe_indices_d_single_day_flat_repeats.rows: next_open_vs_value_pct, next_close_vs_value_pct, yahoo_vs_value_pct (one-day changes per date; replaced by *_vs_value_class size classes) (43 fields)",
    "quality.cboe_putcall_d_runs_of_3plus_identical_values: put/call ratio values (date and run length kept) (4 fields)",
    "quality.ranges: dix_min_max and the putcall_pc_max ratio values (dates kept as putcall_pc_max_date) (8 fields)",
-   "quality.putcall_row_2025-01-09: total_total_vol, total_pc, spx_total_vol (3 fields)",
+   "quality.putcall_row_2025-01-09: total_total_vol, total_pc, spx_total_vol (3 fields), and then median_total_vol_2024_2025 (the median of 251 sessions is one session's volume) and total_vol_vs_median_2024_2025 (2 fields); now total_vol_vs_median_2024_2025_class (a bound)",
    "quality.gex_one_day_spike_and_revert.examples_bn: GEX values (dates kept as example_dates) (18 fields)",
    "independent_sources.web_evidence: quotes and headline text stating S&P 500 / VIX levels, and the two bbntimes article slugs that contain index levels",
-   "text: S&P 500, VIX, VVIX, VXN levels, GEX values, the DIX range, a put/call ratio and a Cboe volume in checks 0, 1, 2, 7, 11, 12 and fixes_needed 0, 2, 10, 13 (replaced by percent / bp differences)"
+   "text: S&P 500, VIX, VVIX, VXN levels, GEX values, the DIX range, a put/call ratio and a Cboe volume in checks 0, 1, 2, 7, 11, 12 and fixes_needed 0, 2, 10, 13 (replaced by percent / bp differences)",
+   "spot_checks.cboe_closes_vs_yahoo.VXN.worst_yahoo_vs_cboe_pct: replaced by size classes, because Cboe's value on 2010-04-27 equals the previous close and Yahoo repeats one stale value in Feb 2017 (6 fields)",
+   "text (third pass): the VXN 2010-04-27 change in checks 2 and 11 and fixes_needed 0 (now the class 5-20%), and the size of the 2026-05-08 GEX spike in checks 12 and fixes_needed 10 (size removed)"
   ],
-  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, aggregates over many observations, terms quotes; CFTC COT values (public domain) stay",
+  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, aggregates over many observations, terms quotes; CFTC COT values (public domain) stay; one-day changes per date only as size classes (< 5%, 5-20%, >= 20%) or bounds; the attribution texts of D2",
   "full_copy": "data/private_results/D2V_data_check.json (git-ignored; private use only)",
-  "note": "Added percent / bp differences (worst_yahoo_vs_cboe_pct, *_minus_published_bp/pct, y3_GSPC_minus_official_bp, *_vs_value_pct, record_vs_previous_max_pct, total_vol_vs_median_2024_2025, ratios to the first row) computed from the removed values before removal.",
-  "yahoo_provisional": "The Yahoo cross-checks (spot_checks.gex_dix_price_vs_yahoo_GSPC, spot_checks.cboe_closes_vs_yahoo, date_alignment_vs_independent_prices.per_series, timing.y3_2026-12-30_row and the Yahoo column of quality.cboe_indices_d_single_day_flat_repeats) used the frozen Yahoo files data/clean/y3_daily_close.parquet and y3_daily_adjclose.parquet (round 3) and stk_ret_d.parquet (round 1). Yahoo data are frozen and not used for new analysis, so these results are provisional. Note added by hand on 2027-01-02; the current script skips these parts unless it is run with --use-frozen-yahoo, and writes its full output to data/private_results/."
+  "note": "Added percent / bp differences (worst_yahoo_vs_cboe_pct, *_minus_published_bp/pct, y3_GSPC_minus_official_bp, record_vs_previous_max_pct) computed from the removed values before removal. On 2027-01-02 (third pass), the *_vs_value_pct fields, total_vol_vs_median_2024_2025 and the ratios to the first row of an earlier pass were replaced by size classes, a bound and findings in words.",
+  "yahoo_provisional": "The Yahoo cross-checks (spot_checks.gex_dix_price_vs_yahoo_GSPC, spot_checks.cboe_closes_vs_yahoo, date_alignment_vs_independent_prices.per_series, timing.y3_2026-12-30_row and the Yahoo column of quality.cboe_indices_d_single_day_flat_repeats) used the frozen Yahoo files data/clean/y3_daily_close.parquet and y3_daily_adjclose.parquet (round 3) and stk_ret_d.parquet (round 1). Yahoo data are frozen and not used for new analysis, so these results are provisional. Note added by hand on 2027-01-02; the current script skips these parts unless it is run with --use-frozen-yahoo, and writes its full output to data/private_results/.",
+  "hand_edits": "Edited by hand on 2027-01-02 (second pass): in checks[10].detail, 'D2 says 66' became 'D2 said 66 in 2006 (corrected on 2027-01-02: 66 missing sessions in all, 61 of them in 2006)', because the regenerated results/D2_data.json now states those counts. D2V was not re-run; generated_utc and all other entries are unchanged. Third pass, by hand on 2027-01-02, after a verifier found values that could be recovered: the median of 2024-2025 total volume (251 sessions, so one session's volume) and the ratio next to it gave the 2025-01-09 Cboe volume; the ratios in timing.oi_lag_tests.rows_around_2025-01-09_closure gave volume and OI changes per date; and the *_vs_value_pct fields of the flat-repeat rows were one-day changes per date. They were replaced by quality.putcall_row_2025-01-09.total_vol_vs_median_2024_2025_class, timing.oi_lag_tests.closure_2025-01-09_findings and *_vs_value_class size classes, with class wording in checks 2, 11 and 12 and fixes_needed 0 and 10. The VXN entries of worst_yahoo_vs_cboe_pct became size classes for the same reason: Cboe's value on 2010-04-27 is a stale print, and Yahoo repeats one stale value in Feb 2017, so the quotient of two entries was a one-day change. The key attribution (the D2 attribution texts for Cboe and SqueezeMetrics) was added. Classes and findings were computed from the private copy and checked against an offline run of the current script; this snapshot was not regenerated, and generated_utc is unchanged. 'python3 -B -I experiments/D2V_data_check.py --check-public results/D2V_data_check.json' lists any private-only field left in this copy."
  }
 }

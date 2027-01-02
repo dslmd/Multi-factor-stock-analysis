@@ -124,11 +124,14 @@ STMT_RE = re.compile(r"(?:pressreleases/monetary|press/monetary/(?:\d{4}/)?|pres
 
 
 def _fetch(url: str, path: Path, refresh: bool = False) -> str | None:
-    """Download once into data/raw/fomc (plain text, parsed with regexes only)."""
+    """Download once into data/raw/fomc (plain text, parsed with regexes only). The request goes through
+    data_terms.get_checked(): the URL and every redirect hop pass check_fetch_allowed()."""
     if path.exists() and path.stat().st_size > 10000 and not refresh:
         return path.read_text(encoding="utf-8", errors="replace")
     import requests
-    r = requests.get(url, headers={"User-Agent": DEFAULT_UA}, timeout=60)
+    from data_terms import get_checked
+    with requests.Session() as s:
+        r = get_checked(s, url, headers={"User-Agent": DEFAULT_UA}, timeout=60)
     if r.status_code != 200:
         return None
     path.write_text(r.text, encoding="utf-8")

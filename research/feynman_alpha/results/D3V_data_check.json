@@ -6134,19 +6134,7 @@
        "found": true
       },
       {
-       "text": "User-agent: ClaudeBot Disallow: /",
-       "found": true
-      },
-      {
-       "text": "User-agent: anthropic-ai Disallow: /",
-       "found": true
-      },
-      {
-       "text": "User-agent: Claude-Web Disallow: /",
-       "found": true
-      },
-      {
-       "text": "User-agent: GPTBot Disallow: /",
+       "text": "four named AI training crawlers get 'Disallow: /' in their own 'User-agent' groups (names not quoted)",
        "found": true
       }
      ]
@@ -8157,5 +8145,5 @@
   "seconds": 11.0,
   "work_dir": "<work dir>"
  },
- "data_terms_note": "Edited by hand on 2027-01-02 (data-terms audit); the script was not re-run. The key for the AI crawler list in terms_synthesis.d3_terms_note_contains was renamed ai_training_crawler_disallow_list, and the G1 detail and the terms item in fixes_needed now say 'named AI training crawlers'. The verbatim robots.txt lines quoted in details.terms stay as evidence. Check A1 took part of its session calendar from the frozen round-3 Yahoo files (SPY dates and the S&P 1500 panel), so that part is provisional. The 2027-01-01 run opened the Wikimedia policy pages with the generic User-Agent in web.user_agent (no contact details), which the Wikimedia User-Agent policy does not allow, and it opened FINRA pages, which DATA_LICENSES.md now lists as do-not-fetch. The current script runs offline by default (--online to fetch), passes every URL through data_terms.check_fetch_allowed() and skips FINRA hosts, sends Wikimedia requests only with WIKI_USER_AGENT, and takes its session calendar from the French factor dates plus NYSE holiday rules. Second edit on 2027-01-02: 90 NaN values (not valid JSON) were written as null. FINRA is now also on the do-not-fetch list in src/data_terms.py."
+ "data_terms_note": "Edited by hand on 2027-01-02 (data-terms audit); the script was not re-run. The key for the AI crawler list in terms_synthesis.d3_terms_note_contains was renamed ai_training_crawler_disallow_list, and the G1 detail and the terms item in fixes_needed now say 'named AI training crawlers'. The verbatim robots.txt lines quoted in details.terms stayed as evidence (until the third edit, below). Check A1 took part of its session calendar from the frozen round-3 Yahoo files (SPY dates and the S&P 1500 panel), so that part is provisional. The 2027-01-01 run opened the Wikimedia policy pages with the generic User-Agent in web.user_agent (no contact details), which the Wikimedia User-Agent policy does not allow, and it opened FINRA pages, which DATA_LICENSES.md now lists as do-not-fetch. The current script runs offline by default (--online to fetch), passes every URL through data_terms.check_fetch_allowed() and skips FINRA hosts, sends Wikimedia requests only with WIKI_USER_AGENT, and takes its session calendar from the French factor dates plus NYSE holiday rules. Second edit on 2027-01-02: 90 NaN values (not valid JSON) were written as null. FINRA is now also on the do-not-fetch list in src/data_terms.py. Third edit on 2027-01-02 (repair after verification): public files do not name AI products, so the four verbatim robots.txt lines of the CFTC robots.txt entry in details.terms that named AI training crawlers became one entry in words ('four named AI training crawlers get Disallow: / ...', found: true), as the current script writes it (it keeps the names only as SHA-256 hashes and compares the names it finds in the file by hash). The 2027-01-01 run had found all four lines."
 }

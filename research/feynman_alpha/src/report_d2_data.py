@@ -10,12 +10,14 @@ D2 = dealer-positioning proxies and Cboe data, built by
 This script only reads those outputs (and the raw state/manifest files), recomputes coverage, missing-data statistics
 and cross-checks, and writes the JSON. No network access. It reads no Yahoo Finance file (data-terms audit
 2027-01-02, see DATA_LICENSES.md): the checks of the DIX price column against Yahoo ^GSPC and of the Cboe closes
-against Yahoo VIX closes were dropped; Cboe's own VIX history is the reference.
+against Yahoo VIX closes were dropped; Cboe's own VIX history is the reference. The text states no result derived
+from Yahoo data either: the findings of the Yahoo checks of 2027-01-01 were taken out of it on 2027-01-02.
 
 Reports: the full report goes to data/private_results/D2_data.json (--private-dir; git-ignored). results/D2_data.json
 (--public-dir) is the copy made by public_report(): single GEX / DIX / index values are dropped (spike days keep
 their dates only, no daily minimum or maximum), counts, date ranges, summary statistics, check results and the
-yearly GEX / DIX medians are kept. For a test run, point both options at a scratch folder.
+yearly GEX / DIX medians are kept. Both copies carry the attribution texts of DATA_LICENSES.md (key attribution).
+For a test run, point both options at a scratch folder.
 """
 from __future__ import annotations
 
@@ -82,6 +84,18 @@ def coverage(s: pd.Series) -> dict:
 
 
 # ============================================================================ sources and terms
+# Attribution texts of DATA_LICENSES.md (sections Cboe and SqueezeMetrics), copied exactly. They go with every result
+# in this report. The SqueezeMetrics terms also ask for a link to the source file.
+ATTRIBUTION = [
+    {"source": "Cboe", "applies_to": "Cboe index histories (cboe_indices_d, cboe_indices_ohlc_d) and put/call data "
+                                      "(cboe_putcall_d)",
+     "text": "Source: Cboe. VIX\u00ae is a registered trademark of Cboe Exchange, Inc."},
+    {"source": "SqueezeMetrics", "applies_to": "DIX and GEX (gex_dix_d)",
+     "text": "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not "
+             "redistributed.",
+     "link": "https://squeezemetrics.com/monitor/static/DIX.csv"},
+]
+
 SOURCES = [
     {"name": "SqueezeMetrics public DIX/GEX CSV", "status": "downloaded",
      "urls": ["https://squeezemetrics.com/monitor/static/DIX.csv"],
@@ -199,9 +213,9 @@ def check_gex_dix(g: pd.DataFrame) -> dict:
     out = {}
     out["price_column"] = {
         "checked_against_another_source": False,
-        "note": "The check of the DIX.csv price column against Yahoo ^GSPC closes was dropped on 2027-01-02 (Yahoo "
-                "Finance terms; Yahoo files are no longer read). The report of 2027-01-01 found that row t holds "
-                "the S&P 500 close of session t (a one-day shift gave errors of about 49 bp)."}
+        "note": "The price column is the S&P 500 close of the same date. SqueezeMetrics describes DIX.csv as the "
+                "date, price, dix and gex columns of its S&P 500 chart. The check of this column against another "
+                "source was dropped with the Yahoo data on 2027-01-02, so it is not checked here."}
     cal = nyse_sessions(g.index.min(), g.index.max())
     out["calendar"] = {"missing_nyse_sessions": int(len(cal.difference(g.index))),
                        "rows_not_nyse_sessions": int(len(g.index.difference(cal)))}
@@ -243,9 +257,10 @@ def check_gex_dix(g: pd.DataFrame) -> dict:
 
 def gex_regime_by_year(g: pd.DataFrame) -> dict:
     yr = g.groupby(g.index.year)
-    return {"note": "context for round 3 (last-half-hour momentum in SPY/QQQ turned into reversal in 2024-2026): "
-                    "dealer gamma as estimated by SqueezeMetrics was almost never negative in 2024-2026, unlike 2022. "
-                    "Descriptive only; round 4 must test it with gex(t-1) as the conditioning variable.",
+    return {"note": "Context for the round-3 last-half-hour tests on SPY and QQQ. Their results rest on Yahoo data, "
+                    "so they are not repeated here. Dealer gamma as estimated by SqueezeMetrics was negative on far "
+                    "fewer days in 2024-2026 (0.4-6% a year) than in 2022 (41%). Descriptive only; round 4 must test "
+                    "any link with gex(t-1) as the conditioning variable.",
             "share_days_gex_negative": {int(k): round(float(v), 3) for k, v in yr["gex"].apply(lambda s: (s < 0).mean()).items()},
             "median_gex_bn": {int(k): round(float(v) / 1e9, 2) for k, v in yr["gex"].median().items()},
             "median_dix": {int(k): round(float(v), 4) for k, v in yr["dix"].median().items()}}
@@ -583,6 +598,7 @@ def main(argv=None):
     rep = {"prefix": "D2", "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "title": "Dealer-positioning proxies (SqueezeMetrics DIX / GEX) and Cboe volatility, correlation, "
                     "dispersion, put/call, option volume and open-interest data"}
+    rep["attribution"] = ATTRIBUTION
     rep["how_to_update"] = {
         "src/fetch_squeezemetrics.py": "python3 src/fetch_squeezemetrics.py (conditional GET; best run after 18:40 ET "
                                        "on a session day; refuses re-checks within 15 minutes; --build-only, --force)",
@@ -678,11 +694,13 @@ def main(argv=None):
     rep["missing_data_summary"] = miss
     rep["checks"] = {"gex_dix": check_gex_dix(g), "cboe_indices": check_cboe_indices(ci, co),
                      "cboe_putcall": check_putcall(pc),
-                     "nyse_calendar": "rules-based calendar (fetch_cboe_indices.nyse_sessions: holiday rules plus the "
-                                      "listed special closures). On 2027-01-01 it matched every ^GSPC and SPY session "
-                                      "date 1990-01-02..2026-12-30 in the Yahoo files; not repeated since the Yahoo "
-                                      "files are no longer read.",
+                     "nyse_calendar": "Rules-based calendar (fetch_cboe_indices.nyse_sessions: holiday rules plus the "
+                                      "listed special closures). Its check against another source was dropped with "
+                                      "the Yahoo data on 2027-01-02, so it is not checked here.",
                      "dropped_checks": {
+                         "nyse_calendar_vs_yahoo_session_dates": "Rules-based calendar vs Yahoo ^GSPC and SPY "
+                                                                 "session dates: dropped 2027-01-02; the calendar is "
+                                                                 "not checked against another source.",
                          "gex_dix.price_vs_yahoo_GSPC_same_date": "DIX price column vs Yahoo ^GSPC closes: dropped "
                                                                   "2027-01-02 (Yahoo Finance terms); the price column "
                                                                   "is not checked against another source.",
@@ -777,7 +795,8 @@ def public_report(full: dict, private_copy: Path) -> dict:
                     "any number under the keys " + ", ".join(sorted(RAW_VALUE_KEYS)),
                     "absolute paths"],
         "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, "
-                "correlations, regression statistics, aggregates over many observations, terms quotes",
+                "correlations, regression statistics, aggregates over many observations, terms quotes, attribution "
+                "texts",
         "full_copy": _disp(private_copy) + " (git-ignored; private use only)",
         "note": "context_for_round3 yearly medians of GEX (bn, 2 decimals) and DIX are aggregates over about 250 "
                 "sessions each and are kept. A median can equal one session's value, so the DIX medians are rounded "
@@ -826,7 +845,8 @@ KNOWN_ISSUES = [
     "Values before launch dates are back-calculated (DSPX 2014-06-19..2023-09-26 is back-tested hypothetical data per "
     "Cboe/S&P DJI; VIX1D before 2023-04-24; VVIX before 2012; SKEW before 2011; COR* before 2021-07/2022-07).",
     "DSPX equals 0.00 on 2018-02-08 (set to NaN; possibly a floor of the back-test when implied correlation spiked).",
-    "Negative intraday LOW values in COR3M/COR9M/COR30D/COR90D on 6 days set to NaN (closes unaffected).",
+    "Negative intraday LOW values in COR3M, COR9M, COR30D and COR90D were set to NaN: 6 values on 5 days (COR3M and "
+    "COR90D both on 2025-11-28). Closes are unaffected.",
     "Put/call data are Cboe Options Exchange (C1) volumes only, not all 17 U.S. options exchanges; ETP and equity "
     "option volume on C1 is a minority share of the market. Open interest appears to be market-wide (OCC).",
     "Put/call eras: 1995-09..2003-10 ratios only; 2003-10..2006-10 from the 2003-2012 archive; 2006-11..2019-10-04 "
@@ -837,9 +857,10 @@ KNOWN_ISSUES = [
     "point-in-time record of what was published on the day; live files are re-validated on each run.",
     "Cboe terms: one copy for personal non-commercial use; no redistribution. SqueezeMetrics: no republication of "
     "the complete file. Keep data/ private.",
-    "Series gaps: PUT (put-write index) has only 10 sparse values 1991-2006 and is daily from 2007-01-03; VXFXI and "
-    "VXGDX have no values 2022-02-14..2025-09-15 and VXSLV none 2022-02-14..2025-05-14 (calculation suspended, "
-    "then resumed); VVIX has 66 missing sessions in 2006 (gaps up to 14 sessions); SKEW misses 2000-09-20..29.",
+    "Series gaps. PUT (put-write index) has only 7 sparse values 1991-2006 and is daily from 2007-01-03. VXFXI and "
+    "VXGDX have no values 2022-02-14..2025-09-15, and VXSLV none 2022-02-14..2025-05-14 (calculation suspended, "
+    "then resumed). VVIX has 66 missing sessions: 61 in 2006 (gaps up to 14 sessions), 1 in 2010, 1 in 2013 and 3 "
+    "in 2014 (a stale run removed by the cleaning). SKEW misses 2000-09-20..29.",
     "Cboe put/call archives disagree where they overlap (2006-11..2012-06): the 2003-2012 archive counts ETP "
     "options inside index (fixed: index and etp start 2006-11-01, index_etp is the long series); with scopes "
     "matched, volumes differ by -0.5% (2006-2009) to +4-6% (2010-2012), ratios agree (corr > 0.99). The 1995-2003 "
@@ -851,12 +872,9 @@ KNOWN_ISSUES = [
     "Open interest in cboe_putcall_d dated t is as of the close of t-1 (tested). It is the only option OI "
     "history here: product-group totals, not per-strike, so it cannot rebuild GEX; ticker-level OI (SPY, QQQ) "
     "would need OCC (skipped) or a paid source.",
-    "Cross-check finding outside D2 (report of 2027-01-01; Yahoo files are no longer read): y3_daily_close.parquet was "
-    "built at ~14:00 ET on 2026-12-30, so its 2026-12-30 row is an intraday snapshot (S&P 500 19.5 bp below the "
-    "official close). Yahoo ^GSPC is wrong on 2021-08-11 (11.9 bp below the official close).",
-    "No Yahoo file is read since 2027-01-02: the DIX price column is not checked against another source, and Cboe's "
-    "own VIX history is the reference for the Cboe indices (the Yahoo comparisons of the 2027-01-01 report were "
-    "dropped).",
+    "No Yahoo file is read since 2027-01-02. The DIX price column and the NYSE calendar are not checked against "
+    "another source, and Cboe's own VIX history is the reference for the Cboe indices. The Yahoo comparisons of the "
+    "2027-01-01 report and their findings were dropped.",
 ]
 
 SIGNALS = [
@@ -864,9 +882,10 @@ SIGNALS = [
      "data": "gex_dix_d.gex (use gex(t-1) for session t), intraday bars from a licensed source (the round-3 Yahoo "
              "bars are frozen)",
      "instruments": "SPY, QQQ, TQQQ, UPRO, SPXL, SSO, QLD (and inverse LETFs)",
-     "idea": "test whether round 3's 2024-2026 switch from last-half-hour momentum to reversal lines up with "
-             "positive dealer gamma (negative-GEX days -> momentum, positive -> reversal; Baltussen-Da-Lammers-Martens "
-             "2021 hedging-demand mechanism). GEX was negative on 41% of 2022 days but 0.4% of 2024 days."},
+     "idea": "test on licensed intraday bars whether last-half-hour momentum turns into reversal when dealer gamma "
+             "is positive (negative-GEX days -> momentum, positive -> reversal; the hedging-demand mechanism of "
+             "'Hedging Demand and Market Intraday Momentum', Journal of Financial Economics, 2021). GEX was negative "
+             "on 41% of 2022 days but 0.4% of 2024 days."},
     {"signal": "Gamma-conditioned overnight / next-day volatility and leverage sizing",
      "data": "gex(t), VIX(t), VIX1D(t), VIX9D(t) known before the open of t+1",
      "instruments": "TQQQ, UPRO, SOXL, TSLL (vol targeting), SPY/QQQ overnight vs intraday legs",

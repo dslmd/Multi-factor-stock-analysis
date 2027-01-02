@@ -71,14 +71,14 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlparse
 
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from data_terms import check_fetch_allowed  # noqa: E402
+from data_terms import check_fetch_allowed, guard_session, redirect_target  # noqa: E402
 RAW = ROOT / "data" / "raw" / "etf_issuers"
 CLEAN = ROOT / "data" / "clean"
 MANIFEST = RAW / "manifest.jsonl"
@@ -127,11 +127,13 @@ def log(msg: str) -> None:
 
 class Http:
     """Polite HTTP client: per-host minimum spacing, manual redirects (each hop is
-    throttled and passes data_terms.check_fetch_allowed()), retries with exponential backoff,
-    generic User-Agent, cookie jar."""
+    throttled and passes data_terms.check_fetch_allowed(), and the URL it returns is the one
+    sent; redirect targets are built by data_terms.redirect_target()), retries with exponential
+    backoff, generic User-Agent, cookie jar. The session carries the data_terms.guard_session()
+    hook, so requests never reads a Location that the guard refuses (DataTermsBlocked instead)."""
 
     def __init__(self, min_interval: float = 1.0, per_host: dict | None = None, timeout: int = 90):
-        self.s = requests.Session()
+        self.s = guard_session(requests.Session())
         self.s.headers.update({"User-Agent": UA, "Accept": "*/*"})
         self.min_interval = min_interval
         self.per_host = per_host or {}
@@ -155,13 +157,18 @@ class Http:
             try:
                 u = url
                 for _hop in range(max_hops + 1):
-                    check_fetch_allowed(u)   # every hop, redirects included: DataTermsBlocked for a do-not-fetch URL
+                    u = check_fetch_allowed(u)   # every hop, redirects included: the checked URL is the one sent
                     host = urlparse(u).hostname or ""
                     self._wait(host)
                     r = self.s.get(u, allow_redirects=False, timeout=self.timeout, stream=True)
-                    if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("Location"):
+                    try:
+                        nxt = redirect_target(r)     # DataTermsBlocked for an unsafe Location header
+                    except Exception:
                         r.close()
-                        u = urljoin(u, r.headers["Location"])
+                        raise
+                    if nxt:
+                        r.close()
+                        u = nxt
                         continue
                     break
                 if r.status_code == 429 or r.status_code >= 500:

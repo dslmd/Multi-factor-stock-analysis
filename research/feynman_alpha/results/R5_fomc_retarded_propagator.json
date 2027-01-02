@@ -16674,7 +16674,8 @@
   },
   "files": {
     "fomc_dates": "data/clean/fomc_dates.csv",
-    "events_csv": "results/R5_fomc_retarded_propagator_events.csv",
+    "events_csv": "data/private_results/R5_fomc_retarded_propagator_events.csv (private, not published)",
+    "events_calendar_csv": "results/R5_fomc_retarded_propagator_events.csv",
     "figures": [
       "results/fig_R5_kernel.png",
       "results/fig_R5_placebo.png",

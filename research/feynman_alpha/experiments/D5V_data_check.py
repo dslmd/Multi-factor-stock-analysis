@@ -14,7 +14,8 @@ Usage
     --refetch    re-open the pages first: Dukascopy robots.txt, llms.txt, Terms of Use and the wiki data-export page
                  one at a time >= 16 s apart (llms.txt asks for >= 10 s), plus GitHub raw / npm registry / Tickstory
                  forum pages; generic User-Agent, no personal data. Never requests price data. Every URL (and every
-                 redirect) passes data_terms.check_fetch_allowed(); hosts on the do-not-fetch list, such as
+                 redirect) passes data_terms.check_fetch_allowed() and the URL it returns is the one sent
+                 (data_terms.get_checked()); hosts on the do-not-fetch list, such as
                  datafeed.dukascopy.com, are not contacted and are logged as 'skipped: do-not-fetch host'.
     --xc-python  a python that has exchange_calendars (independent NYSE calendar); default: this python
     --out        output JSON; default data/private_results/D5V_data_check.json. The public results/ copy is a
@@ -46,7 +47,6 @@ import tempfile  # noqa: E402
 import time  # noqa: E402
 from html.parser import HTMLParser  # noqa: E402
 from pathlib import Path  # noqa: E402
-from urllib.parse import urljoin  # noqa: E402
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -129,15 +129,9 @@ SKIPPED_DNF = "skipped: do-not-fetch host"
 
 
 def _get_checked(s, url: str, max_hops: int = 5):
-    """GET with redirects followed by hand, so that every hop passes check_fetch_allowed() first."""
-    for _ in range(max_hops + 1):
-        check_fetch_allowed(url)                     # raises DataTermsBlocked for a do-not-fetch host
-        r = s.get(url, timeout=60, allow_redirects=False)
-        loc = r.headers.get("Location") if r.status_code in (301, 302, 303, 307, 308) else None
-        if not loc:
-            return r
-        url = urljoin(url, loc)
-    raise RuntimeError(f"more than {max_hops} redirects")
+    """GET through data_terms.get_checked(): redirects are followed by hand, every hop passes check_fetch_allowed()
+    (DataTermsBlocked for a do-not-fetch or unsafe URL) and the URL it returns is the one sent."""
+    return data_terms.get_checked(s, url, max_hops=max_hops, timeout=60)
 
 
 def refetch(net_dir: Path):
@@ -268,12 +262,18 @@ def terms_checks(fd, d5: dict, net_dir: Path, flog: dict):
             miss = [q for q in fd.LLMS_QUOTES if norm_ws(q) not in txt]
             realname = "Use your real name in User-Agent." in txt
             noted = "real name" in json.dumps(d5).lower()
+            req = d5.get("requests_made_to_dukascopy", {})
+            cc = _client_counts(req.get("itemised", []))
+            n_req = sum(cc.values())
             check("T4", "llms.txt quotes verbatim; completeness",
                   "minor_issue" if (same and not miss and realname and not noted) else ("pass" if same and not miss else "fail"),
                   f"byte-identical to D5 archive: {same}; D5 quotes missing: {miss}. Not recorded by D5: llms.txt also says "
-                  "'Use your real name in User-Agent. We can only make room for a crawler we recognise.' D5's 17 page/"
-                  "feed requests used the generic 'research-script/1.0' (required by this project's rules), so the note "
-                  "should record this conflict. llms.txt covers page reading only and is not a data licence (D5 says so).")
+                  "'Use your real name in User-Agent. We can only make room for a crawler we recognise.' Of D5's "
+                  f"{n_req} page and feed requests (requests_made_to_dukascopy), {cc.get('curl', 0)} were sent with curl "
+                  "and the generic 'research-script/1.0' (required by this project's rules), and "
+                  f"{cc.get('page-fetch tool', 0)} through a page-fetch tool that sets its own user agent, so the note "
+                  "should record this conflict. llms.txt covers page reading only and is not a data licence (D5 says "
+                  "so).")
     rd = flog.get("robots_datafeed", {})
     st = rd.get("status")
     if rd.get("skipped"):
@@ -1010,16 +1010,31 @@ def drift_checks(d5: dict):
 
 
 # ============================================================================ 9. misc facts
+def _client_counts(itemised) -> dict:
+    """Requests per client in D5's requests_made_to_dukascopy.itemised ('curl', 'page-fetch tool'); a client text
+    such as 'page-fetch tool x1, then curl x2' is split by its counts."""
+    out: dict = {}
+    for it in itemised or []:
+        if not isinstance(it, dict):
+            continue
+        c, n = str(it.get("client", "")), int(it.get("n", 0) or 0)
+        parts = re.findall(r"(page-fetch tool|curl) x(\d+)", c)
+        for name, k in parts or [(c, n)]:
+            out[name] = out.get(name, 0) + int(k)
+    return out
+
+
 def misc_checks(fd, d5: dict):
-    s = d5["requests_made_to_dukascopy"]["summary"]
-    items = {"robots www": 3, "robots datafeed": 2, "robots freeserv": 1, "llms.txt": 2, "terms": 1, "disclaimer": 1,
-             "historical-data page": 3, "widget page": 2, "forum thread": 1, "datafeed candles": 2}
-    total = sum(items.values())
-    check("M1", "D5 request count ('17 requests') vs its own itemisation",
-          "minor_issue" if total != 17 else "pass",
-          f"'{s}' -- the listed items add up to {total} under the natural reading (3+2+1 robots, 2 llms, terms, "
-          "disclaimer, 3 historical-data page, 2 widget page, forum thread, 2 candle files). Either the total or one "
-          "item count is off by one; only D5's own log could settle it.")
+    req = d5["requests_made_to_dukascopy"]
+    s = req["summary"]
+    m = re.search(r"\b(\d+) requests\b", s)
+    stated = int(m.group(1)) if m else None
+    total = sum(int(i.get("n", 0) or 0) for i in req.get("itemised", []) if isinstance(i, dict))
+    check("M1", "D5 request count (summary) vs its own itemisation",
+          "pass" if stated is not None and total == stated else "minor_issue",
+          f"requests_made_to_dukascopy.itemised adds up to {total}; the summary states {stated}. (On 2027-01-01 the "
+          "summary listed robots.txt x3 on www, so its items added up to 18 against a stated 17; D5 recounted its "
+          "session log on 2027-01-02: robots.txt x2 on www.)")
     # 110k files estimate
     n = 0
     end = dt.date(2026, 12, 31)

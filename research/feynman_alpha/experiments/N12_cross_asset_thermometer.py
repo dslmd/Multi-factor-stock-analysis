@@ -67,7 +67,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
 import diagrams  # noqa: E402
-from data_terms import DEFAULT_UA, yahoo_blocked  # noqa: E402
+from data_terms import DEFAULT_UA, DataTermsBlocked, urlopen_checked, yahoo_blocked  # noqa: E402
 
 NAME = "N12_cross_asset_thermometer"
 warnings.filterwarnings("ignore", message=".*keyword-only.*")
@@ -123,7 +123,8 @@ def r4(x, k=4):
 # ============================================================================ data
 def fetch_btc_bitstamp(start="2014-09-01", end="2026-12-31") -> pd.DataFrame:
     """Hourly BTC/USD candles from Bitstamp's public API (bar start time, UTC). Cached. Sequential requests with the
-    generic User-Agent research-script/1.0."""
+    generic User-Agent research-script/1.0; each URL and every redirect hop pass the data-terms check
+    (urlopen_checked)."""
     p = CACHE / "btc_bitstamp_1h.parquet"
     if p.exists():
         return pd.read_parquet(p)
@@ -135,9 +136,11 @@ def fetch_btc_bitstamp(start="2014-09-01", end="2026-12-31") -> pd.DataFrame:
         for att in range(6):
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_UA})
-                with urllib.request.urlopen(req, timeout=30) as f:
+                with urlopen_checked(req, timeout=30) as f:   # the URL and every redirect hop are checked
                     d = json.loads(f.read().decode())
                 break
+            except DataTermsBlocked:
+                raise                  # a do-not-fetch or unsafe URL, or a redirect to one: stop, no retry
             except Exception as e:  # noqa: BLE001
                 log("bitstamp retry", att, e)
                 time.sleep(3 * (att + 1))

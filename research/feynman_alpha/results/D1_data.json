@@ -1,11 +1,16 @@
 {
  "prefix": "D1",
  "title": "Daily ETF shares outstanding, NAV, AUM and primary-market flows from official issuer files",
- "generated_utc": "2027-01-02T06:02:51+00:00",
- "build_seconds": 99.1,
+ "generated_utc": "2027-01-02T07:19:21+00:00",
+ "build_seconds": 99.6,
  "scripts": {
   "fetch": "src/fetch_etf_issuers.py",
   "build": "src/build_etf_flows.py"
+ },
+ "attribution": {
+  "Direxion": "Direxion daily holdings files, used for non-commercial research.",
+  "ProShares": "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+  "SSGA and other ETF issuers": "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed."
  },
  "how_to_update": "python -I src/fetch_etf_issuers.py  (downloads what is older than 12 h, then rebuilds). Daily Direxion snapshots: python -I src/fetch_etf_issuers.py --sources direxion (after 11:00 ET). Offline rebuild from data/raw: python -I src/build_etf_flows.py (--out-dir, --report-dir, --public-dir send the outputs to a scratch folder for a test).",
  "window": {
@@ -19,9 +24,9 @@
     "https://accounts.profunds.com/etfdata/historical_nav.csv",
     "https://accounts.profunds.com/etfdata/etf_splits.csv"
    ],
-   "landing_page": "https://www.proshares.com/resources/data-downloads",
-   "robots": "https://accounts.profunds.com/robots.txt returns 404 (no rules). www.proshares.com/robots.txt disallows /funds/, /product-data/, /api/ (not used).",
-   "terms_url": "https://www.proshares.com/legal/terms-and-conditions",
+   "landing_page": "ProShares Data Downloads page (address in the private copy)",
+   "robots": "https://accounts.profunds.com/robots.txt returns 404 (no rules). ProShares robots.txt (address in the private copy) disallows /funds/, /product-data/, /api/ (not used).",
+   "terms_url": "ProShares terms page (address in the private copy)",
    "terms_quotes": [
     "The content on the ProShares website is provided for information, education and non-commercial purposes only",
     "No permission is granted to sell, copy, publish, reproduce, distribute, modify, post, \"mirror\" on any server, transfer or frame, in whole or in part, any of the contents ... without the advance, express, written permission of ProShares."
@@ -78,7 +83,7 @@
    ],
    "terms_assessment": "No automated-access clause; no redistribution.",
    "content": "Daily holdings file with a 'Shares Outstanding:' header line; net assets implied by MarketValue/HoldingsPercent. No history: forward snapshots only.",
-   "publication": "File stamped TradeDate d posted about 15:10 GMT (10:10 ET) on d (SOXL 2026-12-31: Last-Modified Thu 31 Dec 2026 15:10:37 GMT); net assets match the close of d-1 (SOXL on 2026-12-30: implied NAV 0.11% above the Yahoo close). As-of date = d-1, known date = d.",
+   "publication": "File stamped TradeDate d posted about 15:10 GMT (10:10 ET) on d (SOXL 2026-12-31: Last-Modified Thu 31 Dec 2026 15:10:37 GMT). Its net assets are those of the close of d-1: for 5 of 5 funds checked (files stamped 2026-12-31), the implied NAV agrees within 0.02% with the NAV that the Direxion product page shows for 2026-12-30 (the pages print 2 decimals). As-of date = d-1, known date = d.",
    "known_shift_trading_days": 1
   },
   "manual": {
@@ -273,7 +278,7 @@
    "description": "shares outstanding, current split basis",
    "units": "shares",
    "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
-   "timestamp_meaning": "as of 4:00 pm ET NAV of t; public evening of t / night after",
+   "timestamp_meaning": "as of the official NAV of t (4:00 pm ET for most funds; earlier for some commodity funds, for example AGQ 1:25 pm ET, UCO and BOIL 2:30 pm ET, GLD and GLDM the LBMA Gold Price PM, about 10:00 am ET); public in the evening of t or the night after (Direxion: about 10:10 ET on t+1)",
    "n_instruments": 426,
    "start": "2000-09-29",
    "end": "2026-12-31",
@@ -289,7 +294,7 @@
    "description": "NAV per share, current split basis",
    "units": "USD",
    "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
-   "timestamp_meaning": "as of 4:00 pm ET NAV of t; public evening of t / night after",
+   "timestamp_meaning": "as of the official NAV of t (4:00 pm ET for most funds; earlier for some commodity funds, for example AGQ 1:25 pm ET, UCO and BOIL 2:30 pm ET, GLD and GLDM the LBMA Gold Price PM, about 10:00 am ET); public in the evening of t or the night after (Direxion: about 10:10 ET on t+1)",
    "n_instruments": 426,
    "start": "2000-09-29",
    "end": "2026-12-31",
@@ -305,7 +310,7 @@
    "description": "net assets = shares * NAV",
    "units": "USD",
    "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
-   "timestamp_meaning": "as of 4:00 pm ET NAV of t; public evening of t / night after",
+   "timestamp_meaning": "as of the official NAV of t (4:00 pm ET for most funds; earlier for some commodity funds, for example AGQ 1:25 pm ET, UCO and BOIL 2:30 pm ET, GLD and GLDM the LBMA Gold Price PM, about 10:00 am ET); public in the evening of t or the night after (Direxion: about 10:10 ET on t+1)",
    "n_instruments": 426,
    "start": "2000-09-29",
    "end": "2026-12-31",
@@ -1014,72 +1019,23 @@
    "n_split_events_in_data": 393,
    "n_with_abs_dlog_shares_gt_0.35": 3,
    "n_with_abs_dlog_nav_minus_issuer_close_gt_0.1": 0,
-   "worst": [
-    {
-     "ticker": "NZAC",
-     "date": "2022-04-22",
-     "q": 4.0,
-     "dlog_shares_adj": 0.6931,
-     "dlog_nav_adj": -0.0248,
-     "issuer_close_dlog": null
-    },
-    {
-     "ticker": "KOLD",
-     "date": "2016-07-25",
-     "q": 3.0,
-     "dlog_shares_adj": -0.5884,
-     "dlog_nav_adj": 0.0223,
-     "issuer_close_dlog": null
-    },
-    {
-     "ticker": "UCO",
-     "date": "2020-04-21",
-     "q": 0.04,
-     "dlog_shares_adj": 0.3766,
-     "dlog_nav_adj": -0.8612,
-     "issuer_close_dlog": null
-    },
-    {
-     "ticker": "EFO",
-     "date": "2018-05-24",
-     "q": 3.0,
-     "dlog_shares_adj": -0.3102,
-     "dlog_nav_adj": -0.0067,
-     "issuer_close_dlog": null
-    },
-    {
-     "ticker": "UVXY",
-     "date": "2012-03-08",
-     "q": 0.16666666666666666,
-     "dlog_shares_adj": 0.2954,
-     "dlog_nav_adj": -0.0725,
-     "issuer_close_dlog": null
-    },
-    {
-     "ticker": "EZJ",
-     "date": "2018-05-24",
-     "q": 3.0,
-     "dlog_shares_adj": -0.2877,
-     "dlog_nav_adj": -0.0128,
-     "issuer_close_dlog": null
-    },
-    {
-     "ticker": "UGE",
-     "date": "2013-06-10",
-     "q": 2.0,
-     "dlog_shares_adj": -0.2877,
-     "dlog_nav_adj": 0.0019,
-     "issuer_close_dlog": null
-    },
-    {
-     "ticker": "UGE",
-     "date": "2016-07-25",
-     "q": 3.0,
-     "dlog_shares_adj": -0.2513,
-     "dlog_nav_adj": 0.0019,
-     "issuer_close_dlog": null
-    }
-   ]
+   "n_by_abs_dlog_shares_adj": {
+    "< 0.01": 308,
+    "0.01-0.05": 48,
+    "0.05-0.1": 22,
+    "0.1-0.35": 12,
+    ">= 0.35": 3,
+    "missing": 0
+   },
+   "n_by_abs_dlog_nav_adj": {
+    "< 0.01": 171,
+    "0.01-0.05": 173,
+    "0.05-0.1": 42,
+    "0.1-0.35": 6,
+    ">= 0.35": 1,
+    "missing": 0
+   },
+   "largest_events": "private copy only"
   },
   "unexplained_joint_share_nav_jumps_gt_log1.8": {
    "n": 0,
@@ -1091,7 +1047,7 @@
     "direxion": null,
     "proshares": null,
     "ssga": null,
-    "vaneck": 0.0009148225392923148
+    "vaneck": 0.0009148
    },
    "funds_with_20d_median_abs_premium_gt_5pct_days_after_basis_fix": {},
    "premium_basis_mismatch_days": {},
@@ -1107,10 +1063,10 @@
   },
   "ssga_tna_vs_nav_times_shares": {
    "cells": 551737,
-   "share_abs_dev_gt_0.5pct": 6.935697316602624e-05,
-   "share_abs_dev_gt_5pct": 5.899328752052807e-05,
-   "max_ratio": 64.49999909248154,
-   "min_ratio": 0.5477386891320482
+   "share_abs_dev_gt_0.5pct": 6.936e-05,
+   "share_abs_dev_gt_5pct": 5.899e-05,
+   "max_ratio": 64.5,
+   "min_ratio": 0.5477
   },
   "flag_counts": {
    "GAP": 104,
@@ -1459,7 +1415,7 @@
    "proshares": "Bulk file for date t observed with Last-Modified about 02:38 GMT on t+1 = 21:38 ET on t (2026-12-31 data, Last-Modified Fri 01 Jan 2027 02:38:45 GMT).",
    "ssga": "navhist file for date t observed with Last-Modified 06:01 GMT on t+1 = 01:01 ET on t+1 (SPY file with data through 2026-12-30, Last-Modified Thu 31 Dec 2026 06:01:08 GMT).",
    "vaneck": "File name carries the as-of date (e.g. SMH_asof_12_31_26); Last-Modified is recorded in manifest.jsonl. Assumed public before the open of t+1.",
-   "direxion": "File stamped TradeDate d posted about 15:10 GMT (10:10 ET) on d (SOXL 2026-12-31: Last-Modified Thu 31 Dec 2026 15:10:37 GMT); net assets match the close of d-1 (SOXL on 2026-12-30: implied NAV 0.11% above the Yahoo close). As-of date = d-1, known date = d.",
+   "direxion": "File stamped TradeDate d posted about 15:10 GMT (10:10 ET) on d (SOXL 2026-12-31: Last-Modified Thu 31 Dec 2026 15:10:37 GMT). Its net assets are those of the close of d-1: for 5 of 5 funds checked (files stamped 2026-12-31), the implied NAV agrees within 0.02% with the NAV that the Direxion product page shows for 2026-12-30 (the pages print 2 decimals). As-of date = d-1, known date = d.",
    "manual": "Not verified; assumed public before the open of t+1."
   },
   "known_panels_rule": "value as of trading date t is placed on the next NYSE trading date (t+1) in *_known_d; public before the open of t+1 for ProShares (about 21:40 ET on t), SSGA (about 01:00 ET on t+1) and VanEck (assumed); for Direxion the as-of date is the trading day before the file's TradeDate and the known date is the TradeDate (posted about 10:10 ET, i.e. after the open: usable at the close only). A next-trading-day row is appended so the newest values are usable live (NYSE holiday rules; special closures cannot be foreseen).",
@@ -2522,12 +2478,13 @@
  },
  "known_issues": [
   "Survivorship: every universe is the issuer's CURRENT fund list (ProShares bulk file and SSGA product list contain only live funds; funds closed before 2027-01-01 are missing). The fetcher archives rows of funds that disappear from the ProShares file from now on (proshares/delisted_rows.csv.gz).",
-  "Coverage gaps by terms of use: no iShares (IWM, TLT, IEF, EEM, FXI, HYG, SOXX ...), Invesco (QQQ), GLD, GraniteShares, REX, Tradr, USCF, KraneShares, Grayscale data (automated download forbidden or blocked). iShares files downloaded by hand can be dropped into data/raw/etf_issuers/manual/ishares/.",
+  "Coverage gaps by terms of use: no data from iShares (IWM, TLT, IEF, EEM, FXI, HYG, SOXX ...), Invesco (QQQ), GraniteShares, REX, Tradr, USCF, KraneShares or Grayscale, and none from the SPDR Gold Shares site (spdrgoldshares.com), because automated download is forbidden or blocked there. GLD and GLDM are covered from ssga.com. iShares files downloaded by hand can be dropped into data/raw/etf_issuers/manual/ishares/.",
   "Direxion publishes no history: only forward daily snapshots (first snapshot 2026-12-31). No Direxion flows until the collector has run on consecutive trading days (run fetch_etf_issuers.py --sources direxion every trading day after 11:00 ET).",
   "SSGA shares outstanding / TNA start 2006-05-31 for the old funds (NAV earlier). Some SPDR funds have gaps; see etf_flow_meta.csv pct_missing_in_life.",
   "ProShares and VanEck restate NAV and shares to the current split basis; every new split restates the whole history of that fund (AUM and USD flows are unaffected). Adjusted levels embed later split decisions (look-ahead in levels).",
   "VanEck and ProShares shares = AUM/NAV (VanEck prints no shares; ProShares prints thousands restated to the current basis, which rounds to 0 for heavy reverse splitters). Implied shares are exact to about 1e-5 relative.",
   "Publication times are verified on one or two recent days only (HTTP Last-Modified); historical publication delays are unknown. manifest.jsonl accumulates Last-Modified evidence on every run.",
+  "NAV strike times differ by fund: 4:00 pm ET for most, earlier for some commodity funds (for example AGQ 1:25 pm ET, UCO and BOIL 2:30 pm ET, GLD and GLDM the LBMA Gold Price PM, about 10:00 am ET). For these funds a close-versus-NAV comparison mixes in the price move after the strike. etf_flow_meta.csv has no per-fund strike-time column yet.",
   "Which day's orders a printed share count contains (order lag L) is estimated statistically (timing tests); issuers differ. Flows in the as-of panels are not aligned to order dates. The tests need a premium, so they run only for issuers that print a close (VanEck); the ProShares and SSGA estimates of the 2027-01-01 build used Yahoo closes.",
   "Calendar = the rules-based NYSE calendar nyse_sessions() in src/fetch_cboe_indices.py (holiday rules plus listed special closures); dates on which most ProShares funds print a value are a cross-check (checks.calendar). Until 2027-01-02 the calendar came from Yahoo SPY dates.",
   "No Yahoo data is read (data-terms audit 2027-01-02). Premium, NAV-vs-price and price-confirmed split checks use the issuer's own close and run only where the issuer prints one (VanEck, manual files with a close column); they are skipped for ProShares, SSGA and Direxion funds (etf_flow_meta.csv column price_reference). Splits of SSGA funds are confirmed by share jumps and round ratios (NAV, shares and net assets only).",
@@ -2537,7 +2494,7 @@
   "Outliers: only observations with independent evidence of error (BAD_OBS: printed TNA inconsistent with shares*NAV, or round trips on an issuer-wide error day such as SSGA 2014-10-07) are removed; everything else is flagged in etf_flow_flags_d. ROUND_TRIP marks share jumps undone within 5 days: mostly real heartbeat/AP inventory trades (tax-motivated in-kind round trips, frequent around index rebalances and December) that carry no investor demand; mask them for flow-demand signals. Young funds have huge relative flows (EXTREME_FLOW) that are real."
  ],
  "signals_enabled_round4": [
-  "ETF flow reversal (Brown, Davies, Ringgenberg 2021 'ETF arbitrage, non-fundamental demand and return predictability'): sort ETFs on past 1-20 day flow/AUM from the *_known_d panels; cross-section of ~190 SPDR + 165 ProShares + 4 VanEck funds.",
+  "ETF flow reversal (paper 'ETF arbitrage, non-fundamental demand and return predictability', Review of Finance 2021): sort ETFs on past 1-20 day flow/AUM from the *_known_d panels; cross-section of ~190 SPDR + 165 ProShares + 4 VanEck funds.",
   "Leveraged-ETF rebalancing demand with exact daily AUM: demand_t = sum_i AUM_{i,t-1} * L_i (L_i - 1) * r_t (ProShares UltraPro/Ultra/Short families, daily since 2006; AUM_{t-1} is public the evening before, so the imbalance estimate is available intraday on t for MOC trading). Direxion AUM accumulates forward.",
   "Leveraged/inverse ETF flow sentiment: contrarian retail flows into bull vs bear pairs (TQQQ/SQQQ, UPRO/SPXU, SSO/SDS, QLD/QID, UVXY/SVXY) as a market-timing signal.",
   "Sector rotation flows: daily creations/redemptions in the 11 Select Sector SPDRs and SPDR industry ETFs (XBI, KRE, KBE, XOP, XME, XRT, XHB, XAR, XSD ...) -> sector momentum/reversal and flow-pressure signals.",
@@ -2549,9 +2506,14 @@
  "data_terms_redaction": {
   "date": "2027-01-02",
   "applied": "in code on every run: public_report() in src/build_etf_flows.py",
-  "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, index levels) may not be republished under the issuers' terms, so the public copy carries none.",
-  "removed": "keys holding raw values (aum, aum_reported, close, close_issuer, index_level, level, market_price, nav, nav_raw, price, shares, shares_raw, shares_reported, tna) and absolute paths; the report texts are written without raw values",
-  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, t-statistics, aggregates over many observations, terms quotes",
+  "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, index levels, one-day changes) may not be republished under the issuers' terms, so the public copy carries none. The ProShares terms ask for permission before linking to their site.",
+  "removed": [
+   "keys holding raw values (aum, aum_reported, close, close_issuer, index_level, level, market_price, nav, nav_raw, price, shares, shares_raw, shares_reported, tna)",
+   "lists and date-keyed tables that tie a fund or a date to a return, a change or a raw level (only their length is kept), for example checks.split_days.worst",
+   "addresses on the ProShares site (the text names the page; the address is in the private copy)",
+   "absolute paths"
+  ],
+  "kept": "counts, date ranges, file names, other URLs, pass/fail flags, aggregate percent, bp and relative differences, correlations, t-statistics, aggregates over many observations, terms quotes and the attribution texts; other numbers are rounded to 4 significant digits",
   "full_copy": "data/private_results/D1_data.json (git-ignored; private use only)"
  }
 }

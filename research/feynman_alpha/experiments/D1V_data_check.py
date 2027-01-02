@@ -2,8 +2,13 @@
 """D1V -- independent adversarial check of the D1 ETF issuer data set (shares outstanding, NAV,
 AUM, primary-market flows, premium) built by src/fetch_etf_issuers.py + src/build_etf_flows.py.
 
-Output: data/private_results/D1V_data_check.json (change with --out). The public results/ copy is a hand-redacted
-snapshot: the script refuses to write anywhere under results/ or report/, so raw spot-check values never go there.
+Output: the full report goes to data/private_results/D1V_data_check.json (change with --out; results/ and report/
+are refused for it). At the end of a run public_report() writes the copy for the public repository to
+results/D1V_data_check.json (change with --public-out, or 'none' to skip it): raw prices, NAVs, AUM, share counts
+and USD flows are dropped, per-event lists of one-day changes become counts, small relative differences become
+rounded values or bp buckets, addresses on the ProShares site are replaced by the page name, and error messages keep
+only their type and a short text. The public copy of 2027-01-02 was made by hand in the same way from the run of
+2027-01-01 (see its data_terms_redaction.hand_edits).
 
 Checks:
   1  spot checks of random values against independent sources
@@ -38,7 +43,7 @@ M update-mode re-run in a temporary copy (downloads ~55 MB, runs the builder 4 t
 ProShares update (after M), N terms of use. Verdicts: summarize().
 
 Usage:  python -I experiments/D1V_data_check.py [--sections all|B,R,...] [--refresh] [--skip-rerun] [--tmp DIR]
-                                                    [--out FILE] [--use-frozen-yahoo]
+                                                    [--out FILE] [--public-out FILE|none] [--use-frozen-yahoo]
 """
 from __future__ import annotations
 
@@ -71,17 +76,21 @@ warnings.simplefilter("ignore")
 sys.dont_write_bytecode = True   # importing the builder / fetcher modules must not write __pycache__ files
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from data_terms import DataTermsBlocked, check_fetch_allowed, private_path, yahoo_blocked  # noqa: E402
+from data_terms import (DataTermsBlocked, check_fetch_allowed, guard_session, private_path,  # noqa: E402
+                        redirect_target, yahoo_blocked)
 sys.path.pop(0)
 CLEAN = ROOT / "data" / "clean"
 RAW = ROOT / "data" / "raw" / "etf_issuers"
 CACHE = ROOT / "data" / "cache_D1V"
 OUT_NAME = "D1V_data_check.json"
-PUBLIC_DIRS = (ROOT / "results", ROOT / "report")      # hand-redacted public snapshots: never written by this script
+PUBLIC_DIRS = (ROOT / "results", ROOT / "report")      # public folders: the full report is never written there
+PUBLIC_OUT = ROOT / "results" / OUT_NAME               # public copy, made by public_report()
 YAHOO_NOTE = "Yahoo data are frozen and not used for new analysis"
 USE_FROZEN_YAHOO = False      # set by --use-frozen-yahoo in main(): run the Yahoo-based parts (provisional)
 YAHOO_ONLY_SECTIONS = set("DEFHI")
-D1_JSON = ROOT / "results" / "D1_data.json"
+# the D1 report that is checked: the full copy (git-ignored) when it exists, else the public copy in results/
+D1_FULL = ROOT / "data" / "private_results" / "D1_data.json"
+D1_JSON = D1_FULL if D1_FULL.exists() else ROOT / "results" / "D1_data.json"
 UA = "research-script/1.0"
 ET = ZoneInfo("America/New_York")
 SEED = 20270101
@@ -97,7 +106,7 @@ def _yahoo_skip() -> dict:
 
 
 def public_target(path: Path) -> bool:
-    """True if path lies under results/ or report/ (hand-redacted public snapshots this script must not overwrite)."""
+    """True if path lies under results/ or report/ (public folders: the full report never goes there)."""
     rp = Path(path).resolve()
     return any(rp == d.resolve() or d.resolve() in rp.parents for d in PUBLIC_DIRS)
 
@@ -174,10 +183,524 @@ def clean_json(x):
     return x
 
 
+_EXC_REPR = re.compile(r"\s*([A-Za-z_][\w.]*(?:Error|Exception|Warning|Blocked|Timeout))\((.*)", re.S)
+
+
+def _short_error(e) -> str:
+    """'Type: short message' for an exception or for the repr of one written by another script. Never the data
+    an exception carries: a UnicodeDecodeError repr embeds the whole byte chunk it failed on."""
+    if isinstance(e, BaseException):
+        name, msg = type(e).__name__, str(e)
+        if isinstance(e, UnicodeDecodeError):
+            head = bytes(e.object[:2]) if isinstance(e.object, (bytes, bytearray)) else b""
+            return f"{name}: " + ("gzip file read as UTF-8 (compression not set)" if head == b"\x1f\x8b"
+                                  else f"input is not valid {e.encoding}")
+    else:
+        s = str(e)
+        m = _EXC_REPR.match(s)
+        if not m:
+            return s if len(s) <= 300 else s[:300] + " ..."
+        name, msg = m.group(1), m.group(2)
+        if name.endswith("UnicodeDecodeError"):
+            return f"{name}: " + ("gzip file read as UTF-8 (compression not set)" if "\\x1f\\x8b" in s[:300]
+                                  else "input is not valid UTF-8")
+        msg = msg[:-1] if msg.endswith(")") else msg
+    msg = re.sub(r"\bb(['\"]).*?(?<!\\)\1", "<bytes>", msg, flags=re.S)
+    msg = " ".join(msg.split()).strip("'\" ")
+    return f"{name}: {msg[:200]}"
+
+
+def _sanitize_errors(x):
+    """Error texts inside a structure (e.g. the fetcher's last_run summary) reduced to type and short message; bytes
+    quoted inside other texts become <bytes>."""
+    if isinstance(x, dict):
+        return {k: _sanitize_errors(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_sanitize_errors(v) for v in x]
+    if isinstance(x, str) and _EXC_REPR.match(x):
+        return _short_error(x)
+    if isinstance(x, str) and ("b'\\x" in x or 'b"\\x' in x):
+        return _BYTES_LIT.sub("<bytes>", x)
+    return x
+
+
+# =============================================================================== public copy (data terms)
+# Attribution texts of DATA_LICENSES.md (sections ProShares, Direxion, "SSGA and other ETF issuers"), as in
+# results/D1_data.json.
+ATTRIBUTION = {
+    "ProShares": "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and "
+                 "not redistributed.",
+    "Direxion": "Direxion daily holdings files, used for non-commercial research.",
+    "SSGA and other ETF issuers": "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State "
+                                  "Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and "
+                                  "not redistributed.",
+}
+# Keys whose numbers are raw third-party values (prices, closes, NAVs, AUM, share counts, flows in USD). The public
+# copy drops them wherever they hold a number (exact match; a text note under such a key stays).
+RAW_KEYS = {"nav", "yahoo_close", "yahoo_shares", "yahoo_navPrice", "yahoo_totalAssets", "our_last_nav", "vaneck_close",
+            "page_nav", "our_nav", "page_market_price", "page_net_assets", "d1_flow_t",
+            "flow_from_page_start_of_day_shares", "list_nav", "list_shares", "list_tna", "our_aum", "our_shares",
+            "our_implied_nav", "yahoo_close_page_date", "file_price", "yahoo_close_prev_trading_day",
+            "yahoo_close_trade_date", "premium_with_yahoo_close", "aum_prev_musd", "shares", "close", "price", "aum",
+            "tna", "market_price", "level", "index_level", "flow_abs_diff_usd", "main", "rerun"}
+DROP_KEYS = {"ours_printed_basis"}          # share counts of one fund at t-1, t and t+1
+# Addresses on the ProShares site: its terms ask for permission before linking, so the public copy names the page
+# only. "proshares.com Data Downloads" (attribution text) and "Disallow: /prod.proshares.com/" (a robots.txt line)
+# have no scheme and no host label before the name and stay.
+_PROSHARES_URL = re.compile(r"(?:https?://(?:[\w-]+\.)*|(?<![\w./@-])(?:[\w-]+\.)+)proshares\.com(?:/[^\s\"'<>),;]*)?",
+                            re.I)
+_ABS_PATH = re.compile(r"(?<![\w.])/(?:home|tmp|root|Users|mnt|var|private)/[^\s\"',;)]*")
+_BYTES_LIT = re.compile(r"\bb(['\"])(?:\\.|(?!\1).)*(?:\1|$)", re.S)
+BP_EDGES, BP_LABELS = (1e-5, 1e-4, 1e-3), ["< 0.1 bp", "0.1-1 bp", "1-10 bp", ">= 10 bp"]
+# Premium (close/NAV - 1) of one fund on one day: when the close is stale (no trade that day) the premium is close
+# to minus that day's NAV move, so the public copy gives its size class only.
+PREM_EDGES, PREM_LABELS = (0.001, 0.005, 0.01, 0.03), ["< 0.1%", "0.1-0.5%", "0.5-1%", "1-3%", ">= 3%"]
+
+
+def _is_num(v) -> bool:
+    return isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, (bool, np.bool_))
+
+
+def _sig(x, n: int = 2):
+    """x rounded to n significant digits; other values unchanged."""
+    if not _is_num(x) or not np.isfinite(x) or x == 0:
+        return x
+    return float(f"{float(x):.{n}g}")
+
+
+def _bucket(x, edges, labels):
+    """Size class of |x|: labels[i] for edges[i-1] <= |x| < edges[i], the last label above the last edge."""
+    if not _is_num(x) or not np.isfinite(x):
+        return None
+    a = abs(float(x))
+    return next((lab for e, lab in zip(edges, labels) if a < e), labels[len(edges)])
+
+
+def _bucket_counts(vals, edges, unit: str = "pct", drop_below: bool = False) -> dict:
+    """Counts of |value| by size class, every class listed (zeros too). unit: 'pct' (edges in percent), 'bp' or 'x'
+    (plain numbers). drop_below: no class below the first edge (the values are selected above it). Missing values
+    are counted under 'missing' when there are any."""
+    f = {"pct": lambda e: f"{100 * e:g}", "bp": lambda e: f"{1e4 * e:g}", "x": lambda e: f"{e:g}"}[unit]
+    u = {"pct": "%", "bp": " bp", "x": ""}[unit]
+    labels = ([f"< {f(edges[0])}{u}"] + [f"{f(a)}-{f(b)}{u}" for a, b in zip(edges[:-1], edges[1:])]
+              + [f">= {f(edges[-1])}{u}"])
+    out = {lab: 0 for lab in (labels[1:] if drop_below else labels)}
+    miss = 0
+    for v in vals:
+        lab = _bucket(v, edges, labels)
+        if lab is None:
+            miss += 1
+        elif lab in out:
+            out[lab] += 1
+    if miss:
+        out["missing"] = miss
+    return out
+
+
+def _count(xs) -> dict:
+    out = {}
+    for x in xs:
+        out[str(x)] = out.get(str(x), 0) + 1
+    return dict(sorted(out.items()))
+
+
+def _proshares_page(m) -> str:
+    u, tail = m.group(0), ""
+    while u and u[-1] in ".:":                    # sentence punctuation after the address
+        u, tail = u[:-1], u[-1] + tail
+    low = u.lower()
+    kind = ("robots.txt" if "robots.txt" in low else "terms page" if ("terms" in low or "/legal" in low) else
+            "Data Downloads page" if "data-downloads" in low else "sitemap" if "sitemap" in low else
+            "fund page" if ("/our-etfs/" in low or "/funds/" in low) else "site")
+    return f"ProShares {kind} (address in the private copy)" + tail
+
+
+def _scrub_str(s: str) -> str:
+    s = s.replace(str(ROOT) + "/", "")
+    s = _ABS_PATH.sub(lambda m: "<outside project>/" + m.group(0).rstrip("/").rsplit("/", 1)[-1], s)
+    if _EXC_REPR.match(s):
+        s = _short_error(s)
+    elif "b'\\x" in s or 'b"\\x' in s:
+        s = _BYTES_LIT.sub("<bytes>", s)
+    return _PROSHARES_URL.sub(_proshares_page, s)
+
+
+def _pub_generic(x):
+    """Raw-value keys dropped, exception texts shortened, paths relative, ProShares addresses replaced by the page
+    name (keys too), other floats rounded to 4 significant digits."""
+    if isinstance(x, dict):
+        out = {}
+        for k, v in x.items():
+            if k in DROP_KEYS or (k in RAW_KEYS and (_is_num(v) or v is None)):
+                continue
+            k2 = _scrub_str(k) if isinstance(k, str) else k
+            while k2 in out:                       # two addresses named by the same placeholder
+                k2 = k2 + " (2)"
+            out[k2] = _pub_generic(v)
+        return out
+    if isinstance(x, (list, tuple)):
+        return [_pub_generic(v) for v in x]
+    if isinstance(x, str):
+        return _scrub_str(x)
+    if isinstance(x, (float, np.floating)):
+        return _sig(x, 4)
+    return x
+
+
+def _pct_ceil(x) -> str:
+    """|x| in percent (0.0003 = 0.03%), rounded up to one significant digit: a bound for text, not the value."""
+    p = abs(float(x)) * 100
+    if p == 0:
+        return "0%"
+    e = int(np.floor(np.log10(p)))
+    m = int(np.ceil(round(p / 10 ** e, 9)))
+    if m == 10:
+        m, e = 1, e + 1
+    return f"{m * 10.0 ** e:.{max(0, -e)}f}%"
+
+
+_NUM_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
+              10: "ten"}
+
+
+def _nonzero_flow_text(fc: dict) -> str:
+    """How closely the non-zero ProShares flows agree with the flows from the page start-of-day shares, as bounds
+    (the largest relative gap, and the bound for the others when it is smaller), from the private values."""
+    rows = [(r.get("ticker"), abs(r["d1_flow_t"] - r["flow_from_page_start_of_day_shares"]) / abs(r["d1_flow_t"]))
+            for r in (fc.get("nonzero_flows") or []) if isinstance(r, dict) and _is_num(r.get("d1_flow_t"))
+            and _is_num(r.get("flow_from_page_start_of_day_shares")) and r.get("d1_flow_t")]
+    if not rows:
+        return "the non-zero flows could not be compared."
+    gaps = sorted((g for _t, g in rows), reverse=True)
+    n = len(rows)
+    names = ", ".join(str(t) for t, _g in rows)
+    bound = "exactly" if gaps[0] == 0 else f"within {_pct_ceil(gaps[0])}"
+    if n == 1:
+        return f"the one non-zero flow ({names}) agrees {bound}."
+    txt = f"the {_NUM_WORDS.get(n, str(n))} non-zero flows ({names}) agree {bound}"
+    if gaps[0] and _pct_ceil(gaps[1]) != _pct_ceil(gaps[0]):
+        txt += f" ({_NUM_WORDS.get(n - 1, str(n - 1))} of them {'exactly' if gaps[1] == 0 else 'within ' + _pct_ceil(gaps[1])})"
+    return txt + "."
+
+
+def _flow_check(c: dict):
+    """pass/fail of the ProShares flow check (the tolerance of section G), from the raw values of one page."""
+    a, b, na = c.get("d1_flow_t"), c.get("flow_from_page_start_of_day_shares"), c.get("page_net_assets")
+    if _is_num(a) and _is_num(b) and _is_num(na):
+        return "pass" if abs(a - b) <= max(1e-5 * na, 100.0) else "fail"
+    return None
+
+
+def _ratio(c: dict, num: str, den: str):
+    a, b = c.get(num), c.get(den)
+    return a / b - 1 if _is_num(a) and _is_num(b) and b else None
+
+
+def _pub_G(g):
+    if not isinstance(g, dict):
+        return
+    g1 = g.get("proshares_fund_pages")
+    if isinstance(g1, dict):
+        cells = [c for c in g1.get("cells") or [] if isinstance(c, dict)]
+        by_t = {c.get("ticker"): c for c in cells}
+        fcs = g1.get("flow_check_page_start_of_day_shares")
+        if isinstance(fcs, dict) and isinstance(fcs.get("nonzero_flows"), list):
+            fcs["nonzero_flows"] = [{"ticker": r.get("ticker"),
+                                     "flow_check": _flow_check({**by_t.get(r.get("ticker"), {}), **r}) or "not available"}
+                                    for r in fcs["nonzero_flows"] if isinstance(r, dict)]
+        for c in cells:
+            old = c.pop("nav_ours_vs_page_rel_diff", None)
+            r = _ratio(c, "our_nav", "page_nav")
+            r = old if r is None else r
+            if r is not None:
+                c["nav_ours_vs_page_bucket"] = _bucket(r, BP_EDGES, BP_LABELS)
+            for k in ("rel_diff_vs_shares_t_x_nav_t", "rel_diff_vs_shares_tminus1_x_nav_t"):
+                if k in c:       # at t this difference is the fund's one-day share change
+                    c[k + "_bucket"] = _bucket(c.pop(k), (1e-5, 1e-4), ["< 0.1 bp", "0.1-1 bp", ">= 1 bp"])
+            fc = _flow_check(c)
+            if fc:
+                c["flow_check"] = fc
+            c.pop("flow_abs_diff_usd", None)
+    g2 = g.get("ssga_product_list_snapshot")
+    if isinstance(g2, dict):
+        for lst in ("mismatches", "random_cells"):
+            for c in g2.get(lst) or []:
+                if not isinstance(c, dict):
+                    continue
+                for num, den, k in (("our_nav", "list_nav", "nav_rel_diff"), ("our_shares", "list_shares", "shares_rel_diff"),
+                                    ("our_aum", "list_tna", "tna_rel_diff")):
+                    r = _ratio(c, num, den)
+                    if r is not None:
+                        c[k] = r
+                    if k in c:
+                        c[k] = _sig(c[k], 2)
+    g3 = g.get("direxion_product_pages")
+    if isinstance(g3, dict):
+        for c in g3.get("cells") or []:
+            if not isinstance(c, dict):
+                continue
+            r = _ratio(c, "our_implied_nav", "page_nav")
+            if r is not None:
+                c["implied_nav_vs_page_nav_rel_diff"] = r
+            if "implied_nav_vs_page_nav_rel_diff" in c:
+                c["implied_nav_vs_page_nav_rel_diff"] = _sig(c["implied_nav_vs_page_nav_rel_diff"], 2)
+            old = c.pop("yahoo_close_over_page_nav_minus_1", None)
+            r = _ratio(c, "yahoo_close_page_date", "page_nav")
+            r = old if r is None else r
+            if r is not None:    # the frozen Yahoo row of 2026-12-30 was intraday: a price move within one day
+                c["yahoo_close_vs_page_nav_bucket"] = _bucket(r, (0.005, 0.01, 0.02), ["< 0.5%", "0.5-1%", "1-2%", ">= 2%"])
+
+
+def _pub_F(f):
+    if not isinstance(f, dict) or not isinstance(f.get("cells"), list):
+        return
+    by = {}
+    for c in f["cells"]:
+        if not isinstance(c, dict):
+            continue
+        b = by.setdefault(c.get("issuer") or "unknown", {
+            "n": 0, "nav_last_date_2026_12_31": 0, "nav_same_day_within_0.01pct": 0,
+            "nav_best_match_last5_within_0.01pct": 0, "aum_within_1e-5": 0, "aum_within_0.5pct": 0})
+        same = c.get("our_last_nav_date") == "2026-12-31"
+        r0, r1, ra = c.pop("rel_diff_vs_our_last_nav", None), c.pop("best_match_rel_diff", None), c.get("aum_best_match_rel_diff")
+        b["n"] += 1
+        b["nav_last_date_2026_12_31"] += int(same)
+        b["nav_same_day_within_0.01pct"] += int(same and _is_num(r0) and abs(r0) < 1e-4)
+        b["nav_best_match_last5_within_0.01pct"] += int(_is_num(r1) and abs(r1) < 1e-4)
+        b["aum_within_1e-5"] += int(_is_num(ra) and abs(ra) < 1e-5)
+        b["aum_within_0.5pct"] += int(_is_num(ra) and abs(ra) < 5e-3)
+        if "aum_best_match_rel_diff" in c:
+            c["aum_best_match_bucket"] = _bucket(c.pop("aum_best_match_rel_diff"), (1e-5, 5e-3),
+                                                 ["< 1e-5", "1e-5 to 0.5%", ">= 0.5%"])
+    f["by_issuer"] = by
+    f["cells_note"] = ("Yahoo's NAV can be that of an earlier day, so its difference from our NAV can be a one-day "
+                       "return: the public copy gives counts and size classes; the differences are in the private copy.")
+
+
+def _pub_E(e):
+    if not isinstance(e, dict) or not isinstance(e.get("random_spot_checks"), list):
+        return
+    cells = [c for c in e.pop("random_spot_checks") if isinstance(c, dict)]
+    per = e.get("per_fund") or {}
+    lag = [c.get("nearest_lag_with_equal_value") for c in cells]
+    by = {}
+    for c, l_ in zip(cells, lag):
+        b = by.setdefault((per.get(c.get("ticker")) or {}).get("issuer") or "unknown", {"n": 0, "matched": 0})
+        b["n"] += 1
+        b["matched"] += int(l_ is not None)
+    e["random_spot_checks_summary"] = {
+        "n": len(cells), "matched": sum(x is not None for x in lag),
+        "nearest_lag_counts": dict(sorted(_count("none" if x is None else x for x in lag).items(),
+                                          key=lambda kv: (kv[0] == "none", int(kv[0]) if kv[0] != "none" else 0))),
+        "by_issuer": by,
+        "note": "Per-cell tickers, dates, share counts and differences are in the private copy only: the differences "
+                "of one cell at two adjacent lags give the fund's one-day change of the share count."}
+
+
+def _rekey(dct: dict, old: str, new: str, value) -> None:
+    """Replace dct[old] by dct[new] = value in place, at the same position."""
+    if old not in dct:
+        return
+    items = list(dct.items())
+    dct.clear()
+    for k, x in items:
+        if k == old:
+            dct[new] = value
+        else:
+            dct[k] = x
+
+
+def _prem_class(x):
+    """Size class of a premium of one fund on one day (see PREM_EDGES); non-numbers unchanged."""
+    return _bucket(x, PREM_EDGES, PREM_LABELS) if _is_num(x) else x
+
+
+def _pub_D(d):
+    if not isinstance(d, dict) or not isinstance(d.get("random_spot_checks"), dict):
+        return
+    for v in d["random_spot_checks"].values():
+        if not isinstance(v, dict):
+            continue
+        if "max_abs" in v:           # equals one cell's value
+            _rekey(v, "max_abs", "max_abs_class", _prem_class(v["max_abs"]))
+        for c in v.get("cells") or []:
+            if isinstance(c, dict) and "close_over_nav_minus_1" in c:
+                _rekey(c, "close_over_nav_minus_1", "abs_close_over_nav_minus_1_class",
+                       _prem_class(c["close_over_nav_minus_1"]))
+
+
+def _pub_H(h):
+    if not isinstance(h, dict):
+        return
+    pr = h.get("premium_random_cells")
+    for c in (pr.get("cells") or []) if isinstance(pr, dict) else []:
+        if not isinstance(c, dict):
+            continue
+        stale = c.get("close_source") == "vaneck_printed" and _is_num(c.get("premium_d1")) and abs(c["premium_d1"]) >= 0.005
+        for k in ("premium_d1", "premium_recomputed"):
+            if _is_num(c.get(k)):    # a VanEck printed close off by > 0.5% is mostly a stale close: a one-day move
+                _rekey(c, k, f"abs_{k}_class", ">= 0.5% (value in the private copy)" if stale else _prem_class(c[k]))
+    for v in (h.get("vaneck_printed_close_vs_yahoo") or {}).values():
+        if not isinstance(v, dict):
+            continue
+        v.pop("worst", None)
+        v.pop("worst_vaneck_over_yahoo_minus_1", None)       # counts by size stay (n_days_off_gt_0.5pct_by_size)
+        for c in v.get("random_cells") or []:
+            if not isinstance(c, dict):
+                continue
+            old = c.pop("vaneck_over_yahoo_minus_1", None)
+            r = _ratio(c, "vaneck_close", "yahoo_close")
+            r = old if r is None else r
+            if r is not None:        # a ratio of two 2-dp prices: its digits give the price level
+                c["vaneck_vs_yahoo"] = "equal" if abs(r) < 1e-9 else _bucket(r, (0.001, 0.005), ["< 0.1%", "0.1-0.5%", ">= 0.5%"])
+    vs = h.get("vaneck_printed_close_off_by_gt_0.5pct")
+    if isinstance(vs, dict) and isinstance(vs.get("cells"), list):
+        cells = [c for c in vs.pop("cells") if isinstance(c, dict)]
+        vs["cells_summary"] = {
+            "n_listed_in_private_copy": len(cells),
+            "by_fund": _count(c.get("ticker") for c in cells),
+            "by_year": _count(str(c.get("date"))[:4] for c in cells),
+            "n_printed_close_equals_previous_day": sum(bool(c.get("vaneck_close_equals_previous_day")) for c in cells),
+            "abs_premium_in_d1_buckets": _bucket_counts([c.get("premium_in_d1") for c in cells], (0.01, 0.02, 0.05), "pct"),
+            "note": "Per-day values are in the private copy only: on a day with a stale printed close the premium in "
+                    "D1 is close to minus that day's NAV move."}
+
+
+def _pub_L(lq):
+    if not isinstance(lq, dict):
+        return
+    nj = lq.get("nav_jumps_gt_40pct_not_on_split_days")
+    if isinstance(nj, dict) and isinstance(nj.get("events"), list):
+        ev = [r for r in nj.pop("events") if isinstance(r, dict)]
+        a = [abs(r["dlog_nav"]) for r in ev if _is_num(r.get("dlog_nav"))]
+        bk = {">1.0": sum(x > 1.0 for x in a), "0.6-1.0": sum(0.6 < x <= 1.0 for x in a),
+              "0.4-0.6": sum(0.4 <= x <= 0.6 for x in a)}
+        if any(x < 0.4 for x in a):
+            bk["below_0.4"] = sum(x < 0.4 for x in a)
+        nj["events_summary"] = {
+            "n_listed_in_private_copy": len(ev), "by_issuer": _count(r.get("issuer") for r in ev),
+            "abs_dlog_nav_buckets": bk,
+            "n_two_day_gap_to_close_within_0.1": sum(1 for r in ev if _is_num(r.get("two_day_dlog_nav_minus_close"))
+                                                     and abs(r["two_day_dlog_nav_minus_close"]) < 0.1),
+            "note": "Per-event returns (ticker, date, dlog_nav, dlog_yahoo_close) are in the private copy only "
+                    "(DATA_LICENSES rule 6)."}
+    sj = lq.get("share_jumps_gt_x3_not_on_split_days")
+    if isinstance(sj, dict) and isinstance(sj.get("largest"), list):
+        ev = [r for r in sj.pop("largest") if isinstance(r, dict)]
+        a = [abs(r["dlog_shares"]) for r in ev if _is_num(r.get("dlog_shares"))]
+        sj["largest_summary"] = {
+            "n_listed_in_private_copy": len(ev), "by_issuer": _count(r.get("issuer") for r in ev),
+            "abs_dlog_shares_buckets": {">10": sum(x > 10 for x in a), "5-10": sum(5 < x <= 10 for x in a),
+                                        "2-5": sum(2 < x <= 5 for x in a), "1.1-2": sum(x <= 2 for x in a)},
+            "by_year": _count(str(r.get("date"))[:4] for r in ev),
+            "note": "Per-event share changes (ticker, date, dlog_shares, prior AUM) are in the private copy only."}
+
+
+def _pub_R(rr):
+    for v in ((rr or {}).get("clean_vs_my_reparse") or {}).values() if isinstance(rr, dict) else []:
+        if isinstance(v, dict) and isinstance(v.get("worst_aum"), list):
+            w = [r for r in v.pop("worst_aum") if isinstance(r, dict)]
+            v["worst_aum_summary"] = {
+                "n_listed_in_private_copy": len(w),
+                "rel_dev_buckets": _bucket_counts([r.get("rel_dev") for r in w], (0.01, 0.02, 0.05), "pct"),
+                "by_year": _count(str(r.get("date"))[:4] for r in w),
+                "note": "Per-cell tickers, dates and deviations are in the private copy only."}
+
+
+def _pub_J(j):
+    if not isinstance(j, dict):
+        return
+    bo = ((j.get("flags_using_future_data") or {}).get("BAD_OBS") or {}).get("etf_flow_raw_d_vs_etf_flow_d")
+    if isinstance(bo, dict):
+        top = bo.pop("top_dates_usd", None)
+        if isinstance(top, dict):
+            bo["top_dates"] = sorted(top)
+        tot = bo.get("total_abs_difference_usd")
+        if _is_num(tot):            # a sum over many cells; with few cells it would be one fund's flow
+            bo["total_abs_difference_usd"] = (_sig(tot, 2) if (bo.get("cells_differing_gt_1usd") or 0) >= 20 else
+                                              "private copy only (fewer than 20 cells)")
+
+
+def _pub_M(m):
+    """Section M keeps only the synthetic SOXL counts of the M4 test (section_M already writes no real count; this
+    guards older full reports)."""
+    m4 = m.get("M4_direxion_synthetic") if isinstance(m, dict) else None
+    if not isinstance(m4, dict):
+        return
+    syn = set(M4_SYNTHETIC_SHARES.values())
+    gone = "removed: real SOXL shares outstanding (data terms)"
+    for sc in m4.values():
+        if not isinstance(sc, dict):
+            continue
+        for r in sc.get("rows") or []:
+            if isinstance(r, dict) and _is_num(r.get("shares_synthetic")) and float(r["shares_synthetic"]) not in syn:
+                r["shares_synthetic"] = gone
+        for k in ("panel_asof_tail", "panel_known_tail"):
+            if isinstance(sc.get(k), dict):
+                sc[k] = {d: (v if not _is_num(v) or float(v) in syn else gone) for d, v in sc[k].items()}
+
+
+def public_report(res: dict) -> dict:
+    """The copy for results/ (public repository), made in code on every run since 2027-01-02 (the snapshot of the
+    2027-01-01 run was edited by hand the same way). It keeps counts, pass/fail flags, rounded relative differences
+    and counts by size class. Raw values (prices, NAVs, AUM, share counts, flows in USD), values per fund and date
+    that give a return or a one-day change, and the addresses on the ProShares site stay in the full copy in
+    data/private_results/."""
+    import copy
+    pub = copy.deepcopy(res)
+    det = pub.get("details") if isinstance(pub.get("details"), dict) else {}
+    _pub_G(det.get("G_issuer_channels"))
+    _pub_F(det.get("F_yahoo_quote_latest"))
+    _pub_E(det.get("E_shares_vs_yahoo_history"))
+    _pub_D(det.get("D_nav_vs_yahoo_close"))
+    _pub_H(det.get("H_premium_and_vaneck_close"))
+    _pub_L(det.get("L_quality"))
+    _pub_R(det.get("R_raw_reparse"))
+    _pub_J(det.get("J_timing"))
+    _pub_M(det.get("M_update_rerun"))
+    pub = _pub_generic(pub)
+    pub["data_terms_redaction"] = {
+        "date": "2027-01-02",
+        "applied": "in code on every run: public_report() in experiments/D1V_data_check.py",
+        "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, "
+                  "flows, one-day returns and changes) may not be republished under the sources' terms, so the public "
+                  "copy carries none. The ProShares terms ask for permission before linking to their site.",
+        "removed": [
+            "keys holding raw values (" + ", ".join(sorted(RAW_KEYS | DROP_KEYS)) + ")",
+            "G_issuer_channels.proshares_fund_pages: the relative differences of each page (flow check as pass/fail, "
+            "NAV and net-assets differences as bp classes); at t the net-assets difference is the fund's one-day "
+            "share change, and flow_abs_diff_usd with it gave the net assets",
+            "G_issuer_channels ssga and direxion cells: relative differences rounded to 2 significant digits; the "
+            "Direxion premium on the intraday Yahoo row as a size class",
+            "F_yahoo_quote_latest.cells: NAV differences (can be one-day returns); counts by issuer and AUM classes kept",
+            "E_shares_vs_yahoo_history.random_spot_checks, L_quality event lists, R_raw_reparse worst_aum and "
+            "H_premium_and_vaneck_close.vaneck_printed_close_off_by_gt_0.5pct.cells: per-fund, per-date values "
+            "replaced by counts and size classes",
+            "H_premium_and_vaneck_close: worst days per fund (counts by size kept) and VanEck/Yahoo close ratios as "
+            "classes",
+            "D_nav_vs_yahoo_close.random_spot_checks and H_premium_and_vaneck_close.premium_random_cells: the premium "
+            "of each cell and the largest one per issuer as size classes (with a stale close the premium is close to "
+            "minus that day's NAV move)",
+            "J_timing BAD_OBS flow differences: dates kept, the total rounded to 2 significant digits",
+            "exception texts (type and short message only), absolute paths, addresses on the ProShares site (the "
+            "text names the page; the address is in the private copy)"],
+        "kept": "counts, date ranges, file names, other URLs, pass/fail flags, rounded relative differences, counts by "
+                "size class, correlations, aggregates over many observations, terms quotes and the attribution texts; "
+                "other numbers are rounded to 4 significant digits",
+        "full_copy": f"data/private_results/{OUT_NAME} (git-ignored; private use only)"}
+    return pub
+
+
+
+
 # =============================================================================== polite HTTP
 class Http:
+    """Per-host spacing and redirects followed by hand: every hop passes check_fetch_allowed() and the URL it returns
+    is sent; the next URL is built by data_terms.redirect_target(). The session carries the data_terms.guard_session()
+    hook, so requests never reads a Location that the guard refuses (DataTermsBlocked instead)."""
+
     def __init__(self, min_interval=1.5, per_host=None, timeout=90):
-        self.s = requests.Session()
+        self.s = guard_session(requests.Session())
         self.s.headers.update({"User-Agent": UA, "Accept": "*/*"})
         self.iv = min_interval
         self.per_host = per_host or {}
@@ -193,7 +716,7 @@ class Http:
         self.last[host] = time.monotonic()
 
     def get(self, url, method="GET", tries=3, max_hops=4):
-        from urllib.parse import urljoin, urlparse
+        from urllib.parse import urlparse
         err = None
         for a in range(tries):
             if a:
@@ -201,12 +724,18 @@ class Http:
             try:
                 u = url
                 for _ in range(max_hops + 1):
-                    check_fetch_allowed(u)      # every hop, redirects included: DataTermsBlocked for a do-not-fetch URL
+                    u = check_fetch_allowed(u)  # every hop, redirects included: DataTermsBlocked for a do-not-fetch URL
                     self._wait(urlparse(u).hostname or "")
                     self.n += 1
                     r = self.s.request(method, u, allow_redirects=False, timeout=self.timeout)
-                    if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("Location"):
-                        u = urljoin(u, r.headers["Location"])
+                    try:
+                        nxt = redirect_target(r)     # as requests builds it; DataTermsBlocked for an unsafe Location
+                    except DataTermsBlocked:
+                        r.close()
+                        raise
+                    if nxt:
+                        r.close()
+                        u = nxt
                         continue
                     break
                 if r.status_code == 429 or r.status_code >= 500:
@@ -706,8 +1235,8 @@ def section_E(P, meta, YSH, YS):
     out = {"source": "Yahoo Finance shares-outstanding history (frozen local copy): an independent vendor series, "
                      "available for these ETFs 2016-2020 only (values stop changing afterwards; the stale tail and repeated "
                      "values are dropped). "
-                     "Yahoo stores the counts rounded (about 3 significant digits lost: 86,692,867 -> 86,692,896), so a match "
-                     "means |diff| <= max(1000, 1e-4 x value). Yahoo's dates are its capture dates, so the lag at which a value "
+                     "Yahoo stores the counts rounded (about 3 significant digits lost: the last two digits of an 8-digit "
+                     "count can differ), so a match means |diff| <= max(1000, 1e-4 x value). Yahoo's dates are its capture dates, so the lag at which a value "
                      "matches says when Yahoo recorded it, not when the issuer published it."}
     rows = []
     per = {}
@@ -719,7 +1248,7 @@ def section_E(P, meta, YSH, YS):
         g = g.sort_values("date").drop_duplicates("date", keep="last")
         chg = g["shares"].ne(g["shares"].shift())
         g = g[g["date"] <= g.loc[chg, "date"].max()]
-        # Yahoo often repeats one value for weeks (stale captures, e.g. XLI 164,926,000 from 2018-12 to 2019-06):
+        # Yahoo often repeats one value for weeks (stale captures, for one SPDR fund for about six months):
         # keep only observations whose value differs from Yahoo's previous observation
         g = g[g["shares"].ne(g["shares"].shift())]
         c = sh.columns.get_loc(t)
@@ -841,7 +1370,7 @@ def section_G(P, meta, YC, refresh=False):
     F = P["etf_split_factor_d"]
     iss = meta.set_index("ticker")["issuer"]
     out = {}
-    # ---- G1 ProShares fund pages (www.proshares.com/our-etfs/...; allowed by robots.txt)
+    # ---- G1 ProShares fund pages (paths under /our-etfs/, allowed by robots.txt; addresses stay out of the public copy)
     smap, _ = cached_get("pages/proshares_sitemap.xml", "https://www.proshares.com/sitemap.xml", refresh)
     urls = {u.rstrip("/").split("/")[-1].upper(): u for u in re.findall(r"<loc>([^<]*/our-etfs/[^<]*)</loc>", smap)}
     ps_t = sorted(t for t in nav.columns if iss.get(t) == "proshares" and t in urls)
@@ -1031,9 +1560,13 @@ def section_H(P, meta, YC, raw):
         sel = rng.choice(np.where(m.to_numpy())[0], size=min(20, int(m.sum())), replace=False)
         vv[t] = {"days": int(m.sum()), "share_abs_diff_le_0.01": float((diff.abs() <= 0.0101).mean()),
                  "share_rel_diff_gt_1pct": float((diff.abs() / y[m] > 0.01).mean()),
-                 # relative and only for days off by > 0.5%: a USD gap with the two premiums gives the NAV and both closes
+                 # relative and only for days off by > 0.5%: a USD gap with the two premiums gives the NAV and both closes.
+                 # Private copy only: on a day with a stale printed close the gap is that day's return (the public
+                 # copy keeps the counts by size below).
                  "worst_vaneck_over_yahoo_minus_1": {str(k.date()): round(float(big[k]), 5)
                                                      for k in big.abs().sort_values(ascending=False).head(3).index},
+                 "n_days_off_gt_0.5pct_by_size": _bucket_counts(big.to_numpy(), (0.005, 0.01, 0.02, 0.05), "pct",
+                                                                drop_below=True),
                  "printed_premium_vs_close_over_nav_max_abs_pctpt": float((pp - g["prem_printed_pct"])[pm].abs().max()),
                  "random_cells": [{"date": str(g.index[i].date()), "vaneck_close": float(g["close_printed"].iloc[i]),
                                    "yahoo_close": round(float(y.iloc[i]), 4),
@@ -1103,18 +1636,6 @@ def _lm_et(s):
     return parsedate_to_datetime(s).astimezone(ET).replace(tzinfo=None) if s else None
 
 
-def _soxl_close_gap(YC) -> str:
-    """Relative gap between the real SOXL close on 2026-12-30 (Yahoo now) and the intraday row of y3_daily_close.
-    Frozen Yahoo files, so only with --use-frozen-yahoo."""
-    ts = pd.Timestamp("2026-12-30")
-    try:
-        a = pd.read_parquet(CLEAN / "y3_daily_close.parquet", columns=["SOXL"])["SOXL"].get(ts, np.nan)
-        b = YC["SOXL"].get(ts, np.nan) if "SOXL" in YC.columns else np.nan
-    except Exception:                                  # noqa: BLE001 - file or column missing
-        return "n/a"
-    return f"{b / a - 1:+.2%}" if np.isfinite(a) and np.isfinite(b) and a else "n/a"
-
-
 def section_J(P, meta, raw, YC, G, refresh=False):
     out = {}
     cal = nyse_days("2000-01-01", "2027-01-31")
@@ -1174,7 +1695,7 @@ def section_J(P, meta, raw, YC, G, refresh=False):
             now.append({"url": u, "status": r.status_code, "last_modified_et": str(_lm_et(r.headers.get("Last-Modified"))),
                         "checked_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")})
         except Exception as e:
-            now.append({"url": u, "error": repr(e)[:200]})
+            now.append({"url": u, "error": _short_error(e)})
     if now and not hp.exists() or refresh:
         hp.write_text(json.dumps(now, indent=1))
     out["head_requests_now"] = now
@@ -1234,11 +1755,12 @@ def section_J(P, meta, raw, YC, G, refresh=False):
                                   "median_abs_dev_vs_close_of_TradeDate": float(np.median(e2)) if e2 else None,
                                   "share_within_0.5pct_asof_day": float(np.mean(np.array(e1) < 0.005)) if e1 else None}
     if USE_FROZEN_YAHOO:
-        # relative wording only: no price or NAV level in the text
-        j3["note_on_d1_text"] = ("D1 compares SOXL's implied NAV with a 'Yahoo close' on 2026-12-30. That close came from the "
-                                 "intraday row of y3_daily_close (written 13:59 ET); the real close (Yahoo now) differs from that "
-                                 f"row by {_soxl_close_gap(YC)}. Direxion's page shows the same market close, and its NAV as of "
-                                 "12/30 equals D1's implied NAV to 2 dp. The conclusion (as-of = TradeDate - 1) still holds.")
+        # no number in the text: no price or NAV level, and no gap between two prices of one day
+        j3["note_on_d1_text"] = ("D1 (build of 2027-01-01) compared SOXL's implied NAV with a 'Yahoo close' on 2026-12-30. "
+                                 "That close came from the intraday row of y3_daily_close (written 13:59 ET), not from the "
+                                 "real close. Direxion's page shows the real market close, and its NAV as of 12/30 equals "
+                                 "D1's implied NAV to 2 dp. The conclusion (as-of = TradeDate - 1) still holds. D1 builds "
+                                 "since 2027-01-02 quote no Yahoo close.")
     else:
         j3["implied_nav_vs_close"] = _yahoo_skip()
         j3["note_on_d1_text"] = "skipped with the Yahoo cross-checks (" + YAHOO_NOTE + ")"
@@ -1331,7 +1853,7 @@ def section_J(P, meta, raw, YC, G, refresh=False):
             "builder_calendar": "fetch_cboe_indices.nyse_sessions (special closures left out of the comparison)",
             "years_differing": diffs}
     except Exception as e:
-        out["builder_holiday_rules_vs_independent_2000_2035"] = {"error": repr(e)[:200]}
+        out["builder_holiday_rules_vs_independent_2000_2035"] = {"error": _short_error(e)}
     finally:
         sys.path.pop(0)
     return out
@@ -1625,7 +2147,7 @@ def section_M(tmp_root: Path, network=True):
         steps["M3_forced_update"]["new_manifest_records"] = [{k: r.get(k) for k in ("source", "item", "ticker", "status", "last_modified", "trade_date", "bytes")} for r in man]
         lr = traw / "last_run_proshares_ssga_vaneck_direxion.json"
         if lr.exists():
-            steps["M3_forced_update"]["summary"] = json.loads(lr.read_text())["sources"]
+            steps["M3_forced_update"]["summary"] = _sanitize_errors(json.loads(lr.read_text())["sources"])
         new = traw / "proshares/historical_nav.csv.gz"
         arch = traw / "proshares/delisted_rows.csv.gz"
         steps["M3_forced_update"]["proshares"] = {
@@ -1733,7 +2255,7 @@ def section_P(tmp_root: Path):
         out["pandas_reads_tmp_name"] = True
     except Exception as e:
         out["pandas_reads_tmp_name"] = False
-        out["pandas_error"] = repr(e)[:160]
+        out["pandas_error"] = _short_error(e)      # type and short message, never the bytes it failed on
     new = d / "historical_nav.new.csv.gz"
     shutil.copy2(tmpf, new)
     spec = importlib.util.spec_from_file_location("f_tmp_p", proj / "src" / "fetch_etf_issuers.py")
@@ -1840,7 +2362,7 @@ def section_N(d1, refresh=False):
         except DataTermsBlocked as e:        # a redirect to a do-not-fetch URL: stopped before that hop
             out["fetched"][k] = {"url": u, "not_checked": "redirect to a do-not-fetch URL; not followed: " + str(e)[:160]}
         except Exception as e:
-            out["fetched"][k] = {"url": u, "error": repr(e)[:200]}
+            out["fetched"][k] = {"url": u, "error": _short_error(e)}
     tn = {k: _norm(html_text(v[0]) if "robots" not in k else v[0]) for k, v in T.items() if v[1] == 200}
     # D1 quotes (used sources)
     q = {}
@@ -1929,15 +2451,18 @@ def main(argv=None):
     ap.add_argument("--skip-rerun", action="store_true", help="skip section M (temp-copy re-run of the fetcher)")
     ap.add_argument("--no-network-rerun", action="store_true", help="section M without downloads (offline rebuild only)")
     ap.add_argument("--tmp", default=str(TMP_DEFAULT))
-    ap.add_argument("--out", default=None, help=f"output JSON (default data/private_results/{OUT_NAME}); "
+    ap.add_argument("--out", default=None, help=f"full output JSON (default data/private_results/{OUT_NAME}); "
                     "results/ and report/ are refused")
+    ap.add_argument("--public-out", default=None, help=f"public copy made by public_report() (default results/{OUT_NAME}, "
+                    "or <out>.public.json next to --out; 'none' writes no public copy)")
     ap.add_argument("--use-frozen-yahoo", action="store_true",
                     help="also run the Yahoo-based parts on the frozen round-3 Yahoo files (results are provisional)")
     args = ap.parse_args(argv)
     if args.out is not None and public_target(Path(args.out)):
-        print(f"REFUSED: {_rel(Path(args.out))} is under results/ or report/. The public copy is a hand-redacted "
-              f"snapshot and is never overwritten by this script. Nothing was written. Default output: "
-              f"data/private_results/{OUT_NAME} (or pass --out outside results/ and report/).", file=sys.stderr)
+        print(f"REFUSED: {_rel(Path(args.out))} is under results/ or report/. The full report holds raw values and "
+              f"never goes there; the public copy is written by public_report() (--public-out). Nothing was written. "
+              f"Default output: data/private_results/{OUT_NAME} (or pass --out outside results/ and report/).",
+              file=sys.stderr)
         return 2
     global USE_FROZEN_YAHOO
     USE_FROZEN_YAHOO = bool(args.use_frozen_yahoo)
@@ -2012,14 +2537,32 @@ def main(argv=None):
     res = summarize(res, d1)
     _write(out_path, res)
     log(f"wrote {_rel(out_path)}")
+    if (args.public_out or "").lower() != "none":
+        if args.public_out:
+            pub_path = Path(args.public_out)
+        elif args.out is None:
+            pub_path = PUBLIC_OUT
+        else:              # a test run with --out: the public copy goes next to it and results/ stays as it is
+            pub_path = out_path.with_name(out_path.stem + ".public.json")
+        _write_public(pub_path, public_report(json.loads(json.dumps(clean_json(res), default=jdefault))))
+        log(f"wrote {_rel(pub_path)} (public copy)")
     return 0
 
 
 def _write(out_path: Path, res: dict):
-    if public_target(out_path):            # second guard: never write under results/ or report/
+    if public_target(out_path):            # second guard: the full report never goes under results/ or report/
         raise SystemExit(f"REFUSED: {_rel(out_path)} is under results/ or report/; nothing written")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(clean_json(res), indent=1, default=jdefault))
+
+
+def _write_public(path: Path, pub: dict):
+    """Public copy (output of public_report()): strict JSON, written to a temporary file and then renamed."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name("." + path.name + ".tmp")
+    tmp.write_text(json.dumps(clean_json(pub), indent=1, default=jdefault, allow_nan=False, ensure_ascii=False) + "\n")
+    tmp.replace(path)
 
 
 def summarize(res, d1):
@@ -2108,8 +2651,8 @@ def summarize(res, d1):
         f"Flow identity (shares_t - previous valid shares) x NAV_t recomputed for {fi.get('cells')} cells: max deviation "
         f"{fi.get('max_abs_dev_usd')} USD. Independent check on 2026-12-31 (26 cells on one date, not random) with ProShares pages "
         f"(start-of-day shares = net assets/NAV): "
-        f"{fc.get('agree_within_max(1e-5*net_assets,100usd)')}/{fc.get('n')} agree (the other, SETH, is $190 off from NAV rounding); the six "
-        f"non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.02%. No independent daily flow history exists in reach; "
+        f"{fc.get('agree_within_max(1e-5*net_assets,100usd)')}/{fc.get('n')} agree (the other, SETH, misses the tolerance by a small "
+        f"amount from NAV rounding); {_nonzero_flow_text(fc)} No independent daily flow history exists in reach; "
         f"flow accuracy otherwise rests on the verified share counts.")
     hp = g("H_premium_and_vaneck_close") or {}
     vs = hp.get("vaneck_printed_close_off_by_gt_0.5pct", {})
@@ -2117,8 +2660,8 @@ def summarize(res, d1):
         add("1e_spot_premium", "Premium (close/NAV - 1)", "minor_issue",
             f"{(hp.get('premium_random_cells') or {}).get('abs_diff_lt_1e-4')}/30 random cells recomputed within 1e-4 from Yahoo closes / VanEck "
             f"printed closes. But D1 prefers VanEck's printed close, which is off from the real close by > 0.5% on {vs.get('n')} fund-days, "
-            f"{vs.get('n_equal_to_previous_printed_close')} of them a stale repeat of the previous day's close (e.g. SMH 2026-03-06: the "
-            f"printed close repeats the prior close and is 3.9% above the real close; D1 premium +3.9% instead of -0.01%). These fake "
+            f"{vs.get('n_equal_to_previous_printed_close')} of them a stale repeat of the previous day's close. On such a day the "
+            f"premium in D1 is close to minus that day's NAV move (up to about 4% in size) instead of near zero. These fake "
             f"premia are not flagged.")
     else:
         add("1e_spot_premium", "Premium (close/NAV - 1)", "not_checked",
@@ -2197,8 +2740,8 @@ def summarize(res, d1):
         f"{ {i: v['missing'] for i, v in (lq.get('gaps_inside_life') or {}).items()} } (SSGA: Jan 2006 zero prints for 18 funds and the "
         f"2014-10-07 error day, both flagged). " + nj_text +
         f"Share jumps > x3 off split days: {(lq.get('share_jumps_gt_x3_not_on_split_days') or {}).get('n')} (fund "
-        f"seeding and large institutional episodes such as UST in Feb 2014, when AUM rose more than 100-fold, consistent with the "
-        f"issuer's AUM; flagged EXTREME_FLOW / ROUND_TRIP). Stale NAV runs >= 3 days: ProShares "
+        f"seeding and large institutional episodes such as UST in Feb 2014, consistent with the issuer's AUM; flagged "
+        f"EXTREME_FLOW / ROUND_TRIP). Stale NAV runs >= 3 days: ProShares "
         f"{(lq.get('stale_nav') or {}).get('proshares', {}).get('cells_in_runs_ge_3_days')} cells, SSGA "
         f"{(lq.get('stale_nav') or {}).get('ssga', {}).get('cells_in_runs_ge_3_days')}. No non-positive values. My re-parse of the raw files "
         f"matches the clean panels cell by cell.")
@@ -2207,7 +2750,10 @@ def summarize(res, d1):
     st = m.get("steps", {})
     pp = g("P_proshares_update_fixed_path") or {}
     m4 = m.get("M4_direxion_synthetic", {})
-    b_known = (m4.get("b_missed_day_only_0105") or {}).get("panel_known_tail")
+    b_known = (m4.get("b_missed_day_only_0105") or {}).get("panel_known_tail") or {}
+    syn = set(M4_SYNTHETIC_SHARES.values())
+    b_known = "; ".join(f"{d}: " + (f"the synthetic {float(v):,.0f}" if _is_num(v) and float(v) in syn else
+                                    "the real snapshot count, value removed") for d, v in b_known.items())
     add("5_update_rerun", "Fetcher re-run in update mode (temporary copy; main files untouched: "
         f"{m.get('main_files_unchanged')})", "fail",
         f"Offline rebuild reproduces all 12 panels exactly ({(st.get('M1_offline_rebuild') or {}).get('seconds')} s, peak RSS "
@@ -2250,7 +2796,7 @@ def summarize(res, d1):
         f"(found: {ex.get('ssga_iii_investment_vehicle', {}).get('found')}, {ex.get('ssga_supplier_licences', {}).get('found')}); "
         f"Direxion also has a no-'mirror' clause. Personal research use only; no issuer page has an anti-robot clause.")
     add("7_doc_accuracy", "Other statements in D1_data.json", "minor_issue",
-        "The SOXL 'Yahoo close on 2026-12-30' that D1 quotes is the intraday y3 row (the real close is 0.14% higher; conclusion "
+        "The SOXL 'Yahoo close on 2026-12-30' that D1 quotes is the intraday y3 row, not the real close (conclusion "
         "unchanged). '4:00 pm ET NAV strike' is wrong for GLD/GLDM and the ProShares commodity funds. Known issue 1 lists GLD as "
         "missing although it is covered.")
     fixes = [
@@ -2268,8 +2814,9 @@ def summarize(res, d1):
         "demand signals' accordingly. Document that etf_flow_flags_d is not point-in-time.",
         "Add etf_premium_known_d (and known flags), or state in the JSON that etf_premium_d and etf_flow_flags_d must be shifted by at "
         "least one trading day before use.",
-        "VanEck premium: reject VanEck's printed close when it repeats the previous day's close while NAV moved, or use Yahoo's close; "
-        "29 fund-days have fake premia up to 3.9% (e.g. SMH 2026-03-06).",
+        "VanEck premium: reject VanEck's printed close when it repeats the previous day's close while NAV moved (no premium on "
+        "such days) or is far from the market close; 29 fund-days have a printed close more than 0.5% off the Yahoo close "
+        "(23 of them stale repeats), with premia in D1 of up to about 4% on the stale days and about 5% on the others.",
         "Document NAV strike times per fund (GLD/GLDM LBMA PM ~10:00 ET; AGQ 1:25 pm; UCO/BOIL 2:30 pm ET per the ProShares pages); "
         "the 'as of the 4:00 pm ET NAV strike' text is wrong for them.",
         "Survivorship: the universe is today's live funds. Keep archiving vanished ProShares funds (after fixing item 1), add closed funds "
@@ -2277,8 +2824,8 @@ def summarize(res, d1):
         "products not collected).",
         "builder yahoo_reference: do not infer an intraday last row from the file mtime; store the download time with the Yahoo panel.",
         "fetcher --tickers: apply per source (SSGA is asked for non-SSGA tickers on every run).",
-        "D1_data.json text: use SOXL's real 12/30 close, not the intraday y3 row (0.14% apart); remove GLD from known issue 1; add "
-        "the SSGA clauses (iii) and the "
+        "D1_data.json text: drop the comparison of SOXL's implied NAV with a Yahoo close (it used the intraday y3 row, not the "
+        "real close); remove GLD from known issue 1; add the SSGA clauses (iii) and the "
         "licences sentence to the SSGA terms notes; quote REX verbatim.",
         "Publication evidence is one winter cycle; keep the Last-Modified log and re-check in summer (EDT) and after holidays; VanEck "
         "posting time is still unverified.",
@@ -2310,12 +2857,14 @@ def summarize(res, d1):
     res["timing_verdict"] = timing_verdict
     res["fixes_needed"] = fixes
     res["conduct_notes"] = conduct
-    order = ["prefix", "title", "generated_utc", "script", "verified_report", "checks", "timing_verdict", "fixes_needed",
-             "conduct_notes", "runtime_s", "http_requests_this_run", "own_max_rss_mb", "section_run_utc", "details"]
+    order = ["prefix", "title", "generated_utc", "script", "verified_report", "attribution", "checks", "timing_verdict",
+             "fixes_needed", "conduct_notes", "runtime_s", "http_requests_this_run", "own_max_rss_mb", "section_run_utc",
+             "details"]
     res["prefix"] = "D1V"
     res["title"] = "Independent adversarial check of the D1 ETF issuer data (shares, NAV, AUM, flows, premium)"
     res["script"] = "experiments/D1V_data_check.py"
-    res["verified_report"] = "results/D1_data.json"
+    res["verified_report"] = f"{_rel(D1_JSON)} (D1 build generated {d1.get('generated_utc', 'at an unknown time')})"
+    res["attribution"] = dict(ATTRIBUTION)
     if not USE_FROZEN_YAHOO:
         _mark_yahoo_checks(checks)
     return {k: res[k] for k in order if k in res} | {k: v for k, v in res.items() if k not in order}

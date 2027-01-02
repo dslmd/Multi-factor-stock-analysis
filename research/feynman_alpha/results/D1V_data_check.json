@@ -3,7 +3,13 @@
  "title": "Independent adversarial check of the D1 ETF issuer data (shares, NAV, AUM, flows, premium)",
  "generated_utc": "2027-01-01T23:39:03+00:00",
  "script": "experiments/D1V_data_check.py",
- "verified_report": "results/D1_data.json",
+ "verified_report": "D1 build of 2027-01-01 (report generated 2027-01-01T22:36:25+00:00); its full and public reports are archived privately in data/private_results/archive_2027-01-02_before_regen/",
+ "verified_report_note": "The current D1 report (results/D1_data.json, rebuilt on 2027-01-02 without Yahoo data) differs from the checked build in these numbers: the premium panel covers the 4 VanEck funds (64 funds before), so the flag counts NAV_MISMATCH (1 instead of 72), PREMIUM_GT10 (2 instead of 113) and PREMIUM_BASIS (0 instead of 3222) and the order-lag tests for ProShares and SSGA (none now) differ. BAD_OBS is the same in both builds (74 cells on 2014-10-07; raw and clean flows differ in 148 cells on 2014-10-07 and 2014-10-08). Of the D1 texts criticised in checks 2a, 3 and 7 and in fixes_needed 6 and 10, the 2027-01-02 builds corrected the SOXL comparison with a Yahoo close, GLD in known issue 1 and the 4:00 pm NAV-strike wording (strike times are now in the series notes and the known issues). Still open: a per-fund strike-time column in etf_flow_meta.csv (fixes_needed 6) and, in the terms notes, the SSGA clause (iii), the licences sentence and the verbatim REX quote (fixes_needed 10).",
+ "attribution": {
+  "ProShares": "ProShares daily NAV/AUM files (proshares.com Data Downloads), used for non-commercial research and not redistributed.",
+  "Direxion": "Direxion daily holdings files, used for non-commercial research.",
+  "SSGA and other ETF issuers": "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR, VanEck, ProShares, Direxion), used for non-commercial research and not redistributed."
+ },
  "checks": [
   {
    "id": "1a_spot_nav",
@@ -27,13 +33,13 @@
    "id": "1d_spot_flow",
    "what": "Flows",
    "verdict": "pass",
-   "detail": "Flow identity (shares_t - previous valid shares) x NAV_t recomputed for 1106460 cells: max deviation 0.0 USD. Independent check on 2026-12-31 (26 cells on one date, not random) with ProShares pages (start-of-day shares = net assets/NAV): 25/26 agree (the other, SETH, is $190 off from NAV rounding); the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.02%. No independent daily flow history exists in reach; flow accuracy otherwise rests on the verified share counts."
+   "detail": "Flow identity (shares_t - previous valid shares) x NAV_t recomputed for 1106460 cells: max deviation 0.0 USD. Independent check on 2026-12-31 (26 cells on one date, not random) with ProShares pages (start-of-day shares = net assets/NAV): 25/26 agree (the other, SETH, misses the tolerance by a small amount from NAV rounding); the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.04% (five of them within 0.02%). No independent daily flow history exists in reach; flow accuracy otherwise rests on the verified share counts."
   },
   {
    "id": "1e_spot_premium",
    "what": "Premium (close/NAV - 1)",
    "verdict": "minor_issue",
-   "detail": "30/30 random cells recomputed within 1e-4 from Yahoo closes / VanEck printed closes. But D1 prefers VanEck's printed close, which is off from the real close by > 0.5% on 29 fund-days, 23 of them a stale repeat of the previous day's close (e.g. SMH 2026-03-06: the printed close repeats the prior close and is 3.9% above the real close; D1 premium +3.9% instead of -0.01%). These fake premia are not flagged."
+   "detail": "30/30 random cells recomputed within 1e-4 from Yahoo closes / VanEck printed closes. But D1 prefers VanEck's printed close, which is off from the real close by > 0.5% on 29 fund-days, 23 of them a stale repeat of the previous day's close. On such a day the premium in D1 is close to minus that day's NAV move (up to about 4% in size) instead of near zero. These fake premia are not flagged."
   },
   {
    "id": "2a_timing_publication",
@@ -63,7 +69,7 @@
    "id": "4b_duplicates_gaps_outliers_stale",
    "what": "Duplicates, gaps, outliers, stale values",
    "verdict": "pass",
-   "detail": "Raw duplicates {'proshares': 0, 'ssga': 0, 'vaneck': 0}, conflicting duplicates {'proshares': 0, 'ssga': 0, 'vaneck': 0}; non-trading-day rows (VanEck weekend carry-forwards, SSGA 2012-10-29/30 and 2014-04-18) are dropped. Gaps inside fund lives: {'proshares': 0, 'ssga': 681, 'vaneck': 0} (SSGA: Jan 2006 zero prints for 18 funds and the 2014-10-07 error day, both flagged). NAV jumps > 40% off split days: 130, of which 117 match Yahoo over two days (the rest are VIX ETPs on 2018-02-05/06, whose NAV reflected VIX futures moves after the 4:00 pm equity close). Share jumps > x3 off split days: 305 (fund seeding and large institutional episodes such as UST in Feb 2014, when AUM rose more than 100-fold, consistent with the issuer's AUM; flagged EXTREME_FLOW / ROUND_TRIP). Stale NAV runs >= 3 days: ProShares 103 cells, SSGA 5. No non-positive values. My re-parse of the raw files matches the clean panels cell by cell."
+   "detail": "Raw duplicates {'proshares': 0, 'ssga': 0, 'vaneck': 0}, conflicting duplicates {'proshares': 0, 'ssga': 0, 'vaneck': 0}; non-trading-day rows (VanEck weekend carry-forwards, SSGA 2012-10-29/30 and 2014-04-18) are dropped. Gaps inside fund lives: {'proshares': 0, 'ssga': 681, 'vaneck': 0} (SSGA: Jan 2006 zero prints for 18 funds and the 2014-10-07 error day, both flagged). NAV jumps > 40% off split days: 130, of which 117 match Yahoo over two days (the rest are VIX ETPs on 2018-02-05/06, whose NAV reflected VIX futures moves after the 4:00 pm equity close). Share jumps > x3 off split days: 305 (fund seeding and large institutional episodes such as UST in Feb 2014, consistent with the issuer's AUM; flagged EXTREME_FLOW / ROUND_TRIP). Stale NAV runs >= 3 days: ProShares 103 cells, SSGA 5. No non-positive values. My re-parse of the raw files matches the clean panels cell by cell."
   },
   {
    "id": "5_update_rerun",
@@ -81,7 +87,7 @@
    "id": "7_doc_accuracy",
    "what": "Other statements in D1_data.json",
    "verdict": "minor_issue",
-   "detail": "The SOXL 'Yahoo close on 2026-12-30' that D1 quotes is the intraday y3 row (the real close is 0.14% higher; conclusion unchanged). '4:00 pm ET NAV strike' is wrong for GLD/GLDM and the ProShares commodity funds. Known issue 1 lists GLD as missing although it is covered."
+   "detail": "The SOXL 'Yahoo close on 2026-12-30' that D1 quotes is the intraday y3 row, not the real close (conclusion unchanged). '4:00 pm ET NAV strike' is wrong for GLD/GLDM and the ProShares commodity funds. Known issue 1 lists GLD as missing although it is covered."
   }
  ],
  "timing_verdict": "Mostly yes for the historical panels, with caveats. As-of dates match the close they describe (NAV-vs-close alignment peaks at lag 0 for nearly all funds; Direxion TradeDate-1 confirmed three ways), and the *_known_d panels put every value on the next NYSE trading day, which is consistent with the observed posting times: ProShares ~21:40 ET on t (its shares for t already contain day-t orders, so they are not known at the close of t), SSGA 01:00-08:00 ET on t+1 (GLD/GLDM/MDY the same evening), Direxion 10:10 ET on t+1 for the close of t. A signal at the close of d from *_known_d row d (skip=1) has no look-ahead from the panel values. It does get look-ahead if it (a) uses etf_premium_d or etf_flow_flags_d unshifted, (b) masks ROUND_TRIP, PREMIUM_BASIS or NAV_MISMATCH cells (they use up to 10-20 future trading days), or (c) relies on restated ProShares/VanEck share levels (acknowledged). The evidence covers one winter posting cycle and none for VanEck. The live update path is not safe: ProShares never updates after the first run, and a Direxion snapshot fetched on a day after a missed run lands in the known panel one trading day before it was published.",
@@ -91,12 +97,12 @@
   "--start/--end (builder and fetcher) overwrite the full panels and results/D1_data.json with the window. Add --out-dir / --root (also needed for test runs in a temporary folder) or refuse to overwrite full panels with a window.",
   "Look-ahead in flags: build ROUND_TRIP causally (flag the reversal day, or publish the jump-day flag with the delay), replace the centred 41-day PREMIUM_BASIS median by a trailing one (NAV_MISMATCH depends on it), and change D1's advice to 'mask ROUND_TRIP for demand signals' accordingly. Document that etf_flow_flags_d is not point-in-time.",
   "Add etf_premium_known_d (and known flags), or state in the JSON that etf_premium_d and etf_flow_flags_d must be shifted by at least one trading day before use.",
-  "VanEck premium: reject VanEck's printed close when it repeats the previous day's close while NAV moved, or use Yahoo's close; 29 fund-days have fake premia up to 3.9% (e.g. SMH 2026-03-06).",
+  "VanEck premium: reject VanEck's printed close when it repeats the previous day's close while NAV moved (no premium on such days) or is far from the market close; 29 fund-days have a printed close more than 0.5% off the Yahoo close (23 of them stale repeats), with premia in D1 of up to about 4% on the stale days and about 5% on the others.",
   "Document NAV strike times per fund (GLD/GLDM LBMA PM ~10:00 ET; AGQ 1:25 pm; UCO/BOIL 2:30 pm ET per the ProShares pages); the 'as of the 4:00 pm ET NAV strike' text is wrong for them.",
   "Survivorship: the universe is today's live funds. Keep archiving vanished ProShares funds (after fixing item 1), add closed funds where history can be obtained legitimately, and read Direxion's product list instead of the hand-coded 67 tickers (13 site products not collected).",
   "builder yahoo_reference: do not infer an intraday last row from the file mtime; store the download time with the Yahoo panel.",
   "fetcher --tickers: apply per source (SSGA is asked for non-SSGA tickers on every run).",
-  "D1_data.json text: use SOXL's real 12/30 close, not the intraday y3 row (0.14% apart); remove GLD from known issue 1; add the SSGA clauses (iii) and the licences sentence to the SSGA terms notes; quote REX verbatim.",
+  "D1_data.json text: drop the comparison of SOXL's implied NAV with a Yahoo close (it used the intraday y3 row, not the real close); remove GLD from known issue 1; add the SSGA clauses (iii) and the licences sentence to the SSGA terms notes; quote REX verbatim.",
   "Publication evidence is one winter cycle; keep the Last-Modified log and re-check in summer (EDT) and after holidays; VanEck posting time is still unverified."
  ],
  "conduct_notes": [
@@ -390,7 +396,7 @@
      "nav_cells": 538099,
      "nav_cells_rel_dev_gt_1e-6": 0,
      "aum_cells": 538098,
-     "aum_rel_dev_median": 1.3232920046541326e-16,
+     "aum_rel_dev_median": 1.323e-16,
      "aum_cells_rel_dev_gt_1e-4": 0,
      "aum_cells_rel_dev_gt_1e-2": 0
     },
@@ -403,36 +409,25 @@
      "dropped_with_BAD_OBS_flag": 74,
      "dropped_with_NONPOSITIVE_flag": 0,
      "aum_cells": 551663,
-     "aum_rel_dev_median": 4.528977435661314e-09,
+     "aum_rel_dev_median": 4.529e-09,
      "aum_cells_rel_dev_gt_1e-4": 76,
      "aum_cells_rel_dev_gt_1e-2": 10,
-     "worst_aum": [
-      {
-       "date": "2015-11-30",
-       "ticker": "TOTL",
-       "rel_dev": 0.04698
+     "worst_aum_summary": {
+      "n_listed_in_private_copy": 5,
+      "rel_dev_buckets": {
+       "< 1%": 0,
+       "1-2%": 0,
+       "2-5%": 5,
+       ">= 5%": 0
       },
-      {
-       "date": "2014-10-07",
-       "ticker": "SPIP",
-       "rel_dev": 0.04673
+      "by_year": {
+       "2007": 1,
+       "2008": 1,
+       "2014": 2,
+       "2015": 1
       },
-      {
-       "date": "2014-10-07",
-       "ticker": "SDY",
-       "rel_dev": 0.03456
-      },
-      {
-       "date": "2008-12-01",
-       "ticker": "JNK",
-       "rel_dev": 0.02799
-      },
-      {
-       "date": "2007-07-02",
-       "ticker": "XLI",
-       "rel_dev": 0.02598
-      }
-     ]
+      "note": "Per-cell tickers, dates and deviations are in the private copy only."
+     }
     },
     "vaneck": {
      "nav_cells": 17059,
@@ -446,11 +441,11 @@
    "proshares_printed_thousands_vs_aum_over_nav": {
     "rows_with_printed_ge_1m": 237411,
     "share_rel_dev_gt_0.1pct": 0.0,
-    "max_rel_dev": 4.9853927992504765e-06
+    "max_rel_dev": 4.985e-06
    },
    "ssga_raw_tna_over_nav_times_shares": {
     "rows": 552160,
-    "share_abs_dev_gt_0.5pct": 0.00015756302521008404,
+    "share_abs_dev_gt_0.5pct": 0.0001576,
     "rows_abs_dev_gt_5pct": 74,
     "dates_with_dev_gt_5pct": {
      "2014-10-07": 74
@@ -465,157 +460,157 @@
      "within_0.5pct": 28,
      "within_1pct": 30,
      "within_3pct": 30,
-     "max_abs": 0.00768,
+     "max_abs_class": "0.5-1%",
      "cells": [
       {
        "ticker": "RXL",
        "date": "2007-05-15",
-       "close_over_nav_minus_1": -0.00105
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "MZZ",
        "date": "2007-07-25",
-       "close_over_nav_minus_1": 0.00478
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "SDD",
        "date": "2008-03-26",
-       "close_over_nav_minus_1": 0.00385
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "MVV",
        "date": "2008-09-08",
-       "close_over_nav_minus_1": 0.00031
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SDS",
        "date": "2009-03-10",
-       "close_over_nav_minus_1": 0.00768
+       "abs_close_over_nav_minus_1_class": "0.5-1%"
       },
       {
        "ticker": "URE",
        "date": "2009-09-04",
-       "close_over_nav_minus_1": -0.00202
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "UMDD",
        "date": "2010-07-02",
-       "close_over_nav_minus_1": -0.00013
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "YCS",
        "date": "2011-06-16",
-       "close_over_nav_minus_1": 0.00055
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "BIS",
        "date": "2011-08-04",
-       "close_over_nav_minus_1": -0.00121
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "UYG",
        "date": "2011-08-22",
-       "close_over_nav_minus_1": -0.0
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SSO",
        "date": "2012-02-08",
-       "close_over_nav_minus_1": 0.00056
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "UDOW",
        "date": "2013-11-13",
-       "close_over_nav_minus_1": -0.00051
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "UJB",
        "date": "2016-05-18",
-       "close_over_nav_minus_1": 0.00542
+       "abs_close_over_nav_minus_1_class": "0.5-1%"
       },
       {
        "ticker": "SJB",
        "date": "2017-11-24",
-       "close_over_nav_minus_1": 0.00086
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "UWM",
        "date": "2019-01-11",
-       "close_over_nav_minus_1": -0.00133
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "SCO",
        "date": "2019-02-06",
-       "close_over_nav_minus_1": 0.00286
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "UPW",
        "date": "2019-02-28",
-       "close_over_nav_minus_1": 0.0033
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "MRGR",
        "date": "2019-07-03",
-       "close_over_nav_minus_1": 0.00187
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "PAWZ",
        "date": "2019-11-21",
-       "close_over_nav_minus_1": -0.00049
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "HDG",
        "date": "2021-09-01",
-       "close_over_nav_minus_1": 0.00143
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "SH",
        "date": "2022-07-06",
-       "close_over_nav_minus_1": -0.00024
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "BITU",
        "date": "2024-07-10",
-       "close_over_nav_minus_1": 0.00338
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "EQRR",
        "date": "2024-07-30",
-       "close_over_nav_minus_1": 0.00092
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "TQQQ",
        "date": "2024-09-09",
-       "close_over_nav_minus_1": -0.00068
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "EMTY",
        "date": "2024-10-25",
-       "close_over_nav_minus_1": 7e-05
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SRS",
        "date": "2025-05-27",
-       "close_over_nav_minus_1": -0.00078
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "EET",
        "date": "2025-09-05",
-       "close_over_nav_minus_1": -0.00059
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "UGE",
        "date": "2025-12-05",
-       "close_over_nav_minus_1": -0.00198
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "PSQ",
        "date": "2026-08-04",
-       "close_over_nav_minus_1": -0.00086
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "UMDD",
        "date": "2026-11-10",
-       "close_over_nav_minus_1": -0.00027
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       }
      ]
     },
@@ -624,157 +619,157 @@
      "within_0.5pct": 24,
      "within_1pct": 24,
      "within_3pct": 28,
-     "max_abs": 0.18819,
+     "max_abs_class": ">= 3%",
      "cells": [
       {
        "ticker": "XLF",
        "date": "2005-07-19",
-       "close_over_nav_minus_1": -0.18819
+       "abs_close_over_nav_minus_1_class": ">= 3%"
       },
       {
        "ticker": "KIE",
        "date": "2007-04-25",
-       "close_over_nav_minus_1": -0.00036
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "GMF",
        "date": "2009-05-04",
-       "close_over_nav_minus_1": 0.05427
+       "abs_close_over_nav_minus_1_class": ">= 3%"
       },
       {
        "ticker": "GLD",
        "date": "2009-11-03",
-       "close_over_nav_minus_1": 0.02332
+       "abs_close_over_nav_minus_1_class": "1-3%"
       },
       {
        "ticker": "XLI",
        "date": "2013-05-31",
-       "close_over_nav_minus_1": 0.00037
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "DWX",
        "date": "2013-09-25",
-       "close_over_nav_minus_1": -0.00018
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "BWZ",
        "date": "2013-11-15",
-       "close_over_nav_minus_1": 0.00347
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "TFI",
        "date": "2014-10-27",
-       "close_over_nav_minus_1": 0.00163
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "TFI",
        "date": "2015-08-07",
-       "close_over_nav_minus_1": -0.00118
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "SPHY",
        "date": "2015-11-24",
-       "close_over_nav_minus_1": 0.00238
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "QWLD",
        "date": "2016-03-18",
-       "close_over_nav_minus_1": -0.01021
+       "abs_close_over_nav_minus_1_class": "1-3%"
       },
       {
        "ticker": "SPGM",
        "date": "2016-09-23",
-       "close_over_nav_minus_1": 0.01607
+       "abs_close_over_nav_minus_1_class": "1-3%"
       },
       {
        "ticker": "BIL",
        "date": "2017-03-28",
-       "close_over_nav_minus_1": 0.00013
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "XHS",
        "date": "2019-10-14",
-       "close_over_nav_minus_1": -3e-05
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "ROKT",
        "date": "2020-01-06",
-       "close_over_nav_minus_1": 3e-05
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "XSD",
        "date": "2020-06-12",
-       "close_over_nav_minus_1": -0.00062
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "ROKT",
        "date": "2021-05-13",
-       "close_over_nav_minus_1": 0.00012
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "GII",
        "date": "2022-08-25",
-       "close_over_nav_minus_1": 0.00222
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "SDY",
        "date": "2022-12-08",
-       "close_over_nav_minus_1": 0.00032
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "ULST",
        "date": "2023-01-26",
-       "close_over_nav_minus_1": 0.00015
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "FITE",
        "date": "2023-10-12",
-       "close_over_nav_minus_1": 0.0003
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SPYX",
        "date": "2023-10-25",
-       "close_over_nav_minus_1": 0.00038
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SPSB",
        "date": "2023-11-13",
-       "close_over_nav_minus_1": 0.0002
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SPEM",
        "date": "2023-12-13",
-       "close_over_nav_minus_1": 0.01391
+       "abs_close_over_nav_minus_1_class": "1-3%"
       },
       {
        "ticker": "BILS",
        "date": "2023-12-15",
-       "close_over_nav_minus_1": 0.00026
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "ONEY",
        "date": "2024-04-16",
-       "close_over_nav_minus_1": 0.00134
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "DWX",
        "date": "2024-08-20",
-       "close_over_nav_minus_1": -0.00374
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "MYMH",
        "date": "2024-10-16",
-       "close_over_nav_minus_1": 0.00301
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "DECO",
        "date": "2025-08-04",
-       "close_over_nav_minus_1": 0.00132
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "LGLV",
        "date": "2025-09-17",
-       "close_over_nav_minus_1": -0.00051
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       }
      ]
     },
@@ -783,157 +778,157 @@
      "within_0.5pct": 26,
      "within_1pct": 29,
      "within_3pct": 30,
-     "max_abs": 0.01472,
+     "max_abs_class": "1-3%",
      "cells": [
       {
        "ticker": "GDX",
        "date": "2007-08-15",
-       "close_over_nav_minus_1": 0.00812
+       "abs_close_over_nav_minus_1_class": "0.5-1%"
       },
       {
        "ticker": "GDX",
        "date": "2007-09-12",
-       "close_over_nav_minus_1": 0.00384
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDX",
        "date": "2008-01-16",
-       "close_over_nav_minus_1": -0.00457
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDX",
        "date": "2009-12-22",
-       "close_over_nav_minus_1": -0.00119
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDXJ",
        "date": "2010-01-12",
-       "close_over_nav_minus_1": -0.00468
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDXJ",
        "date": "2011-10-06",
-       "close_over_nav_minus_1": 0.01472
+       "abs_close_over_nav_minus_1_class": "1-3%"
       },
       {
        "ticker": "GDXJ",
        "date": "2012-08-21",
-       "close_over_nav_minus_1": -0.00259
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDXJ",
        "date": "2012-12-12",
-       "close_over_nav_minus_1": -0.00182
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDXJ",
        "date": "2013-03-11",
-       "close_over_nav_minus_1": -0.00583
+       "abs_close_over_nav_minus_1_class": "0.5-1%"
       },
       {
        "ticker": "GDXJ",
        "date": "2015-03-04",
-       "close_over_nav_minus_1": -0.00182
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDX",
        "date": "2015-06-08",
-       "close_over_nav_minus_1": 0.00179
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "OIH",
        "date": "2016-09-14",
-       "close_over_nav_minus_1": 0.00078
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SMH",
        "date": "2017-01-03",
-       "close_over_nav_minus_1": -0.0017
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDX",
        "date": "2017-06-01",
-       "close_over_nav_minus_1": 0.00058
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "GDXJ",
        "date": "2018-05-31",
-       "close_over_nav_minus_1": 0.00106
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "SMH",
        "date": "2019-01-31",
-       "close_over_nav_minus_1": -6e-05
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "OIH",
        "date": "2019-06-05",
-       "close_over_nav_minus_1": -0.00121
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "OIH",
        "date": "2020-03-02",
-       "close_over_nav_minus_1": 0.00105
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "SMH",
        "date": "2020-03-31",
-       "close_over_nav_minus_1": 0.00036
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "GDXJ",
        "date": "2020-08-21",
-       "close_over_nav_minus_1": -0.0038
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDX",
        "date": "2021-09-24",
-       "close_over_nav_minus_1": 5e-05
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SMH",
        "date": "2022-02-08",
-       "close_over_nav_minus_1": -0.00021
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "GDXJ",
        "date": "2022-10-11",
-       "close_over_nav_minus_1": -0.00302
+       "abs_close_over_nav_minus_1_class": "0.1-0.5%"
       },
       {
        "ticker": "GDX",
        "date": "2024-03-22",
-       "close_over_nav_minus_1": -0.00011
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SMH",
        "date": "2024-05-16",
-       "close_over_nav_minus_1": 0.0003
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SMH",
        "date": "2025-02-04",
-       "close_over_nav_minus_1": 0.00017
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "GDX",
        "date": "2025-06-02",
-       "close_over_nav_minus_1": 0.00908
+       "abs_close_over_nav_minus_1_class": "0.5-1%"
       },
       {
        "ticker": "OIH",
        "date": "2025-11-10",
-       "close_over_nav_minus_1": -0.00071
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "SMH",
        "date": "2026-04-01",
-       "close_over_nav_minus_1": -0.0001
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       },
       {
        "ticker": "OIH",
        "date": "2026-05-26",
-       "close_over_nav_minus_1": -0.00075
+       "abs_close_over_nav_minus_1_class": "< 0.1%"
       }
      ]
     }
@@ -942,25 +937,25 @@
     "proshares": {
      "cells": 537560,
      "funds": 165,
-     "median_abs": 0.0009725830792471912,
-     "share_gt_1pct": 0.0475779447875586,
-     "share_gt_5pct": 0.0022899769328075005,
-     "share_gt_20pct": 7.06897834660317e-05
+     "median_abs": 0.0009726,
+     "share_gt_1pct": 0.04758,
+     "share_gt_5pct": 0.00229,
+     "share_gt_20pct": 7.069e-05
     },
     "ssga": {
      "cells": 569144,
      "funds": 190,
-     "median_abs": 0.0007705784684199357,
-     "share_gt_1pct": 0.03920976062297064,
-     "share_gt_5pct": 0.0062954190855038445,
-     "share_gt_20pct": 1.4056196674303866e-05
+     "median_abs": 0.0007706,
+     "share_gt_1pct": 0.03921,
+     "share_gt_5pct": 0.006295,
+     "share_gt_20pct": 1.406e-05
     },
     "vaneck": {
      "cells": 17054,
      "funds": 4,
-     "median_abs": 0.0008150467501681913,
-     "share_gt_1pct": 0.019936671748563388,
-     "share_gt_5pct": 0.0005277354286384425,
+     "median_abs": 0.000815,
+     "share_gt_1pct": 0.01994,
+     "share_gt_5pct": 0.0005277,
      "share_gt_20pct": 0.0
     }
    },
@@ -1475,309 +1470,28 @@
      }
     }
    },
-   "random_spot_checks": [
-    {
-     "ticker": "DIA",
-     "date": "2017-10-17",
-     "nearest_lag_with_equal_value": null,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.03724078,
-      "t+0": 0.02797891,
-      "t+1": 0.02797891
+   "random_spot_checks_matched": "23/30",
+   "random_spot_checks_summary": {
+    "n": 30,
+    "matched": 23,
+    "nearest_lag_counts": {
+     "-4": 4,
+     "-3": 4,
+     "-2": 3,
+     "-1": 4,
+     "0": 3,
+     "3": 2,
+     "4": 3,
+     "none": 7
+    },
+    "by_issuer": {
+     "ssga": {
+      "n": 30,
+      "matched": 23
      }
     },
-    {
-     "ticker": "DIA",
-     "date": "2019-04-01",
-     "nearest_lag_with_equal_value": -1,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 3.6e-07,
-      "t+0": 0.0018662,
-      "t+1": 0.0018662
-     }
-    },
-    {
-     "ticker": "DIA",
-     "date": "2019-06-19",
-     "nearest_lag_with_equal_value": -3,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.00312883,
-      "t+0": -0.00994459,
-      "t+1": -0.01969368
-     }
-    },
-    {
-     "ticker": "SPY",
-     "date": "2016-11-09",
-     "nearest_lag_with_equal_value": 3,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.05351715,
-      "t+0": 0.03560444,
-      "t+1": 0.01462156
-     }
-    },
-    {
-     "ticker": "SPY",
-     "date": "2017-04-13",
-     "nearest_lag_with_equal_value": 0,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 5.036e-05,
-      "t+0": -1e-07,
-      "t+1": 0.00090891
-     }
-    },
-    {
-     "ticker": "XLB",
-     "date": "2016-05-17",
-     "nearest_lag_with_equal_value": -1,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -4.7e-07,
-      "t+0": -0.02567735,
-      "t+1": -0.05345378
-     }
-    },
-    {
-     "ticker": "XLB",
-     "date": "2016-11-25",
-     "nearest_lag_with_equal_value": 4,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.04168153,
-      "t+0": 0.03592429,
-      "t+1": 0.03449492
-     }
-    },
-    {
-     "ticker": "XLB",
-     "date": "2017-08-29",
-     "nearest_lag_with_equal_value": null,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.03288739,
-      "t+0": 0.02427003,
-      "t+1": 0.02738693
-     }
-    },
-    {
-     "ticker": "XLB",
-     "date": "2018-12-19",
-     "nearest_lag_with_equal_value": -4,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.02323127,
-      "t+0": 0.0217926,
-      "t+1": 0.05670728
-     }
-    },
-    {
-     "ticker": "XLB",
-     "date": "2019-01-09",
-     "nearest_lag_with_equal_value": -3,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.02646845,
-      "t+0": -0.04525906,
-      "t+1": -0.04398647
-     }
-    },
-    {
-     "ticker": "XLE",
-     "date": "2017-09-11",
-     "nearest_lag_with_equal_value": null,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.0214571,
-      "t+0": 0.01995511,
-      "t+1": 0.01760375
-     }
-    },
-    {
-     "ticker": "XLE",
-     "date": "2018-12-04",
-     "nearest_lag_with_equal_value": -3,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.0002136,
-      "t+0": -0.00906782,
-      "t+1": -0.00402756
-     }
-    },
-    {
-     "ticker": "XLE",
-     "date": "2019-02-20",
-     "nearest_lag_with_equal_value": -2,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.00768499,
-      "t+0": 0.02939257,
-      "t+1": 0.02074752
-     }
-    },
-    {
-     "ticker": "XLF",
-     "date": "2017-03-31",
-     "nearest_lag_with_equal_value": 4,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.02689972,
-      "t+0": -0.03676834,
-      "t+1": -0.03662396
-     }
-    },
-    {
-     "ticker": "XLF",
-     "date": "2017-09-11",
-     "nearest_lag_with_equal_value": null,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.07101807,
-      "t+0": 0.07580647,
-      "t+1": 0.06783147
-     }
-    },
-    {
-     "ticker": "XLF",
-     "date": "2018-12-19",
-     "nearest_lag_with_equal_value": -4,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.05551801,
-      "t+0": 0.06184531,
-      "t+1": 0.06386207
-     }
-    },
-    {
-     "ticker": "XLF",
-     "date": "2019-01-16",
-     "nearest_lag_with_equal_value": -4,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.01322218,
-      "t+0": 0.00414318,
-      "t+1": 0.02468257
-     }
-    },
-    {
-     "ticker": "XLI",
-     "date": "2016-05-20",
-     "nearest_lag_with_equal_value": -1,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.0,
-      "t+0": 0.01277944,
-      "t+1": 0.0263326
-     }
-    },
-    {
-     "ticker": "XLI",
-     "date": "2017-03-31",
-     "nearest_lag_with_equal_value": null,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.02114743,
-      "t+0": 0.00213641,
-      "t+1": -0.00575318
-     }
-    },
-    {
-     "ticker": "XLK",
-     "date": "2017-01-20",
-     "nearest_lag_with_equal_value": 0,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.00116494,
-      "t+0": 3.4e-07,
-      "t+1": -0.01136869
-     }
-    },
-    {
-     "ticker": "XLP",
-     "date": "2019-02-20",
-     "nearest_lag_with_equal_value": -2,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.01249956,
-      "t+0": 0.0292793,
-      "t+1": 0.02418726
-     }
-    },
-    {
-     "ticker": "XLU",
-     "date": "2017-01-05",
-     "nearest_lag_with_equal_value": 0,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.0219328,
-      "t+0": -1.14e-06,
-      "t+1": -0.00816155
-     }
-    },
-    {
-     "ticker": "XLU",
-     "date": "2019-02-28",
-     "nearest_lag_with_equal_value": -3,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.0070242,
-      "t+0": -0.02385175,
-      "t+1": -0.02446405
-     }
-    },
-    {
-     "ticker": "XLV",
-     "date": "2017-09-11",
-     "nearest_lag_with_equal_value": null,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.02712514,
-      "t+0": -0.02557043,
-      "t+1": -0.02668145
-     }
-    },
-    {
-     "ticker": "XLY",
-     "date": "2017-01-19",
-     "nearest_lag_with_equal_value": 4,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.00361315,
-      "t+0": -0.00361315,
-      "t+1": -0.00361315
-     }
-    },
-    {
-     "ticker": "XLY",
-     "date": "2018-12-19",
-     "nearest_lag_with_equal_value": -4,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.00973796,
-      "t+0": 0.01179105,
-      "t+1": 0.0238656
-     }
-    },
-    {
-     "ticker": "XME",
-     "date": "2016-05-06",
-     "nearest_lag_with_equal_value": -1,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -1.24e-06,
-      "t+0": 0.11264111,
-      "t+1": 0.08035498
-     }
-    },
-    {
-     "ticker": "XME",
-     "date": "2017-04-27",
-     "nearest_lag_with_equal_value": 3,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": -0.05363383,
-      "t+0": -0.03356969,
-      "t+1": -0.0018259
-     }
-    },
-    {
-     "ticker": "XME",
-     "date": "2019-01-14",
-     "nearest_lag_with_equal_value": -2,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.05232314,
-      "t+0": 0.02840702,
-      "t+1": 0.03724707
-     }
-    },
-    {
-     "ticker": "XOP",
-     "date": "2017-10-17",
-     "nearest_lag_with_equal_value": null,
-     "yahoo_vs_ours_rel_diff_by_lag": {
-      "t-1": 0.20076046,
-      "t+0": 0.20258949,
-      "t+1": 0.26522436
-     }
-    }
-   ],
-   "random_spot_checks_matched": "23/30"
+    "note": "Per-cell tickers, dates, share counts and differences are in the private copy only: the differences of one cell at two adjacent lags give the fund's one-day change of the share count."
+   }
   },
   "F_yahoo_quote_latest": {
    "source": "Yahoo Finance quote summary (navPrice = latest NAV; totalAssets = vendor net assets, date not stated)",
@@ -1787,111 +1501,89 @@
      "ticker": "GLL",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 1.2318600236760346e-05,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": -1.2318448490700185e-05,
      "aum_best_match_date_last60": "2026-11-27",
-     "aum_best_match_rel_diff": -0.0016345422966055345
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "REK",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 4.884569166030417e-06
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "NOBL",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-12-01",
-     "aum_best_match_rel_diff": 0.00014378476312493227
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "REW",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -0.0001178061256211782
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "SBIT",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-12-09",
-     "aum_best_match_rel_diff": 0.0009572213047053246
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "HYHG",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 6.724576939731719e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "TWM",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 1.96248900508067e-06
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "EMTY",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 3.220958711080968e-05
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "FB",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 1.2660148274168392e-06
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "SDD",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 3.274953991194707e-05
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "SRTY",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-27",
-     "aum_best_match_rel_diff": 0.0008609331677207344
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "ANTY",
@@ -1901,131 +1593,105 @@
      "ticker": "MVV",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 5.9871628388386e-07
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "EQQQ",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -7.439038718692892e-06
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "YXI",
      "issuer": "proshares",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 0.0,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 0.0,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -2.1116068580573355e-05
+     "aum_best_match_bucket": "1e-5 to 0.5%"
     },
     {
      "ticker": "XLSR",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.00828474998192863,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.008353960455662612,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 1.411207528612124e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "MBND",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.0015459786505821471,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.0015483724012574918,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 7.508630428532115e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "XLYI",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.004131578776971234,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.004148719538568324,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 3.1639580511111376e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "GXC",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": 0.007502988064013172,
      "best_match_date_last5": "2026-12-24",
-     "best_match_rel_diff": -0.0030777525675254047,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 2.6277213960312906e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "SPSB",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.0025231179637194012,
      "best_match_date_last5": "2026-12-23",
-     "best_match_rel_diff": 0.0011012612000509403,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -3.082522093134088e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "MMTM",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.009046281418829905,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.009128863688792954,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -1.1628207952085745e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "PCHX",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.003616506288288246,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.0036296328784173326,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 1.474814679269798e-07
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "XLBI",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.003073559291921435,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.0030830351833566194,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 7.374890964584324e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "XLKM",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.012993098125553826,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.013164141102639082,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 1.9115296301386309e-07
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "XLRE",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.01360999173930022,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.013797779402995536,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 2.1331766131282848e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "SPYP",
@@ -2035,141 +1701,113 @@
      "ticker": "GLD",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 6.149770648278263e-08,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": -6.149770281904665e-08,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -1.1648033648725686e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "STOT",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.0021897773508857687,
      "best_match_date_last5": "2026-12-23",
-     "best_match_rel_diff": 0.0013038795936195502,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -2.6180183909652044e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "RWO",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.013870844282370842,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.014065950896945845,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -5.261527935562782e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "XLKI",
      "issuer": "ssga",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.009628385624281588,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.009721992719218697,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -9.846885307140951e-09
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "SMH",
      "issuer": "vaneck",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 1.136587421779467e-05,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": -1.1365745036240327e-05,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 2.202830384767651e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "GDX",
      "issuer": "vaneck",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 2.7982128746995016e-05,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": -2.798134576942335e-05,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -6.816992970115621e-09
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "OIH",
      "issuer": "vaneck",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": -1.0358710639812863e-05,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": 1.0358817943867393e-05,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": -3.30493641342855e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "GDXJ",
      "issuer": "vaneck",
      "our_last_nav_date": "2026-12-31",
-     "rel_diff_vs_our_last_nav": 4.530591993656685e-05,
      "best_match_date_last5": "2026-12-31",
-     "best_match_rel_diff": -4.530386740320136e-05,
      "aum_best_match_date_last60": "2026-11-30",
-     "aum_best_match_rel_diff": 1.0999388067034488e-08
+     "aum_best_match_bucket": "< 1e-5"
     },
     {
      "ticker": "WEBS",
      "issuer": "direxion",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": 0.021853512058884528,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": -0.021386149581120284,
      "aum_best_match_date_last60": "2026-12-30",
-     "aum_best_match_rel_diff": -0.21573147392977388
+     "aum_best_match_bucket": ">= 0.5%"
     },
     {
      "ticker": "AAPU",
      "issuer": "direxion",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.016690409039028187,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.016973707154342987,
      "aum_best_match_date_last60": "2026-12-30",
-     "aum_best_match_rel_diff": -0.08914007596385387
+     "aum_best_match_bucket": ">= 0.5%"
     },
     {
      "ticker": "TECS",
      "issuer": "direxion",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": 0.04214630121215723,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": -0.040441827757902504,
      "aum_best_match_date_last60": "2026-12-30",
-     "aum_best_match_rel_diff": 0.17198607498787943
+     "aum_best_match_bucket": ">= 0.5%"
     },
     {
      "ticker": "GUSH",
      "issuer": "direxion",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": 0.011719483988111401,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": -0.011583728665493509,
      "aum_best_match_date_last60": "2026-12-30",
-     "aum_best_match_rel_diff": -0.08349309938067528
+     "aum_best_match_bucket": ">= 0.5%"
     },
     {
      "ticker": "BRZU",
      "issuer": "direxion",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": -0.005336866461173373,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": 0.005365501425780073,
      "aum_best_match_date_last60": "2026-12-30",
-     "aum_best_match_rel_diff": -0.15457380963923495
+     "aum_best_match_bucket": ">= 0.5%"
     },
     {
      "ticker": "DRV",
      "issuer": "direxion",
      "our_last_nav_date": "2026-12-30",
-     "rel_diff_vs_our_last_nav": 0.04271283257584502,
      "best_match_date_last5": "2026-12-30",
-     "best_match_rel_diff": -0.040963179162502805,
      "aum_best_match_date_last60": "2026-12-30",
-     "aum_best_match_rel_diff": 0.07098912143330893
+     "aum_best_match_bucket": ">= 0.5%"
     }
    ],
    "nav_vs_yahoo_navPrice_same_day_2026_12_31": {
@@ -2188,7 +1826,42 @@
      "2026-12-01": 1,
      "2026-12-09": 1
     }
-   }
+   },
+   "by_issuer": {
+    "proshares": {
+     "n": 15,
+     "nav_last_date_2026_12_31": 14,
+     "nav_same_day_within_0.01pct": 14,
+     "nav_best_match_last5_within_0.01pct": 14,
+     "aum_within_1e-5": 6,
+     "aum_within_0.5pct": 14
+    },
+    "ssga": {
+     "n": 15,
+     "nav_last_date_2026_12_31": 1,
+     "nav_same_day_within_0.01pct": 1,
+     "nav_best_match_last5_within_0.01pct": 1,
+     "aum_within_1e-5": 14,
+     "aum_within_0.5pct": 14
+    },
+    "vaneck": {
+     "n": 4,
+     "nav_last_date_2026_12_31": 4,
+     "nav_same_day_within_0.01pct": 4,
+     "nav_best_match_last5_within_0.01pct": 4,
+     "aum_within_1e-5": 4,
+     "aum_within_0.5pct": 4
+    },
+    "direxion": {
+     "n": 6,
+     "nav_last_date_2026_12_31": 0,
+     "nav_same_day_within_0.01pct": 0,
+     "nav_best_match_last5_within_0.01pct": 0,
+     "aum_within_1e-5": 0,
+     "aum_within_0.5pct": 0
+    }
+   },
+   "cells_note": "Yahoo's NAV can be that of an earlier day, so its difference from our NAV can be a one-day return: the public copy gives counts and size classes; the differences are in the private copy."
   },
   "H_premium_and_vaneck_close": {
    "premium_random_cells": {
@@ -2200,241 +1873,241 @@
      {
       "ticker": "SH",
       "date": "2006-07-25",
-      "premium_d1": 0.001163,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.001163,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "XBI",
       "date": "2008-10-07",
-      "premium_d1": -0.003432,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.003432,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "GLL",
       "date": "2009-01-13",
-      "premium_d1": 0.012773,
+      "abs_premium_d1_class": "1-3%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.012773,
+      "abs_premium_recomputed_class": "1-3%",
       "abs_diff": 0.0
      },
      {
       "ticker": "XLB",
       "date": "2009-02-19",
-      "premium_d1": -0.003073,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.003073,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "PSQ",
       "date": "2009-06-05",
-      "premium_d1": -0.001073,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.001073,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "SSO",
       "date": "2010-09-17",
-      "premium_d1": 0.00026,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.00026,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "KRE",
       "date": "2011-02-14",
-      "premium_d1": 0.001225,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.001225,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "KRE",
       "date": "2011-11-25",
-      "premium_d1": 0.002212,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.002212,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "DIA",
       "date": "2013-01-28",
-      "premium_d1": 0.001055,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.001055,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "PSQ",
       "date": "2013-07-01",
-      "premium_d1": -0.0,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.0,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "GDX",
       "date": "2015-01-12",
-      "premium_d1": 0.001785,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "vaneck_printed",
-      "premium_recomputed": 0.001785,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "MVV",
       "date": "2016-03-18",
-      "premium_d1": -0.000568,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000568,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "XLE",
       "date": "2016-07-28",
-      "premium_d1": 0.00013,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.00013,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "KRE",
       "date": "2017-08-10",
-      "premium_d1": 0.000172,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.000172,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "KOLD",
       "date": "2018-01-29",
-      "premium_d1": -0.006928,
+      "abs_premium_d1_class": "0.5-1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.006928,
+      "abs_premium_recomputed_class": "0.5-1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "XLB",
       "date": "2018-05-21",
-      "premium_d1": -0.000115,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000115,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "XLV",
       "date": "2018-08-22",
-      "premium_d1": -0.000103,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000103,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "DIA",
       "date": "2020-02-06",
-      "premium_d1": -6.6e-05,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -6.6e-05,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "GLL",
       "date": "2020-03-17",
-      "premium_d1": -0.005401,
+      "abs_premium_d1_class": "0.5-1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.005401,
+      "abs_premium_recomputed_class": "0.5-1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "DIA",
       "date": "2020-07-29",
-      "premium_d1": 0.00028,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.00028,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "SDOW",
       "date": "2020-09-14",
-      "premium_d1": -0.000229,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000229,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "KRE",
       "date": "2020-11-05",
-      "premium_d1": -0.000335,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000335,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "MDY",
       "date": "2020-12-30",
-      "premium_d1": 0.000556,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.000556,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "SDS",
       "date": "2021-07-21",
-      "premium_d1": -0.000868,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000868,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "BOIL",
       "date": "2021-11-05",
-      "premium_d1": 0.034726,
+      "abs_premium_d1_class": ">= 3%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.034726,
+      "abs_premium_recomputed_class": ">= 3%",
       "abs_diff": 0.0
      },
      {
       "ticker": "GLD",
       "date": "2021-12-15",
-      "premium_d1": 0.005512,
+      "abs_premium_d1_class": "0.5-1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": 0.005512,
+      "abs_premium_recomputed_class": "0.5-1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "VIXY",
       "date": "2022-08-22",
-      "premium_d1": -0.001147,
+      "abs_premium_d1_class": "0.1-0.5%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.001147,
+      "abs_premium_recomputed_class": "0.1-0.5%",
       "abs_diff": 0.0
      },
      {
       "ticker": "XLI",
       "date": "2023-08-01",
-      "premium_d1": -0.000163,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000163,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "VIXY",
       "date": "2023-12-01",
-      "premium_d1": -0.000627,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000627,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      },
      {
       "ticker": "QID",
       "date": "2025-05-07",
-      "premium_d1": -0.000181,
+      "abs_premium_d1_class": "< 0.1%",
       "close_source": "yahoo_now",
-      "premium_recomputed": -0.000181,
+      "abs_premium_recomputed_class": "< 0.1%",
       "abs_diff": 0.0
      }
     ]
@@ -2442,368 +2115,377 @@
    "vaneck_printed_close_vs_yahoo": {
     "GDX": {
      "days": 5186,
-     "share_abs_diff_le_0.01": 0.998843038951022,
+     "share_abs_diff_le_0.01": 0.9988,
      "share_rel_diff_gt_1pct": 0.0,
-     "worst_vaneck_over_yahoo_minus_1": {},
-     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.038802079351737434,
+     "n_days_off_gt_0.5pct_by_size": {
+      "0.5-1%": 0,
+      "1-2%": 0,
+      "2-5%": 0,
+      ">= 5%": 0
+     },
+     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.0388,
      "random_cells": [
       {
        "date": "2006-06-16",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2007-02-16",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2007-05-08",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2008-10-01",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2009-02-24",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2011-04-18",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2011-08-29",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2012-03-26",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2013-09-19",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2014-03-06",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2014-04-08",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2015-10-08",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2017-12-29",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2019-11-14",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2020-02-07",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2023-04-11",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-05-14",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-07-11",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-08-27",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2026-10-05",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       }
      ]
     },
     "GDXJ": {
      "days": 4310,
-     "share_abs_diff_le_0.01": 0.9958236658932714,
+     "share_abs_diff_le_0.01": 0.9958,
      "share_rel_diff_gt_1pct": 0.0,
-     "worst_vaneck_over_yahoo_minus_1": {
-      "2016-08-26": 0.00753,
-      "2017-03-20": 0.00651
+     "n_days_off_gt_0.5pct_by_size": {
+      "0.5-1%": 2,
+      "1-2%": 0,
+      "2-5%": 0,
+      ">= 5%": 0
      },
-     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.02034675737955738,
+     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.02035,
      "random_cells": [
       {
        "date": "2012-02-15",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2012-08-20",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2013-01-23",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2013-12-18",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2014-03-04",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2015-07-20",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2015-08-21",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2017-04-19",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2017-05-16",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2017-11-02",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2019-09-25",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2019-11-21",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2020-04-15",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2021-03-19",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2021-04-28",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2022-03-01",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2022-09-12",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2022-12-19",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2025-02-26",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2026-03-27",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       }
      ]
     },
     "OIH": {
      "days": 3779,
-     "share_abs_diff_le_0.01": 0.9904736702831437,
-     "share_rel_diff_gt_1pct": 0.0026462026991267533,
-     "worst_vaneck_over_yahoo_minus_1": {
-      "2011-12-20": -0.04601,
-      "2013-07-26": 0.02772,
-      "2013-07-25": 0.02312
+     "share_abs_diff_le_0.01": 0.9905,
+     "share_rel_diff_gt_1pct": 0.002646,
+     "n_days_off_gt_0.5pct_by_size": {
+      "0.5-1%": 7,
+      "1-2%": 7,
+      "2-5%": 3,
+      ">= 5%": 0
      },
-     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.005316070848557716,
+     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.005316,
      "random_cells": [
       {
        "date": "2012-04-04",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2013-06-25",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2014-12-15",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2015-04-13",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2015-05-04",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2017-04-18",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2018-02-26",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2018-04-26",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2018-05-30",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2019-05-17",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2022-02-03",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2022-07-08",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2022-12-01",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2023-06-23",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-02-13",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-05-16",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2025-02-05",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2025-05-13",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2025-11-20",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2026-03-19",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       }
      ]
     },
     "SMH": {
      "days": 3779,
-     "share_abs_diff_le_0.01": 0.9939137337920084,
-     "share_rel_diff_gt_1pct": 0.0021169621593014024,
-     "worst_vaneck_over_yahoo_minus_1": {
-      "2026-03-06": 0.03886,
-      "2011-12-20": -0.03763,
-      "2013-08-27": 0.0204
+     "share_abs_diff_le_0.01": 0.9939,
+     "share_rel_diff_gt_1pct": 0.002117,
+     "n_days_off_gt_0.5pct_by_size": {
+      "0.5-1%": 2,
+      "1-2%": 5,
+      "2-5%": 3,
+      ">= 5%": 0
      },
-     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.036648097634686114,
+     "printed_premium_vs_close_over_nav_max_abs_pctpt": 0.03665,
      "random_cells": [
       {
        "date": "2012-02-10",
-       "vaneck_over_yahoo_minus_1": 0.000293
+       "vaneck_vs_yahoo": "< 0.1%"
       },
       {
        "date": "2012-06-22",
-       "vaneck_over_yahoo_minus_1": 0.000313
+       "vaneck_vs_yahoo": "< 0.1%"
       },
       {
        "date": "2013-03-06",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2013-05-16",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2014-02-21",
-       "vaneck_over_yahoo_minus_1": 0.000231
+       "vaneck_vs_yahoo": "< 0.1%"
       },
       {
        "date": "2014-06-09",
-       "vaneck_over_yahoo_minus_1": 0.000209
+       "vaneck_vs_yahoo": "< 0.1%"
       },
       {
        "date": "2014-10-24",
-       "vaneck_over_yahoo_minus_1": 0.000203
+       "vaneck_vs_yahoo": "< 0.1%"
       },
       {
        "date": "2017-01-03",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2017-08-02",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2019-02-22",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2019-09-03",
-       "vaneck_over_yahoo_minus_1": 8.9e-05
+       "vaneck_vs_yahoo": "< 0.1%"
       },
       {
        "date": "2020-03-23",
-       "vaneck_over_yahoo_minus_1": 9.5e-05
+       "vaneck_vs_yahoo": "< 0.1%"
       },
       {
        "date": "2022-04-04",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2023-12-20",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-04-19",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-08-05",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2024-12-09",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2025-03-20",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2025-08-29",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       },
       {
        "date": "2026-03-16",
-       "vaneck_over_yahoo_minus_1": 0.0
+       "vaneck_vs_yahoo": "equal"
       }
      ]
     }
@@ -2811,182 +2493,29 @@
    "vaneck_printed_close_off_by_gt_0.5pct": {
     "n": 29,
     "n_equal_to_previous_printed_close": 23,
-    "cells": [
-     {
-      "ticker": "GDXJ",
-      "date": "2016-08-26",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.00504
+    "cells_summary": {
+     "n_listed_in_private_copy": 29,
+     "by_fund": {
+      "GDXJ": 2,
+      "OIH": 17,
+      "SMH": 10
      },
-     {
-      "ticker": "GDXJ",
-      "date": "2017-03-20",
-      "vaneck_close_equals_previous_day": false,
-      "premium_in_d1": 0.00497
+     "by_year": {
+      "2011": 3,
+      "2013": 21,
+      "2016": 2,
+      "2017": 1,
+      "2026": 2
      },
-     {
-      "ticker": "OIH",
-      "date": "2011-12-20",
-      "vaneck_close_equals_previous_day": false,
-      "premium_in_d1": -0.05398
+     "n_printed_close_equals_previous_day": 23,
+     "abs_premium_in_d1_buckets": {
+      "< 1%": 11,
+      "1-2%": 12,
+      "2-5%": 5,
+      ">= 5%": 1
      },
-     {
-      "ticker": "OIH",
-      "date": "2011-12-22",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": -0.01128
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-07-01",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": -0.0118
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-07-24",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01884
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-07-25",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.0235
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-07-26",
-      "vaneck_close_equals_previous_day": false,
-      "premium_in_d1": 0.02849
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-08-08",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": -0.0074
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-08-19",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01306
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-08-23",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": -0.00733
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-08-27",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01071
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-08-29",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.00536
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-08-30",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01157
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-09-03",
-      "vaneck_close_equals_previous_day": false,
-      "premium_in_d1": -0.00849
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-09-12",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.00945
-     },
-     {
-      "ticker": "OIH",
-      "date": "2013-09-23",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.00846
-     },
-     {
-      "ticker": "OIH",
-      "date": "2016-08-26",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.00661
-     },
-     {
-      "ticker": "OIH",
-      "date": "2026-03-06",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01506
-     },
-     {
-      "ticker": "SMH",
-      "date": "2011-12-20",
-      "vaneck_close_equals_previous_day": false,
-      "premium_in_d1": -0.03516
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-07-24",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01339
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-07-25",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.00611
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-07-26",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01187
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-08-27",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.02131
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-08-28",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01209
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-08-30",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.01101
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-09-03",
-      "vaneck_close_equals_previous_day": false,
-      "premium_in_d1": -0.00999
-     },
-     {
-      "ticker": "SMH",
-      "date": "2013-09-09",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": -0.01271
-     },
-     {
-      "ticker": "SMH",
-      "date": "2026-03-06",
-      "vaneck_close_equals_previous_day": true,
-      "premium_in_d1": 0.03877
-     }
-    ]
+     "note": "Per-day values are in the private copy only: on a day with a stale printed close the premium in D1 is close to minus that day's NAV move."
+    }
    }
   },
   "I_splits_vs_yahoo": {
@@ -3087,113 +2616,22 @@
    "share_jumps_gt_x3_not_on_split_days": {
     "n": 305,
     "n_with_prev_aum_below_10musd": 140,
-    "largest": [
-     {
-      "ticker": "DIG",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 12.612,
-      "flags": 64
+    "largest_summary": {
+     "n_listed_in_private_copy": 15,
+     "by_issuer": {
+      "proshares": 15
      },
-     {
-      "ticker": "DUG",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 12.612,
-      "flags": 64
+     "abs_dlog_shares_buckets": {
+      ">10": 15,
+      "5-10": 0,
+      "2-5": 0,
+      "1.1-2": 0
      },
-     {
-      "ticker": "URE",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 12.612,
-      "flags": 64
+     "by_year": {
+      "2007": 15
      },
-     {
-      "ticker": "SRS",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 12.592,
-      "flags": 64
-     },
-     {
-      "ticker": "UYG",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 12.324,
-      "flags": 64
-     },
-     {
-      "ticker": "SKF",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 12.316,
-      "flags": 64
-     },
-     {
-      "ticker": "SDP",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.922,
-      "flags": 64
-     },
-     {
-      "ticker": "ROM",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     },
-     {
-      "ticker": "RXL",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     },
-     {
-      "ticker": "SMN",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     },
-     {
-      "ticker": "SSG",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     },
-     {
-      "ticker": "SZK",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     },
-     {
-      "ticker": "UCC",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     },
-     {
-      "ticker": "UGE",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     },
-     {
-      "ticker": "UPW",
-      "issuer": "proshares",
-      "date": "2007-01-30",
-      "dlog_shares": 11.918,
-      "flags": 64
-     }
-    ]
+     "note": "Per-event share changes (ticker, date, dlog_shares, prior AUM) are in the private copy only."
+    }
    },
    "gaps_inside_life": {
     "proshares": {
@@ -3239,315 +2677,315 @@
     "cells": [
      {
       "ticker": "UCO",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/uco",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 5.521554413689955e-07,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 5.521554413689955e-07,
       "nav_calculation_time": "2:30 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 6.9e-05,
-      "flow_abs_diff_usd": 190
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "AGQ",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/agq",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -0.010163874445791587,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 1.625397070270651e-07,
       "nav_calculation_time": "1:25 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -5.9e-05,
-      "flow_abs_diff_usd": 122
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": ">= 1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "BOIL",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/boil",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 0.04779473395608669,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -1.6718878426136285e-07,
       "nav_calculation_time": "2:30 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 0.000165,
-      "flow_abs_diff_usd": 58
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": ">= 1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "UVXY",
-      "url": "https://www.proshares.com/our-etfs/strategic/uvxy",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -0.04736563814502248,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 2.38962460707981e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -4.7e-05,
-      "flow_abs_diff_usd": 51
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": ">= 1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "ULE",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/ule",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 7.607310559265557e-09,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 7.607310559265557e-09,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -0.000361,
-      "flow_abs_diff_usd": 0
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "UBT",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/ubt",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -7.158585623168179e-07,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -7.158585623168179e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -0.000161,
-      "flow_abs_diff_usd": 47
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "TQQQ",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/tqqq",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -0.0028523984508351807,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -4.6283029253579855e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 2.8e-05,
-      "flow_abs_diff_usd": 14650
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": ">= 1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "XPP",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/xpp",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -1.9722990597381695e-06,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -1.9722990597381695e-06,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -4.8e-05,
-      "flow_abs_diff_usd": 12
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "DUG",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/dug",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 3.498036995619458e-07,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 3.498036995619458e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -0.00011,
-      "flow_abs_diff_usd": 12
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "RXL",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/rxl",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 6.772851919301104e-07,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 6.772851919301104e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 2e-05,
-      "flow_abs_diff_usd": 66
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "YXI",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/yxi",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -2.1243667554848855e-05,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -2.1243667554848855e-05,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -0.000176,
-      "flow_abs_diff_usd": 89
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "0.1-1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "PLTA",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/plta",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -3.0747810259024178e-06,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -3.0747810259024178e-06,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -6.7e-05,
-      "flow_abs_diff_usd": 17
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "EMTY",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/emty",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -0.2857534726351979,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 3.6578935142195235e-05,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 8.5e-05,
-      "flow_abs_diff_usd": 94
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": ">= 1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "0.1-1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "SETH",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/seth",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -2.7830259707761762e-05,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -2.7830259707761762e-05,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -6.3e-05,
-      "flow_abs_diff_usd": 190
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "0.1-1 bp",
+      "flow_check": "fail"
      },
      {
       "ticker": "UBR",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/ubr",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -2.4747293325688702e-08,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -2.4747293325688702e-08,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -5e-06,
-      "flow_abs_diff_usd": 0
+      "nav_ours_vs_page_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "MYY",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/myy",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 8.687357394343564e-06,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 8.687357394343564e-06,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -6e-06,
-      "flow_abs_diff_usd": 49
+      "nav_ours_vs_page_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "EQQQ",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/eqqq",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -7.187698110922014e-06,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -7.187698110922014e-06,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 4e-05,
-      "flow_abs_diff_usd": 35
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "RB",
-      "url": "https://www.proshares.com/our-etfs/strategic/rb",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 2.395145746181271e-07,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 2.395145746181271e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 9e-05,
-      "flow_abs_diff_usd": 0
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "MZZ",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/mzz",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 1.752098744356445e-05,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 1.752098744356445e-05,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 0.000165,
-      "flow_abs_diff_usd": 85
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "0.1-1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "SPCF",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/spcf",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 0.00512978856678914,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 1.5753598157086657e-06,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -0.00019,
-      "flow_abs_diff_usd": 136
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": ">= 1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "SPXT",
-      "url": "https://www.proshares.com/our-etfs/strategic/spxt",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -5.278984915868534e-09,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -5.278984915868534e-09,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 4.3e-05,
-      "flow_abs_diff_usd": 2
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "EFZ",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/efz",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": 6.560250499054732e-06,
-      "rel_diff_vs_shares_tminus1_x_nav_t": 6.560250499054732e-06,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 8e-06,
-      "flow_abs_diff_usd": 129
+      "nav_ours_vs_page_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "SAA",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/saa",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -7.561592608729129e-07,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -7.561592608729129e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 0.000137,
-      "flow_abs_diff_usd": 16
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "PST",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/pst",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -1.0077424855703399e-06,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -1.0077424855703399e-06,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -8.5e-05,
-      "flow_abs_diff_usd": 10
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "SMN",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/smn",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -5.992998353132606e-07,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -5.992998353132606e-07,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": 7.4e-05,
-      "flow_abs_diff_usd": 1
+      "nav_ours_vs_page_bucket": "0.1-1 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      },
      {
       "ticker": "SLON",
-      "url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/slon",
+      "url": "ProShares fund page (address in the private copy)",
       "as_of": "2026-12-31",
       "nav_match_2dp": true,
       "market_price_match_yahoo_2dp": true,
-      "rel_diff_vs_shares_t_x_nav_t": -1.1481652295586287e-08,
-      "rel_diff_vs_shares_tminus1_x_nav_t": -1.1481652295586287e-08,
       "nav_calculation_time": "4:00 p.m. ET",
-      "nav_ours_vs_page_rel_diff": -0.000397,
-      "flow_abs_diff_usd": 0
+      "nav_ours_vs_page_bucket": "1-10 bp",
+      "rel_diff_vs_shares_t_x_nav_t_bucket": "< 0.1 bp",
+      "rel_diff_vs_shares_tminus1_x_nav_t_bucket": "< 0.1 bp",
+      "flow_check": "pass"
      }
     ],
     "nav_match_2dp": "26/26",
@@ -3604,27 +3042,27 @@
      "nonzero_flows": [
       {
        "ticker": "AGQ",
-       "flow_abs_diff_usd": 122
+       "flow_check": "pass"
       },
       {
        "ticker": "BOIL",
-       "flow_abs_diff_usd": 58
+       "flow_check": "pass"
       },
       {
        "ticker": "UVXY",
-       "flow_abs_diff_usd": 51
+       "flow_check": "pass"
       },
       {
        "ticker": "TQQQ",
-       "flow_abs_diff_usd": 14650
+       "flow_check": "pass"
       },
       {
        "ticker": "EMTY",
-       "flow_abs_diff_usd": 94
+       "flow_check": "pass"
       },
       {
        "ticker": "SPCF",
-       "flow_abs_diff_usd": 136
+       "flow_check": "pass"
       }
      ]
     }
@@ -3645,9 +3083,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": false,
-      "nav_rel_diff": -5.342e-05,
-      "shares_rel_diff": 1.592e-05,
-      "tna_rel_diff": -9.51e-06
+      "nav_rel_diff": -5.3e-05,
+      "shares_rel_diff": 1.6e-05,
+      "tna_rel_diff": -9.5e-06
      }
     ],
     "random_cells": [
@@ -3657,9 +3095,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 9.17e-06,
+      "nav_rel_diff": 9.2e-06,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": -1e-08
+      "tna_rel_diff": -1.2e-08
      },
      {
       "ticker": "MYMJ",
@@ -3667,9 +3105,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 7.019e-05,
+      "nav_rel_diff": 7e-05,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 0.00014692
+      "tna_rel_diff": 0.00015
      },
      {
       "ticker": "MYCO",
@@ -3677,9 +3115,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": -7.343e-05,
+      "nav_rel_diff": -7.3e-05,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 0.00064637
+      "tna_rel_diff": 0.00065
      },
      {
       "ticker": "MMK",
@@ -3689,7 +3127,7 @@
       "tna_ok": true,
       "nav_rel_diff": 4.7e-05,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": -5.273e-05
+      "tna_rel_diff": -5.3e-05
      },
      {
       "ticker": "XLPM",
@@ -3697,9 +3135,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 0.00012012,
+      "nav_rel_diff": 0.00012,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 0.005404
+      "tna_rel_diff": 0.0054
      },
      {
       "ticker": "XLEM",
@@ -3707,9 +3145,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 0.00015946,
+      "nav_rel_diff": 0.00016,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": -0.00692642
+      "tna_rel_diff": -0.0069
      },
      {
       "ticker": "EFAX",
@@ -3717,9 +3155,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 1.555e-05,
+      "nav_rel_diff": 1.6e-05,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 4.25e-06
+      "tna_rel_diff": 4.2e-06
      },
      {
       "ticker": "QEFA",
@@ -3727,7 +3165,7 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 7.22e-06,
+      "nav_rel_diff": 7.2e-06,
       "shares_rel_diff": 0.0,
       "tna_rel_diff": -3.2e-06
      },
@@ -3737,9 +3175,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": -9.187e-05,
+      "nav_rel_diff": -9.2e-05,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 3.22e-06
+      "tna_rel_diff": 3.2e-06
      },
      {
       "ticker": "SPTI",
@@ -3747,9 +3185,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": -7.642e-05,
+      "nav_rel_diff": -7.6e-05,
       "shares_rel_diff": 7.2e-07,
-      "tna_rel_diff": 2e-08
+      "tna_rel_diff": 1.7e-08
      },
      {
       "ticker": "SPTL",
@@ -3757,9 +3195,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 0.0001848,
+      "nav_rel_diff": 0.00018,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": -2e-08
+      "tna_rel_diff": -2.1e-08
      },
      {
       "ticker": "SPTM",
@@ -3767,8 +3205,8 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 2.244e-05,
-      "shares_rel_diff": 1.36e-06,
+      "nav_rel_diff": 2.2e-05,
+      "shares_rel_diff": 1.4e-06,
       "tna_rel_diff": 2e-07
      },
      {
@@ -3777,7 +3215,7 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 3.966e-05,
+      "nav_rel_diff": 4e-05,
       "shares_rel_diff": 0.0,
       "tna_rel_diff": -5.3e-07
      },
@@ -3787,7 +3225,7 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": -2.391e-05,
+      "nav_rel_diff": -2.4e-05,
       "shares_rel_diff": 0.0,
       "tna_rel_diff": 1.6e-07
      },
@@ -3797,8 +3235,8 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 1.002e-05,
-      "shares_rel_diff": 2.632e-05,
+      "nav_rel_diff": 1e-05,
+      "shares_rel_diff": 2.6e-05,
       "tna_rel_diff": 1.2e-07
      },
      {
@@ -3807,7 +3245,7 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 7.211e-05,
+      "nav_rel_diff": 7.2e-05,
       "shares_rel_diff": 0.0,
       "tna_rel_diff": 6.2e-07
      },
@@ -3817,9 +3255,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": -2.988e-05,
+      "nav_rel_diff": -3e-05,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 1.628e-05
+      "tna_rel_diff": 1.6e-05
      },
      {
       "ticker": "SPYP",
@@ -3827,9 +3265,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 3.96e-06,
+      "nav_rel_diff": 4e-06,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 0.00079469
+      "tna_rel_diff": 0.00079
      },
      {
       "ticker": "MYHA",
@@ -3837,9 +3275,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": -0.00013917,
+      "nav_rel_diff": -0.00014,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": -0.00095775
+      "tna_rel_diff": -0.00096
      },
      {
       "ticker": "MYHB",
@@ -3847,9 +3285,9 @@
       "nav_ok": true,
       "shares_ok": true,
       "tna_ok": true,
-      "nav_rel_diff": 4.916e-05,
+      "nav_rel_diff": 4.9e-05,
       "shares_rel_diff": 0.0,
-      "tna_rel_diff": 0.00046094
+      "tna_rel_diff": 0.00046
      }
     ]
    },
@@ -3865,7 +3303,7 @@
       "same_date": true,
       "match_2dp": true,
       "implied_nav_vs_page_nav_rel_diff": 2.3e-05,
-      "yahoo_close_over_page_nav_minus_1": -0.002335
+      "yahoo_close_vs_page_nav_bucket": "< 0.5%"
      },
      {
       "ticker": "DRIP",
@@ -3875,7 +3313,7 @@
       "same_date": true,
       "match_2dp": true,
       "implied_nav_vs_page_nav_rel_diff": -2.6e-05,
-      "yahoo_close_over_page_nav_minus_1": 0.001909
+      "yahoo_close_vs_page_nav_bucket": "< 0.5%"
      },
      {
       "ticker": "EURL",
@@ -3885,7 +3323,7 @@
       "same_date": true,
       "match_2dp": true,
       "implied_nav_vs_page_nav_rel_diff": 2.4e-05,
-      "yahoo_close_over_page_nav_minus_1": 0.001597
+      "yahoo_close_vs_page_nav_bucket": "< 0.5%"
      },
      {
       "ticker": "GUSH",
@@ -3895,7 +3333,7 @@
       "same_date": true,
       "match_2dp": true,
       "implied_nav_vs_page_nav_rel_diff": -2.4e-05,
-      "yahoo_close_over_page_nav_minus_1": -0.003014
+      "yahoo_close_vs_page_nav_bucket": "< 0.5%"
      },
      {
       "ticker": "RETL",
@@ -3904,8 +3342,8 @@
       "our_snapshot_asof": "2026-12-30",
       "same_date": true,
       "match_2dp": true,
-      "implied_nav_vs_page_nav_rel_diff": -0.000129,
-      "yahoo_close_over_page_nav_minus_1": 0.001433
+      "implied_nav_vs_page_nav_rel_diff": -0.00013,
+      "yahoo_close_vs_page_nav_bucket": "< 0.5%"
      }
     ],
     "same_asof_date": "5/5",
@@ -4173,11 +3611,11 @@
     "price_equals_close_of_trade_date": "0/25",
     "implied_nav_vs_close": {
      "n": 67,
-     "median_abs_dev_vs_close_of_asof_day_(TradeDate-1)": 0.0011167111216749959,
-     "median_abs_dev_vs_close_of_TradeDate": 0.02360326461303064,
+     "median_abs_dev_vs_close_of_asof_day_(TradeDate-1)": 0.001117,
+     "median_abs_dev_vs_close_of_TradeDate": 0.0236,
      "share_within_0.5pct_asof_day": 1.0
     },
-    "note_on_d1_text": "D1 compares SOXL's implied NAV with a 'Yahoo close' on 2026-12-30 (values removed from this copy: data terms). That close came from the intraday row of y3_daily_close (written 13:59 ET); the real close was 0.14% higher (Yahoo now; Direxion's page shows the same market close, and its NAV as of 12/30 equals D1's implied NAV to 2 dp). The conclusion (as-of = TradeDate - 1) still holds."
+    "note_on_d1_text": "D1 (build of 2027-01-01) compared SOXL's implied NAV with a 'Yahoo close' on 2026-12-30. That close came from the intraday row of y3_daily_close (written 13:59 ET), not from the real close. Direxion's page shows the real market close, and its NAV as of 12/30 equals D1's implied NAV to 2 dp. The conclusion (as-of = TradeDate - 1) still holds. D1 builds since 2027-01-02 quote no Yahoo close."
    },
    "proshares_share_count_convention": {
     "evidence": {
@@ -4328,11 +3766,11 @@
      "cells_from_round_trip_on_error_day_only_(needs_future_rows)": 0,
      "etf_flow_raw_d_vs_etf_flow_d": {
       "cells_differing_gt_1usd": 148,
-      "total_abs_difference_usd": 181973109193.6501,
-      "top_dates_usd": {
-       "2014-10-08": 91592918613.0,
-       "2014-10-07": 90380190581.0
-      }
+      "total_abs_difference_usd": 180000000000.0,
+      "top_dates": [
+       "2014-10-07",
+       "2014-10-08"
+      ]
      },
      "note": "All current BAD_OBS cells (SSGA 2014-10-07) also carry AUM_MISMATCH: the printed TNA in the same row is inconsistent with shares x NAV, so they can be removed in real time. The second path (round trip on an issuer-wide error day) needs future rows but has produced no cells in this build; it would introduce hindsight into etf_flow_d / etf_flow_known_d if it fires in future updates."
     },
@@ -4518,16 +3956,16 @@
   "N_terms": {
    "fetched": {
     "proshares_terms": {
-     "url": "https://www.proshares.com/legal/terms-and-conditions",
+     "url": "ProShares terms page (address in the private copy)",
      "status": 200,
-     "final_url": "https://www.proshares.com/legal/terms-and-conditions",
+     "final_url": "ProShares terms page (address in the private copy)",
      "fetched_utc": "2027-01-01T23:19:20+00:00",
      "bytes": 237312
     },
     "proshares_robots": {
-     "url": "https://www.proshares.com/robots.txt",
+     "url": "ProShares robots.txt (address in the private copy)",
      "status": 200,
-     "final_url": "https://www.proshares.com/robots.txt",
+     "final_url": "ProShares robots.txt (address in the private copy)",
      "fetched_utc": "2027-01-01T23:19:21+00:00",
      "bytes": 612
     },
@@ -4539,9 +3977,9 @@
      "bytes": 196
     },
     "proshares_data_downloads": {
-     "url": "https://www.proshares.com/resources/data-downloads",
+     "url": "ProShares Data Downloads page (address in the private copy)",
      "status": 200,
-     "final_url": "https://www.proshares.com/resources/data-downloads",
+     "final_url": "ProShares Data Downloads page (address in the private copy)",
      "fetched_utc": "2027-01-01T23:19:23+00:00",
      "bytes": 205508
     },
@@ -4722,8 +4160,8 @@
    "robots_used_sources": {
     "proshares": {
      "can_fetch": {
-      "https://www.proshares.com/resources/data-downloads": true,
-      "https://www.proshares.com/our-etfs/leveraged-and-inverse/tqqq": true
+      "ProShares Data Downloads page (address in the private copy)": true,
+      "ProShares fund page (address in the private copy)": true
      },
      "crawl_delay": null,
      "disallow_lines": [
@@ -4870,7 +4308,7 @@
     },
     "direxion_no_mirror_clause": {
      "found": true,
-     "context": "ed under united states copyright laws. this website is copyrighted \u00a9 2010-2015 by direxion. all rights reserved. no permission is granted to sell, copy, publish, reproduce, distribute, modify, post, \"mirror\" on any server, transfer or frame, in whole or in part, any of the contents, materials, designs, media, text, graphics, video, audio, software "
+     "context": "ed under united states copyright laws. this website is copyrighted © 2010-2015 by direxion. all rights reserved. no permission is granted to sell, copy, publish, reproduce, distribute, modify, post, \"mirror\" on any server, transfer or frame, in whole or in part, any of the contents, materials, designs, media, text, graphics, video, audio, software "
     },
     "proshares_terms_mentions_robot_spider_scrap_automat": [],
     "vaneck_terms_mentions_robot_spider_scrap_automat": [],
@@ -5054,7 +4492,7 @@
      "cmd": "-I $D1V_TMP/feynman_alpha/src/build_etf_flows.py",
      "returncode": 0,
      "seconds": 100.1,
-     "max_rss_mb_any_child_so_far": 1392.4,
+     "max_rss_mb_any_child_so_far": 1392.0,
      "log_tail": [
       "[build_etf_flows 23:23:10] parsed rows: proshares=538105 ssga=571947 vaneck=20550 direxion=67 manual=0",
       "[build_etf_flows 23:23:17] panels written: 426 funds, 2000-09-29..2026-12-31",
@@ -5278,7 +4716,7 @@
      "cmd": "-I $D1V_TMP/feynman_alpha/src/fetch_etf_issuers.py --sources proshares,ssga,vaneck,direxion --tickers SPY,XLK,GLD,SOXL,TSLL,SMH --no-build",
      "returncode": 0,
      "seconds": 2.8,
-     "max_rss_mb_any_child_so_far": 1392.4,
+     "max_rss_mb_any_child_so_far": 1392.0,
      "log_tail": [
       "[23:23:29] ssga: 6 funds",
       "[23:23:31] ssga: downloaded=0, skipped=3, errors=0, missing=3",
@@ -5323,7 +4761,7 @@
      "cmd": "-I $D1V_TMP/feynman_alpha/src/fetch_etf_issuers.py --sources proshares,ssga,vaneck,direxion --tickers SPY,XLK,GLD,SOXL,TSLL,SMH --force",
      "returncode": 0,
      "seconds": 162.6,
-     "max_rss_mb_any_child_so_far": 1416.7,
+     "max_rss_mb_any_child_so_far": 1417.0,
      "log_tail": [
       "[23:24:35] --- direxion",
       "[23:24:37] direxion: downloaded=0, unchanged=2, skipped=0, errors=0, missing=0",
@@ -5437,7 +4875,7 @@
       "proshares": {
        "source": "proshares",
        "errors": [
-        "UnicodeDecodeError('utf-8', b'\\x1f\\x8b\\x08\\x08w58k\\x00\\xffhistorical_nav.csv.gz.tmp\\x00\\xa4\\xbdM\\xafvI\\x8e\\x1c\\xb6\\x17\\xf0\\xfe\\x87Z\\xd8\\x86\\x06\\xb8u\\x95\\x99\\xcc\\xcf\\xa5$\\x8f\\xe1\\x8d$\\x03\\x1e\\xdb\\xeb\\x86\\xd4\\x98i\\xc8j\\xd9=\\xad\\xffoF0\\xf2\\xb9g\\x0c\\xd8\\xc0\\xf0`\\xd0\\xf3Tw\\xbd\\xc5\\xa8\\xcc\\xc3d\\x92L\\x92\\xf1?\\xfe\\xe1\\xaf\\x7f\\xfc\\xfa_\\xfe\\xf2_\\xff\\xd7\\x7f\\xf8\\xc3_\\xfe\\xf8\\x8f\\xbf\\xfd\\xfb?\\xfc\\x97?~\\xfd\\xd ... [truncated, 751243 chars]"
+        "UnicodeDecodeError: gzip file read as UTF-8 (compression not set)"
        ]
       },
       "ssga": {
@@ -5712,7 +5150,7 @@
      "cmd": "-I $D1V_TMP/feynman_alpha/src/build_etf_flows.py",
      "returncode": 0,
      "seconds": 109.5,
-     "max_rss_mb_any_child_so_far": 1416.7,
+     "max_rss_mb_any_child_so_far": 1417.0,
      "log_tail": [
       "[build_etf_flows 23:27:50] parsed rows: proshares=538135 ssga=571947 vaneck=20550 direxion=68 manual=0",
       "[build_etf_flows 23:27:58] panels written: 427 funds, 2000-09-29..2026-12-31",
@@ -5723,7 +5161,7 @@
      "cmd": "-I $D1V_TMP/feynman_alpha/src/build_etf_flows.py --start 2026-12-01 --end 2026-12-31",
      "returncode": 0,
      "seconds": 110.0,
-     "max_rss_mb_any_child_so_far": 1416.7,
+     "max_rss_mb_any_child_so_far": 1417.0,
      "log_tail": [
       "[build_etf_flows 23:29:42] parsed rows: proshares=538135 ssga=571947 vaneck=20550 direxion=67 manual=0",
       "[build_etf_flows 23:29:48] panels written: 427 funds, 2000-09-29..2026-12-31",
@@ -5752,7 +5190,7 @@
    "prev_file_exists_before": false,
    "delisted_archive_exists_before": false,
    "pandas_reads_tmp_name": false,
-   "pandas_error": "UnicodeDecodeError('utf-8', b'\\x1f\\x8b\\x08\\x08w58k\\x00\\xffhistorical_nav.csv.gz.tmp\\x00\\xa4\\xbdM\\xafvI\\x8e\\x1c\\xb6\\x17\\xf0\\xfe\\x87Z\\xd8\\x86\\x06\\xb8u\\x95\\x99\\xcc",
+   "pandas_error": "UnicodeDecodeError: gzip file read as UTF-8 (compression not set)",
    "archive_rows": 30,
    "archived_tickers": [
     "ZZZZ"
@@ -5762,7 +5200,7 @@
     "cmd": "-I $D1V_TMP/feynman_alpha/src/build_etf_flows.py",
     "returncode": 0,
     "seconds": 103.5,
-    "max_rss_mb_any_child_so_far": 1267.9,
+    "max_rss_mb_any_child_so_far": 1268.0,
     "log_tail": [
      "[build_etf_flows 23:33:20] parsed rows: proshares=538135 ssga=571947 vaneck=20550 direxion=67 manual=0",
      "[build_etf_flows 23:33:27] panels written: 427 funds, 2000-09-29..2026-12-31",
@@ -5969,13 +5407,14 @@
  },
  "data_terms_redaction": {
   "date": "2027-01-02",
-  "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, index levels, GEX/DIX values, Cboe volumes and ratios) were removed from the public copy because the sources' terms do not allow republishing them (Yahoo Finance, Cboe, SqueezeMetrics, ETF issuers, news quotes of index levels).",
+  "applied": "by hand on 2027-01-02 to the run of 2027-01-01, with the rules of public_report() in experiments/D1V_data_check.py (which applies them in code on every run from then on)",
+  "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, flows, one-day returns and changes) may not be republished under the sources' terms (ETF issuers, Yahoo Finance), so the public copy carries none. The ProShares terms ask for permission before linking to their site. (The earlier wording of this field also named index levels, GEX/DIX values and Cboe volumes, which this file does not hold.)",
   "removed": [
    "D_nav_vs_yahoo_close.random_spot_checks: nav, yahoo_close (180 fields)",
    "E_shares_vs_yahoo_history.random_spot_checks: yahoo_shares, ours_printed_basis (share counts) (60 fields)",
    "F_yahoo_quote_latest.cells: yahoo_navPrice, yahoo_totalAssets, our_last_nav (118 fields)",
    "H_premium_and_vaneck_close.vaneck_printed_close_vs_yahoo.random_cells: vaneck_close, yahoo_close (160 fields)",
-   "H_premium_and_vaneck_close.vaneck_printed_close_vs_yahoo.worst: absolute USD gaps between the VanEck and Yahoo closes (12 fields), replaced by worst_vaneck_over_yahoo_minus_1 for the days off by more than 0.5% (none for GDX)",
+   "H_premium_and_vaneck_close.vaneck_printed_close_vs_yahoo.worst: absolute USD gaps between the VanEck and Yahoo closes (12 fields); the relative gaps that first replaced them were removed on 2027-01-02 too (see below)",
    "H_premium_and_vaneck_close.vaneck_printed_close_off_by_gt_0.5pct.cells: vaneck_close, yahoo_close, nav (87 fields)",
    "H_premium_and_vaneck_close.vaneck_printed_close_off_by_gt_0.5pct.cells: premium_with_yahoo_close (29 fields; premium_in_d1 is kept)",
    "L_quality.share_jumps_gt_x3_not_on_split_days.largest: aum_prev_musd (15 fields)",
@@ -5987,13 +5426,28 @@
    "J_timing.direxion_snapshot_date.cells: holdings file_price, yahoo_close_prev_trading_day, yahoo_close_trade_date (75 fields)",
    "M_update_rerun.M4_direxion_synthetic: the real SOXL 2026-12-31 share count in rows and panel tails (synthetic counts kept, renamed shares_synthetic in rows, and rescaled to 1,000,000 and 2,000,000 so that they cannot be read as real data; the check's result does not depend on the size of the counts) (4 fields)",
    "text: SMH printed/real closes, UST AUM figures, SOXL closes and NAV (checks 4, 9, 12; fixes_needed 10; J_timing note), two Yahoo share counts (E source); replaced by relative differences where useful",
-   "L_quality.nav_jumps_gt_40pct_not_on_split_days.events: per-event ticker, date, dlog_nav, dlog_yahoo_close and two-day gap (25 events), replaced by events_summary (counts by issuer and by size)"
+   "L_quality.nav_jumps_gt_40pct_not_on_split_days.events: per-event ticker, date, dlog_nav, dlog_yahoo_close and two-day gap (25 events), replaced by events_summary (counts by issuer and by size)",
+   "2027-01-02 (third pass) G_issuer_channels.proshares_fund_pages: flow_abs_diff_usd (32 fields; divided by the relative net-assets difference it gave the net assets), replaced by flow_check pass/fail; rel_diff_vs_shares_t_x_nav_t and rel_diff_vs_shares_tminus1_x_nav_t (52 fields; at t the difference is the fund's one-day share change) and nav_ours_vs_page_rel_diff (26 fields), replaced by bp classes",
+   "2027-01-02 (third pass) addresses on the ProShares site: G fund page urls (26) and N_terms fetched and robots addresses (8), replaced by the page name (the ProShares terms ask for permission before linking)",
+   "2027-01-02 (third pass) G_issuer_channels ssga_product_list_snapshot and direxion_product_pages: relative differences rounded to 2 significant digits (a ratio of two rounded prices at 4 or more digits can give the price level); direxion yahoo_close_over_page_nav_minus_1 (5 fields, a premium on the intraday Yahoo row, so a price move within one day) replaced by a size class",
+   "2027-01-02 (third pass) F_yahoo_quote_latest.cells: rel_diff_vs_our_last_nav and best_match_rel_diff (76 fields; Yahoo's NAV can be that of the day before, so the difference can be a one-day return), replaced by counts by issuer (by_issuer); aum_best_match_rel_diff (38 fields) replaced by a size class",
+   "2027-01-02 (third pass) E_shares_vs_yahoo_history.random_spot_checks (30 cells with ticker, date, lag and yahoo_vs_ours_rel_diff_by_lag; two lags of one cell give the one-day share change), replaced by random_spot_checks_summary",
+   "2027-01-02 (third pass) L_quality.share_jumps_gt_x3_not_on_split_days.largest (15 events with ticker, date, dlog_shares and flags), replaced by largest_summary; R_raw_reparse.clean_vs_my_reparse.ssga.worst_aum (5 cells), replaced by worst_aum_summary",
+   "2027-01-02 (third pass) H_premium_and_vaneck_close: worst_vaneck_over_yahoo_minus_1 (8 values; on a stale day the gap is that day's return), replaced by n_days_off_gt_0.5pct_by_size from the complete list of 29 days; random_cells vaneck_over_yahoo_minus_1 (80 values; with a one-cent gap the ratio gives the price), replaced by classes; vaneck_printed_close_off_by_gt_0.5pct.cells (29 days with ticker, date and premium_in_d1, which on a stale day is minus that day's NAV move), replaced by cells_summary",
+   "2027-01-02 (third pass) per-cell premiums: D_nav_vs_yahoo_close.random_spot_checks (90 cells and 3 max_abs values) and H_premium_and_vaneck_close.premium_random_cells (30 cells, premium_d1 and premium_recomputed), replaced by size classes; with a stale close the premium is close to minus that day's NAV move (one of the random cells showed this)",
+   "2027-01-02 (third pass) J_timing BAD_OBS raw-vs-clean flow differences: top_dates_usd (2 values) replaced by the dates, the total rounded to 2 significant digits",
+   "2027-01-02 (third pass) exception texts: two UnicodeDecodeError texts that quoted raw gzip bytes (M3 summary, P pandas_error), now type and short message",
+   "2027-01-02 (third pass) text: the SETH flow gap in USD (check 1d), the SMH stale-close example with its size (check 1e, fixes_needed 5), the UST AUM multiple (check 4b) and the SOXL intraday-to-close gap (check 7, fixes_needed 10, J_timing note); replaced by the wording of the current script"
   ],
-  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, aggregates over many observations, terms quotes; CFTC COT values (public domain) stay",
+  "kept": "counts, date ranges, file names, other URLs, pass/fail flags, rounded relative differences, counts by size class, correlations, aggregates over many observations, terms quotes and the attribution texts; other numbers are rounded to 4 significant digits",
   "full_copy": "data/private_results/D1V_data_check.json (git-ignored; private use only)",
-  "note": "Added relative differences (yahoo_vs_ours_rel_diff_by_lag, vaneck_over_yahoo_minus_1, nav/shares/tna_rel_diff, implied_nav_vs_page_nav_rel_diff, yahoo_close_over_page_nav_minus_1, nav_ours_vs_page_rel_diff, flow_abs_diff_usd) computed from the removed values before removal.",
+  "note": "In the first passes, relative differences and one USD gap were computed from the removed values (yahoo_vs_ours_rel_diff_by_lag, vaneck_over_yahoo_minus_1, nav/shares/tna_rel_diff, implied_nav_vs_page_nav_rel_diff, yahoo_close_over_page_nav_minus_1, nav_ours_vs_page_rel_diff, flow_abs_diff_usd). In the third pass those that gave a raw value or a one-day change became pass/fail flags, size classes, counts or 2-digit values (see removed).",
   "note_paths": "The temporary project folder of sections M and P is shown as $D1V_TMP (the D1V_TMP environment variable; default data/cache_D1V/rerun).",
   "yahoo_provisional": "The Yahoo cross-checks (sections D, E, F, H and I, and the Yahoo parts of B, G, J, L and M) used frozen Yahoo files: the round-3 panel data/clean/y3_daily_close.parquet and the Yahoo caches in data/cache_D1V/ (collected on 2027-01-01). Yahoo data are frozen and not used for new analysis, so these results are provisional. The current script skips these parts unless it is run with --use-frozen-yahoo.",
-  "hand_edits": "Edited by hand on 2027-01-02: the absolute paths in script, verified_report and details.G_issuer_channels.ssga_product_list_snapshot.file were replaced by ROOT-relative paths, and the yahoo_provisional note was added. The script now writes its full output to data/private_results/ and refuses to write under results/. Second edit on 2027-01-02: in section H the absolute USD gaps ('worst') were replaced by relative differences (vaneck/yahoo - 1) for the days off by more than 0.5%, taken from the complete list of such days, and premium_with_yahoo_close was dropped from the cells; together with an absolute gap the two premiums gave the NAV and both closes. The script now writes worst_vaneck_over_yahoo_minus_1 in the same way. 2027-01-02 (lead): L_quality NAV-jump events replaced by counts."
+  "hand_edits": [
+   "Edited by hand on 2027-01-02: the absolute paths in script, verified_report and details.G_issuer_channels.ssga_product_list_snapshot.file were replaced by ROOT-relative paths, and the yahoo_provisional note was added. The script now writes its full output to data/private_results/ and refuses to write under results/. Second edit on 2027-01-02: in section H the absolute USD gaps ('worst') were replaced by relative differences (vaneck/yahoo - 1) for the days off by more than 0.5%, taken from the complete list of such days, and premium_with_yahoo_close was dropped from the cells; together with an absolute gap the two premiums gave the NAV and both closes. The script now writes worst_vaneck_over_yahoo_minus_1 in the same way. 2027-01-02 (lead): L_quality NAV-jump events replaced by counts.",
+   "Third edit on 2027-01-02 (D1 agent): the leak fixes listed in removed (third pass), the attribution texts, verified_report (the D1 build of 2027-01-01 that was checked; see verified_report_note for the current report), the verified_report_note, and the texts of checks 1d, 1e, 4b and 7, of fixes_needed 5 and 10 and of the J_timing Direxion note (wording of the current script). Every change follows public_report() in experiments/D1V_data_check.py, which writes the public copy on every run from now on; the raw values behind the new pass/fail flags and size classes were read from the private copy, and nothing was downloaded. Other numbers were rounded to 4 significant digits.",
+   "Fourth edit on 2027-01-02 (repair after verification): in checks[3] (1d_spot_flow), 'the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.02%' was wrong: the largest relative gap (SPCF) is above 0.03%. The sentence now reads 'the six non-zero flows (AGQ, BOIL, UVXY, TQQQ, EMTY, SPCF) agree within 0.04% (five of them within 0.02%)'. The bounds were computed from the private copy with _nonzero_flow_text() in experiments/D1V_data_check.py, which writes this sentence from now on. D1V was not re-run; generated_utc and all other entries are unchanged."
+  ]
  }
 }

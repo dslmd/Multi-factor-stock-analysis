@@ -83,9 +83,30 @@ def _now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _data_terms():
+    """src/data_terms.py (the data-terms guard), imported on first use. This module is also imported as
+    src.fetch_squeezemetrics with only the project root on sys.path, where a top-level import of data_terms
+    would fail."""
+    for name in ("data_terms", "src.data_terms"):
+        m = sys.modules.get(name)
+        if m is not None:
+            return m
+    try:
+        import data_terms
+    except ImportError:
+        try:
+            from src import data_terms
+        except ImportError:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import data_terms
+    return data_terms
+
+
 class PoliteSession:
     """requests.Session with a minimum interval between requests, retries with exponential backoff (honours
-    Retry-After on 429/503), and a JSONL request log. 403/404 are returned to the caller (treated as 'absent')."""
+    Retry-After on 429/503), and a JSONL request log. 403/404 are returned to the caller (treated as 'absent').
+    Every request goes through data_terms.get_checked(): the URL and every redirect hop pass check_fetch_allowed()
+    and the checked URL is the one sent. DataTermsBlocked is raised to the caller, not retried."""
 
     def __init__(self, log_path: Path, min_interval: float = 1.0, max_retries: int = 5, timeout: float = 60):
         self.s = requests.Session()
@@ -114,7 +135,7 @@ class PoliteSession:
             self._last = time.monotonic()
             t0 = time.time()
             try:
-                r = self.s.get(url, headers=headers or {}, timeout=self.timeout)
+                r = _data_terms().get_checked(self.s, url, headers=headers or {}, timeout=self.timeout)
             except requests.RequestException as e:
                 self._log(url, None, t0, error=repr(e)[:300])
                 if attempt == self.max_retries:

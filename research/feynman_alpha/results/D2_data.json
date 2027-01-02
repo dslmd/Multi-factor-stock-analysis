@@ -1,7 +1,20 @@
 {
  "prefix": "D2",
- "generated_utc": "2027-01-02T06:02:56Z",
+ "generated_utc": "2027-01-02T07:06:24Z",
  "title": "Dealer-positioning proxies (SqueezeMetrics DIX / GEX) and Cboe volatility, correlation, dispersion, put/call, option volume and open-interest data",
+ "attribution": [
+  {
+   "source": "Cboe",
+   "applies_to": "Cboe index histories (cboe_indices_d, cboe_indices_ohlc_d) and put/call data (cboe_putcall_d)",
+   "text": "Source: Cboe. VIX\u00ae is a registered trademark of Cboe Exchange, Inc."
+  },
+  {
+   "source": "SqueezeMetrics",
+   "applies_to": "DIX and GEX (gex_dix_d)",
+   "text": "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not redistributed.",
+   "link": "https://squeezemetrics.com/monitor/static/DIX.csv"
+  }
+ ],
  "how_to_update": {
   "src/fetch_squeezemetrics.py": "python3 src/fetch_squeezemetrics.py (conditional GET; best run after 18:40 ET on a session day; refuses re-checks within 15 minutes; --build-only, --force)",
   "src/fetch_cboe_indices.py": "python3 src/fetch_cboe_indices.py [--symbols ...] [--start --end] [--build-only] (conditional GET of full-history files; best after 21:45 ET)",
@@ -1567,7 +1580,7 @@
   "gex_dix": {
    "price_column": {
     "checked_against_another_source": false,
-    "note": "The check of the DIX.csv price column against Yahoo ^GSPC closes was dropped on 2027-01-02 (Yahoo Finance terms; Yahoo files are no longer read). The report of 2027-01-01 found that row t holds the S&P 500 close of session t (a one-day shift gave errors of about 49 bp)."
+    "note": "The price column is the S&P 500 close of the same date. SqueezeMetrics describes DIX.csv as the date, price, dix and gex columns of its S&P 500 chart. The check of this column against another source was dropped with the Yahoo data on 2027-01-02, so it is not checked here."
    },
    "calendar": {
     "missing_nyse_sessions": 0,
@@ -2545,14 +2558,15 @@
     "verdict": "open interest in the Cboe daily file dated t is the open interest as of the close of t-1 (OCC figure known before the open of t): Friday expirations leave OI in the Monday/next-session row, and on clean Tue-Thu rows dOI(t) follows the volume of t-1, not of t. For an OI series dated by the close it describes, shift by one session (oi.shift(-1)); in the panel as stored, OI(t) is usable from the evening of t at the latest (this source), or from the morning of t via OCC."
    }
   },
-  "nyse_calendar": "rules-based calendar (fetch_cboe_indices.nyse_sessions: holiday rules plus the listed special closures). On 2027-01-01 it matched every ^GSPC and SPY session date 1990-01-02..2026-12-30 in the Yahoo files; not repeated since the Yahoo files are no longer read.",
+  "nyse_calendar": "Rules-based calendar (fetch_cboe_indices.nyse_sessions: holiday rules plus the listed special closures). Its check against another source was dropped with the Yahoo data on 2027-01-02, so it is not checked here.",
   "dropped_checks": {
+   "nyse_calendar_vs_yahoo_session_dates": "Rules-based calendar vs Yahoo ^GSPC and SPY session dates: dropped 2027-01-02; the calendar is not checked against another source.",
    "gex_dix.price_vs_yahoo_GSPC_same_date": "DIX price column vs Yahoo ^GSPC closes: dropped 2027-01-02 (Yahoo Finance terms); the price column is not checked against another source.",
    "cboe_indices.as_published_close_vs_yahoo_y3": "Cboe closes vs Yahoo VIX, VIX3M, VIX9D, VVIX, VXN closes: dropped 2027-01-02; Cboe's own VIX is the reference."
   }
  },
  "context_for_round3": {
-  "note": "context for round 3 (last-half-hour momentum in SPY/QQQ turned into reversal in 2024-2026): dealer gamma as estimated by SqueezeMetrics was almost never negative in 2024-2026, unlike 2022. Descriptive only; round 4 must test it with gex(t-1) as the conditioning variable.",
+  "note": "Context for the round-3 last-half-hour tests on SPY and QQQ. Their results rest on Yahoo data, so they are not repeated here. Dealer gamma as estimated by SqueezeMetrics was negative on far fewer days in 2024-2026 (0.4-6% a year) than in 2022 (41%). Descriptive only; round 4 must test any link with gex(t-1) as the conditioning variable.",
   "share_days_gex_negative": {
    "2011": 0.176,
    "2012": 0.052,
@@ -2619,17 +2633,16 @@
   "Early VIX OHLC (1992-2006) has 47 rows with open/close outside [low, high]; O/H/L set to NaN there. Back-filled periods are close-only (O=H=L=C), e.g. COR* until 2022-03, VIX1Y until 2018-03, VIX6M until 2013-11.",
   "Values before launch dates are back-calculated (DSPX 2014-06-19..2023-09-26 is back-tested hypothetical data per Cboe/S&P DJI; VIX1D before 2023-04-24; VVIX before 2012; SKEW before 2011; COR* before 2021-07/2022-07).",
   "DSPX equals 0.00 on 2018-02-08 (set to NaN; possibly a floor of the back-test when implied correlation spiked).",
-  "Negative intraday LOW values in COR3M/COR9M/COR30D/COR90D on 6 days set to NaN (closes unaffected).",
+  "Negative intraday LOW values in COR3M, COR9M, COR30D and COR90D were set to NaN: 6 values on 5 days (COR3M and COR90D both on 2025-11-28). Closes are unaffected.",
   "Put/call data are Cboe Options Exchange (C1) volumes only, not all 17 U.S. options exchanges; ETP and equity option volume on C1 is a minority share of the market. Open interest appears to be market-wide (OCC).",
   "Put/call eras: 1995-09..2003-10 ratios only; 2003-10..2006-10 from the 2003-2012 archive; 2006-11..2019-10-04 from the 2006-2019 CSVs; 2019-10-07 onward from the daily JSON (adds open interest). The SPX line is 'SPX' in the 2010-2019 CSV and 'SPX + SPXW' / 'SPX + SPXW + SPXO' in the JSON; levels are consistent at the splice but product composition changed (weeklies, later daily expiries).",
   "Daily JSON files before ~2024-08 were regenerated by Cboe in Aug 2024 (Last-Modified), so they are not a point-in-time record of what was published on the day; live files are re-validated on each run.",
   "Cboe terms: one copy for personal non-commercial use; no redistribution. SqueezeMetrics: no republication of the complete file. Keep data/ private.",
-  "Series gaps: PUT (put-write index) has only 10 sparse values 1991-2006 and is daily from 2007-01-03; VXFXI and VXGDX have no values 2022-02-14..2025-09-15 and VXSLV none 2022-02-14..2025-05-14 (calculation suspended, then resumed); VVIX has 66 missing sessions in 2006 (gaps up to 14 sessions); SKEW misses 2000-09-20..29.",
+  "Series gaps. PUT (put-write index) has only 7 sparse values 1991-2006 and is daily from 2007-01-03. VXFXI and VXGDX have no values 2022-02-14..2025-09-15, and VXSLV none 2022-02-14..2025-05-14 (calculation suspended, then resumed). VVIX has 66 missing sessions: 61 in 2006 (gaps up to 14 sessions), 1 in 2010, 1 in 2013 and 3 in 2014 (a stale run removed by the cleaning). SKEW misses 2000-09-20..29.",
   "Cboe put/call archives disagree where they overlap (2006-11..2012-06): the 2003-2012 archive counts ETP options inside index (fixed: index and etp start 2006-11-01, index_etp is the long series); with scopes matched, volumes differ by -0.5% (2006-2009) to +4-6% (2010-2012), ratios agree (corr > 0.99). The 1995-2003 ratio archive has only the total ratio (index/equity only Oct-Dec 2003), so only total_pc reaches 1995.",
   "From 2026-11-11 Cboe's daily SUM OF ALL PRODUCTS also counts KPI binary options (event contracts, a small share of the total); the panel's total is index + etp + equity for consistency (effect on total_pc <= 0.01). New small index classes (bitcoin CBTX/MBTX, SPEQX, DJX, XSPB*, MRTB*) and the ratio-only XSP line (from 2026-10-26) stay in the raw JSON; only xsp_pc is added to the panel.",
   "Open interest in cboe_putcall_d dated t is as of the close of t-1 (tested). It is the only option OI history here: product-group totals, not per-strike, so it cannot rebuild GEX; ticker-level OI (SPY, QQQ) would need OCC (skipped) or a paid source.",
-  "Cross-check finding outside D2 (report of 2027-01-01; Yahoo files are no longer read): y3_daily_close.parquet was built at ~14:00 ET on 2026-12-30, so its 2026-12-30 row is an intraday snapshot (S&P 500 19.5 bp below the official close). Yahoo ^GSPC is wrong on 2021-08-11 (11.9 bp below the official close).",
-  "No Yahoo file is read since 2027-01-02: the DIX price column is not checked against another source, and Cboe's own VIX history is the reference for the Cboe indices (the Yahoo comparisons of the 2027-01-01 report were dropped)."
+  "No Yahoo file is read since 2027-01-02. The DIX price column and the NYSE calendar are not checked against another source, and Cboe's own VIX history is the reference for the Cboe indices. The Yahoo comparisons of the 2027-01-01 report and their findings were dropped."
  ],
  "skipped": [
   {
@@ -2666,7 +2679,7 @@
    "signal": "Gamma-conditioned intraday momentum / reversal",
    "data": "gex_dix_d.gex (use gex(t-1) for session t), intraday bars from a licensed source (the round-3 Yahoo bars are frozen)",
    "instruments": "SPY, QQQ, TQQQ, UPRO, SPXL, SSO, QLD (and inverse LETFs)",
-   "idea": "test whether round 3's 2024-2026 switch from last-half-hour momentum to reversal lines up with positive dealer gamma (negative-GEX days -> momentum, positive -> reversal; Baltussen-Da-Lammers-Martens 2021 hedging-demand mechanism). GEX was negative on 41% of 2022 days but 0.4% of 2024 days."
+   "idea": "test on licensed intraday bars whether last-half-hour momentum turns into reversal when dealer gamma is positive (negative-GEX days -> momentum, positive -> reversal; the hedging-demand mechanism of 'Hedging Demand and Market Intraday Momentum', Journal of Financial Economics, 2021). GEX was negative on 41% of 2022 days but 0.4% of 2024 days."
   },
   {
    "signal": "Gamma-conditioned overnight / next-day volatility and leverage sizing",
@@ -2734,7 +2747,7 @@
    "any number under the keys close, dix, dix_max, dix_min, gex, gex_bn, gex_max_bn, gex_min_bn, high, level, low, open, price, worst",
    "absolute paths"
   ],
-  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, regression statistics, aggregates over many observations, terms quotes",
+  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, regression statistics, aggregates over many observations, terms quotes, attribution texts",
   "full_copy": "data/private_results/D2_data.json (git-ignored; private use only)",
   "note": "context_for_round3 yearly medians of GEX (bn, 2 decimals) and DIX are aggregates over about 250 sessions each and are kept. A median can equal one session's value, so the DIX medians are rounded to 2 decimals in this copy."
  }

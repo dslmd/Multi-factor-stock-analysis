@@ -80,7 +80,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data_terms import (DataTermsBlocked, PRIVATE_RESULTS, check_fetch_allowed, dukascopy_blocked,  # noqa: E402
-                        private_path, rel)
+                        get_checked, private_path, rel)
 
 RAW_DIR = ROOT / "data" / "raw" / "dukascopy"
 CLEAN_DIR = ROOT / "data" / "clean"
@@ -816,7 +816,9 @@ def split_check(snap: pd.DataFrame, meta: dict) -> dict:
     # generic screen: overnight moves that look like unrecorded splits or bad data
     if c16 in snap and o931 in snap:
         on = np.log(snap[o931] / snap[c16].shift(1)).dropna()
-        out["overnight_abs_log_gt_0.5"] = [[str(i.date()), float(v)] for i, v in on[on.abs() > 0.5].items()][:20]
+        big = on[on.abs() > 0.5]
+        out["overnight_abs_log_gt_0.5_count"] = int(len(big))          # all of them, counted before the list is cut
+        out["overnight_abs_log_gt_0.5"] = [[str(i.date()), float(v)] for i, v in big.iloc[:20].items()]   # first 20
     return out
 
 
@@ -1087,9 +1089,47 @@ def build(insts=None, start_year=PROJECT_START, end_year=None, raw_dir=RAW_DIR, 
 PRICE_LEVEL_KEYS = {"price_median_by_year", "median_price", "raw_median_integer"}
 # single-event values of one instrument (DATA_LICENSES rule 6): dropped from the public copy, counts kept
 EVENT_KEYS = {"top", "price_jump_ratio"}
+# lists of single events: the public copy keeps only their number, as <key>_count. An explicit <key>_count next to
+# the list wins over the list length (split_check writes the full count there; its list keeps at most 20 events).
 EVENT_LIST_KEYS = {"overnight_abs_log_gt_0.5"}
 PATH_KEYS = {"raw_dir", "path"}
-_ABS_PATH = re.compile(r"(?<![\w.])/(?:home|tmp|root|Users|mnt|var|private)/[^\s\"',;)]*")
+GENERIC_PATHS = {"/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr"}   # the same on every machine: kept
+# Absolute paths in text: '/'-rooted, drive-letter ('C:\', 'C:/') or UNC ('//server/share/...', '\\server\share\...'),
+# under any top folder. A path segment may hold single spaces: every directory segment (one followed by a separator)
+# and a last segment that ends in a file extension ('.../My Drive/run 1/out file.json'). A match becomes
+# '<outside project>/<last segment>' (a UNC server name alone becomes '<outside project>'). The project
+# root and the home folder are replaced before this rule runs (_scrub_text). Not matched: URLs (skipped whole),
+# relative paths ('data/x', './x', '~/x', 'cache_*/x'), '<...>' placeholders, and a '/' after a closing bracket, '%'
+# or a glob character or before a digit. Kept as written: GENERIC_PATHS and a path with a single folder below the
+# root, which holds nothing machine-specific. A site path written without its host and with two or more folders
+# looks like a machine path and is replaced: write site paths as full URLs.
+_PSEG = r"[^\s\"'`<>|,;()\[\]{}\\/]+"                 # a run of path characters without spaces or separators
+_PSEG_SP = rf"{_PSEG}(?: {_PSEG})*"                   # the same with single spaces inside
+_NOT_AFTER = r"(?<![\w.~/\\<>)\]}*?%-])"              # a root never follows a word, a path, a tag, a glob or ')'
+_UNC_ROOT = r"\\\\(?=[A-Za-z0-9])|(?<!:)//(?=[A-Za-z0-9])"   # '\\server' or '//server' (not after 'scheme:')
+_ABS_PATH = re.compile(rf"{_NOT_AFTER}(?:[A-Za-z]:[\\/]|{_UNC_ROOT}|/(?=[A-Za-z_.~$]))(?:{_PSEG_SP}[\\/])*"
+                       rf"(?:{_PSEG_SP}\.[A-Za-z0-9]{{1,8}}(?![\w-]|\.[\w-])|{_PSEG}[\\/]?)")
+_URL = re.compile(r"\b[A-Za-z][A-Za-z0-9+.-]*://[^\s\"'<>]*")
+_NOT_IN_PATH = r"(?<![\w.~/\\-])"                     # project root / home folder: not inside a longer path
+_END = r"(?![\w-]|\.[\w-])"                           # end of a folder name ('.' counts only before a space or end)
+
+
+def _path_forms(p) -> tuple:
+    """Spellings of one folder (as given and with links resolved), longest first; never '/' itself."""
+    forms = {str(p), os.path.realpath(p), os.path.abspath(p)}
+    return tuple(sorted((f for f in forms if len(Path(f).parts) >= 2), key=len, reverse=True))
+
+
+def _home_forms() -> tuple:
+    try:
+        return _path_forms(Path.home())
+    except (RuntimeError, KeyError):     # no home folder known
+        return ()
+
+
+_ROOT_FORMS = tuple(sorted(set(_path_forms(ROOT)) | set(_path_forms(Path(os.path.abspath(__file__)).parents[1])),
+                           key=len, reverse=True))
+_HOME_FORMS = _home_forms()
 
 
 def is_public_path(path) -> bool:
@@ -1109,6 +1149,51 @@ def _disp(p) -> str:
         return "<outside project>/" + q.name
 
 
+def _abs_repl(m) -> str:
+    p = m.group(0)
+    tail = re.search(r"[.,:;!?]*$", p).group(0)    # sentence punctuation after the path stays outside it
+    core = p[:len(p) - len(tail)].rstrip("/\\")
+    parts = [x for x in re.split(r"[\\/]", core) if x]
+    if p.startswith(("//", "\\\\")) and parts:              # UNC: the server name is machine-specific too
+        return "<outside project>" + ("/" + parts[-1] if len(parts) >= 2 else "") + tail
+    if not parts or core in GENERIC_PATHS or (p.startswith("/") and len(parts) == 1 and parts[0] != "~"):
+        return p                                   # generic, or one folder below '/': nothing machine-specific
+    return ("~" if parts == ["~"] else "<outside project>/" + parts[-1]) + tail
+
+
+def _scrub_text(s: str) -> str:
+    """Machine paths out of one string. In this order: 'file://' before a path is dropped ('file://server/...' becomes
+    the UNC path '//server/...'); the project root becomes a
+    relative path ('<project root>' for the root itself); the home folder becomes '~' and a path below it
+    '<outside project>/<last segment>' (the home folder goes first, so that a space in it cannot cut the match); then
+    every other absolute path outside a URL becomes '<outside project>/<last segment>' (see _ABS_PATH)."""
+    s = re.sub(r"(?i)\bfile://(?=/|[A-Za-z]:[\\/])", "", s)
+    s = re.sub(r"(?i)\bfile:(?=//[A-Za-z0-9])", "", s)          # a file URL with a host: a UNC path
+    for r in _ROOT_FORMS:
+        s = re.sub(_NOT_IN_PATH + re.escape(r) + r"[\\/]", "", s)
+        s = re.sub(_NOT_IN_PATH + re.escape(r) + _END, "<project root>", s)
+    for h in _HOME_FORMS:
+        s = re.sub(_NOT_IN_PATH + re.escape(h) + _END, "/~", s)   # '/~...' is then matched as one absolute path
+    out, i = [], 0
+    for u in _URL.finditer(s):                                    # URLs are kept whole
+        out += [_ABS_PATH.sub(_abs_repl, s[i:u.start()]), u.group(0)]
+        i = u.end()
+    return "".join(out) + _ABS_PATH.sub(_abs_repl, s[i:])
+
+
+def _scrub_key(k) -> str:
+    """A dict key as JSON writes it (text), scrubbed like any other text; NaN / inf keys become 'null'."""
+    if isinstance(k, str):
+        return _scrub_text(k)
+    if k is None or isinstance(k, (bool, np.bool_)):
+        return json.dumps(None if k is None else bool(k))
+    if isinstance(k, (int, np.integer)):
+        return str(int(k))
+    if isinstance(k, (float, np.floating)):
+        return json.dumps(float(k)) if np.isfinite(k) else "null"
+    return _scrub_text(str(k))                                     # tuples, paths, dates: as text
+
+
 def _scrub(x, key=None):
     if isinstance(x, dict):
         out = {}
@@ -1116,25 +1201,40 @@ def _scrub(x, key=None):
             if k in PRICE_LEVEL_KEYS or k in EVENT_KEYS:
                 continue
             if k in EVENT_LIST_KEYS:
-                out[k + "_count"] = len(v) if isinstance(v, list) else None
-                continue
-            out[k] = _scrub(v, k)
+                if f"{k}_count" in x:            # an explicit (full) count is copied under its own key
+                    continue
+                k, v = f"{k}_count", (len(v) if isinstance(v, (list, tuple)) else None)
+            base = kk = _scrub_key(k)
+            n = 2
+            while kk in out:                     # two keys scrub to the same text: keep both
+                kk, n = f"{base} #{n}", n + 1
+            out[kk] = _scrub(v, k)
         return out
-    if isinstance(x, list):
-        return [_scrub(v) for v in x]
+    if isinstance(x, (list, tuple, set, frozenset, np.ndarray)):
+        items = (x.tolist() if isinstance(x, np.ndarray) else sorted(x, key=repr) if isinstance(x, (set, frozenset))
+                 else x)
+        return [_scrub(v, key) for v in items]
+    if x is None or isinstance(x, (bool, np.bool_)):
+        return None if x is None else bool(x)
+    if isinstance(x, (int, np.integer)):
+        return int(x)
     if isinstance(x, (float, np.floating)):
         return float(x) if np.isfinite(x) else None          # NaN / inf -> null (valid JSON)
+    if x is pd.NaT or x is pd.NA:
+        return None
+    if isinstance(x, os.PathLike):
+        return _scrub(str(os.fspath(x)), "path")
     if isinstance(x, str):
-        if key in PATH_KEYS and x.startswith("/"):
+        if key in PATH_KEYS and x.startswith("/") and x.rstrip("/") not in GENERIC_PATHS:
             return _disp(x)
-        x = x.replace(str(ROOT) + "/", "")
-        return _ABS_PATH.sub(lambda m: "<outside project>/" + m.group(0).rstrip("/").rsplit("/", 1)[-1], x)
-    return x
+        return _scrub_text(x)
+    return _scrub_text(str(x))               # any other object is written as text (as json default=str would do)
 
 
 def public_report(rep: dict) -> dict:
     """Copy for results/ (public repository): no price levels of the source (PRICE_LEVEL_KEYS), no single-event
-    returns (EVENT_KEYS; lists in EVENT_LIST_KEYS become counts), no machine paths, NaN written as null."""
+    returns (EVENT_KEYS; lists in EVENT_LIST_KEYS become counts), no machine paths in keys or values (_scrub_text),
+    NaN and inf written as null at any depth. Tuples and sets are written as lists, other objects as scrubbed text."""
     return _scrub(rep)
 
 
@@ -1226,7 +1326,7 @@ def download(insts, start, end, consent_ref: str | None = None, rate: float = DE
                 for attempt in range(6):
                     wait()
                     try:
-                        r = sess.get(check_fetch_allowed(url), timeout=60)   # checked again before every request
+                        r = get_checked(sess, url, timeout=60)   # URL and every redirect hop checked before sending
                     except requests.RequestException:
                         time.sleep(min(300, 5 * 2 ** attempt))
                         continue
@@ -1312,7 +1412,7 @@ def local_inventory(raw_dir: Path = RAW_DIR, csv_tz=None) -> dict:
 
 ROBOTS_NOTE = {"https://www.dukascopy.com/robots.txt": "'User-agent: *' with an empty 'Disallow:' (no path disallowed "
                                                        "for generic agents); two named AI crawlers get Crawl-delay: 10",
-               "https://datafeed.dukascopy.com/robots.txt": "none (HTTP 503 at 21:32 UTC, HTTP 404 at 21:55 UTC)"}
+               "https://datafeed.dukascopy.com/robots.txt": "none (HTTP 503 at 21:30 UTC, HTTP 404 at 21:55 UTC)"}
 
 SOURCES = [
     {"name": "Dukascopy historical datafeed: 1-minute BID/ASK candles", "host": "datafeed.dukascopy.com",
@@ -1340,11 +1440,30 @@ SOURCES = [
              "panels are not read"},
 ]
 
+# Recounted on 2027-01-02 from the D5 session log (private): 17 requests. An earlier text said robots.txt x3 on www.
 REQUESTS_MADE = {
-    "summary": "D5 sent 17 requests to Dukascopy hosts on 2027-01-01, one at a time with a generic "
-               "'research-script/1.0' user agent: robots.txt x3 on www, 2 on datafeed, 1 on freeserv; llms.txt x2; "
-               "the Terms of Use, the disclaimer, the historical-data page x3, the widget page x2, one forum thread (HTTP "
-               "410); and 2 datafeed candle files.",
+    "summary": "D5 sent 17 requests to Dukascopy hosts on 2027-01-01: robots.txt x2 on www, x2 on datafeed and x1 on "
+               "freeserv; llms.txt x2; the Terms of Use, the disclaimer, the historical-data page x3, the widget page "
+               "x2, one forum thread (HTTP 410); and 2 datafeed candle files. Fourteen were sent with curl and the "
+               "generic 'research-script/1.0' user agent, one at a time. Three (the disclaimer, the first "
+               "historical-data page read and the forum thread) went through a page-fetch tool that sets its own user "
+               "agent; the disclaimer and that page read were sent in the same step, so they may have overlapped. "
+               "Recounted on 2027-01-02 from the D5 session log, one request per page fetched (the log does not show "
+               "redirect hops).",
+    "itemised": [
+        {"what": "robots.txt", "host": "www.dukascopy.com", "n": 2, "client": "curl", "http": [200, 200]},
+        {"what": "robots.txt", "host": "datafeed.dukascopy.com", "n": 2, "client": "curl", "http": [503, 404]},
+        {"what": "robots.txt", "host": "freeserv.dukascopy.com", "n": 1, "client": "curl", "http": [404]},
+        {"what": "llms.txt", "host": "www.dukascopy.com", "n": 2, "client": "curl", "http": [200, 200]},
+        {"what": "Terms of Use page", "host": "www.dukascopy.com", "n": 1, "client": "curl", "http": [200]},
+        {"what": "disclaimer page", "host": "www.dukascopy.com", "n": 1, "client": "page-fetch tool",
+         "http": ["content returned"]},
+        {"what": "historical-data page", "host": "www.dukascopy.com", "n": 3,
+         "client": "page-fetch tool x1, then curl x2", "http": ["content returned", 200, 200]},
+        {"what": "widget page", "host": "www.dukascopy.com", "n": 2, "client": "curl", "http": [200, 200]},
+        {"what": "forum thread", "host": "www.dukascopy.com", "n": 1, "client": "page-fetch tool", "http": [410]},
+        {"what": "datafeed candle file", "host": "datafeed.dukascopy.com", "n": 2, "client": "curl",
+         "http": [503, 200]}],
     "datafeed_candle_requests": [
         {"url": "https://datafeed.dukascopy.com/datafeed/USA500IDXUSD/2024/00/02/BID_candles_min_1.bi5",
          "status": 503, "stored": False},
@@ -1685,11 +1804,11 @@ def _write_bi5(df: pd.DataFrame, raw: Path, inst: str):
 
 
 def selftest(verbose: bool = True) -> tuple:
-    global LEGACY_DIRS
+    global LEGACY_DIRS, _HOME_FORMS
     tmp = Path(tempfile.mkdtemp(prefix="d5_selftest_"))
     results = []
     saved = dict(INSTRUMENTS["NVDAUSUSD"])
-    saved_legacy = LEGACY_DIRS
+    saved_legacy, saved_home = LEGACY_DIRS, _HOME_FORMS
     INSTRUMENTS["NVDAUSUSD"]["splits"] = {"2023-03-15": 10}
 
     def check(name, cond, detail=""):
@@ -1820,6 +1939,68 @@ def selftest(verbose: bool = True) -> tuple:
         check("FX: spread-profile DST test clean on correct data, flags the DST error",
               x["dst_check"]["n_flagged"] == 0 and xb["dst_check"]["n_flagged"] == 2,
               (x["dst_check"]["n_flagged"], xb["dst_check"]["n_flagged"]))
+        # public copy (public_report): keys and values scrubbed, tuples recursed, absolute paths under any root, with
+        # drive letters or spaces (project root and home folder first), NaN / inf -> null, event lists -> counts.
+        # The machine paths below are made up (no real folder); they are built from their parts.
+        def ap(*parts, root="/", sep="/"):
+            return root + sep.join(parts)
+        fake_home = ap("Users", "some user")                      # a home folder with a space
+        _HOME_FORMS = saved_home + (fake_home,)                   # restored below
+        probe = {
+            str(ROOT / "data" / "clean" / "x.parquet"): 1, ap("opt", "vendor", "feeds", "a.csv"): 2,
+            ("a", ap("srv", "t", "u.txt")): 3, float("nan"): 4,
+            "nested": ({"top": [[1, 2]], "price_jump_ratio": 9.9, "ok": float("nan"), "raw_dir": ap("mnt", "x", "raw")},
+                       (np.float32("nan"), float("inf"), -float("inf"), np.float64(1.5))),
+            "paths": [ap("Volumes", "My Drive", "sub dir", "file name.json"),
+                      ap("Users", "some user", "data", "q.csv", root="C:\\", sep="\\"),
+                      ap("Users", "some user", "data", "q2.csv", root="C:/"), "file://" + ap("data", "share", "z.bin"),
+                      "see " + fake_home + ".", fake_home + "/notes", str(ROOT / "results" / "D5_data.json"),
+                      "in " + str(ROOT), ap("fileserver", "teamshare", "run 1", "u1.csv", root="//"),
+                      ap("fileserver", "teamshare", "u2.csv", root="\\\\", sep="\\"),
+                      "file://" + ap("fileserver", "teamshare", "u3.csv", root=""),
+                      "on " + ap("fileserver", root="//")],
+            "kept": ["https://www.dukascopy.com/robots.txt", "data/raw/dukascopy/csv/", "./x", "~/.pgpass",
+                     "the body went to /dev/null", "bid/ask 17:00/18:00 ET", "3 / 4", "<INST>/<YYYY>",
+                     "data/cache_N2*/duka_raw", "/funds/", "x = 7//2"],
+            "overnight_abs_log_gt_0.5": [["2023-01-03", 0.7]] * 20, "overnight_abs_log_gt_0.5_count": 25,
+            "split": {"overnight_abs_log_gt_0.5": (["2023-01-04", 0.6], ["2023-01-05", -0.9])}}
+        try:
+            pub = public_report(probe)
+            txt, strict = json.dumps(pub, allow_nan=False), True
+        except (ValueError, TypeError):
+            pub, txt, strict = {}, "", False
+        _HOME_FORMS = saved_home
+        keys = list(pub)[:4]
+        check("public copy: dict keys scrubbed (project key made relative, outside and tuple keys cut to a name)",
+              strict and keys == ["data/clean/x.parquet", "<outside project>/a.csv", "('a', '<outside project>/u.txt')",
+                                  "null"], keys)
+        nest = pub.get("nested")
+        check("public copy: tuples recursed (event keys dropped inside, NaN / inf -> null, strict JSON dump passes)",
+              strict and nest == [{"ok": None, "raw_dir": "<outside project>/raw"}, [None, None, None, 1.5]], nest)
+        want = ["<outside project>/file name.json", "<outside project>/q.csv", "<outside project>/q2.csv",
+                "<outside project>/z.bin", "see ~.", "<outside project>/notes", "results/D5_data.json",
+                "in <project root>", "<outside project>/u1.csv", "<outside project>/u2.csv", "<outside project>/u3.csv",
+                "on <outside project>"]
+        check("public copy: absolute paths under any root, with a drive letter, UNC or with spaces replaced (project "
+              "root and home folder first)", pub.get("paths") == want and str(ROOT) not in txt and not re.search(
+                  r"some user|My Drive|sub dir|Users|Volumes|/opt|/srv|/mnt|/data/|fileserver|teamshare", txt),
+              pub.get("paths"))
+        check("public copy: URLs, relative paths, placeholders, /dev/null and one-folder paths kept; scrub idempotent",
+              pub.get("kept") == probe["kept"] and public_report(pub) == pub)
+        check("public copy: event lists become counts; an explicit full count wins over the list length",
+              pub.get("overnight_abs_log_gt_0.5_count") == 25 and "overnight_abs_log_gt_0.5" not in pub
+              and pub.get("split") == {"overnight_abs_log_gt_0.5_count": 2},
+              (pub.get("overnight_abs_log_gt_0.5_count"), pub.get("split")))
+        # split check: the overnight-move count is taken before the event list is cut to 20
+        sd = pd.bdate_range("2023-01-02", periods=60)
+        o931 = np.where((np.arange(60) >= 1) & (np.arange(60) <= 25), 250.0, 100.0)   # 25 jumps of log(2.5)
+        sc = split_check(pd.DataFrame({_mins("16:00"): 100.0, _mins("09:31"): o931}, index=sd), {"splits": {}})
+        sc_pub = public_report({"split_check": sc})["split_check"]
+        check("split check: overnight-move count not capped at 20 (25 moves; list keeps 20; public count 25)",
+              sc.get("overnight_abs_log_gt_0.5_count") == 25 and len(sc.get("overnight_abs_log_gt_0.5", [])) == 20
+              and sc_pub.get("overnight_abs_log_gt_0.5_count") == 25 and "overnight_abs_log_gt_0.5" not in sc_pub,
+              (sc.get("overnight_abs_log_gt_0.5_count"), len(sc.get("overnight_abs_log_gt_0.5", [])),
+               sc_pub.get("overnight_abs_log_gt_0.5_count")))
         # download gate: disabled whatever the arguments (CLI and in-process); no request is ever sent
         import subprocess
         pr = subprocess.run([sys.executable, str(Path(__file__).resolve()), "download", "--inst", "USA500IDXUSD",
@@ -1842,7 +2023,7 @@ def selftest(verbose: bool = True) -> tuple:
     finally:
         INSTRUMENTS["NVDAUSUSD"].clear()
         INSTRUMENTS["NVDAUSUSD"].update(saved)
-        LEGACY_DIRS = saved_legacy
+        LEGACY_DIRS, _HOME_FORMS = saved_legacy, saved_home
         shutil.rmtree(tmp, ignore_errors=True)
     ok = bool(results) and all(c["pass"] for c in results)
     if verbose:

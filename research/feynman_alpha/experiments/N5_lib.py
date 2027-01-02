@@ -12,6 +12,7 @@ calendar.  ~17-20% of equity trading days (incl. 2018-02-05, 2020-02-24, 2020-03
 Cboe requests (only for VX files missing from the cache): User-Agent research-script/1.0, at least 0.5 s between
 requests (PoliteSession from src/fetch_cboe_indices.py, with a request log in data/cache_N5/download_log.jsonl), one URL
 per contract (exact expiry date from the CFE rule, see vx_expiry), and a stop after 3 consecutive HTTP 403 answers.
+Each request and each redirect hop passes data_terms.check_fetch_allowed() (through get_checked() in PoliteSession).
 Cboe terms: one private copy for personal, non-commercial research; the files and daily series derived from them are
 not republished (DATA_LICENSES.md).
 """
@@ -121,11 +122,14 @@ def _get(url):
     """One Cboe file, or None if absent. Polite session (research-script/1.0, >= 0.5 s between requests, retries on
     429/5xx honouring Retry-After); raises after MAX_CONSECUTIVE_403 consecutive HTTP 403 answers."""
     global _SESSION, _N403
+    from fetch_cboe_indices import PoliteSession, _data_terms   # no side effects beyond thread settings
+    blocked = _data_terms().DataTermsBlocked                     # the class the session raises
     if _SESSION is None:
-        from fetch_cboe_indices import PoliteSession   # importing it has no side effects beyond thread settings
         _SESSION = PoliteSession(CACHE / "download_log.jsonl", min_interval=0.5, max_retries=3, timeout=30)
     try:
         r = _SESSION.get(url)
+    except blocked:
+        raise                    # a do-not-fetch or unsafe URL, or a redirect to one: stop, never read as 'absent'
     except Exception as e:  # noqa: BLE001  (network error after the session's retries)
         print(f"  Cboe request failed: {url}: {e!r}")
         return None

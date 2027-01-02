@@ -49,7 +49,7 @@ import statsmodels.api as sm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import core  # noqa: E402
-from data_terms import DEFAULT_UA, RateLimiter, check_fetch_allowed, retry_after_seconds  # noqa: E402
+from data_terms import DEFAULT_UA, DataTermsBlocked, RateLimiter, get_checked, retry_after_seconds  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -135,11 +135,14 @@ def cost_bp(name: str, date) -> float:
 # ============================================================================ data
 def _binance_get(sess, limit: RateLimiter, url: str, tries: int = 4):
     """One GET from data.binance.vision: at most 4 requests per second (shared limiter), HTTP 429 answered by waiting
-    Retry-After, the do-not-fetch list checked first. Returns the response, or None for HTTP 404 (file not listed)."""
+    Retry-After, every hop (redirects included) checked against the do-not-fetch list by get_checked(). Returns the
+    response, or None for HTTP 404 (file not listed)."""
     for a in range(tries):
         limit.wait()
         try:
-            r = sess.get(check_fetch_allowed(url), timeout=60)
+            r = get_checked(sess, url, timeout=60)   # every hop passes check_fetch_allowed(); the checked URL is sent
+        except DataTermsBlocked:
+            raise                                     # a do-not-fetch or unsafe URL, or a redirect to one: stop
         except Exception:  # noqa: BLE001  (network error: back off and retry)
             time.sleep(3 * (a + 1))
             continue
