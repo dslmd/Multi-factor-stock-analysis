@@ -13,9 +13,10 @@ data retrieved from WRDS into LLM or generative AI tools (CRSP has no exception)
 on the WRDS Cloud or WRDS JupyterHub and export only aggregate results. Do not share your login.
 Harvard Library asks users to contact its e-resources team before scripted bulk downloads. It needs the
 `wrds` package (pip install wrds) and your WRDS login with Duo approval on your phone (it prompts once
-and can save a ~/.pgpass). Output: parquet files in --out (default ./wrds_data).
+and can save a ~/.pgpass). Output: parquet files in --out (default data/wrds/ under the project root, which is
+git-ignored through data/: WRDS data must never be committed).
 
-    python3 src/wrds_pull.py --user YOUR_WRDS_USERNAME --out ./wrds_data --start 1963-01-01
+    python3 src/wrds_pull.py --user YOUR_WRDS_USERNAME --start 1963-01-01
 
 What it pulls (priority order; each block is skipped gracefully if your subscription lacks it):
   1. CRSP daily + monthly stock files, US common stocks on NYSE/AMEX/NASDAQ, with price, shares,
@@ -26,7 +27,7 @@ What it pulls (priority order; each block is skipped gracefully if your subscrip
   5. (optional, --optionm) OptionMetrics standardized 30-day ATM implied vol + 25-delta skew.
   6. (optional, --etf or --etf-only) daily price and shares outstanding of ~175 ETFs and leveraged ETFs, for
      leveraged-ETF AUM / rebalancing demand and ETF flows:
-         python3 src/wrds_pull.py --user YOUR_WRDS_USERNAME --out ./wrds_data --etf-only
+         python3 src/wrds_pull.py --user YOUR_WRDS_USERNAME --etf-only
 """
 from __future__ import annotations
 
@@ -34,6 +35,9 @@ import argparse
 from pathlib import Path
 
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUT = ROOT / "data" / "wrds"    # git-ignored (data/); never write WRDS data into the public tree
 
 
 ETF_TICKERS = """
@@ -202,7 +206,7 @@ def pull_optionm(db, out: Path, start: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--user", required=True)
-    ap.add_argument("--out", default="./wrds_data")
+    ap.add_argument("--out", default=str(DEFAULT_OUT), help="output folder (default: data/wrds/, git-ignored)")
     ap.add_argument("--start", default="1963-01-01")
     ap.add_argument("--end", default="2025-12-31")
     ap.add_argument("--optionm", action="store_true")

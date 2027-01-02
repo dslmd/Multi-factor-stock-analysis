@@ -4,7 +4,7 @@
   .fa-page { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
   .fa-page p { margin: 0; }
   .fa-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-  .fa-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0; }
+  .fa-title { font-family: var(--font-serif, Georgia, 'Times New Roman', serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0; }
   .fa-lede { font-size: var(--cds-font-size-body); color: var(--color-fg); max-width: 760px; }
   .fa-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   .fa-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
@@ -20,7 +20,7 @@
   .fa-sw-dash { width: 14px; height: 0; border-top: 2px dashed; display: inline-block; }
   .fa-chart-box { position: relative; width: 100%; min-height: 300px; }
   .fa-chart-box svg { display: block; width: 100%; overflow: visible; }
-  .fa-chart-box text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .fa-chart-box text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-sans, system-ui, sans-serif); }
   .fa-chart-box .domain, .fa-chart-box .tick line { stroke: var(--cds-chart-axis); }
   .fa-chart-box .fa-grid line { stroke: var(--cds-chart-grid); }
   .fa-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; }
@@ -60,12 +60,13 @@
 <header class="fa-head" id="top">
   <h1 class="fa-title">用 Feynman 图找股票 alpha</h1>
   <p class="fa-lede" id="takeaway">三轮 29 个实验，核验以后没有找到新的、扣掉成本还能交易的 alpha，站得住的都是已发表的效应。Feynman 图展开描述历史很准：熵产生给出 lead-lag 能赚多少，杠杆 ETF 的波动损耗和 one-loop 公式对得上。但市场的耦合是内生的：连杠杆 ETF 再平衡这种由规则决定的流动，也只在收盘价上留下不到 1 bp 的推力，第二天的回复小到不能交易。</p>
-  <p class="fa-sub">免费数据（Ken French、JKP、Open Source Asset Pricing、BEA、CBOE、Yahoo、SEC 文件、Binance）。第一轮的参数只用 1989 年以前的数据选、1990-2026 年验证（个股 2007 年以前选、2008-2026 年验证）；第二轮多数在 2000 年以后验证。第三轮只用能交易的品种：历史长的 ETF 一般用 2007 年以前选、2008-2026 年验证，宽基杠杆 ETF 用 2010-2016 年选、2017-2026 年验证，几个实验按数据起点另设切分，单股杠杆 ETF 和日内数据只当探索。一共试了至少 <b class="fa-num" data-draw="num" data-source="variant_counts" data-field="n_variants" data-where="exp=total_all" data-fmt=",d">—</b> 个变体。第一轮和第三轮每个看起来有用的结果都交给一个独立的 agent 重新实现、反驳（第二轮的 R1-R5 没有单独的验证），第三轮另外还有 6 个审计。</p>
+  <p class="fa-sub">数据：Ken French、JKP（<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>）、Open Source Asset Pricing（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）、BEA、Cboe、Yahoo Finance、SEC 文件、Binance Vision（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>）。第一轮的参数只用 1989 年以前的数据选、1990-2026 年验证（个股 2007 年以前选、2008-2026 年验证）；第二轮多数在 2000 年以后验证。第三轮只用能交易的品种：历史长的 ETF 一般用 2007 年以前选、2008-2026 年验证，宽基杠杆 ETF 用 2010-2016 年选、2017-2026 年验证，几个实验按数据起点另设切分，单股杠杆 ETF 和日内数据只当探索。一共试了至少 <b class="fa-num" data-draw="num" data-source="variant_counts" data-field="n_variants" data-where="exp=total_all" data-fmt=",d">…</b> 个变体。第一轮和第三轮每个看起来有用的结果都交给一个独立的 agent 重新实现、反驳（第二轮的 R1-R5 没有单独的验证），第三轮另外还有 6 个审计。</p>
+  <p class="fa-note" id="data-terms">数据条款：Yahoo Finance 的价格是用 yfinance 自动抓取的，Yahoo 条款不允许这样做。个股、ETF、杠杆 ETF 和 crypto 上的结果在用有授权的数据重跑之前只算初步结果，这里不分发任何 Yahoo 数据。标 [CFD] 的数字用了没有书面同意就下载的 Dukascopy 数据，也只算初步结果；用 Coinbase 数据做的结果已撤回。N7 的 BTC 数据来自 Binance Vision，换算成了纽约时间的收益，Binance 没有为本项目背书；N12 的 BTC 小时数据来自 Bitstamp 公开 API，只用于非商业研究。每个来源的条款和署名见项目代码里的 <code>DATA_LICENSES.md</code>。</p>
 </header>
 
 <section class="fa-card" id="thermometer" data-embeddable>
   <h2>熵产生温度计：日度行业 lead-lag 在 2000 年后归零</h2>
-  <p class="fa-text">把收益白化以后，一阶滞后矩阵的反对称部分 A 衡量时间反演对称性的破缺，熵产生 σ ≈ 2‖A‖²。理论上它也是 beta 中性 lead-lag 策略的 Sharpe 上限（√(σ/2)）。12 个行业在 1970 年代是 <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="ep_ind12" data-where="decade=1970s" data-fmt=".3f">—</b>（z = <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="z_ind12" data-where="decade=1970s" data-fmt=".0f">—</b>），2010 年代是 <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="ep_ind12" data-where="decade=2010s" data-fmt=".3f">—</b>（z = <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="z_ind12" data-where="decade=2010s" data-fmt=".1f">—</b>）。小盘股落后大盘股的那部分晚了十年才消失。</p>
+  <p class="fa-text">把收益白化以后，一阶滞后矩阵的反对称部分 A 衡量时间反演对称性的破缺，熵产生 σ ≈ 2‖A‖²。理论上它也是 beta 中性 lead-lag 策略的 Sharpe 上限（√(σ/2)）。12 个行业在 1970 年代是 <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="ep_ind12" data-where="decade=1970s" data-fmt=".3f">…</b>（z = <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="z_ind12" data-where="decade=1970s" data-fmt=".0f">…</b>），2010 年代是 <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="ep_ind12" data-where="decade=2010s" data-fmt=".3f">…</b>（z = <b class="fa-num" data-draw="num" data-source="ep_decades" data-field="z_ind12" data-where="decade=2010s" data-fmt=".1f">…</b>）。小盘股落后大盘股的那部分晚了十年才消失。</p>
   <div class="fa-legend" aria-hidden="true">
     <span><i class="fa-sw" data-color="0"></i>12 个行业</span>
     <span><i class="fa-sw" data-color="1"></i>10 个 size 分组</span>
@@ -78,7 +79,7 @@
 
 <section class="fa-card" id="identity" data-embeddable>
   <h2>熵产生给出 lead-lag 能赚多少：在 33 个历史窗口上成立</h2>
-  <p class="fa-text">每个点是一个十年窗口（12 行业、10 个 size 分组、49 行业）。横轴是用前半段估计的熵产生算出的单日 Sharpe，加了有限样本和波动聚集修正；纵轴是在后半段实际跑出来的单日 Sharpe。按波动率缩放的收益上，相关 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="pearson" data-where="series=volscaled|half&amp;predictor=P3_kappa_oos" data-fmt=".2f">—</b>，斜率 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="slope_through_origin" data-where="series=volscaled|half&amp;predictor=P3_kappa_oos" data-fmt=".2f">—</b>。不做修正的 √(σ/2) 在原始日收益上只有斜率 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="slope_through_origin" data-where="series=raw|half&amp;predictor=P1_sqrt_EPhalf" data-fmt=".2f">—</b>，也就是高估一倍多。</p>
+  <p class="fa-text">每个点是一个十年窗口（12 行业、10 个 size 分组、49 行业）。横轴是用前半段估计的熵产生算出的单日 Sharpe，加了有限样本和波动聚集修正；纵轴是在后半段实际跑出来的单日 Sharpe。按波动率缩放的收益上，相关 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="pearson" data-where="series=volscaled|half&amp;predictor=P3_kappa_oos" data-fmt=".2f">…</b>，斜率 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="slope_through_origin" data-where="series=volscaled|half&amp;predictor=P3_kappa_oos" data-fmt=".2f">…</b>。不做修正的 √(σ/2) 在原始日收益上只有斜率 <b class="fa-num" data-draw="num" data-source="identity_agreement" data-field="slope_through_origin" data-where="series=raw|half&amp;predictor=P1_sqrt_EPhalf" data-fmt=".2f">…</b>，也就是高估一倍多。</p>
   <div class="fa-legend" aria-hidden="true">
     <span><i class="fa-sw-dot" data-color="0"></i>按波动率缩放</span>
     <span><i class="fa-sw-dot" data-color="3"></i>原始日收益</span>
@@ -90,14 +91,14 @@
 
 <section class="fa-card" id="drag" data-embeddable>
   <h2>One-loop 修正：杠杆 ETF 的波动损耗和公式对得上</h2>
-  <p class="fa-text">每天再平衡的 L 倍基金，一年下来比 L 倍的标的少赚大约 L(L−1)/2·Σx²（x 是标的的日收益）。这就是展开里的 one-loop 项。<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n" data-where="spec=all" data-fmt="d">—</b> 个基金年（<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n_funds" data-where="spec=all" data-fmt="d">—</b> 只杠杆 ETF，<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="year_min" data-where="spec=all" data-fmt="d">—</b>-<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="year_max" data-where="spec=all" data-fmt="d">—</b> 年）里，实际损耗对这个公式回归，R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=all" data-fmt=".2f">—</b>，斜率 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="slope" data-where="spec=all" data-fmt=".2f">—</b>。同一只基金内 R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=within_fund" data-fmt=".2f">—</b>。损耗小的时候，基金费用和跟踪误差的比重变大，所以左下角的点在 y = x 上方：one-loop 项小于 10% 的 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n" data-where="spec=abs_theory_le_10pct" data-fmt="d">—</b> 个基金年，R² 只有 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=abs_theory_le_10pct" data-fmt=".2f">—</b>。</p>
+  <p class="fa-text">每天再平衡的 L 倍基金，一年下来比 L 倍的标的少赚大约 L(L−1)/2·Σx²（x 是标的的日收益）。这就是展开里的 one-loop 项。<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n" data-where="spec=all" data-fmt="d">…</b> 个基金年（<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n_funds" data-where="spec=all" data-fmt="d">…</b> 只杠杆 ETF，<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="year_min" data-where="spec=all" data-fmt="d">…</b>-<b class="fa-num" data-draw="num" data-source="drag_fit" data-field="year_max" data-where="spec=all" data-fmt="d">…</b> 年）里，实际损耗对这个公式回归，R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=all" data-fmt=".2f">…</b>，斜率 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="slope" data-where="spec=all" data-fmt=".2f">…</b>。同一只基金内 R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=within_fund" data-fmt=".2f">…</b>。损耗小的时候，基金费用和跟踪误差的比重变大，所以左下角的点在 y = x 上方：one-loop 项小于 10% 的 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="n" data-where="spec=abs_theory_le_10pct" data-fmt="d">…</b> 个基金年，R² 只有 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=abs_theory_le_10pct" data-fmt=".2f">…</b>。</p>
   <div class="fa-legend" aria-hidden="true">
     <span><i class="fa-sw-dot" data-color="0"></i>基金年</span>
     <span><i class="fa-sw-dot" data-color="1"></i>2020 年从 3 倍降到 2 倍的 8 只 Direxion 基金</span>
     <span><i class="fa-sw-dash" style="border-top-color: var(--cds-chart-reference)"></i>y = x</span>
   </div>
   <div class="fa-chart-box dash-skeleton" data-source="drag_fund_years" data-draw="drag-chart"></div>
-  <p class="fa-note">按百分点算，离线最远的是 2020 年的 JNUG、GUSH、JDST（实际比公式多 44-80 个百分点）。同一批的 DUST、ERY 基本在线上，DRIP 在线下方；TECS 2009 和 MSTU 2025 也偏了 30 多个百分点。2020 年 3 月有几天标的的单日跌幅接近 1/L，展开在 |Lx| ≥ 1 时发散：2020-03-09 XOP 跌了 36.9%，3 倍就是 −111%。不算这 8 个基金年，R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=ex_crash2020" data-fmt=".2f">—</b>，斜率 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="slope" data-where="spec=ex_crash2020" data-fmt=".2f">—</b>。这条规律赚不到钱：同时做空同一指数的多空两只基金，期望里 loop 项和 tree 项抵消，每日重置时只剩基金费用和 swap 利差（11 对验证期每年约 2.8%，约四分之一来自 2020 年 2-4 月）。没有借券费的历史数据：借券费超过每年约 2.8% 就亏，按成本表的借券费净 Sharpe 约 −2.2 到 −2.7。对数坐标，实际损耗为负（基金跑赢了 L 倍标的）的 4 个基金年没有画：2017 年的 SPXU、SPXS、SDOW、SDS。原表 638 行里 TSLL、NVDL 2023-2026 年各重复了一次，已去掉。</p>
+  <p class="fa-note">按百分点算，离线最远的是 2020 年的 JNUG、GUSH、JDST（实际比公式多 44-80 个百分点）。同一批的 DUST、ERY 基本在线上，DRIP 在线下方；TECS 2009 和 MSTU 2025 也偏了 30 多个百分点。2020 年 3 月有几天标的的单日跌幅接近 1/L，展开在 |Lx| ≥ 1 时发散：2020-03-09 XOP 跌了 36.9%，3 倍就是 −111%。不算这 8 个基金年，R² <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="r2" data-where="spec=ex_crash2020" data-fmt=".2f">…</b>，斜率 <b class="fa-num" data-draw="num" data-source="drag_fit" data-field="slope" data-where="spec=ex_crash2020" data-fmt=".2f">…</b>。这条规律赚不到钱：同时做空同一指数的多空两只基金，期望里 loop 项和 tree 项抵消，每日重置时只剩基金费用和 swap 利差（11 对验证期每年约 2.8%，约四分之一来自 2020 年 2-4 月）。没有借券费的历史数据：借券费超过每年约 2.8% 就亏，按成本表的借券费净 Sharpe 约 −2.2 到 −2.7。对数坐标，实际损耗为负（基金跑赢了 L 倍标的）的 4 个基金年没有画：2017 年的 SPXU、SPXS、SDOW、SDS。原表 638 行里 TSLL、NVDL 2023-2026 年各重复了一次，已去掉。</p>
 </section>
 
 <section class="fa-card" id="results" data-embeddable>
@@ -125,7 +126,7 @@
   <h2>第三轮：受保护的耦合去哪了</h2>
   <ul class="fa-list">
     <li><b>能预测的强制流被屏蔽。</b>杠杆 ETF 每天收盘前的再平衡（2026 年 QQQ 每动 1% 约 25 亿美元）不预测第二天的反转，收盘竞价里每 1% 只剩不到 1 bp 的推力。AUM 每天公布，N1 的解释是流动性提供者提前消化了（没有直接检验），像固定电荷被 Debye 屏蔽。月末股债再平衡 2002-2012 年有效，之后没了。</li>
-    <li><b>有效耦合可能取决于介质。</b>收盘前半小时的动量在 2024-2026 年变成了反转（前后差 t 约 3），大行情日反转消失。这和 dealer 持有正 gamma 的解释一致，但没有期权数据，还没检验，可以用 OptionMetrics 检验。</li>
+    <li><b>有效耦合可能取决于介质。</b>收盘前半小时的动量在 2024-2026 年变成了反转（前后差 t 约 3 [CFD]），大行情日反转消失。这和 dealer 持有正 gamma 的解释一致，但没有期权数据，还没检验，可以用 OptionMetrics 检验。</li>
     <li><b>连续交易里的时间之箭只在 5 分钟以下。</b>21 个品种 5 分钟到 1 天的熵产生都不显著。日度上剩下的不可逆性主要在收盘竞价的价格里：QQQ 和 TQQQ 收盘价的跟踪误差第二天会回来（约 6σ，另外 77 只杠杆 ETF 也有），但 break-even 只有 0.5-0.8 bp。跨资产的熵产生 2008 年以后很小，而且来自各市场收盘时间不同。</li>
     <li><b>有限窗口造出假的“质量”。</b>配对交易拟合出来的 OU 半衰期随窗口长度按 W^0.87 增长，纯随机游走是 W^1.02，隔一天以后回复力是零。</li>
     <li><b>没有 ETF self-energy。</b>龙头股的冲击带动同行业股票（+86 bp），ETF 不持有的股票动得几乎一样多（+68 bp）。之后只回吐一小部分（N9 原样本约 11% 和 12%，按当时的龙头股重选后约 13% 和 18%），不持有的股票回吐得不比持有的少：是行业信息，不是 ETF 资金流。</li>
@@ -157,7 +158,7 @@
 
 <script>
 window.faFmt = function (v, f) {
-  if (v === null || v === undefined || v === '') return '—';
+  if (v === null || v === undefined || v === '') return '-';
   const n = Number(v);
   if (!isFinite(n)) return String(v);
   return d3.format(f || '.2f')(n).replace('-', '−');
@@ -169,9 +170,9 @@ window.faRow = function (rows, where) {
 };
 dash.draw('num', (el) => {
   const d = dash.data(el.dataset.source);
-  if (d.status !== 'ok') { el.textContent = '—'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; }
+  if (d.status !== 'ok') { el.textContent = d.status === 'loading' ? '…' : '-'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; }
   const row = el.dataset.row !== undefined ? d.data[+el.dataset.row] : window.faRow(d.data, el.dataset.where);
-  el.textContent = row ? window.faFmt(row[el.dataset.field], el.dataset.fmt) : '—';
+  el.textContent = row ? window.faFmt(row[el.dataset.field], el.dataset.fmt) : '-';
   el.classList.remove('dash-skeleton');
 });
 </script>
@@ -258,7 +259,7 @@ dash.draw('num', (el) => {
   const FREQ = { m: '月', w: '周', d: '日', '10d': '10 天', event: '事件', h: '小时', '5m': '5 分钟', id: '日内', on: '隔夜', y: '年' };
   const NCOL = 9;
   function cell(tr, text, cls) { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; }
-  function tag(td, v) { const t = document.createElement('span'); t.className = `fa-tag fa-tag-${TAG[v] || 'dead'}`; t.textContent = v || '—'; td.append(t); }
+  function tag(td, v) { const t = document.createElement('span'); t.className = `fa-tag fa-tag-${TAG[v] || 'dead'}`; t.textContent = v || '-'; td.append(t); }
   dash.draw('results-body', (tb) => {
     const d = dash.data('results');
     tb.replaceChildren();

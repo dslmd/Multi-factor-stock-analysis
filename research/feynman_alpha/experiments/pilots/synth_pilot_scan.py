@@ -3,7 +3,8 @@ across horizon L (days) and cross-sectional aggregation (size deciles, FF25, ind
 KMP construction (rank signal = own past L-day return, cs-demeaned targets, 1-day buffer, rolling window
 spanning ~2520 trading days). Pilot only; prints a compact table."""
 import sys
-sys.path.insert(0, "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/src")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))   # the project's src/
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm

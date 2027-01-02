@@ -925,7 +925,9 @@ def main():
                          "borrow_pct_low_mid_high": BORROW, "rebate": "short proceeds earn RF",
                          "leverage": "y3_leverage_history.csv"}}
     # ------------------------------------------------------------------ cross-check vs N3 saved series
-    n3 = pd.read_csv(RES / "N3_volatility_drag_harvest_daily_returns.csv.gz", index_col=0, parse_dates=True)
+    # N3's daily series are kept privately (data/private_results/, not published; DATA_LICENSES.md)
+    n3 = pd.read_csv(ROOT / "data" / "private_results" / "N3_volatility_drag_harvest_daily_returns.csv.gz",
+                     index_col=0, parse_dates=True)
     xc = {}
     for lab, pl, kd in (("core11_D", CORE, "D"), ("core11_W", CORE, "W"), ("core11_M", CORE, "M"),
                         ("index4_D", INDEX4, "D"), ("index4_M", INDEX4, "M"), ("other7_M", OTHER7, "M")):

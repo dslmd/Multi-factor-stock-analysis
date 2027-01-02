@@ -2,7 +2,8 @@
 """N12V -- adversarial verification of N12 (cross_asset_thermometer) tradable claims.
 
 Independent re-implementation (does NOT import N12): returns rebuilt from raw Yahoo prices, own EWMA recursion,
-own P&L / cost accounting, BTC re-downloaded from Bitstamp (2011-09 .. 2026-12) and cross-checked with N12's cache.
+own P&L / cost accounting, BTC re-downloaded from Bitstamp (2011-09 .. 2026-12) and cross-checked with N12's cache
+(that download is cached in data/cache_N12V/; a rebuild reads N12's cache and fetches only the hours it lacks).
 
 Claim 1  EM_ETF_overnight_reversal_to_US_session: w_EEM = w_FXI = -y_SPY,t (vol-scaled SPY excess c2c return),
          MOC t -> MOO t+1.  Checks: exact replication; data quality of opens; costs 1x/2x + borrow; 1-day lag;
@@ -19,6 +20,12 @@ Claim 2  BTC16_to_SPY_monthly_timing: hold SPY next month if BTC month return > 
          pre-sample 2011-10 .. 2014-08 (BTC data before N12's sample).
 
 Run:  cd research/feynman_alpha && nice -n 10 timeout 1800 python3 experiments/N12V_verify.py
+
+Data terms (audit 2027-01-02, DATA_LICENSES.md): Bitstamp candles are fetched with the generic User-Agent
+'research-script/1.0', one request at a time. The Yahoo hourly and 1-minute bars are frozen local caches; fetching
+them again is disabled (Yahoo Terms of Service 2(d)). The Dukascopy S&P 500 CFD download is disabled (the Dukascopy
+Terms of Use require written consent for automated download; none has been granted), so the 2012-2026 pre-close
+check runs only from a local decoded cache; numbers built on it are provisional [CFD].
 """
 from __future__ import annotations
 
@@ -45,6 +52,8 @@ import statsmodels.api as sm  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import (DEFAULT_UA, check_fetch_allowed, dukascopy_blocked, private_figure,  # noqa: E402
+                        retry_after_seconds, yahoo_blocked)
 
 warnings.filterwarnings("ignore")
 NAME = "N12V_verify"
@@ -439,14 +448,8 @@ def hourly_decomp(Re, ONe, S, rf, days, tg):
     p = CACHE / "hourly_eem_fxi_spy.parquet"
     if p.exists():
         H = pd.read_parquet(p)
-    else:
-        import yfinance as yf
-        d = yf.download(["SPY", "EEM", "FXI"], period="730d", interval="1h", auto_adjust=True, prepost=False,
-                        progress=False, group_by="column")
-        d.index = pd.DatetimeIndex(d.index).tz_convert("America/New_York")
-        H = d["Close"].astype(float)
-        H.columns = [str(c) for c in H.columns]
-        H.to_parquet(p)
+    else:   # round 3 downloaded 730 days of split-adjusted regular-hours 1h bars from Yahoo here; disabled
+        yahoo_blocked("hourly SPY / EEM / FXI bars in experiments/N12V_verify.py (frozen cache not found)")
     t_ = H.index
     c1530 = H[(t_.hour == 14) & (t_.minute == 30)].copy()          # close of the 14:30 bar = 15:30 price
     c1600 = H[(t_.hour == 15) & (t_.minute == 30)].copy()          # close of the 15:30 bar = 16:00 price
@@ -484,57 +487,15 @@ def hourly_decomp(Re, ONe, S, rf, days, tg):
 
 
 def fetch_duka_hourly(sym="USA500IDXUSD", y0=2012, y1=2026) -> pd.DataFrame:
-    """Dukascopy public datafeed: monthly files of hourly BID candles (LZMA, 24-byte big-endian records:
-    seconds-from-month-start, open, close, low, high (x1000), volume). Cached decoded frame, UTC bar-start index."""
-    import lzma
+    """Hourly BID candles of a Dukascopy CFD (UTC bar-start index; columns o c l h v). Round 3 downloaded the monthly
+    files from the Dukascopy datafeed and decoded them into data/cache_N12V/duka_<sym>_h1.parquet. The download is
+    disabled (the Dukascopy Terms of Use require written consent for automated download, and none has been granted),
+    and the round-3 files are quarantined (data/quarantine/dukascopy/). No consent is recorded, so the decoded cache
+    is refused, not read, if it reappears; the caller then records the pre-close test as not run."""
     p = CACHE / f"duka_{sym}_h1.parquet"
     if p.exists():
-        return pd.read_parquet(p)
-    dt = np.dtype([("t", ">i4"), ("o", ">i4"), ("c", ">i4"), ("l", ">i4"), ("h", ">i4"), ("v", ">f4")])
-    frames = []
-    for y in range(y0, y1 + 1):
-        for mth in range(12):
-            if pd.Timestamp(year=y, month=mth + 1, day=1) > pd.Timestamp("2026-12-30"):
-                break
-            url = f"https://datafeed.dukascopy.com/datafeed/{sym}/{y}/{mth:02d}/BID_candles_hour_1.bi5"
-            rawp = CACHE / "duka_raw" / f"{sym}_{y}_{mth:02d}.bi5"
-            rawp.parent.mkdir(exist_ok=True)
-            if rawp.exists() and rawp.stat().st_size > 0:
-                frames.append(_decode_duka(rawp.read_bytes(), y, mth, dt))
-                continue
-            raw = None
-            for att in range(8):
-                try:
-                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
-                    with urllib.request.urlopen(req, timeout=30) as f:
-                        raw = f.read()
-                    break
-                except urllib.error.HTTPError as e:  # noqa: PERF203
-                    if e.code == 404:
-                        raw = b""
-                        break
-                    time.sleep(3 + 3 * att)
-                except Exception:  # noqa: BLE001
-                    time.sleep(3 + 3 * att)
-            if not raw:
-                log("duka missing", y, mth)
-                continue
-            rawp.write_bytes(raw)
-            frames.append(_decode_duka(raw, y, mth, dt))
-            log("duka", y, mth, "ok")
-            time.sleep(1.0)
-    out = pd.concat(frames).sort_index()
-    out = out[~out.index.duplicated()]
-    out.to_parquet(p)
-    return out
-
-
-def _decode_duka(raw: bytes, y: int, mth: int, dt) -> pd.DataFrame:
-    import lzma
-    rec = np.frombuffer(lzma.decompress(raw), dtype=dt).astype([(n, "<i8" if n != "v" else "<f8") for n in dt.names])
-    df = pd.DataFrame(rec)
-    df.index = pd.Timestamp(year=y, month=mth + 1, day=1, tz="UTC") + pd.to_timedelta(df["t"], unit="s")
-    return df[["o", "c", "l", "h", "v"]].astype(float) / np.array([1e3, 1e3, 1e3, 1e3, 1.0])
+        dukascopy_blocked(f"reading the quarantined Dukascopy cache data/cache_N12V/{p.name} (experiments/N12V_verify.py)")
+    dukascopy_blocked(f"hourly {sym} candles {y0}-{y1} in experiments/N12V_verify.py")
 
 
 def preclose_long_sample(Re, ON, ONe, S, rf, days, tg):
@@ -620,14 +581,8 @@ def capacity(pos, days):
     try:
         if p.exists():
             M = pd.read_parquet(p)
-        else:
-            import yfinance as yf
-            d = yf.download(["EEM", "FXI"], period="7d", interval="1m", auto_adjust=True, prepost=False, progress=False,
-                            group_by="column")
-            M = (d["Volume"] * d["Close"]).astype(float)
-            M.columns = [str(x) for x in M.columns]
-            M.index = pd.DatetimeIndex(M.index).tz_convert("America/New_York")
-            M.to_parquet(p)
+        else:   # round 3 downloaded the last 7 days of 1-minute bars from Yahoo here; disabled
+            yahoo_blocked("1-minute EEM / FXI bars in experiments/N12V_verify.py (frozen cache not found)")
         t_ = M.index
         first = M[(t_.hour == 9) & (t_.minute == 30)]
         next14 = M[(t_.hour == 9) & (t_.minute > 30) & (t_.minute < 45)]
@@ -644,26 +599,28 @@ def capacity(pos, days):
 
 
 # ============================================================================ claim 2 (BTC -> SPY monthly)
-def fetch_bitstamp(start="2011-09-01", end="2026-12-31") -> pd.Series:
-    p = CACHE / "btc_bitstamp_1h_2011.parquet"
-    if p.exists():
-        return pd.read_parquet(p)["close"]
-    t0 = int(pd.Timestamp(start, tz="UTC").timestamp())
-    t1 = int(pd.Timestamp(end, tz="UTC").timestamp())
+def _bitstamp_download(t0: int, t1: int) -> list:
+    """Bitstamp public API hourly OHLC rows with bar start in [t0, t1) (unix seconds): sequential requests with the
+    generic User-Agent research-script/1.0, the do-not-fetch list checked first, HTTP 429 answered by Retry-After."""
+    import urllib.error
     rows, t = [], t0
     while t < t1:
-        url = f"https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=3600&limit=1000&start={t}"
+        url = check_fetch_allowed(f"https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=3600&limit=1000&start={t}")
         for att in range(6):
             try:
-                with urllib.request.urlopen(url, timeout=30) as f:
+                req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_UA})
+                with urllib.request.urlopen(req, timeout=30) as f:
                     d = json.loads(f.read().decode())
                 break
+            except urllib.error.HTTPError as e:
+                log("bitstamp retry", att, e)
+                time.sleep(max(retry_after_seconds(e, default=3.0 * (att + 1)), 1.0) if e.code == 429 else 3 * (att + 1))
             except Exception as e:  # noqa: BLE001
                 log("bitstamp retry", att, e)
                 time.sleep(3 * (att + 1))
         else:
             raise RuntimeError("bitstamp download failed")
-        o = d["data"]["ohlc"]
+        o = [x for x in d["data"]["ohlc"] if int(x["timestamp"]) < t1]
         if not o:
             break
         rows += o
@@ -672,11 +629,43 @@ def fetch_bitstamp(start="2011-09-01", end="2026-12-31") -> pd.Series:
             break
         t = last + 3600
         time.sleep(0.2)
-    df = pd.DataFrame(rows)
-    df["timestamp"] = pd.to_datetime(df["timestamp"].astype(int), unit="s", utc=True)
-    for c in ["open", "high", "low", "close", "volume"]:
-        df[c] = df[c].astype(float)
-    df = df.drop_duplicates("timestamp").set_index("timestamp").sort_index()
+    return rows
+
+
+def fetch_bitstamp(start="2011-09-01", end="2026-12-31") -> pd.Series:
+    """Hourly BTC/USD closes from Bitstamp's public API (bar start, UTC). Cached in data/cache_N12V/.
+
+    Download each file once (DATA_LICENSES.md, rule 4): when the N12V cache is missing, the hours that N12 already
+    downloaded (data/cache_N12/btc_bitstamp_1h.parquet, 2014-09 onward) are read from N12's cache, and only the hours
+    outside it (2011-09 .. 2014-08, and any hours after its last bar) are fetched. The N12-cache cross-check in
+    claim2 is then an identity on the overlap; the cached N12V file used for the published numbers was an independent
+    download (retrieved 2026-12-30)."""
+    p = CACHE / "btc_bitstamp_1h_2011.parquet"
+    if p.exists():
+        return pd.read_parquet(p)["close"]
+    t0 = int(pd.Timestamp(start, tz="UTC").timestamp())
+    t1 = int(pd.Timestamp(end, tz="UTC").timestamp())
+    n12 = ROOT / "data" / "cache_N12" / "btc_bitstamp_1h.parquet"
+    parts = []
+    if n12.exists():
+        old = pd.read_parquet(n12)[["open", "high", "low", "close", "volume"]].sort_index()
+        old = old[(old.index >= pd.Timestamp(t0, unit="s", tz="UTC")) & (old.index < pd.Timestamp(t1, unit="s", tz="UTC"))]
+    else:
+        old = None
+    if old is not None and len(old):
+        a, b = int(old.index[0].timestamp()), int(old.index[-1].timestamp()) + 3600
+        rows = _bitstamp_download(t0, a) + _bitstamp_download(b, t1)
+        parts.append(old)
+    else:
+        rows = _bitstamp_download(t0, t1)
+    if rows:
+        df = pd.DataFrame(rows)
+        df["timestamp"] = pd.to_datetime(df["timestamp"].astype(int), unit="s", utc=True)
+        for c in ["open", "high", "low", "close", "volume"]:
+            df[c] = df[c].astype(float)
+        parts.append(df.drop_duplicates("timestamp").set_index("timestamp")[["open", "high", "low", "close", "volume"]])
+    df = pd.concat(parts).sort_index()
+    df = df[~df.index.duplicated(keep="first")]
     df.to_parquet(p)
     return df["close"]
 
@@ -920,7 +909,7 @@ def main():
     ax[2].legend(fontsize=6)
     ax[2].set_title("EM overnight 2012-26: SPY close vs S&P CFD 16:00 / 15:00 NY signal")
     fig.tight_layout()
-    fig.savefig(core.RESULTS / "fig_N12V_verify.png", dpi=110)
+    fig.savefig(private_figure("fig_N12V_verify.png"), dpi=110)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
     c1, c2 = res["claim1_em_overnight"], res["claim2_btc_spy_timing"]
     pc = c1.get("preclose_long_sample_2012_2026", {})

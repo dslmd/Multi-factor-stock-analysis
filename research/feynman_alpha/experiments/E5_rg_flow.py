@@ -23,11 +23,15 @@
     illiquid portfolios (size deciles 1-2, smallest-size row of the 5x5).
 (p) placebo/equivalence: multi-lam propagator == diagrams.rolling_propagator_forecast, perf_block == core.perf
     at h=1, iid random signals at h = 1, 5, 21, 252.
-Outputs: results/E5_rg_flow.json, fig_E5_running_couplings.png, fig_E5_lomac_decomposition.png,
+Outputs: results/E5_rg_flow.json (without part_c windows[].vix_mean; the full copy with it is written to
+         data/private_results/E5_rg_flow.json), fig_E5_running_couplings.png, fig_E5_lomac_decomposition.png,
          fig_E5_xs_coarse_graining.png, fig_E5_meshulam_bialek.png, fig_E5_hstar_net_sharpe.png
+         (fig_E5_meshulam_bialek.png is written to data/private_results/figures/, not results/: it was
+         withdrawn from the public tree by the data-terms audit of 2027-01-02)
 
 Run:  cd research/feynman_alpha && timeout 1500 python3 experiments/E5_rg_flow.py [--parts p,a,b,c,d,e]
-      [--force a,c] [--no-cache]      (intermediate pickles are cached in CACHE; ~5-8 min from scratch)
+      [--force a,c] [--no-cache]      (intermediate pickles are cached in data/cache_E5/ or $E5_CACHE_DIR;
+      ~5-8 min from scratch)
 """
 from __future__ import annotations
 
@@ -53,6 +57,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure, private_path  # noqa: E402
 import diagrams  # noqa: E402
 
 import matplotlib  # noqa: E402
@@ -72,7 +77,7 @@ PERIODS = {"full": ("1926-07-01", "2026-12-31"),
            "1990-2026": ("1990-01-01", "2026-12-31"),
            "2015-2026": ("2015-01-01", "2026-12-31")}
 DESC_PERIODS = ["1926-1962", "1963-1989", "1990-2026", "2015-2026"]
-CACHE = Path("/tmp/claude-0/s/687877907607/scratchpad/E5_cache")
+CACHE = Path(os.environ.get("E5_CACHE_DIR", ROOT / "data" / "cache_E5"))   # intermediate pickles; data/ is git-ignored
 RNG_SEED = 20261230
 T0 = time.time()
 
@@ -1428,7 +1433,7 @@ def main():
     if "c" in parts:
         res_c = cached("part_c", lambda: part_c(np.random.default_rng(RNG_SEED + 4)), force, args.no_cache)
         results["part_c"] = res_c
-        fig_mb(res_c, core.RESULTS / "fig_E5_meshulam_bialek.png")
+        fig_mb(res_c, private_figure("fig_E5_meshulam_bialek.png"))  # withdrawn from results/ (data-terms audit)
         S = res_c["summary"]
         log(f"   MB: alpha_raw mean={S['alpha_raw_mean']:.3f} [{S['alpha_raw_min']:.3f},{S['alpha_raw_max']:.3f}] "
             f"alpha_resid={S['alpha_resid_mean']:.3f} null={S['alpha_null_mean']:.3f} "
@@ -1468,7 +1473,24 @@ def main():
     results["meta"]["n_variants_tried"] = int(sum(n_var.values()))
     results["meta"]["runtime_sec"] = time.time() - T0
     out_name = "E5_rg_flow" if parts >= {"p", "a", "b", "c", "d", "e"} else "E5_rg_flow_partial"
-    p = core.save_json(results, out_name)
+    # Data terms (DATA_LICENSES.md, Cboe): part_c windows[].vix_mean is a rolling mean of the daily Cboe VIX close,
+    # i.e. a derived index path. The full results go to data/private_results/ (git-ignored); the public copy in
+    # results/ keeps the aggregate VIX statistics of part_c.summary but drops the per-window VIX means.
+    core.save_json(results, out_name, directory=private_path(f"{out_name}.json").parent)
+    public = dict(results)
+    if isinstance(results.get("part_c"), dict) and "windows" in results["part_c"]:
+        win = results["part_c"]["windows"]
+        public["part_c"] = {**results["part_c"], "windows": [{k: v for k, v in w.items() if k != "vix_mean"} for w in win]}
+        public["data_terms_redaction"] = {
+            "date": "2027-01-02",
+            "removed": f"part_c.windows[*].vix_mean: the mean of the Cboe VIX index over each of the {len(win)} rolling "
+                       f"two-year windows ({win[0]['start'][:4]}-{win[-1]['end'][:4]}), a dated series derived from the "
+                       f"VIX index path." if win else "part_c.windows[*].vix_mean",
+            "reason": "Cboe allows one private copy of its index data; publishing daily-derived series or charts of "
+                      "index paths is not allowed.",
+            "kept": "part_c.summary correlations and VIX-quartile averages (aggregates); all other window statistics.",
+            "full_copy": f"data/private_results/{out_name}.json (git-ignored; private use only)"}
+    p = core.save_json(public, out_name)
     log(f"saved {p}  n_variants={results['meta']['n_variants_tried']}")
 
 

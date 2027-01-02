@@ -29,6 +29,7 @@ import statsmodels.api as sm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 T0 = time.time()
 CACHE = ROOT / "data" / "cache_N4V"
@@ -637,7 +638,7 @@ def main():
             ax.grid(alpha=0.3)
             ax.legend(fontsize=7)
         fig.tight_layout()
-        fig.savefig(RES / "fig_N4V_verify.png", dpi=110)
+        fig.savefig(private_figure("fig_N4V_verify.png"), dpi=110)  # withdrawn from results/ (data-terms audit)
         plt.close(fig)
     except Exception as e:  # noqa: BLE001
         print("fig error", e)

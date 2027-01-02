@@ -7,7 +7,10 @@ a step at the open:  r_open->close carries NO information about the closed-hours
 (under-reaction) gives continuation; overshoot (attention / retail demand at the open) gives reversal.
 
 Data / timing (all clocks America/New_York):
-  * BTC: Binance BTCUSDT 5-minute klines 2017-08-17..2026-12-29 (data.binance.vision; cached in data/cache_N7/).
+  * BTC: Binance BTCUSDT 5-minute klines 2017-08-17..2026-12-29 (data.binance.vision, Binance Vision data under
+    CC BY-NC-SA 4.0; cached in data/cache_N7/; fetched with User-Agent research-script/1.0, at most 4 requests/s;
+    a new download checks every zip against Binance's .CHECKSUM file and records it in binance_raw/_manifest.csv;
+    the results JSON carries the Binance Vision attribution and licence).
     Price at time T = open of the 5-minute bar starting at T.  Cross-checked against Yahoo BTC-USD hourly
     (16:00->09:00 returns: corr 0.9985) and Yahoo daily bars (Yahoo daily close of date D = price at 00:00 UTC of
     D+1 = 19:00 EST / 20:00 EDT on D: corr of daily log returns 0.995 at lag 0, 0.94-0.96 at +-1h).
@@ -31,10 +34,13 @@ Everything else is exploratory / descriptive and counted in n_variants.
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import io
 import sys
 import time
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -43,6 +49,7 @@ import statsmodels.api as sm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import core  # noqa: E402
+from data_terms import DEFAULT_UA, RateLimiter, check_fetch_allowed, retry_after_seconds  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -56,6 +63,14 @@ CACHE.mkdir(exist_ok=True)
 LAST_DAY = "2026-12-29"           # 2026-12-30 is a partial day in the daily files
 NV = {"n": 0}                    # variant counter (specifications examined in this script)
 EXPLORATORY_VARIANTS = 140       # specifications examined in scratch exploration before writing this script
+# Binance Vision Dataset Terms v1.1: CC BY-NC-SA 4.0; shared derivative works credit Binance Vision (DATA_LICENSES.md).
+BINANCE_LICENSE = "CC BY-NC-SA 4.0"
+BINANCE_ATTRIBUTION = (
+    "Contains data from Binance Vision (https://data.binance.vision), licensed under CC BY-NC-SA 4.0 "
+    "(https://creativecommons.org/licenses/by-nc-sa/4.0/) under the Binance Vision Dataset Terms v1.1 (21 Dec 2026). "
+    "BTCUSDT 5-minute klines were resampled to New York clock times and converted to returns. "
+    "results/fig_N7_binned.png, results/fig_N7_gated_propagator.png and the N7 statistics in results/*.json are derived "
+    "from these data and are licensed CC BY-NC-SA 4.0. Binance does not endorse this project.")
 RNG = np.random.default_rng(7)
 
 EARLY_CLOSE = pd.DatetimeIndex([
@@ -68,9 +83,11 @@ OTHER = {"CLSK": "2021-01-01", "HOOD": "2021-07-29", "IBIT": "2024-01-11", "FBTC
          "QQQ": "2018-01-01"}
 
 
-# Split history (yfinance Ticker.splits, fetched 2026-12-30; value = new shares per old share).  Yahoo prices are
-# split-adjusted, so the price actually traded before a split = adjusted price * ratio.  Needed for the tick-size
-# cost floor (MARA traded at ~$1-2 in 2018-2020: half a 1-cent tick alone is 25-50 bp).
+# Split history (value = new shares per old share), hard-coded from a one-off yfinance Ticker.splits lookup on
+# 2026-12-30; the code makes no Yahoo request (automated Yahoo collection is disabled: Yahoo Terms of Service 2(d),
+# see DATA_LICENSES.md).  Yahoo prices are split-adjusted, so the price actually traded before a split = adjusted
+# price * ratio.  Needed for the tick-size cost floor (MARA traded at ~$1-2 in 2018-2020: half a 1-cent tick alone
+# is 25-50 bp).
 SPLITS = {"MARA": [("2017-10-30", 0.25), ("2019-04-08", 0.25)], "CLSK": [("2019-12-11", 0.1)],
           "MSTR": [("2024-08-08", 10.0)]}
 RAWPX: dict = {}   # name -> Series of previous-day raw (as-traded) close, filled in main()
@@ -116,32 +133,97 @@ def cost_bp(name: str, date) -> float:
 
 
 # ============================================================================ data
+def _binance_get(sess, limit: RateLimiter, url: str, tries: int = 4):
+    """One GET from data.binance.vision: at most 4 requests per second (shared limiter), HTTP 429 answered by waiting
+    Retry-After, the do-not-fetch list checked first. Returns the response, or None for HTTP 404 (file not listed)."""
+    for a in range(tries):
+        limit.wait()
+        try:
+            r = sess.get(check_fetch_allowed(url), timeout=60)
+        except Exception:  # noqa: BLE001  (network error: back off and retry)
+            time.sleep(3 * (a + 1))
+            continue
+        if r.status_code == 404:
+            return None
+        if r.status_code == 429:
+            time.sleep(max(retry_after_seconds(r, default=5.0 * 2 ** a), 1.0))
+            continue
+        if r.status_code >= 500:
+            time.sleep(3 * (a + 1))
+            continue
+        r.raise_for_status()
+        return r
+    raise RuntimeError(f"data.binance.vision: no usable answer after {tries} tries: {url}")
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def binance_5m() -> pd.Series:
-    """BTCUSDT 5-minute bars; returns price at bar start (open), indexed by NY time."""
+    """BTCUSDT 5-minute bars; returns price at bar start (open), indexed by NY time.
+
+    Download (only when the cached parquet is missing): each zip is fetched once and checked against the SHA-256 in
+    Binance's <file>.CHECKSUM (Binance Vision FAQ; DATA_LICENSES.md, rule 4). A zip that is already on disk but not
+    yet recorded as verified is checked against its .CHECKSUM before use. URL, retrieval time and checksum go into
+    data/cache_N7/binance_raw/_manifest.csv. A checksum mismatch stops the build; nothing is overwritten or deleted."""
     p = CACHE / "btcusdt_5m.parquet"
     if not p.exists():
         import requests
         raw = CACHE / "binance_raw"
         raw.mkdir(exist_ok=True)
+        manifest_path = raw / "_manifest.csv"
+        fields = ["file", "url", "retrieved_utc", "sha256", "checksum_verified"]
+        manifest = {}
+        if manifest_path.exists():
+            with open(manifest_path, newline="") as f:
+                manifest = {row["file"]: row for row in csv.DictReader(f)}
         sess = requests.Session()
+        sess.headers["User-Agent"] = DEFAULT_UA
+        limit = RateLimiter(0.25)          # at most 4 requests per second
         urls = [(f"https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/5m/BTCUSDT-5m-{m.strftime('%Y-%m')}.zip")
                 for m in pd.period_range("2017-08", "2026-11", freq="M")]
         urls += [(f"https://data.binance.vision/data/spot/daily/klines/BTCUSDT/5m/BTCUSDT-5m-{d.strftime('%Y-%m-%d')}.zip")
                  for d in pd.date_range("2026-12-01", "2026-12-29")]
-        for u in urls:
-            dest = raw / u.split("/")[-1]
-            if dest.exists():
-                continue
-            for a in range(4):
-                try:
-                    r = sess.get(u, timeout=60)
-                    if r.status_code == 404:
-                        break
-                    r.raise_for_status()
-                    dest.write_bytes(r.content)
-                    break
-                except Exception:  # noqa: BLE001
-                    time.sleep(3 * (a + 1))
+        try:
+            for u in urls:
+                dest = raw / u.split("/")[-1]
+                done = manifest.get(dest.name, {})
+                if dest.exists() and done.get("checksum_verified") == "yes" and done.get("sha256") == _sha256_file(dest):
+                    continue
+                rc = _binance_get(sess, limit, u + ".CHECKSUM")
+                if rc is None:                 # no checksum listed: the zip does not exist (yet) either
+                    continue
+                expected = rc.text.split()[0].strip().lower()
+                if dest.exists():
+                    got = _sha256_file(dest)
+                else:
+                    r = _binance_get(sess, limit, u)
+                    if r is None:
+                        continue
+                    got = hashlib.sha256(r.content).hexdigest()
+                    if got == expected:
+                        dest.write_bytes(r.content)
+                if got != expected:
+                    raise RuntimeError(f"{dest.name}: SHA-256 {got} does not match {u}.CHECKSUM ({expected}); "
+                                       f"stopped, nothing overwritten")
+                manifest[dest.name] = {"file": dest.name, "url": u,
+                                       "retrieved_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                       "sha256": expected, "checksum_verified": "yes"}
+        finally:
+            with open(manifest_path, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=fields)
+                w.writeheader()
+                for k in sorted(manifest):
+                    w.writerow({c: manifest[k].get(c, "") for c in fields})
+        unverified = [f.name for f in sorted(raw.glob("BTCUSDT-5m-*.zip"))
+                      if manifest.get(f.name, {}).get("checksum_verified") != "yes"]
+        if unverified:
+            raise RuntimeError(f"{len(unverified)} Binance zips without a verified .CHECKSUM, e.g. {unverified[:3]}")
         frames = []
         for f in sorted(raw.glob("BTCUSDT-5m-*.zip")):
             with zipfile.ZipFile(f) as z:
@@ -788,6 +870,8 @@ def main():
     res["n_variants_exploratory_scratch"] = EXPLORATORY_VARIANTS
     res["n_variants_total"] = NV["n"] + EXPLORATORY_VARIANTS
     res["runtime_sec"] = round(time.time() - t0, 1)
+    res["license"] = BINANCE_LICENSE              # Binance Vision Dataset Terms v1.1: derived statistics stay CC BY-NC-SA
+    res["attribution"] = BINANCE_ATTRIBUTION
     core.save_json(res, NAME)
     # console summary
     p = PB["2018-26"]["PRIMARY_cont"]

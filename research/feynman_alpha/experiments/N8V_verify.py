@@ -48,6 +48,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 warnings.filterwarnings("ignore")
 NAME = "N8V_verify"
@@ -629,7 +630,7 @@ def figure(qx, fd, fmask, rf, earn, plc, rob):
     ax[1, 1].tick_params(axis="x", rotation=90)
     ax[1, 1].set_title("QQQ FOMC-eve overnight mean by year (bp)")
     fig.tight_layout()
-    fig.savefig(RES / "fig_N8V_fomc_night_verify.png", dpi=120)
+    fig.savefig(private_figure("fig_N8V_fomc_night_verify.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 

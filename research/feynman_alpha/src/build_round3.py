@@ -1,9 +1,13 @@
 """Round-3 data: tradable ETFs, leveraged ETFs (index, sector, single-stock), liquid single stocks, crypto,
 volatility ETPs, cross-asset ETFs, futures; daily (max history), hourly (last 730 days), 5-minute (last 60 days).
 
-    python3 src/build_round3.py
+The price panels were downloaded in round 3 with the unofficial Yahoo Finance client. Section 2(d) of the Yahoo
+Terms of Service forbids automated collection, so the download is disabled (src/data_terms.py, DATA_LICENSES.md):
+    python3 src/build_round3.py                  refuses
+The y3_*.parquet price files already on disk stay frozen; results built on them are provisional. The two options
+at the end of this docstring only read the saved price files and still work.
 
-Writes data/clean/:
+Wrote data/clean/:
   y3_daily_{open,high,low,close,adjclose,volume}.parquet   date x ticker (OHLC split-adjusted, raw dividends)
   y3_daily_ret.parquet      close-to-close total return (from adjusted close)
   y3_daily_ret_on.parquet   overnight return  adj_open_t / adjclose_{t-1} - 1, adj_open = open * adjclose/close
@@ -44,15 +48,16 @@ Found by the round-3 audits (results/OPENA_audit.json, SCANA_audit.json, N9A_aud
 """
 from __future__ import annotations
 
-import time
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import yfinance as yf
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEAN = ROOT / "data" / "clean"
+sys.path.insert(0, str(ROOT / "src"))
+from data_terms import yahoo_blocked  # noqa: E402
 
 # ticker: (category, leverage, underlying proxy, notes)
 LEV = {
@@ -239,13 +244,8 @@ def category(t):
 
 
 def dl(tickers, **kw):
-    for attempt in range(4):
-        try:
-            return yf.download(tickers, progress=False, threads=True, group_by="column", **kw)
-        except Exception as e:  # noqa: BLE001
-            print("retry", attempt, e)
-            time.sleep(5 * (attempt + 1))
-    raise RuntimeError("download failed")
+    """Round 3 downloaded the price panels here from Yahoo Finance. Disabled: Yahoo Terms of Service 2(d)."""
+    yahoo_blocked(f"price download of {len(tickers)} tickers {kw} in src/build_round3.py")
 
 
 def save_fields(df, prefix, fields):
@@ -313,7 +313,6 @@ def write_meta(adj, daily_list):
 
 
 def main():
-    import sys
     daily_list = sorted(set(LEV) | set(STOCKS) | set(ETFS) | set(CRYPTO) | set(INDEX))
     rd = lambda f: pd.read_parquet(CLEAN / f"y3_daily_{f}.parquet")  # noqa: E731
     if "--returns-only" in sys.argv:  # recompute the return files from the saved price files, no download
@@ -322,24 +321,14 @@ def main():
     if "--meta-only" in sys.argv:  # rewrite y3_meta.csv and y3_leverage_history.csv from the saved prices
         write_meta(rd("adjclose"), daily_list)
         return
-    print("daily tickers:", len(daily_list))
-    d = dl(daily_list, period="max", interval="1d", auto_adjust=False, actions=False)
-    d.index = pd.DatetimeIndex(d.index).tz_localize(None).normalize()
-    F = save_fields(d, "y3_daily", ["Open", "High", "Low", "Close", "Adj Close", "Volume"])
-    close, adj, opn = F["Close"], F["Adj Close"], F["Open"]
-    adj = adj.where(adj > 0)
-    write_daily_returns(close, adj, opn)
-    write_meta(adj, daily_list)
-
-    h = dl(HOURLY, period="730d", interval="1h", auto_adjust=True, prepost=False)
-    h.index = pd.DatetimeIndex(h.index).tz_convert("America/New_York")
-    save_fields(h, "y3_hourly", ["Open", "High", "Low", "Close", "Volume"])
-    print("hourly", h.shape, h.index.min(), h.index.max())
-
-    m = dl(FIVEMIN, period="60d", interval="5m", auto_adjust=True, prepost=False)
-    m.index = pd.DatetimeIndex(m.index).tz_convert("America/New_York")
-    save_fields(m, "y3_5m", ["Open", "High", "Low", "Close", "Volume"])
-    print("5m", m.shape, m.index.min(), m.index.max())
+    # Round 3 built the price files with three downloads, now disabled (provenance of the frozen files):
+    #   daily   all of daily_list, period "max",  interval 1d, unadjusted OHLC + Adj Close -> y3_daily_*,
+    #           then write_daily_returns() and write_meta()
+    #   hourly  HOURLY,  period "730d", interval 1h, split-adjusted, regular hours, tz America/New_York -> y3_hourly_*
+    #   5-min   FIVEMIN, period "60d",  interval 5m, split-adjusted, regular hours, tz America/New_York -> y3_5m_*
+    #   (save_fields() wrote one parquet per field)
+    yahoo_blocked("round-3 daily / hourly / 5-minute price downloads in src/build_round3.py; the frozen "
+                  "data/clean/y3_*.parquet files are unchanged; --returns-only and --meta-only still work")
 
 
 if __name__ == "__main__":

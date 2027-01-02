@@ -7,7 +7,8 @@ P4  Cubic (Hermite He3) relative-trend vertex for FF49 monthly, by epoch (runnin
 P5  Alignment of the empirical antisymmetric lag-1 matrix of FF49 with the BEA IO antisymmetric matrix
 """
 import sys
-sys.path.insert(0, "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/src")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))   # the project's src/
 import numpy as np
 import pandas as pd
 import scipy.linalg as sla
@@ -215,7 +216,7 @@ def p4():
 
 # ------------------------------------------------------------------ P5 IO alignment of antisymmetric part
 def p5():
-    z = np.load("/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/clean/io_ff49_flows.npz", allow_pickle=True)
+    z = np.load(Path(__file__).resolve().parents[2] / "data" / "clean" / "io_ff49_flows.npz", allow_pickle=True)
     inds = list(z["industries"])
     Fm = np.mean([z[k] for k in z.keys() if k.startswith("y")], axis=0)
     Fm = Fm.copy()

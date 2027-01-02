@@ -11,7 +11,7 @@
       "NFP": "Employment Situation release day, BLS scheduling rule (Savor-Wilson 2013; Jones-Lamont-Lumsdaine 1998)",
       "NFP_ff": "first Friday of the month (task approximation; robustness)"
     },
-    "cpi": "skipped: www.bls.gov returns HTTP 403 to automated requests (BLS bot policy)",
+    "cpi": "www.bls.gov blocks robots that do not identify their owner (BLS pss.htm); not retried.",
     "periods": {
       "design": [
         "1993-02-01",

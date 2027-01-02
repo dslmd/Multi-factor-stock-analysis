@@ -31,6 +31,11 @@ Parts
     stocks and 1-2 bp on the ETF.  Design 2000-2007, validation 2008-2026, recent 2015-2026.
 
 Run:  cd research/feynman_alpha && nice -n 10 timeout 1800 python3 experiments/N9_etf_flow_spillover.py
+
+Data terms (audit 2027-01-02, DATA_LICENSES.md): the earnings calendar comes from a frozen local cache of Yahoo
+earnings dates; fetching it again is disabled (Yahoo Terms of Service 2(d) forbid automated collection). The
+per-event table is written to data/private_results/N9_etf_flow_spillover_events.csv (not published); results/ gets
+the JSON of summary statistics only.
 """
 from __future__ import annotations
 
@@ -46,6 +51,7 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_path, yahoo_blocked  # noqa: E402
 
 CACHE = ROOT / "data" / "cache_N9"
 CACHE.mkdir(parents=True, exist_ok=True)
@@ -406,19 +412,13 @@ def summarize_profiles(ev, prof, mask, name="", tau=TAU):
 
 
 def earnings_reaction_days(P):
-    """Yahoo earnings timestamps (cached, 2002+) -> set of (ticker, day) for D and D+1, D = first trading day >= date."""
+    """Yahoo earnings timestamps (frozen local cache, 2002+) -> set of (ticker, day) for D and D+1,
+    D = first trading day >= date."""
     f = CACHE / "mega_earnings_dates_yahoo.csv"
     if not f.exists():
-        import yfinance as yf
-        rows = []
-        for t in MEGAS:
-            d = yf.Ticker(t).get_earnings_dates(limit=100).reset_index()
-            d.columns = ["ts", "eps_est", "eps_rep", "surprise"]
-            d["ticker"] = t
-            rows.append(d)
-        out = pd.concat(rows)
-        out["ts"] = out["ts"].astype(str)
-        out.to_csv(f, index=False)
+        # round 3 scraped these with the Yahoo earnings-calendar call (limit 100 per ticker); disabled
+        yahoo_blocked("earnings-date lookup for the N9 mega-caps in experiments/N9_etf_flow_spillover.py "
+                      f"(frozen cache {f.name} not found)")
     e = pd.read_csv(f)
     ts = e["ts"].str.slice(0, 19)
     tt = pd.to_datetime(ts)
@@ -866,7 +866,8 @@ def main():
                  "mega-caps and GOOG; control = current S&P 400/600 members of the same composition (not held by SPDRs)",
         "returns": "recomputed from yahoo_adjclose without the split-adjusted $2 filter of stk_ret_d (which deletes NVDA "
                    "before 2016 and AAPL before 2005)",
-        "earnings_calendar": "Yahoo get_earnings_dates (limit 100, 2002+); event flagged 'earnings' if on D or D+1, "
+        "earnings_calendar": "Yahoo earnings dates (frozen local cache, limit 100 per ticker, 2002+); event flagged "
+                             "'earnings' if on D or D+1, "
                              "D = first trading day on/after the announcement date (clock time right ~90% for big moves)",
         "literature": "Ben-David, Franzoni & Moussawi (2018 JF): ETF ownership adds reverting non-fundamental volatility. "
                       "Bhojraj, Mohanram & Zhang (2020 JAE): followers in SECTOR ETFs react more and reverse LESS after "
@@ -879,7 +880,7 @@ def main():
     ev["w_hat"] = [W.get((m, E), pd.Series(dtype=float)).get(t, np.nan) for m, E, t in zip(ev.mega, ev.etf, ev.date)]
     ev["impulse"] = ev["w_hat"].clip(0, 0.6) * ev["e"].abs()
     ev["av_etf"] = [AV[E].get(t, np.nan) if E in AV else np.nan for E, t in zip(ev.etf, ev.date)]
-    ev.to_csv(core.RESULTS / "N9_etf_flow_spillover_events.csv", index=False)
+    ev.to_csv(private_path("N9_etf_flow_spillover_events.csv"), index=False)   # per-event table: not published
     prof, npeer = event_profiles(P, A, ev)
     inn = (ev["kind"] == "in_etf").values
     res["events"] = {"n_by_kind_etf": {f"{k}|{e}": int(v) for (k, e), v in ev.groupby(["kind", "etf"]).size().items()},

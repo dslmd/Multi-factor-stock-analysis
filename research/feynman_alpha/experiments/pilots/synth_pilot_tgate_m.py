@@ -9,7 +9,8 @@ Cross vertex: Vx = peer mean of the per-stock normal-ordered product :r_j AV_j:,
 Also an 'information/liquidity split' of the peer return: P_hi (peers with AV above cs median) vs P_lo.
 """
 import sys
-sys.path.insert(0, "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/src")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))   # the project's src/
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm

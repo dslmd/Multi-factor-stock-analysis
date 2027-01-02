@@ -7,12 +7,24 @@ Sources (all cached under data/cache_N1/):
       - N-Q        schedule of investments 'TOTAL NET ASSETS' quarterly  (Jan/Jul)        2009-2019
       - N-CSR(S)   same parser, used for 2018-2019 (after N-SAR was retired)
       - N-PORT-P   netAssets at fiscal-quarter end + monthly flows/returns -> 3 month-end anchors per filing (2019-2026)
-      - Direxion holdings CSV (today's shares outstanding) and Yahoo totalAssets (today) as the final anchor.
+      - Direxion holdings CSV (today's shares outstanding) as the final anchor. Funds without one used Yahoo
+        'totalAssets' (today) in round 3; that lookup is disabled (Yahoo Terms of Service 2(d) forbid automated
+        collection) and the 13 frozen round-3 values kept in letf_aum_anchors.csv are reused read-only.
     Daily AUM between anchors: implied split-adjusted shares = net assets / close at each anchor, log-linear
     interpolation of shares, AUM_t = shares_t * close_t.  True daily shares outstanding were published by the issuers
     every day, so the interpolation is a reconstruction (with measurement error) of public information, not look-ahead.
 
 Output: data/cache_N1/letf_aum_daily.parquet (date x ticker, $), data/cache_N1/letf_aum_anchors.csv, letf_meta_n1.csv
+
+Network identity and pacing (data-terms audit, 2027-01-02; see DATA_LICENSES.md). Cached responses are reused
+without any request.
+  * SEC EDGAR: the User-Agent is read from the environment variable SEC_USER_AGENT ('<project or name> <contact
+    e-mail>', SEC fair-access policy) at run time; without it the script refuses to contact EDGAR. One rate limiter
+    for all EDGAR requests (at most 5 per second). HTTP 429 or the SEC 'undeclared automated tool' page stops the
+    run instead of retrying. The browse-edgar lookup in series_nport_filings() must be replaced before any re-run
+    that is not fully cached (see the note there).
+  * ProShares and Direxion: User-Agent 'research-script/1.0', at least 1 s between requests; HTTP 429 stops the
+    run. Issuer data: private research use, aggregates only, with attribution to the issuer.
 """
 from __future__ import annotations
 
@@ -32,12 +44,15 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import DEFAULT_UA, RateLimiter, sec_user_agent, yahoo_blocked  # noqa: E402
 
 CACHE = ROOT / "data" / "cache_N1"
 (CACHE / "proshares").mkdir(parents=True, exist_ok=True)
 (CACHE / "edgar").mkdir(parents=True, exist_ok=True)
-UA_SEC = {"User-Agent": "academic-research-script research@university.edu", "Accept-Encoding": "gzip, deflate"}
-UA_WEB = {"User-Agent": "Mozilla/5.0"}
+UA_WEB = {"User-Agent": DEFAULT_UA}     # ProShares and Direxion: honest generic User-Agent
+WEB_LIMIT = RateLimiter(1.0)            # at least 1 s between ProShares / Direxion requests
+EDGAR_LIMIT = RateLimiter(0.2)          # one limiter for every SEC EDGAR request: at most 5 per second
+SEC_REFUSAL_MARKERS = (b"Undeclared Automated Tool", b"Request Rate Threshold Exceeded")
 
 # ticker -> (underlying, leverage, issuer). Leverage changes handled in LEV_CHANGES.
 LETFS = {
@@ -111,27 +126,38 @@ def norm_name(s: str) -> str:
 
 
 # ----------------------------------------------------------------------------- HTTP with cache
-def cached_get(url: str, sec: bool = True, binary: bool = False, sleep: float = 0.13):
+def cached_get(url: str, sec: bool = True, binary: bool = False):
+    """GET with a file cache (data/cache_N1/edgar/, also used for the Direxion holdings files). sec=True: SEC EDGAR
+    (declared User-Agent from SEC_USER_AGENT, shared 5-per-second limiter); sec=False: issuer website
+    (research-script/1.0, at least 1 s between requests). HTTP 429, or the SEC refusal page, raises at once."""
     h = hashlib.md5(url.encode()).hexdigest()
     p = CACHE / "edgar" / h
     if p.exists():
         b = p.read_bytes()
         return b if binary else b.decode("latin-1")
-    for attempt in range(5):
+    if sec:
+        headers, limiter = {"User-Agent": sec_user_agent(), "Accept-Encoding": "gzip, deflate"}, EDGAR_LIMIT
+    else:
+        headers, limiter = UA_WEB, WEB_LIMIT
+    for attempt in range(3):
+        limiter.wait()
         try:
-            r = requests.get(url, headers=UA_SEC if sec else UA_WEB, timeout=120)
-            if r.status_code == 200:
-                p.write_bytes(r.content)
-                time.sleep(sleep)
-                return r.content if binary else r.content.decode("latin-1")
-            if r.status_code in (429, 500, 502, 503, 504):
-                time.sleep(5 * (attempt + 1))
-                continue
-            print("HTTP", r.status_code, url)
-            return None
-        except Exception as e:  # noqa: BLE001
+            r = requests.get(url, headers=headers, timeout=120)
+        except requests.RequestException as e:
             print("err", e, url)
             time.sleep(3 * (attempt + 1))
+            continue
+        if r.status_code == 429 or (sec and any(m in r.content[:20000] for m in SEC_REFUSAL_MARKERS)):
+            raise RuntimeError(f"HTTP {r.status_code} from {url}: the server refused the request (rate limit or "
+                               "undeclared automated tool). Stopped instead of retrying.")
+        if r.status_code == 200:
+            p.write_bytes(r.content)
+            return r.content if binary else r.content.decode("latin-1")
+        if r.status_code in (500, 502, 503, 504):
+            time.sleep(5 * (attempt + 1))
+            continue
+        print("HTTP", r.status_code, url)
+        return None
     return None
 
 
@@ -139,13 +165,15 @@ def cached_get(url: str, sec: bool = True, binary: bool = False, sleep: float = 
 def proshares_aum(t: str) -> pd.Series | None:
     p = CACHE / "proshares" / f"{t}.csv"
     if not p.exists() or p.stat().st_size < 1000:
+        WEB_LIMIT.wait()
         r = requests.get(f"https://accounts.profunds.com/etfdata/ByFund/{t}-historical_nav.csv", headers=UA_WEB,
                          timeout=120)
+        if r.status_code == 429:
+            raise RuntimeError(f"HTTP 429 from ProShares for {t}; stopped instead of retrying.")
         if r.status_code != 200:
             print("proshares fail", t, r.status_code)
             return None
         p.write_bytes(r.content)
-        time.sleep(0.5)
     d = pd.read_csv(p)
     d["Date"] = pd.to_datetime(d["Date"], format="%m/%d/%Y")
     d = d.set_index("Date").sort_index()
@@ -166,6 +194,11 @@ def submissions(cik: int) -> pd.DataFrame:
 
 
 def series_nport_filings(series_id: str) -> list[tuple[str, str]]:
+    # TO REPLACE BEFORE ANY RE-RUN: /cgi-bin/browse-edgar is disallowed for robots by www.sec.gov/robots.txt
+    # ("Disallow: /cgi-bin"). The round-3 responses are cached in data/cache_N1/edgar/ and a fully cached re-run makes
+    # no request here, but any new lookup must go through the EDGAR submissions JSON (data.sec.gov/submissions/) or
+    # the Form N-PORT data sets instead. (The SEC's own RSS feeds link browse-edgar Atom URLs, and scanning the
+    # submissions JSON of every trust costs more requests: decide on the replacement before re-running.)
     url = (f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={series_id}&type=NPORT-P&dateb="
            f"&owner=include&count=100&output=atom")
     x = cached_get(url)
@@ -239,7 +272,19 @@ def parse_nport(xml: str):
 
 
 # ----------------------------------------------------------------------------- build
+def frozen_yahoo_anchors() -> dict:
+    """Round-3 Yahoo 'totalAssets' anchors kept in letf_aum_anchors.csv: frozen local Yahoo data, reused read-only
+    (the lookup itself is disabled)."""
+    p = CACHE / "letf_aum_anchors.csv"
+    if not p.exists():
+        return {}
+    a = pd.read_csv(p, parse_dates=["date"])
+    a = a[a.source == "yahoo_totalassets"]
+    return {r.ticker: (r.date, float(r.net_assets)) for r in a.itertuples()}
+
+
 def main():
+    frozen_yahoo = frozen_yahoo_anchors()   # read before letf_aum_anchors.csv is rewritten below
     close = core.load("y3_daily_close")
     spy = core.load("y3_daily_ret")["SPY"].dropna()
     tdays = spy.index[spy.index <= "2026-12-29"]
@@ -301,7 +346,7 @@ def main():
                 anchors.append((t, dt, v, "nport" if k == 0 else "nport_back"))
         print(t, "nport filings", len(fl))
 
-    # --- current anchors: Direxion holdings CSV shares * close; Yahoo totalAssets for others
+    # --- current anchors: Direxion holdings CSV shares * close; for others the frozen round-3 Yahoo totalAssets
     last_day = tdays[-1]
     for t, (u, L, iss) in LETFS.items():
         if iss == "ps":
@@ -315,13 +360,11 @@ def main():
         if shares is not None and t in close.columns and np.isfinite(close[t].get(last_day, np.nan)):
             anchors.append((t, last_day, shares * close[t][last_day], "dx_holdings"))
             continue
-        try:
-            import yfinance as yf
-            ta = yf.Ticker(t).info.get("totalAssets")
-            if ta:
-                anchors.append((t, last_day, float(ta), "yahoo_totalassets"))
-        except Exception as e:  # noqa: BLE001
-            print("yahoo fail", t, e)
+        if t in frozen_yahoo:   # round 3 asked Yahoo for 'totalAssets' here; that lookup is disabled
+            anchors.append((t, *frozen_yahoo[t], "yahoo_totalassets"))
+            continue
+        yahoo_blocked(f"'totalAssets' lookup for {t} in experiments/N1_fetch_aum.py (no Direxion holdings anchor and "
+                      "no frozen round-3 value)")
 
     A = pd.DataFrame(anchors, columns=["ticker", "date", "net_assets", "source"])
     A = A[(A.net_assets > 0) & (A.date >= "2006-01-01") & (A.date <= "2026-12-31")]  # drops a typo date (2106)

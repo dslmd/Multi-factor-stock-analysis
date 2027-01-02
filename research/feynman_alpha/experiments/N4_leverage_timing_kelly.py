@@ -58,6 +58,7 @@ import statsmodels.api as sm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 CACHE = ROOT / "data" / "cache_N4"
 CACHE.mkdir(exist_ok=True)
@@ -743,7 +744,7 @@ def main():
             ax.grid(alpha=0.3)
         axes[0, 0].legend(fontsize=7)
         fig.tight_layout()
-        fig.savefig(RES / "fig_N4_cum.png", dpi=110)
+        fig.savefig(private_figure("fig_N4_cum.png"), dpi=110)  # withdrawn from results/ (data-terms audit)
         plt.close(fig)
 
         fig, axes = plt.subplots(1, 4, figsize=(18, 4.8), sharey=False)

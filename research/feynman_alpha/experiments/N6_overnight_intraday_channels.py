@@ -46,6 +46,7 @@ import statsmodels.api as sm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 import diagrams  # noqa: E402
 
 import matplotlib  # noqa: E402
@@ -1065,7 +1066,7 @@ def figures(D, p1series, roll, p3, p4, p2bseries):
         ax.legend(fontsize=7)
         ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(RES / "fig_N6_part1_cum.png", dpi=120)
+    fig.savefig(private_figure("fig_N6_part1_cum.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
     # 2. rolling 2y couplings
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))

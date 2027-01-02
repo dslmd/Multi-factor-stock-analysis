@@ -27,6 +27,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -1193,7 +1194,7 @@ def make_figures(strats, yearly, ca):
     ax[1].set_title("Annual mean of daily cross-sectional FM slopes (units of daily sigma per unit signal), U20")
     ax[1].legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(core.RESULTS / "fig_N15_cum_and_couplings.png", dpi=120)
+    fig.savefig(private_figure("fig_N15_cum_and_couplings.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
     # lag profile by VIX regime (XS amputated and TS raw)
     fig, ax = plt.subplots(1, 2, figsize=(11, 4))

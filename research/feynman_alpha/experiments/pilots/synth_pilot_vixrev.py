@@ -1,7 +1,8 @@
 """Pilot: VIX-modulated within-sub-industry (amputated) weekly reversal, Yahoo S&P1500 (survivorship-biased).
 signal at t = -(own 5d return - sub-industry ex-self mean 5d return); hold t+2..t+6 (1-day skip); rank weights $1/$1."""
 import sys
-sys.path.insert(0, "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/src")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))   # the project's src/
 import numpy as np, pandas as pd, statsmodels.api as sm, core
 r = core.load("stk_ret_d"); dv = core.load("stk_dollarvol_d").reindex_like(r)
 u = pd.read_csv(core.CLEAN / "stk_universe.csv").set_index("Ticker").reindex(r.columns)

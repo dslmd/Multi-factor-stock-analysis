@@ -3669,5 +3669,7 @@
   "n_variants_script": 351,
   "n_variants_exploratory_scratch": 140,
   "n_variants_total": 491,
-  "runtime_sec": 35.9
+  "runtime_sec": 35.9,
+  "license": "CC BY-NC-SA 4.0",
+  "attribution": "Contains data from Binance Vision (https://data.binance.vision), licensed under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/) under the Binance Vision Dataset Terms v1.1 (21 Dec 2026). BTCUSDT 5-minute klines were resampled to New York clock times and converted to returns. results/fig_N7_binned.png, results/fig_N7_gated_propagator.png and the N7 statistics in results/*.json are derived from these data and are licensed CC BY-NC-SA 4.0. Binance does not endorse this project."
 }

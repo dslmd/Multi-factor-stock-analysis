@@ -24,6 +24,7 @@ import statsmodels.api as sm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 warnings.filterwarnings("ignore")
 import matplotlib  # noqa: E402
@@ -263,7 +264,9 @@ for nm_, df_ in [("primary", PRIM), ("variant_vix9d", VAR9), ("always", ALW)]:
     RES[f"{nm_}_validation_share_profit_first3_tdays"] = float(x_[tdm.values < 3].sum() / x_.sum())
 RES["variant_psr_validation"] = psr(VAR9["net"].loc[VA:VB])
 # compare with N5's own series
-n5 = pd.read_csv(core.RESULTS / "N5_vix_term_structure_propagator_returns_d.csv", index_col=0, parse_dates=True)
+# N5's daily series are kept privately (data/private_results/, not published; DATA_LICENSES.md)
+n5 = pd.read_csv(ROOT / "data" / "private_results" / "N5_vix_term_structure_propagator_returns_d.csv", index_col=0,
+                 parse_dates=True)
 cmpr = {}
 for mine, col in [(PRIM, "SYN_MKT|ts_vix_vix3m_lt1|open1"), (ALW, "SYN_MKT|always|open1"),
                   (VAR9, "SYN_MKT|ts_vix9d_vix_lt1|open1")]:
@@ -508,7 +511,7 @@ ax[1].axvline(0.3, color="k", ls=":", lw=0.8)
 ax[1].set_title("Validation 2018-2026 net Sharpe, paired stationary bootstrap")
 ax[1].legend(fontsize=8)
 plt.tight_layout()
-plt.savefig(core.RESULTS / f"fig_{EXP}_overview.png", dpi=110)
+plt.savefig(private_figure(f"fig_{EXP}_overview.png"), dpi=110)  # withdrawn from results/ (data-terms audit)
 plt.close()
 
 pv_ = RES["primary"]["validation_2018_2026"]

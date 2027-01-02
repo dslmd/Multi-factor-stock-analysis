@@ -35,6 +35,10 @@ Pre-registered choices (fixed a priori, not tuned)
   plus uniform 1/2/3bp.
 
 Run:  cd research/feynman_alpha && nice -n 10 timeout 1800 python3 experiments/N12_cross_asset_thermometer.py
+
+Data terms (DATA_LICENSES.md): Bitstamp candles are fetched with the generic User-Agent 'research-script/1.0',
+one request at a time. The extra hourly Yahoo closes (data/cache_N12/hourly_close_extra.parquet) are a frozen local
+cache; downloading them again is disabled (Yahoo Terms of Service 2(d) forbid automated collection).
 """
 from __future__ import annotations
 
@@ -63,6 +67,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
 import diagrams  # noqa: E402
+from data_terms import DEFAULT_UA, yahoo_blocked  # noqa: E402
 
 NAME = "N12_cross_asset_thermometer"
 warnings.filterwarnings("ignore", message=".*keyword-only.*")
@@ -117,7 +122,8 @@ def r4(x, k=4):
 
 # ============================================================================ data
 def fetch_btc_bitstamp(start="2014-09-01", end="2026-12-31") -> pd.DataFrame:
-    """Hourly BTC/USD candles from Bitstamp's public API (bar start time, UTC). Cached."""
+    """Hourly BTC/USD candles from Bitstamp's public API (bar start time, UTC). Cached. Sequential requests with the
+    generic User-Agent research-script/1.0."""
     p = CACHE / "btc_bitstamp_1h.parquet"
     if p.exists():
         return pd.read_parquet(p)
@@ -128,7 +134,8 @@ def fetch_btc_bitstamp(start="2014-09-01", end="2026-12-31") -> pd.DataFrame:
         url = f"https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=3600&limit=1000&start={t}"
         for att in range(6):
             try:
-                with urllib.request.urlopen(url, timeout=30) as f:
+                req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_UA})
+                with urllib.request.urlopen(req, timeout=30) as f:
                     d = json.loads(f.read().decode())
                 break
             except Exception as e:  # noqa: BLE001
@@ -765,27 +772,16 @@ def em_mode_weights(Y: pd.DataFrame, signal: pd.Series, targets=("EEM", "FXI")) 
 
 
 def hourly_close_panel() -> pd.DataFrame:
-    """Hourly closes (bar start labels, NY time) for the P22 panel: y3 hourly + Yahoo 1h download for the rest."""
+    """Hourly closes (bar start labels, NY time) for the P22 panel: y3 hourly + the frozen Yahoo 1h cache for the
+    rest (the download that filled it is disabled)."""
     p = CACHE / "hourly_close_extra.parquet"
     base = core.load("y3_hourly_close")
     have = [t for t in P22 if t in base.columns]
     need = [t for t in P22 if t not in base.columns]
     if p.exists():
         extra = pd.read_parquet(p)
-    else:
-        import yfinance as yf
-        for att in range(4):
-            try:
-                d = yf.download(need, period="730d", interval="1h", auto_adjust=True, prepost=False, progress=False,
-                                group_by="column")
-                break
-            except Exception as e:  # noqa: BLE001
-                log("yf retry", att, e)
-                time.sleep(5 * (att + 1))
-        d.index = pd.DatetimeIndex(d.index).tz_convert("America/New_York")
-        extra = d["Close"].astype(float)
-        extra.columns = [str(c) for c in extra.columns]
-        extra.to_parquet(p)
+    else:   # round 3 downloaded 730 days of split-adjusted regular-hours 1h bars from Yahoo here; disabled
+        yahoo_blocked(f"hourly price download for {need} in experiments/N12_cross_asset_thermometer.py")
     H = pd.concat([base[have], extra], axis=1)
     return H[[c for c in P22 if c in H.columns]]
 

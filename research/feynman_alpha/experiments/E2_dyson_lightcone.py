@@ -12,6 +12,9 @@ Signals:   S_{n,k}(t) = [A^n r(t-k)]_i normalised over available sources;  'o' =
 Frequencies: m (monthly), w (weekly W-FRI, skip 0/1), wg (weekly with a 1-day gap: signal from Thu-Thu weeks,
            trade Fri close, earn Fri-Fri -- the stale-price-robust weekly test).
 Hyper-parameters fixed a priori (k=5, lam_Dyson=0.5, order 3, windows above).  Design <=1989, validation 1990-2026.
+Output: results/E2_dyson_lightcone.json (summary statistics) and figures. The strategy return series
+(E2_dyson_lightcone_returns_{m,wg}.csv, derived from the Ken French industry returns) go to data/private_results/
+and are not published: the Ken French data library allows summary statistics and charts, not derived return series.
 """
 from __future__ import annotations
 
@@ -30,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import E2_lib as L  # noqa: E402
 
 core, diagrams = L.core, L.diagrams
+from data_terms import private_path  # noqa: E402  (src/ is on sys.path via E2_lib)
 import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
@@ -493,7 +497,7 @@ RES["runtime_sec"] = round(time.time() - T0, 1)
 p = core.save_json(RES, "E2_dyson_lightcone")
 for fk in ("m", "wg"):
     pd.DataFrame({k[len(fk) + 1:]: v for k, v in RETS.items() if k.startswith(fk + "_")}).to_csv(
-        core.RESULTS / f"E2_dyson_lightcone_returns_{fk}.csv")
+        private_path(f"E2_dyson_lightcone_returns_{fk}.csv"))   # return series: private copy only, not published
 log("saved", p)
 
 # ============================================================================ figures

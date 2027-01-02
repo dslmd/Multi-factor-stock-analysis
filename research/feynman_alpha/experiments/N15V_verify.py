@@ -816,9 +816,10 @@ def main():
                      "costs": {k: {"mega": cost_map(k)["AAPL"], "COIN_MSTR_PLTR_HOOD": cost_map(k)["COIN"],
                                    "SMCI_ARM_CRWD_SHOP_UBER": cost_map(k)["SMCI"], "MARA_RIOT_CLSK": cost_map(k)["MARA"]}
                                for k in ["table_low", "stated", "table_high", "stress_2x"]},
-                     "official_open_check": "independent official-open sources (api.nasdaq.com, wsj.com) were blocked "
-                                            "from this sandbox; open-print consistency checked only within Yahoo "
-                                            "(daily open vs hourly / 5-minute first trade)"}}
+                     "official_open_check": "independent official-open checks against nasdaq.com and wsj.com were "
+                                            "not made: both sites' terms forbid automated collection; open-print "
+                                            "consistency checked only within Yahoo (daily open vs hourly / 5-minute "
+                                            "first trade)"}}
     att, books, ULs, AVl, idr, ADV = attention(P)
     out["A_attention"] = att
     out["A_attention_extra"] = attention_extra(P, books, ULs, AVl, idr)

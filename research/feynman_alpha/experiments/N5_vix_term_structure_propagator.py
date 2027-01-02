@@ -35,6 +35,10 @@ detected in the data as a 3.2x drop of the vol-normalised settlement-vs-ETP-clos
 after that date 'same settlement' is also a 15-min look-ahead and the 4:00->4:15 window of Part 4 is unobservable.
 Periods: pre-sample 2007-04..2010 (futures only), design 2011-2017, validation 2018-2026, recent 2015-2026.
 Costs: ETPs 4 bp one-way (3-5); borrow for shorting VIXY 1 / 5 / 10 %/yr (break-even reported); SPY/QQQ 1 bp.
+Output: results/N5_vix_term_structure_propagator.json (summary statistics). The daily strategy returns and the
+VIX/VIX3M path (Cboe data, Yahoo ETP prices) go to data/private_results/N5_vix_term_structure_propagator_returns_d.csv
+and are not published (Cboe terms allow a private copy, not republished daily series; DATA_LICENSES.md).
+The overview figure fig_N5_overview.png (daily index paths) is written to data/private_results/figures/.
 """
 from __future__ import annotations
 
@@ -53,6 +57,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 import core  # noqa: E402
 import diagrams  # noqa: E402
 import N5_lib as L  # noqa: E402
+from data_terms import private_figure, private_path, rel  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -727,7 +732,7 @@ ax[1, 1].bar(gy.index, gy["b_r_t"], color=["C3" if y_ < 2018 else "C0" for y_ in
 ax[1, 1].set_title("4:00->4:15pm continuation: b in g_t = a + b r_VIXY,t + c r_VIXY,t-1")
 ax[1, 1].axhline(0, color="k", lw=0.5)
 plt.tight_layout()
-plt.savefig(core.RESULTS / f"fig_{EXP.split('_')[0]}_overview.png", dpi=120)
+plt.savefig(private_figure(f"fig_{EXP.split('_')[0]}_overview.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
 plt.close()
 
 # ============================================================================= save
@@ -768,6 +773,8 @@ keep = [PRIMARY, "SYN_MKT|always|open1", "SYN_MKT|ts_vix9d_vix_lt1|open1", "SYN_
 csv = pd.DataFrame({k: STRATS[k]["net"] for k in keep})
 csv["R_ST_index_ER"] = R_ST
 csv["VIX_VIX3M"] = ratio
-csv.loc["2007-03-26":].to_csv(core.RESULTS / f"{EXP}_returns_d.csv", float_format="%.6g")
+f_csv = private_path(f"{EXP}_returns_d.csv")   # daily series incl. VIX/VIX3M: private copy only, not published
+csv.loc["2007-03-26":].to_csv(f_csv, float_format="%.6g")
+RESULT["daily_return_series"] = f"{rel(f_csv)} (private, not published: daily series from Cboe and Yahoo data)"
 core.save_json(RESULT, EXP)
 log(f"saved results/{EXP}.json  n_variants={N_VARIANTS}")

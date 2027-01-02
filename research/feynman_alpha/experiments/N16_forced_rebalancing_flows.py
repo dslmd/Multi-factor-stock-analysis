@@ -24,6 +24,9 @@ Variants, secondary tests and placebos are listed in the results JSON with a var
 Part 2 (index reconstitution) uses: Russell June reconstitution dates (rule + small-cap volume check), the
 fja05680/sp500 change history (effective dates; announcement dates parsed from S&P press-release URLs, mostly 2019+),
 and the AveCeasar/nasdaq-100-removals list (annual December deletions 2015-2026).  Prices: Yahoo (survivorship-biased).
+Sources and licences (DATA_LICENSES.md): fja05680/sp500 (MIT licence); AveCeasar/nasdaq-100-removals (CC BY-SA 4.0).
+The Yahoo prices of index changes missing from the local panels come from frozen local caches
+(data/cache_N16/*_yahoo_{ret,dv}.parquet); downloading them again is disabled (Yahoo Terms of Service 2(d)).
 """
 from __future__ import annotations
 
@@ -43,6 +46,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import yahoo_blocked  # noqa: E402
 
 NAME = "N16_forced_rebalancing_flows"
 CACHE = ROOT / "data" / "cache_N16"
@@ -678,45 +682,16 @@ STKDV = core.load("stk_dollarvol_d").loc[:END]
 
 
 def yahoo_panel(tickers, name):
-    """Daily total returns and dollar volume for tickers not in the local panels (cached)."""
+    """Daily total returns and dollar volume for tickers not in the local panels, from the frozen local cache.
+    Round 3 filled the cache from Yahoo (daily bars 1999-2026: returns from adjusted close, |r| filter -90%..+300%,
+    dollar volume = close x volume); that download is disabled (Yahoo Terms of Service 2(d))."""
     pr, pv = CACHE / f"{name}_ret.parquet", CACHE / f"{name}_dv.parquet"
     if pr.exists() and pv.exists():
         return pd.read_parquet(pr), pd.read_parquet(pv)
     if len(tickers) == 0:
         return pd.DataFrame(), pd.DataFrame()
-    import yfinance as yf
-    rets, dvs = [], []
-    tickers = sorted(set(tickers))
-    for i in range(0, len(tickers), 80):
-        ch = tickers[i:i + 80]
-        for attempt in range(3):
-            try:
-                d = yf.download(ch + ["SPY"], start="1999-01-01", end="2026-12-30", auto_adjust=False, progress=False,
-                                threads=True, group_by="column")
-                break
-            except Exception as e:  # noqa: BLE001
-                log("yahoo retry", attempt, e)
-                time.sleep(10)
-        else:
-            continue
-        d.index = pd.DatetimeIndex(d.index).tz_localize(None).normalize()
-        adj = d["Adj Close"].astype(float)
-        adj = adj.where(adj > 0)
-        r = adj.pct_change(fill_method=None)
-        r = r.where((r > -0.9) & (r < 3.0))
-        dv = (d["Close"].astype(float) * d["Volume"].astype(float))
-        rets.append(r.drop(columns=["SPY"], errors="ignore"))
-        dvs.append(dv.drop(columns=["SPY"], errors="ignore"))
-        time.sleep(2)
-    R_ = pd.concat(rets, axis=1) if rets else pd.DataFrame()
-    V_ = pd.concat(dvs, axis=1) if dvs else pd.DataFrame()
-    R_ = R_.loc[:, R_.notna().sum() > 20]
-    V_ = V_.reindex(columns=R_.columns)
-    R_.columns = [str(c) for c in R_.columns]
-    V_.columns = [str(c) for c in V_.columns]
-    R_.to_parquet(pr)
-    V_.to_parquet(pv)
-    return R_, V_
+    yahoo_blocked(f"daily price download of {len(set(tickers))} tickers ({name}) in "
+                  "experiments/N16_forced_rebalancing_flows.py")
 
 
 missing = sorted(set(adds.ytk) - set(STK.columns))

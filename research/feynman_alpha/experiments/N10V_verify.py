@@ -5,8 +5,13 @@ Claim 2  COIN_vs_BTC_at_US_close        : TH threshold book on COIN vs spot BTC 
 
 Everything here is re-implemented from scratch (no import of the N10 module):
   * data: Yahoo adj close / open / close from y3_daily_*; adjusted open = open * adjclose / close;
-  * BTC at the US close rebuilt from the cached Coinbase hourly candles (bar OPEN at 16:00 NY, fallback 15:00 close,
-    13:00 on NYSE early-close days); alignment checked against IBIT;
+  * BTC at the US close (bar OPEN at 16:00 NY, fallback 15:00 close, 13:00 on NYSE early-close days); alignment
+    checked against IBIT. Round 3 rebuilt it from the Coinbase hourly candles cached by N10; those are withdrawn (the
+    Coinbase Market Data Terms forbid derived works and algorithm or AI use without written consent), so claim 2 now
+    needs a licensed series: --btc-source bitstamp (Bitstamp hourly BTC/USD) or --btc-source binance (Binance Vision
+    5-minute BTCUSDT, CC BY-NC-SA 4.0, resampled to hourly bars); without one the BTC load raises. Not re-run since.
+    The UTC-day close (BTCUTC, 24:00 UTC) used for the misaligned comparison also comes from that licensed series
+    (round 3 took Yahoo's daily BTC-USD close, a Coinbase / CoinMarketCap-sourced quote, withdrawn with BTC16);
   * rolling Engle-Granger OU fit by a plain per-window loop (and a cumulative-sum vectorised version for nulls,
     checked against the loop);
   * two P&L engines: 'orig' (constant target weights x daily returns, cost on weight changes, as N10) and 'real'
@@ -31,6 +36,7 @@ import statsmodels.api as sm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import LICENSED_BTC_SERIES, licensed_btc_bars, price_at_utc_day_end, private_figure  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -89,8 +95,12 @@ def nyse_early_closes(years):
     return out
 
 
-def btc_us_close(cal):
-    hb = pd.read_parquet(ROOT / "data" / "cache_N10" / "btc_usd_coinbase_1h.parquet")
+def btc_us_close(cal, source=None):
+    """BTC at the US close from a licensed local series ('bitstamp' or 'binance'); raises without one (the round-3
+    Coinbase candles are withdrawn). Sub-hourly bars are first aggregated to UTC-hour bars (first open, last close)."""
+    hb, bar, _note = licensed_btc_bars(source, "BTC at the US close (BTC16) in experiments/N10V_verify.py")
+    if bar != pd.Timedelta("1h"):
+        hb = hb.resample("1h", label="left", closed="left").agg({"open": "first", "close": "last"}).dropna()
     ny = hb.index.tz_convert("America/New_York")
     d = ny.tz_localize(None).normalize()
     frame = pd.DataFrame({"day": d, "hour": ny.hour, "open": hb["open"].values, "close": hb["close"].values})
@@ -103,6 +113,13 @@ def btc_us_close(cal):
     p = p16.copy()
     p.loc[ec] = p13.loc[ec]
     return p.reindex(cal), len(ec)
+
+
+def btc_utc_close(cal, source=None):
+    """BTC at the UTC-day close (24:00 UTC) from the same licensed local series; round 3 used Yahoo's daily BTC-USD
+    close (a Coinbase / CoinMarketCap-sourced quote), withdrawn with BTC16."""
+    bars, bar, _note = licensed_btc_bars(source, "BTC at the UTC-day close (BTCUTC) in experiments/N10V_verify.py")
+    return price_at_utc_day_end(bars, bar).reindex(cal)
 
 
 # ============================================================================ rolling OU (bare fit)
@@ -710,12 +727,12 @@ def gdx_gld_section(out):
 
 
 # ============================================================================ CLAIM 2: COIN vs BTC at the US close
-def coin_btc_section(out):
+def coin_btc_section(out, btc_source=None):
     eq = ["COIN", "IBIT", "BITO", "MSTR", "MARA", "RIOT", "CLSK", "HOOD", "SPY"]
     cal, A, C, rcc, ron, rid = load_prices(eq)
     rf = core.factors("d")["RF"].reindex(cal).ffill().fillna(0.0).values
-    btc16, n_ec = btc_us_close(cal)
-    btcutc = core.load("y3_daily_adjclose")["BTC-USD"].reindex(cal)
+    btc16, n_ec = btc_us_close(cal, btc_source)
+    btcutc = btc_utc_close(cal, btc_source)
     res = {}
     b16 = btc16.loc["2020-06-02":]
     res["btc16_checks"] = {"n_nan_after_2020_06": int(b16.isna().sum()), "n_early_close_days_13h": int(n_ec)}
@@ -953,7 +970,7 @@ def make_figure(g1, g2):
     ax[2].set_title("COIN TH Sharpe vs null; dotted = sister pairs / alt. hedges")
     ax[2].legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(core.RESULTS / "fig_N10V_verify.png", dpi=110)
+    fig.savefig(private_figure("fig_N10V_verify.png"), dpi=110)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 
@@ -961,11 +978,13 @@ def strip(d):
     return {k: v for k, v in d.items() if not k.startswith("_")}
 
 
-def main():
-    out = {"experiment": EXP, "target": "N10_ou_restoring_force_pairs"}
+def main(btc_source=None):
+    if btc_source not in LICENSED_BTC_SERIES:   # fail before claim 1 runs: claim 2 needs a licensed BTC series
+        licensed_btc_bars(btc_source, "BTC at the US close (claim 2) in experiments/N10V_verify.py")
+    out = {"experiment": EXP, "target": "N10_ou_restoring_force_pairs", "btc16_source": btc_source}
     g1 = gdx_gld_section(out)
     log("GDX/GLD section done")
-    g2 = coin_btc_section(out)
+    g2 = coin_btc_section(out, btc_source)
     log("COIN section done")
     make_figure(g1, g2)
     out["claim1_GDX_GLD_LIN"] = rnd(strip(g1), 4)
@@ -1056,4 +1075,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description="N10V verification (see the module docstring)")
+    ap.add_argument("--btc-source", choices=sorted(LICENSED_BTC_SERIES), default=None,
+                    help="licensed BTC series for claim 2; required (the round-3 Coinbase candles are withdrawn)")
+    main(ap.parse_args().btc_source)

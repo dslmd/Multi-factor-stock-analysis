@@ -1928,5 +1928,20 @@
     "btc_placebo_draws": 1000,
     "btc_baselines": 3
   },
-  "runtime_sec": 15.2
+  "runtime_sec": 15.2,
+  "data_terms_status": {
+    "date": "2027-01-02",
+    "status": "provisional",
+    "label": "[CFD]",
+    "cfd_sections": [
+      "claim1_em_overnight.preclose_long_sample_2012_2026",
+      "verdict_summary.claim1_EM_ETF_overnight_reversal.implementable_preclose_15h_2012_2026_net",
+      "verdict_summary.claim1_EM_ETF_overnight_reversal.implementable_preclose_15h_2019_2026_net",
+      "verdict_summary.claim1_EM_ETF_overnight_reversal.last_hour_vs_rest_wald_p",
+      "verdict_summary.claim1_EM_ETF_overnight_reversal.best_estimate_validation_net_sharpe_implementable (relies on the CFD pre-close test)"
+    ],
+    "cfd_reason": "Built on S&P 500 / Nasdaq-100 CFD candles that were downloaded automatically from Dukascopy's datafeed without the written consent its Terms of Use require. The raw files are quarantined (data/quarantine/dukascopy/, git-ignored); these numbers are provisional until re-run on licensed data.",
+    "yahoo_note": "The other numbers use Yahoo Finance data retrieved with the unofficial yfinance library. Yahoo's Terms of Service 2(d) prohibit automated collection; no Yahoo data are redistributed here; results are provisional until re-run on licensed data.",
+    "note": "claim2 (BTC to SPY timing) uses Bitstamp BTC, not Coinbase or Dukascopy data. The round-3 summary (round3_agent_summaries.json) does not repeat the CFD pre-close numbers; it marks them '[CFD] provisional, not repeated here'."
+  }
 }

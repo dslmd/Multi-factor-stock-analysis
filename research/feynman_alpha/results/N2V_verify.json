@@ -4238,5 +4238,18 @@
     }
   },
   "n_variants_N2V": "about 60 verification cuts (not strategy searches); N2 itself logged 79 variants",
-  "runtime_s": 12.814326524734497
+  "runtime_s": 12.814326524734497,
+  "data_terms_status": {
+    "date": "2027-01-02",
+    "status": "provisional",
+    "label": "[CFD]",
+    "cfd_sections": [
+      "C1_cfd",
+      "verdict_summary.C1",
+      "verdict_summary.C3.pre2024_index_timing_sharpe_momentum_sign"
+    ],
+    "cfd_reason": "Built on S&P 500 / Nasdaq-100 CFD candles that were downloaded automatically from Dukascopy's datafeed without the written consent its Terms of Use require. The raw files are quarantined (data/quarantine/dukascopy/, git-ignored); these numbers are provisional until re-run on licensed data.",
+    "yahoo_note": "The other numbers use Yahoo Finance data retrieved with the unofficial yfinance library. Yahoo's Terms of Service 2(d) prohibit automated collection; no Yahoo data are redistributed here; results are provisional until re-run on licensed data.",
+    "note": "The round-3 summary (round3_agent_summaries.json) does not repeat these numbers; it marks them '[CFD] provisional, not repeated here'."
+  }
 }

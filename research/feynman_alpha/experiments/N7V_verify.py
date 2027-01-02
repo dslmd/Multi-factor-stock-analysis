@@ -19,8 +19,11 @@ Checks (all computed below):
      exact pre-open rule can be run on 2014-2024, before the claim's sample;
   8. long-history analog with SPY's own close->open gap (1993-2026; design <= 2007, validation 2008-2026).
 
-Run:  python3 experiments/N7V_verify.py --download   (polite, rate-limited download of Dukascopy monthly hourly files)
-      python3 experiments/N7V_verify.py              (analysis; uses the cache)
+Run:  python3 experiments/N7V_verify.py   (analysis; local caches only)
+The Dukascopy download used in round 3 is disabled: the Dukascopy Terms of Use require written consent for automated
+download, and none has been granted (DATA_LICENSES.md). The round-3 files are quarantined and load_duka() refuses them
+if they reappear in the cache, so a re-run skips check 7. The check-7 numbers already in results/N7V_verify.json are
+provisional [CFD]; the data_terms_status block lists every part of the file that rests on them.
 """
 from __future__ import annotations
 
@@ -35,48 +38,21 @@ import statsmodels.api as sm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import core  # noqa: E402
+from data_terms import dukascopy_blocked, private_figure  # noqa: E402
 
 NAME = "N7V_verify"
 NY = "America/New_York"
 CACHE = core.ROOT / "data" / "cache_N7V"
 CACHE.mkdir(exist_ok=True)
 DUKA = CACHE / "duka_raw"
-DUKA.mkdir(exist_ok=True)
 DUKA_SYMS = {"USA500IDXUSD": "SPY", "USATECHIDXUSD": "QQQ"}
 
 
-# ============================================================================ Dukascopy download (run once, rate-limited)
+# ============================================================================ Dukascopy download (disabled)
 def download_dukascopy(years=range(2012, 2027)):
-    import requests
-    sess = requests.Session()
-    log = []
-    for sym in DUKA_SYMS:
-        for y in years:
-            for m in range(12):
-                if pd.Timestamp(year=y, month=m + 1, day=1) > pd.Timestamp("2026-11-01"):
-                    continue
-                dest = DUKA / f"{sym}_{y}_{m + 1:02d}.bi5"
-                if dest.exists() and dest.stat().st_size > 200:
-                    continue
-                url = f"https://datafeed.dukascopy.com/datafeed/{sym}/{y}/{m:02d}/BID_candles_hour_1.bi5"
-                status = None
-                for a in range(8):
-                    try:
-                        r = sess.get(url, timeout=60)
-                        status = r.status_code
-                        if r.status_code == 200:
-                            dest.write_bytes(r.content)
-                            break
-                        if r.status_code == 404:
-                            break
-                        time.sleep(20 * (a + 1))   # 429 / 5xx: back off
-                    except Exception as e:  # noqa: BLE001
-                        status = str(e)[:60]
-                        time.sleep(15 * (a + 1))
-                log.append((sym, y, m + 1, status, dest.stat().st_size if dest.exists() else 0))
-                print(sym, y, m + 1, status, flush=True)
-                time.sleep(3.0)
-    pd.DataFrame(log, columns=["sym", "year", "month", "status", "bytes"]).to_csv(CACHE / "duka_download_log.csv", index=False)
+    """Round 3 fetched the monthly hourly-candle files into data/cache_N7V/duka_raw/ here. Disabled: the Dukascopy
+    Terms of Use require written consent for automated download, and none has been granted."""
+    dukascopy_blocked(f"monthly hourly candles {min(years)}-{max(years)} in experiments/N7V_verify.py")
 
 
 # ============================================================================ constants / helpers
@@ -216,9 +192,16 @@ def ols_hac(y, X, lags=5) -> dict:
 
 # ============================================================================ Dukascopy parsing
 def load_duka(sym: str) -> pd.DataFrame:
-    """Parse all cached monthly hourly-candle files (fast; always rebuilt).  Candle open = price at the bar start."""
+    """Parse all cached monthly hourly-candle files (fast; always rebuilt).  Candle open = price at the bar start.
+
+    The round-3 files were downloaded without the written consent the Dukascopy Terms of Use require and are
+    quarantined (data/quarantine/dukascopy/; DATA_LICENSES.md). No consent is recorded, so if such files reappear in
+    the cache they are refused, not read; without them check 7 is skipped."""
     p = CACHE / f"duka_{sym}.parquet"
     files = sorted(DUKA.glob(f"{sym}_*.bi5"))
+    if files:
+        dukascopy_blocked(f"reading {len(files)} quarantined Dukascopy files in data/cache_N7V/duka_raw/ "
+                          "(experiments/N7V_verify.py)")
     if not files:
         return None
     frames = []
@@ -249,6 +232,35 @@ def third_fridays(years) -> pd.DatetimeIndex:
             first_fri = d + pd.Timedelta(days=(4 - d.weekday()) % 7)
             out.append(first_fri + pd.Timedelta(days=14))
     return pd.DatetimeIndex(out)
+
+
+# ============================================================================ data terms
+CFD_REASON = ("Built on S&P 500 and Nasdaq-100 CFD candles that were downloaded automatically from Dukascopy's datafeed "
+              "without the written consent its Terms of Use require. The raw files are quarantined; these numbers are "
+              "provisional until re-run on licensed data.")
+YAHOO_NOTE = ("The other numbers use Yahoo Finance data retrieved with the unofficial yfinance library. Yahoo's Terms of "
+              "Service 2(d) prohibit automated collection; no Yahoo data are redistributed here; results are provisional "
+              "until re-run on licensed data.")
+
+
+def data_terms_status(res: dict) -> dict:
+    """data_terms_status block of the results file: which parts rest on the Dukascopy CFD sample ([CFD], provisional)."""
+    cfd = []
+    if res.get("dukascopy_independent_sample"):
+        cfd += ["dukascopy_independent_sample",
+                "roll_contamination.*.n_days_yahoo_vs_duka_diff_gt25bp_claim_window",
+                "roll_contamination.*.n_of_those_with_opposite_sign",
+                "roll_contamination.*.opposite_sign_dates",
+                "roll_contamination.*.S4_discrepant_days_replaced_by_duka_signal",
+                "roll_contamination.*.S4_discrepant_days_dropped"]
+        cfd += [f"verdict.{k}" for k in res.get("verdict", {}) if k.startswith("duka_")]
+        cfd += ["verdict.best_estimate_net_sharpe (the S4 rule on the Dukascopy pre-open signal, 2014-2024)",
+                "verdict.best_estimate_basis"]
+    cfd += [f"notes[{i}]" for i, n in enumerate(res.get("notes", [])) if str(n).startswith("[CFD]")]
+    return {"status": "provisional" if cfd else "provisional_yahoo", "label": "[CFD]" if cfd else None,
+            "cfd_sections": cfd, "cfd_reason": CFD_REASON if cfd else None, "yahoo_note": YAHOO_NOTE,
+            "removed": "Dated Dukascopy-versus-Yahoo signal pairs (basis points) under "
+                       "dukascopy_independent_sample.*.vs_yahoo_futures_signal are not published."}
 
 
 # ============================================================================ main
@@ -435,12 +447,11 @@ def main():
         r["vs_yahoo_futures_signal"] = {}
         for anc, xs in [("anchor_16open", x16_all), ("anchor_15close", x15_all)]:
             comp = pd.concat([xs.reindex(fdays).rename("duka"), X[e].rename("yahoo")], axis=1).dropna()
-            bad = (comp["duka"] - comp["yahoo"]).abs() > 0.0025
             r["vs_yahoo_futures_signal"][anc] = {
                 "n": int(len(comp)), "corr": round(float(comp.corr().iloc[0, 1]), 4),
                 "sign_agreement": round(float((np.sign(comp["duka"]) == np.sign(comp["yahoo"])).mean()), 4),
-                "days_abs_diff_gt_25bp_[duka_bp,yahoo_bp]": {str(i.date()): [round(float(comp.loc[i, "duka"] * 1e4), 1),
-                                                                            round(float(comp.loc[i, "yahoo"] * 1e4), 1)] for i in comp.index[bad]}}
+                # dated Dukascopy-vs-Yahoo signal pairs are not published (data terms)
+                "days_abs_diff_gt_25bp_[duka_bp,yahoo_bp]": "removed: built from Dukascopy data obtained without consent"}
         per = {"2014_2016": ("2014-01-01", "2016-12-31"), "2017_2020": ("2017-01-01", "2020-12-31"),
                "2021_2024_08_08": ("2021-01-01", "2024-08-08"), "pre_claim_2014_to_2024_08_08": ("2014-01-01", "2024-08-08"),
                "claim_window": (CLAIM_START, CLAIM_END)}
@@ -595,7 +606,7 @@ def main():
         axs[1].set_title("Independent pre-open signal (Dukascopy) 2014-2026: SPY open->close")
         axs[1].legend(fontsize=8)
     plt.tight_layout()
-    plt.savefig(core.RESULTS / "fig_N7V_verify.png", dpi=120)
+    plt.savefig(private_figure("fig_N7V_verify.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close()
 
     # ------------------------------------------------------------------ verdict summary (numbers pulled from above)
@@ -633,15 +644,22 @@ def main():
         "duka_QQQ_S4_rule_pre_claim_gross_net": [g_(dQ, "S4_rule_expanding_from_2014", "pre_claim_2014_to_2024_08_08", k) for k in ("gross_sharpe", "net_sharpe")],
         "long_history_own_gap_SPY_validation_2008_2026_net": g_(res, "long_history_own_gap_analog", "SPY", "S4_rule_validation_2008_2026", "net_sharpe"),
         "best_estimate_net_sharpe": g_(dS, "S4_rule_expanding_from_2014", "pre_claim_2014_to_2024_08_08", "net_sharpe"),
-        "best_estimate_basis": "exact S4 rule on an independent pre-open signal over 10 years that the claim never saw (2014-2024)",
+        "best_estimate_basis": ("[CFD] provisional: exact S4 rule on an independent pre-open signal (Dukascopy CFD) over "
+                                "10 years that the claim never saw (2014-2024)") if duk else
+                               "not available: the independent pre-open sample (Dukascopy CFD) is quarantined",
     }
-    res["notes"].append("Dukascopy coverage: USA500IDXUSD 2012-01..2026-11 complete; USATECHIDXUSD stops at 2022-01 (the egress "
-                        "tunnel to datafeed.dukascopy.com kept failing; download stopped), so the QQQ independent test covers "
-                        "2014-01..2022-01 only. December 2026 is not in the Dukascopy files (monthly files up to 2026-11).")
-    res["notes"].append("Dukascopy USA500 CFD roll check: residual (09:00 signal - SPY official gap) on 50 expiry Fridays averages "
-                        "-3 bp; the 40-60 bp jumps in CFD/SPY close ratios on those Fridays are SPY's quarterly ex-dividend drop "
-                        "in the unadjusted close, not CFD roll jumps. Yahoo ES=F/NQ=F instead mix contracts inside roll weeks "
-                        "(2025-12-16/17 opposite-sign signals; 2026-06-15 magnitude 215 vs 127 bp).")
+    if duk:   # round-3 facts about the Dukascopy sample; numbers built on it are provisional [CFD]
+        res["notes"].append("[CFD] Dukascopy coverage: USA500IDXUSD 2012-01..2026-11 complete; USATECHIDXUSD stops at "
+                            "2022-01 (the download kept failing and was stopped), so the QQQ independent test covers "
+                            "2014-01..2022-01 only. December 2026 is not in the Dukascopy files (monthly files up to "
+                            "2026-11).")
+        res["notes"].append("[CFD] Dukascopy USA500 CFD roll check: residual (09:00 signal - SPY official gap) on 50 expiry "
+                            "Fridays averages -3 bp; the 40-60 bp jumps in CFD/SPY close ratios on those Fridays are SPY's "
+                            "quarterly ex-dividend drop in the unadjusted close, not CFD roll jumps. Yahoo ES=F/NQ=F "
+                            "instead mix contracts inside roll weeks (see roll_contamination for the number of claim-window "
+                            "days where the Yahoo and CFD signals differ by more than 25 bp; per-day values removed: built "
+                            "from Dukascopy data obtained without consent).")
+    res["data_terms_status"] = data_terms_status(res)
     res["n_variants_scratch_checks"] = 12
     res["n_variants_this_script"] = NV["n"]
     res["runtime_sec"] = round(time.time() - t0, 1)
@@ -651,7 +669,6 @@ def main():
 
 
 if __name__ == "__main__":
-    if "--download" in sys.argv:
-        download_dukascopy()
-    else:
-        main()
+    if "--download" in sys.argv:   # round 3's Dukascopy download: disabled (no consent)
+        dukascopy_blocked("--download in experiments/N7V_verify.py")
+    main()

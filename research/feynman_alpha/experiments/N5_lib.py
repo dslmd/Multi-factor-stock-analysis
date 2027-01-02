@@ -8,12 +8,17 @@ every weekend / holiday for all non-crypto tickers, because the y3 panel index c
 rows (since 2014-09) and foreign/futures holiday rows, and returns were computed with .shift(1) on that
 calendar.  ~17-20% of equity trading days (incl. 2018-02-05, 2020-02-24, 2020-03-16, 2024-08-05,
 2025-04-07) are missing.  Here every return is recomputed on each ticker's own trading days.
+
+Cboe requests (only for VX files missing from the cache): User-Agent research-script/1.0, at least 0.5 s between
+requests (PoliteSession from src/fetch_cboe_indices.py, with a request log in data/cache_N5/download_log.jsonl), one URL
+per contract (exact expiry date from the CFE rule, see vx_expiry), and a stop after 3 consecutive HTTP 403 answers.
+Cboe terms: one private copy for personal, non-commercial research; the files and daily series derived from them are
+not republished (DATA_LICENSES.md).
 """
 from __future__ import annotations
 
 import io
 import sys
-import time
 from pathlib import Path
 
 import numpy as np
@@ -90,17 +95,48 @@ def vx_nominal_expiry(y, m):
     return third_friday(ny, nm) - pd.Timedelta(days=30)
 
 
-def _get(url, tries=3):
-    import requests
-    for k in range(tries):
-        try:
-            r = requests.get(url, timeout=30)
-            if r.status_code == 200 and len(r.text) > 500 and "Trade Date" in r.text[:200]:
-                return r.text
-            if r.status_code in (403, 404):
-                return None
-        except Exception:
-            time.sleep(1 + k)
+def vx_expiry(y, m):
+    """Final settlement date of the monthly VX contract (y, m), CFE rule: the Wednesday 30 days before the third Friday
+    of the following month; if that Friday is an exchange holiday, 30 days before the business day preceding it; if the
+    result is a holiday, the business day before it. Holidays: the NYSE calendar of src/fetch_cboe_indices.py. Matches
+    the last trade date of all 247 expired contracts 2006-06..2026-12 in data/cache_N5/vx_raw/."""
+    from fetch_cboe_indices import nyse_sessions
+    ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+    f3 = third_friday(ny, nm)
+    sess = nyse_sessions(f3 - pd.Timedelta(days=60), f3 + pd.Timedelta(days=5))
+    if f3 not in sess:
+        f3 = sess[sess < f3][-1]
+    d = f3 - pd.Timedelta(days=30)
+    if d not in sess:
+        d = sess[sess < d][-1]
+    return d
+
+
+_SESSION = None
+_N403 = 0
+MAX_CONSECUTIVE_403 = 3
+
+
+def _get(url):
+    """One Cboe file, or None if absent. Polite session (research-script/1.0, >= 0.5 s between requests, retries on
+    429/5xx honouring Retry-After); raises after MAX_CONSECUTIVE_403 consecutive HTTP 403 answers."""
+    global _SESSION, _N403
+    if _SESSION is None:
+        from fetch_cboe_indices import PoliteSession   # importing it has no side effects beyond thread settings
+        _SESSION = PoliteSession(CACHE / "download_log.jsonl", min_interval=0.5, max_retries=3, timeout=30)
+    try:
+        r = _SESSION.get(url)
+    except Exception as e:  # noqa: BLE001  (network error after the session's retries)
+        print(f"  Cboe request failed: {url}: {e!r}")
+        return None
+    if r.status_code == 403:
+        _N403 += 1
+        if _N403 >= MAX_CONSECUTIVE_403:
+            raise RuntimeError(f"Cboe answered HTTP 403 to {_N403} consecutive requests (last: {url}); stopped.")
+        return None
+    _N403 = 0
+    if r.status_code == 200 and len(r.text) > 500 and "Trade Date" in r.text[:200]:
+        return r.text
     return None
 
 
@@ -122,13 +158,9 @@ def fetch_vx(first=(2006, 6), last=(2027, 8), verbose=True):
                 if y <= 2013:
                     code = MONTH_CODES[m - 1] + f"{y % 100:02d}"
                     txt = _get(f"https://cdn.cboe.com/resources/futures/archive/volume-and-price/CFE_{code}_VX.csv")
-                if txt is None:
-                    nom = vx_nominal_expiry(y, m)
-                    for off in [0, -1, 1, -2, 2, -3, 3]:
-                        d = (nom + pd.Timedelta(days=off)).date()
-                        txt = _get(f"https://cdn.cboe.com/data/us/futures/market_statistics/historical_data/VX/VX_{d}.csv")
-                        if txt is not None:
-                            break
+                if txt is None:   # one request per contract: the file is named after the exact expiry date
+                    d = vx_expiry(y, m).date()
+                    txt = _get(f"https://cdn.cboe.com/data/us/futures/market_statistics/historical_data/VX/VX_{d}.csv")
                 if txt is None:
                     if verbose:
                         print(f"  VX {y}-{m:02d}: not found")

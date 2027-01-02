@@ -799,7 +799,8 @@ def main():
     # truncation test: recompute the N9-definition z at 25 random event dates using data up to t only
     win, exact = earnings_days(P)
     ev = build_events(P, "zn9", earn=(win, exact))
-    n9ev = pd.read_csv(ROOT / "results" / "N9_etf_flow_spillover_events.csv", parse_dates=["date"])
+    # N9's per-event table is kept privately (data/private_results/, not published; DATA_LICENSES.md)
+    n9ev = pd.read_csv(ROOT / "data" / "private_results" / "N9_etf_flow_spillover_events.csv", parse_dates=["date"])
     n9ev = n9ev[n9ev["kind"] == "in_etf"]
     s1, s2 = set(zip(ev["date"], ev["etf"])), set(zip(n9ev["date"], n9ev["etf"]))
     chk["event_set_vs_N9"] = {"mine": len(s1), "n9": len(s2), "common": len(s1 & s2)}

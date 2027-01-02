@@ -232,14 +232,18 @@ def oos_r2(pred: pd.DataFrame, R: pd.DataFrame, skip: int = 0, demean_cs: bool =
     return float(1 - sse / sst)
 
 
-def save_json(obj, name: str):
+def save_json(obj, name: str, directory=None):
+    """Write obj to <directory>/<name>.json; directory defaults to results/. Files that may not be published (near-raw
+    series, see DATA_LICENSES.md) go to data/private_results/ (data_terms.PRIVATE_RESULTS), which is git-ignored."""
     def conv(o):
         if isinstance(o, (np.floating, np.integer)):
             return o.item()
         if isinstance(o, (pd.Timestamp,)):
             return str(o)
         raise TypeError(type(o))
-    p = RESULTS / f"{name}.json"
+    d = RESULTS if directory is None else Path(directory)
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / f"{name}.json"
     p.write_text(json.dumps(obj, indent=2, default=conv))
     return p
 

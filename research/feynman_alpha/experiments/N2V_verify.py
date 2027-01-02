@@ -9,6 +9,11 @@ cost table vs tick-implied spreads (actual traded prices = split-adjusted prices
 2x cost stress, long-only implementation, capacity, multiple testing, concentration in a few days, placebos,
 the LETF-specific part vs a synthetic 3x-underlying version, and out-of-sample (pre-2024) evidence from the
 Dukascopy S&P 500 and Nasdaq-100 CFD minute data (N2's cache read-only, plus days completed by N2V_download.py).
+
+Data terms (audit 2027-01-02, DATA_LICENSES.md): the Dukascopy files were downloaded without the written consent the
+Dukascopy Terms of Use require. They are quarantined (data/quarantine/dukascopy/) and N2V_download.py is disabled. No
+consent is recorded, so decode_cfd() refuses the files (dukascopy_blocked) if they reappear in the caches; without them
+C1 is skipped. The C1 numbers in results/N2V_verify.json are provisional [CFD].
 """
 from __future__ import annotations
 
@@ -27,6 +32,7 @@ from scipy import stats as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import dukascopy_blocked, private_figure  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -293,6 +299,9 @@ def decode_cfd(inst: str) -> pd.DataFrame:
             for f in d.glob("*.bi5"):
                 files.setdefault(f.stem, f)
     cp = CACHE / f"cfd_{inst}.parquet"
+    if files or cp.exists():       # quarantined round-3 Dukascopy files: no written consent recorded
+        dukascopy_blocked(f"reading quarantined Dukascopy {inst} files in data/cache_N2/ or data/cache_N2V/ "
+                          "(experiments/N2V_verify.py)")
     if cp.exists():
         c = pd.read_parquet(cp)
         if "nfiles" in c.columns and int(c["nfiles"].iloc[0]) == len(files):
@@ -600,7 +609,7 @@ def main():
     # ---------------------------------------------------------------- C1: CFD long history
     res["C1_cfd"] = {}
     for inst, itk, etf in [("USA500IDXUSD", "^GSPC", "SPY"), ("USATECHIDXUSD", "^NDX", "QQQ")]:
-        have = (N2RAW / inst).exists() or (MYRAW / inst).exists()
+        have = (N2RAW / inst).exists() or (MYRAW / inst).exists() or (CACHE / f"cfd_{inst}.parquet").exists()
         if not have:
             continue
         res["C1_cfd"][inst] = cfd_analysis(inst, itk, etf, H, dc_all, store)
@@ -823,7 +832,7 @@ def figures(store, res, H):
     axs[1].set_title("C1: momentum into the close, CFD (all downloaded days) then ETF hourly")
     axs[1].legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(core.RESULTS / "fig_N2V_verify.png", dpi=110)
+    fig.savefig(private_figure("fig_N2V_verify.png"), dpi=110)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 

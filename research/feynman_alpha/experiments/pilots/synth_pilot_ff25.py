@@ -1,6 +1,7 @@
 import sys
-sys.path.insert(0, "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/src")
-sys.path.insert(0, "/tmp/claude-0/s/687877907607/scratchpad")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))   # the project's src/
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # synth_pilot_scan.py sits next to this file
 import core
 from synth_pilot_scan import kmp_core, summarize
 ff = core.load("sbm25_vw_d")

@@ -11,6 +11,10 @@ Run part by part (each part caches its output under data/cache_N11A/parts/):
     python N11A_audit.py trade      # tradability re-check
     python N11A_audit.py final      # assemble results/N11A_audit.json
 Never modifies N11's files: N11 functions are imported and fed corrected inputs.
+
+The Yahoo metadata (earnings dates, shares outstanding, splits) used by the confounds part come from a frozen local
+cache (data/cache_N11A/yf_meta.pkl). Fetching them again is disabled: section 2(d) of the Yahoo Terms of Service
+forbids automated collection (DATA_LICENSES.md). `python N11A_audit.py fetch` only reports the cache.
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "experiments"))
 import core  # noqa: E402
 import N11_letf_launch_perturbation as n11  # noqa: E402
+from data_terms import yahoo_blocked  # noqa: E402
 import N11A_leverage as LV  # noqa: E402
 
 CLEAN = ROOT / "data" / "clean"
@@ -337,32 +342,16 @@ def part_primary():
     return out
 
 
-# ============================================================================ part: fetch (yfinance meta, cached)
+# ============================================================================ part: fetch (Yahoo meta: frozen cache)
 def part_fetch():
-    import yfinance as yf
+    """Report the frozen Yahoo metadata cache (earnings dates, shares outstanding, splits per N11 name). Round 3
+    filled it from Yahoo; fetching is disabled (Yahoo Terms of Service 2(d)), so a missing name raises."""
     p = CACHE / "yf_meta.pkl"
     meta = pd.read_pickle(p) if p.exists() else {}
-    for s in n11.ALL:
-        if s in meta and meta[s].get("ok"):
-            continue
-        t = yf.Ticker(s)
-        rec = {"ok": False}
-        for attempt in range(3):
-            try:
-                e = t.get_earnings_dates(limit=60)
-                rec["earnings"] = [str(x) for x in e.index] if e is not None else []
-                sh = t.get_shares_full(start="2015-01-01")
-                rec["shares"] = sh
-                rec["splits"] = t.splits
-                rec["ok"] = True
-                break
-            except Exception as ex:  # noqa: BLE001
-                rec["err"] = str(ex)
-                time.sleep(3 + 5 * attempt)
-        meta[s] = rec
-        log(s, rec["ok"], len(rec.get("earnings", [])))
-        time.sleep(0.7)
-        pd.to_pickle(meta, p)
+    missing = [s for s in n11.ALL if not (s in meta and meta[s].get("ok"))]
+    if missing:
+        yahoo_blocked(f"earnings-date / shares-outstanding / split lookup for {len(missing)} names "
+                      f"({', '.join(missing[:10])}{' ...' if len(missing) > 10 else ''}) in experiments/N11A_audit.py")
     save_part("fetch", {"n_ok": sum(v.get("ok", False) for v in meta.values()), "n": len(meta),
                         "failed": [k for k, v in meta.items() if not v.get("ok")]})
 

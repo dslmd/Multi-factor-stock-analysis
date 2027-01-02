@@ -25,6 +25,7 @@ import statsmodels.api as sm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -792,7 +793,7 @@ def figure(sB, sCD, sE):
         ax.grid(alpha=0.3)
     fig.suptitle("N6V: excess log wealth (grey = crisis windows; vertical line = start of validation)", fontsize=10)
     fig.tight_layout()
-    fig.savefig(core.RESULTS / "fig_N6V_verify.png", dpi=110)
+    fig.savefig(private_figure("fig_N6V_verify.png"), dpi=110)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 

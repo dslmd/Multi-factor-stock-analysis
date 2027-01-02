@@ -179,7 +179,9 @@ def exposure():
 
 # ============================================================================ 3. N5 switch-day check
 def n5_check():
-    df = pd.read_csv(ROOT / "results" / "N5_vix_term_structure_propagator_returns_d.csv", index_col=0, parse_dates=True)
+    # N5's daily series (incl. VIX/VIX3M) are kept privately (data/private_results/, not published; DATA_LICENSES.md)
+    df = pd.read_csv(ROOT / "data" / "private_results" / "N5_vix_term_structure_propagator_returns_d.csv",
+                     index_col=0, parse_dates=True)
     prim = df["SYN_MKT|ts_vix_vix3m_lt1|open1"]
     ratio = df["VIX_VIX3M"]
     cal = prim.dropna().index

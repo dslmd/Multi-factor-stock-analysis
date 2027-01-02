@@ -12,7 +12,9 @@ Stages (run in order; each caches to data/cache_N1A/; `python N1A_audit.py all` 
   python N1A_audit.py extra2       what drives the post-hoc ADV250 vertex (GDX March 2020 leverage)
   python N1A_audit.py assemble     original vs corrected table + verdicts -> results/N1A_audit.json
 Needs data/cache_N1A/proshares_extra_{close,volume}.parquet (Yahoo daily close/volume for DOG URTY SRTY DIG DUG TTT
-REW, the 7 N1 ProShares funds absent from y3; fetched once with yfinance history(period='max', auto_adjust=False)).
+REW, the 7 N1 ProShares funds absent from y3; fetched once in round 3 with the unofficial yfinance client, full
+history, unadjusted). That fetch is not repeated: section 2(d) of the Yahoo Terms of Service forbids automated
+collection (DATA_LICENSES.md); the cached files are frozen local data and results built on them are provisional.
 
 N1's files are never modified: N1.main() is called in-process with core.save_json and N1.FIG redirected
 (nothing is written to results/ by those runs; the md5 of N1's JSON is checked before and after).

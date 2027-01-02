@@ -33,9 +33,15 @@ A-priori settings (task specification; nothing tuned)
   Costs (one-way, per leg, per unit traded): per-ticker table in [0.75, 3.5] bp (BTC spot 7.5 bp) = 'base';
        uniform 1 / 3 / 5 bp scenarios; borrow 0.5%/yr on the short leg (base), 1%/yr scenario.
   Periods: design 2003-2012, validation 2013-2026, recent 2015-2026, 5-year blocks.
-  Young pairs (exploratory only): MSTR/IBIT, COIN/IBIT, MSTR/BTC16 (BTC-USD at 16:00 New York = Coinbase hourly open,
-       aligned with the US close; MSTR from its first BTC purchase 2020-08-11), COIN/BTC16 (extension).  Plus a
-       diagnostic MSTR/BTCutc pair using Yahoo's UTC-day BTC close (3-4h AFTER the US close) to show the look-ahead.
+  Young pairs (exploratory only): MSTR/IBIT, COIN/IBIT, MSTR/BTC16 (BTC at 16:00 New York, aligned with the US close;
+       MSTR from its first BTC purchase 2020-08-11), COIN/BTC16 (extension).  Plus a diagnostic MSTR/BTCutc pair using
+       the UTC-day BTC close (24:00 UTC, 3-4h AFTER the US close) to show the look-ahead.
+       BTC16 source: round 3 used the Coinbase Exchange hourly open. The Coinbase Market Data Terms forbid derived works
+       such as this fixing and algorithm or AI use without written consent, so that series is withdrawn. BTC16 now
+       needs a licensed local series: --btc-source bitstamp (Bitstamp hourly BTC/USD) or --btc-source binance
+       (Binance Vision 5-minute BTCUSDT, CC BY-NC-SA 4.0); without one the data load raises. Not re-run since.
+       BTCutc source: round 3 used Yahoo's daily BTC-USD close (a Coinbase / CoinMarketCap-sourced quote); it is
+       withdrawn with BTC16 and now comes from the same licensed series (price at 24:00 UTC).
 
 Pre-registered tests (validation 2013-2026)
 -------------------------------------------
@@ -60,6 +66,8 @@ from numpy.lib.stride_tricks import sliding_window_view as swv
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import (LICENSED_BTC_SERIES, coinbase_blocked, licensed_btc_bars,  # noqa: E402
+                        price_at_ny, price_at_utc_day_end, private_figure)
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -134,40 +142,11 @@ def pname(p):
 
 # ----------------------------------------------------------------------------- data
 def fetch_btc_coinbase(start="2020-06-01", end="2026-12-31") -> pd.DataFrame:
-    """Coinbase BTC-USD hourly candles (UTC bucket start), cached."""
-    f = CACHE / "btc_usd_coinbase_1h.parquet"
-    if f.exists():
-        return pd.read_parquet(f)
-    import requests
-    rows = []
-    cur = pd.Timestamp(start, tz="UTC")
-    t1 = min(pd.Timestamp(end, tz="UTC"), pd.Timestamp.now(tz="UTC").floor("h"))
-    url = "https://api.exchange.coinbase.com/products/BTC-USD/candles"
-    while cur < t1:
-        nxt = min(cur + pd.Timedelta(hours=299), t1)
-        data = None
-        for attempt in range(6):
-            try:
-                resp = requests.get(url, params={"granularity": 3600, "start": cur.isoformat(), "end": nxt.isoformat()},
-                                    timeout=30, headers={"User-Agent": "research-client"})
-                if resp.status_code == 200:
-                    data = resp.json()
-                    break
-            except Exception as e:  # noqa: BLE001
-                log("coinbase retry", attempt, e)
-            time.sleep(1.0 + 2 * attempt)
-        if data is None:
-            raise RuntimeError(f"coinbase download failed at {cur}")
-        for row in data:
-            rows.append([float(v) for v in row[:6]])
-        cur = nxt + pd.Timedelta(hours=1)
-        time.sleep(0.15)
-    df = pd.DataFrame(rows, columns=["time", "low", "high", "open", "close", "volume"])
-    df = df.drop_duplicates("time").sort_values("time")
-    df.index = pd.to_datetime(df["time"], unit="s", utc=True)
-    df = df.drop(columns="time")
-    df.to_parquet(f)
-    return df
+    """Round 3 used Coinbase Exchange BTC-USD hourly candles here (cached in data/cache_N10/). Withdrawn: the Coinbase
+    Market Data Terms forbid derived works (such as the BTC16 fixing) and algorithm or AI use without written consent.
+    Neither the download nor the cached copy is used."""
+    coinbase_blocked(f"BTC-USD hourly candles {start}..{end} (download or cached copy) in "
+                     "experiments/N10_ou_restoring_force_pairs.py")
 
 
 def early_close_days(cal: pd.DatetimeIndex) -> set:
@@ -184,30 +163,40 @@ def early_close_days(cal: pd.DatetimeIndex) -> set:
     return {d for d in out if d in set(cal)}
 
 
-def build_btc16(cal: pd.DatetimeIndex) -> tuple[pd.Series, dict]:
-    hb = fetch_btc_coinbase()
-    ny = hb.index.tz_convert("America/New_York")
-    df = pd.DataFrame({"open": hb["open"].values, "close": hb["close"].values}, index=ny)
-    day = df.index.tz_localize(None).normalize()
-
-    def at(hour, col):
-        m = df.index.hour == hour
-        s = pd.Series(df[col].values[m], index=day[m])
-        return s[~s.index.duplicated()]
-    p16 = at(16, "open").combine_first(at(15, "close"))
-    p13 = at(13, "open").combine_first(at(12, "close"))
+def build_btc16(cal: pd.DatetimeIndex, source: str | None = None) -> tuple[pd.Series, dict]:
+    """BTC at the US close: price at 16:00 New York (13:00 on NYSE early-close days) = open of the bar starting then,
+    else close of the bar ending then, from a licensed local series (source 'bitstamp' or 'binance', see
+    data_terms.LICENSED_BTC_SERIES). Round 3 built it from Coinbase candles; without a licensed source this raises."""
+    bars, bar, note = licensed_btc_bars(source, "BTC16 (BTC at 16:00 New York) in "
+                                                "experiments/N10_ou_restoring_force_pairs.py")
+    p16 = price_at_ny(bars, bar, 16)
+    p13 = price_at_ny(bars, bar, 13)
     ec = early_close_days(cal)
     p = p16.copy()
     for d in ec:
         if d in p13.index:
             p.loc[d] = p13.loc[d]
     p = p.reindex(cal)
-    info = {"n_hours": int(len(hb)), "first": str(hb.index.min()), "last": str(hb.index.max()),
+    info = {"source": source, "source_note": note, "n_bars": int(len(bars)), "bar": str(bar),
+            "first": str(bars.index.min()), "last": str(bars.index.max()),
             "n_early_close_days_used_13h": int(sum(d in p13.index for d in ec))}
     return p, info
 
 
-def load_data():
+def build_btcutc(cal: pd.DatetimeIndex, source: str | None = None) -> tuple[pd.Series, dict]:
+    """BTC at the UTC-day close (24:00 UTC = 19:00/20:00 New York, the misaligned clock of the diagnostic pair) from
+    the same licensed local series as BTC16. Round 3 took Yahoo's daily BTC-USD close (a Coinbase / CoinMarketCap-
+    sourced quote), withdrawn with BTC16; without a licensed source this raises."""
+    bars, bar, note = licensed_btc_bars(source, "BTCUTC (BTC at the UTC-day close) in "
+                                                "experiments/N10_ou_restoring_force_pairs.py")
+    p = price_at_utc_day_end(bars, bar).reindex(cal)
+    info = {"source": source, "source_note": note,
+            "rule": "close of the bar ending at 24:00 UTC on the date (else open of the bar starting then)",
+            "n_nan_on_calendar_after_2020_06": int(p.loc["2020-06-02":].isna().sum())}
+    return p, info
+
+
+def load_data(btc_source: str | None = None):
     adj = core.load("y3_daily_adjclose")
     opn = core.load("y3_daily_open")
     cls = core.load("y3_daily_close")
@@ -240,10 +229,11 @@ def load_data():
     checks["missing_open_days"] = {t: int(v) for t, v in miss_open.sum().items() if v}
     r_on = r_on.where(~miss_open, 0.0)
     r_id = r_id.where(~miss_open, r_cc)
-    # BTC at the US close (Coinbase, 16:00 New York) and the misaligned Yahoo UTC-day close
-    btc16, binfo = build_btc16(cal)
+    # BTC at the US close (16:00 New York) and at the misaligned UTC-day close (24:00 UTC), same licensed series
+    btc16, binfo = build_btc16(cal, btc_source)
     checks["btc16"] = binfo
-    btcutc = adj["BTC-USD"].reindex(cal)
+    btcutc, uinfo = build_btcutc(cal, btc_source)
+    checks["btcutc"] = uinfo
     for name, s in [("BTC16", btc16), ("BTCUTC", btcutc)]:
         Aj[name] = s
         r_cc[name] = s / s.shift(1) - 1
@@ -744,13 +734,13 @@ def bootstrap_null(res, cal, K=8, seed=SEED) -> dict:
 
 
 # ----------------------------------------------------------------------------- main
-def main():
-    out = {"experiment": EXP, "settings": {
+def main(btc_source: str | None = None):
+    out = {"experiment": EXP, "btc16_source": btc_source, "settings": {
         "W": W, "z_in": Z_IN, "z_out": Z_OUT, "H_lin": H_LIN, "rev_h": REV_H, "h_list": list(H_LIST),
         "borrow_base": BORROW_BASE, "borrow_hi": BORROW_HI, "uniform_bp": list(UNIFORM_BP), "cost_bp": COST_BP,
         "design": DESIGN, "validation": VALID, "recent": RECENT, "pairs": [pname(p) for p in PAIRS],
         "placebo": [pname(p) for p in PLACEBO], "young": [pname(p) for p in YOUNG], "diag": [pname(p) for p in DIAG]}}
-    cal, LP, r_cc, r_on, r_id, rf, checks = load_data()
+    cal, LP, r_cc, r_on, r_id, rf, checks = load_data(btc_source)
     out["data_checks"] = checks
     log("data loaded", len(cal), "days;", checks)
 
@@ -1192,7 +1182,7 @@ def summarize_and_plot(out, results, port_series, cal, real, plac, hly, groups):
     ax[1].set_title("young pairs (EXPLORATORY): cumulative net P&L")
     ax[1].legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(core.RESULTS / "fig_N10_young.png", dpi=120)
+    fig.savefig(private_figure("fig_N10_young.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
     # ---- figure 4: two-pole diagnostic (heavy transient mode vs massless mode)
@@ -1240,4 +1230,8 @@ def summarize_and_plot(out, results, port_series, cal, real, plac, hly, groups):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description="N10 OU restoring-force pairs (see the module docstring)")
+    ap.add_argument("--btc-source", choices=sorted(LICENSED_BTC_SERIES), default=None,
+                    help="licensed BTC series for BTC16; required (the round-3 Coinbase candles are withdrawn)")
+    main(ap.parse_args().btc_source)

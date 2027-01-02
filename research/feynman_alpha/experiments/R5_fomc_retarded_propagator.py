@@ -36,6 +36,11 @@ start in 1994, so 1994-2026 is all validation; 2015-2026 is reported separately.
 Primary pre-specified test: FF49, customer network, g1, skip=1 (d+2..d+6).
 
 Run: cd research/feynman_alpha && timeout 1800 python3 experiments/R5_fomc_retarded_propagator.py
+
+Output: results/R5_fomc_retarded_propagator.json (summary statistics), figures, and
+results/R5_fomc_retarded_propagator_events.csv, which holds the FOMC meeting calendar only (Federal Reserve Board,
+public domain). The per-event signal returns (derived from Ken French industry and Yahoo ETF returns) go to
+data/private_results/R5_fomc_retarded_propagator_events.csv and are not published (DATA_LICENSES.md).
 """
 from __future__ import annotations
 
@@ -58,6 +63,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import DEFAULT_UA, private_path, rel  # noqa: E402
 import diagrams  # noqa: E402
 
 warnings.filterwarnings("ignore", category=RuntimeWarning, message="Mean of empty slice")
@@ -122,7 +128,7 @@ def _fetch(url: str, path: Path, refresh: bool = False) -> str | None:
     if path.exists() and path.stat().st_size > 10000 and not refresh:
         return path.read_text(encoding="utf-8", errors="replace")
     import requests
-    r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (academic research script)"}, timeout=60)
+    r = requests.get(url, headers={"User-Agent": DEFAULT_UA}, timeout=60)
     if r.status_code != 200:
         return None
     path.write_text(r.text, encoding="utf-8")
@@ -940,6 +946,17 @@ def fig_cum(ev: dict, path: Path):
     plt.close(fig)
 
 
+def public_event_calendar(index) -> pd.DataFrame:
+    """The published per-event file: the FOMC meeting of each event date, from the Federal Reserve Board's FOMC
+    calendars (public domain). The event returns themselves stay in data/private_results/."""
+    cal = pd.read_csv(FOMC_CSV, dtype=str)
+    cal = cal.set_index(pd.DatetimeIndex(pd.to_datetime(cal.pop("date")))).reindex(pd.DatetimeIndex(index))
+    src = "Board of Governors of the Federal Reserve System, FOMC meeting calendars, federalreserve.gov/monetarypolicy/"
+    return pd.DataFrame({"meeting": cal["label"].values, "meeting_start": cal["start"].values,
+                         "meeting_end": cal["end"].values, "source": (src + cal["source"]).values},
+                        index=pd.DatetimeIndex(index, name="date"))
+
+
 # ============================================================================ 6. main
 def main():
     refresh = "--refresh-fomc" in sys.argv
@@ -1046,8 +1063,11 @@ def main():
     fig_fdt(res, aux, core.RESULTS / "fig_R5_fdt.png")
     fig_cum(ev, core.RESULTS / "fig_R5_cum.png")
     evcsv = pd.concat([ev[t].set_index("date").add_prefix(f"{t}_") for t in ("ff49", "etf", "ffsec")], axis=1)
-    evcsv.to_csv(core.RESULTS / f"{NAME}_events.csv", float_format="%.6g")
-    res["files"] = {"fomc_dates": str(FOMC_CSV), "events_csv": str(core.RESULTS / f"{NAME}_events.csv"),
+    f_ev = private_path(f"{NAME}_events.csv")       # per-event returns: private copy only, not published
+    evcsv.to_csv(f_ev, float_format="%.6g")
+    public_event_calendar(evcsv.index).to_csv(core.RESULTS / f"{NAME}_events.csv")   # meeting calendar only
+    res["files"] = {"fomc_dates": str(FOMC_CSV), "events_csv": f"{rel(f_ev)} (private, not published)",
+                    "events_calendar_csv": str(core.RESULTS / f"{NAME}_events.csv"),
                     "figures": [str(core.RESULTS / f"fig_R5_{x}.png") for x in ("kernel", "placebo", "fdt", "cum")]}
     p = core.save_json(res, NAME)
     log("saved", p)

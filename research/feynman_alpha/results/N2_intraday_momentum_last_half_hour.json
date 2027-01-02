@@ -7478,5 +7478,18 @@
     "CFD USA500IDXUSD: VIX split",
     "spliced S&P 500 pre/post comparison"
   ],
-  "runtime_s": 41.28098917007446
+  "runtime_s": 41.28098917007446,
+  "data_terms_status": {
+    "date": "2027-01-02",
+    "status": "provisional",
+    "label": "[CFD]",
+    "cfd_sections": [
+      "cfd_long_history",
+      "spliced_spx_regime (the pre-2024-02-02 half is the CFD)",
+      "variants entries named 'CFD USA500IDXUSD: ...'"
+    ],
+    "cfd_reason": "Built on S&P 500 / Nasdaq-100 CFD candles that were downloaded automatically from Dukascopy's datafeed without the written consent its Terms of Use require. The raw files are quarantined (data/quarantine/dukascopy/, git-ignored); these numbers are provisional until re-run on licensed data.",
+    "yahoo_note": "The other numbers use Yahoo Finance data retrieved with the unofficial yfinance library. Yahoo's Terms of Service 2(d) prohibit automated collection; no Yahoo data are redistributed here; results are provisional until re-run on licensed data.",
+    "note": "The round-3 summary (round3_agent_summaries.json) does not repeat these numbers; it marks them '[CFD] provisional, not repeated here'."
+  }
 }

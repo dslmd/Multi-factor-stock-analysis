@@ -1,16 +1,20 @@
 """N11A helper parts: leave-one-out, matched pseudo-launch placebo, mechanics of the four observables, bad opens,
-tradability.  Called from N11A_audit.py (python N11A_audit.py <part>)."""
+tradability.  Called from N11A_audit.py (python N11A_audit.py <part>).
+
+The Yahoo symbol searches (letf_search.json, letf_search_38.json) and the Yahoo prices of the missed single-stock
+LETFs (missed_raw/missed_letf_raw.pkl) are frozen local caches under data/cache_N11A/. Fetching them again is
+disabled: section 2(d) of the Yahoo Terms of Service forbids automated collection (DATA_LICENSES.md)."""
 from __future__ import annotations
 
 import json
 import re
-import time
 
 import numpy as np
 import pandas as pd
 
 import N11A_audit as A
 from N11A_audit import CACHE, CLEAN, core, log, n11, rr
+from data_terms import yahoo_blocked  # src/ is on sys.path via N11A_audit
 
 PRE = ("2019-01-01", "2022-06-30")
 POST = ("2024-02-01", "2026-12-29")
@@ -129,26 +133,11 @@ LETF_PAT = re.compile(r"(2X|1\.5X|1\.75X|1\.25X|3X|BULL|BEAR|DAILY|LEVERAG|INVER
 
 
 def _letf_hits(tk, name, cache):
+    """Leveraged-ETF hits for stock tk from the frozen Yahoo symbol-search cache. Round 3 searched Yahoo for
+    '2X Long <tk>', '<tk> 2X' and '<name> 2X' (ETF quotes whose name matched LETF_PAT and the stock); disabled."""
     if tk in cache:
         return cache[tk]
-    import yfinance as yf
-    out = set()
-    first = (name or tk).split()[0].lower().strip(",.")
-    for q in [f"2X Long {tk}", f"{tk} 2X", f"{name} 2X"]:
-        for attempt in range(2):
-            try:
-                s = yf.Search(q, max_results=15, news_count=0)
-                for x in s.quotes:
-                    ln = (x.get("longname") or x.get("shortname") or "")
-                    if x.get("quoteType") == "ETF" and LETF_PAT.search(ln) and (
-                            re.search(r"\b" + re.escape(tk) + r"\b", ln, re.I) or (len(first) > 3 and first in ln.lower())):
-                        out.add(f"{x.get('symbol')}|{ln}")
-                break
-            except Exception:  # noqa: BLE001
-                time.sleep(3)
-        time.sleep(0.5)
-    cache[tk] = sorted(out)
-    return cache[tk]
+    yahoo_blocked(f"symbol search for leveraged ETFs on {tk} in experiments/N11A_parts.py (not in the frozen cache)")
 
 
 def part_matchsel():
@@ -789,11 +778,8 @@ def part_missed():
     rp = CACHE / "missed_raw" / "missed_letf_raw.pkl"
     if rp.exists():
         raw = pd.read_pickle(rp)
-    else:
-        import yfinance as yf
-        rp.parent.mkdir(exist_ok=True)
-        raw = yf.download(list(tick), start="2022-01-01", end="2026-12-30", auto_adjust=False, progress=False, threads=False)
-        raw.to_pickle(rp)
+    else:   # round 3 downloaded these daily prices (2022-01-01..2026-12-29, unadjusted) from Yahoo; disabled
+        yahoo_blocked(f"daily price download of {len(tick)} missed single-stock LETFs in experiments/N11A_parts.py")
     Dc = A.corrected_D()
     out = {}
     for t, s in tick.items():

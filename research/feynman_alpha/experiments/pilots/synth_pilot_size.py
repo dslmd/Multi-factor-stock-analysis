@@ -1,6 +1,7 @@
 import sys
-sys.path.insert(0, "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/src")
-sys.path.insert(0, "/tmp/claude-0/s/687877907607/scratchpad")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))   # the project's src/
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # synth_pilot_scan.py sits next to this file
 import numpy as np, pandas as pd, core
 from synth_pilot_scan import kmp_core, summarize
 dec = ["Lo 10","Dec 2","Dec 3","Dec 4","Dec 5","Dec 6","Dec 7","Dec 8","Dec 9","Hi 10"]

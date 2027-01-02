@@ -29,6 +29,9 @@ Protocol
     future multi-splitters (AAPL<2005, NVDA<2016 ...) and crash days inside holding windows -> robustness run only
   * survivorship diagnostic: current S&P500 members (a) at all dates, (b) only after their Wikipedia 'Date added'
     (removes the future-inclusion look-ahead, not the future-deletion bias); needs E7_fetch_sp500_added.py output
+Output: results/E7_stock_vertices_tadpoles.json (summary statistics; provisional, built on Yahoo data) and
+data/private_results/E7_stock_vertices_tadpoles.json (full copy including the skip-1 return series 'series_skip1',
+not published: near-raw series derived from Yahoo data, see DATA_LICENSES.md).
 """
 from __future__ import annotations
 
@@ -49,6 +52,7 @@ import statsmodels.api as sm  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import PRIVATE_RESULTS, rel  # noqa: E402
 
 warnings.filterwarnings("ignore")
 T0 = time.time()
@@ -786,5 +790,14 @@ OUT["meta"] = {
     "n_variants_tried": len(VARIANTS), "variants": VARIANTS,
     "runtime_s": round(time.time() - T0, 1),
 }
-p = core.save_json(OUT, "E7_stock_vertices_tadpoles")
-log(f"saved {p}; n_variants={len(VARIANTS)}")
+# full copy (with the skip-1 return series) stays private; the public copy keeps the summary statistics only
+p_priv = core.save_json(OUT, "E7_stock_vertices_tadpoles", directory=PRIVATE_RESULTS)
+PUB = {k: v for k, v in OUT.items() if k != "series_skip1"}
+n_w = sum(k.startswith("weekly:") for k in OUT["series_skip1"])
+n_m = sum(k.startswith("monthly:") for k in OUT["series_skip1"])
+PUB["series_skip1_removed"] = (
+    f"Removed from the public copy: {n_w} weekly and {n_m} monthly long-short return series (2000-2026) built from "
+    "Yahoo Finance daily stock data. Yahoo's Terms of Service 2(d) prohibit automated collection; near-raw derived "
+    "series are not redistributed. Summary statistics in this file are provisional until re-run on licensed data.")
+p = core.save_json(PUB, "E7_stock_vertices_tadpoles")
+log(f"saved {p} (public) and {rel(p_priv)} (private, with series_skip1); n_variants={len(VARIANTS)}")

@@ -2,7 +2,7 @@
 so the stock-level experiments (E6-E8) can be re-run survivorship-bias-free by switching prefix
 'stk' -> 'crsp'.
 
-    python3 src/build_crsp.py --src ./wrds_data --start 1990-01-01
+    python3 src/build_crsp.py --start 1990-01-01      # reads the WRDS pull from data/wrds/ (git-ignored)
 
 Writes data/clean/crsp_ret_d.parquet (date x permno, decimal returns incl. delisting returns),
 crsp_dollarvol_d.parquet, crsp_close_d.parquet, crsp_mcap_d.parquet, crsp_universe.csv
@@ -49,7 +49,7 @@ def assign(sic: pd.Series, ranges) -> pd.Series:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default="./wrds_data")
+    ap.add_argument("--src", default=str(ROOT / "data" / "wrds"), help="WRDS pull folder (default: data/wrds/)")
     ap.add_argument("--start", default="1990-01-01")
     a = ap.parse_args()
     files = sorted(glob.glob(str(Path(a.src) / "crsp_dsf_*.parquet")))

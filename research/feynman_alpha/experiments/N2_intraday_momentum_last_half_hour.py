@@ -39,6 +39,8 @@ CFD 16:00 price vs official S&P 500 close: median |diff| 1.5 bp; last-half-hour 
 an every-3rd-business-day systematic subsample plus whatever random-order fill completed; 2023-01..2024-03 contiguous).
 Signal reference price = official index close of t-1. This is out-of-sample for the 2024-2026 sign flip (earlier period)
 and a long-sample test of the original momentum hypothesis.
+The Dukascopy download is disabled: the Dukascopy Terms of Use require written consent for automated download, and none
+has been granted (DATA_LICENSES.md). Part (7) runs only from local raw files; numbers built on them are provisional [CFD].
 """
 from __future__ import annotations
 
@@ -55,6 +57,7 @@ import statsmodels.api as sm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import dukascopy_blocked, private_figure  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -800,9 +803,12 @@ def main():
     res["fivemin"] = fivemin(D)
 
     # --------------------------------------------------------------- (7) long history: index CFD minute bars (Dukascopy)
+    # The round-3 files were downloaded without the written consent the Dukascopy Terms of Use require and are
+    # quarantined (data/quarantine/dukascopy/). No consent is recorded, so if they reappear in data/cache_N2/ they are
+    # refused (decode_cfd raises DataTermsBlocked), not read; without them part (7) is skipped.
     cfd = {}
     for inst, etf, itk in [("USA500IDXUSD", "SPY", "^GSPC"), ("USATECHIDXUSD", "QQQ", "^NDX")]:
-        if (CACHE / "duka_raw" / inst).exists():
+        if (CACHE / "duka_raw" / inst).exists() or (CACHE / f"cfd_{inst}_prices.parquet").exists():
             cfd[inst] = cfd_analysis(D, inst, etf, itk, R)
             c = cfd[inst]
             if "full" in c:
@@ -926,62 +932,27 @@ CFD_TIMES = ["09:30", "10:00", "10:30", "13:30", "14:30", "15:00", "15:30", "15:
 
 def download_cfd(inst: str = "USA500IDXUSD", start: str = "2014-01-02", end: str = "2024-03-29", step: int = 1,
                  workers: int = 6, seed: int = 7):
-    """Optional cache builder (run with --download): Dukascopy 1-minute BID candles, one LZMA file per UTC day,
-    raw bytes stored under data/cache_N2/duka_raw/<inst>/YYYYMMDD.bi5 (decoded later with lzma + numpy only).
-    Days are visited in a seeded random order, round-robin across years, so a partial download is an unbiased
-    subsample spread over all years. Existing files are skipped; 404 -> empty file."""
-    import random
-    import threading
-    from concurrent.futures import ThreadPoolExecutor
-    import requests
-    out = CACHE / "duka_raw" / inst
-    out.mkdir(parents=True, exist_ok=True)
-    days = list(pd.bdate_range(start, end))[::step]
-    random.Random(seed).shuffle(days)
-    by_year: dict[int, list] = {}
-    for d in days:
-        by_year.setdefault(d.year, []).append(d)
-    order = []
-    while any(by_year.values()):
-        for yr in sorted(by_year):
-            if by_year[yr]:
-                order.append(by_year[yr].pop(0))
-    loc = threading.local()
-
-    def job(d):
-        f = out / f"{d:%Y%m%d}.bi5"
-        if f.exists():
-            return "skip"
-        url = (f"https://datafeed.dukascopy.com/datafeed/{inst}/{d.year}/{d.month - 1:02d}/{d.day:02d}/"
-               "BID_candles_min_1.bi5")
-        for attempt in range(3):
-            try:
-                if not hasattr(loc, "s"):
-                    loc.s = requests.Session()
-                    loc.s.headers["User-Agent"] = "Mozilla/5.0"
-                r = loc.s.get(url, timeout=45)
-                if r.status_code in (200, 404):
-                    f.write_bytes(r.content if r.status_code == 200 else b"")
-                    return "ok"
-            except Exception:   # noqa: BLE001
-                loc.__dict__.pop("s", None)
-            time.sleep(2 + 3 * attempt)
-        return "fail"
-
-    with ThreadPoolExecutor(workers) as ex:
-        st = list(ex.map(job, order))
-    log("download", inst, {k: st.count(k) for k in set(st)})
+    """Round 3 filled data/cache_N2/duka_raw/<inst>/YYYYMMDD.bi5 here (Dukascopy 1-minute BID candles, one LZMA file
+    per UTC day, days in a seeded random order). Disabled: the Dukascopy Terms of Use require written consent for
+    automated download, and none has been granted."""
+    dukascopy_blocked(f"1-minute {inst} candles {start}..{end} in experiments/N2_intraday_momentum_last_half_hour.py")
 
 
 def decode_cfd(inst: str) -> pd.DataFrame:
     """Dukascopy 1-minute BID candles (one LZMA file per UTC day, records >i4: t_sec, open, close, low, high, vol).
     Price at New York time tau = close of the candle that STARTS one minute before tau (candles are start-labelled).
-    Cached as date x CFD_TIMES."""
+    Cached as date x CFD_TIMES.
+
+    Refused while no written consent is recorded: the round-3 files (and the decoded cache built from them) are
+    quarantined, and if they reappear here dukascopy_blocked() raises before anything is read."""
     import lzma
     rawdir = CACHE / "duka_raw" / inst
     files = sorted(rawdir.glob("*.bi5"))
-    nonempty = [f for f in files if f.stat().st_size > 0]
     p = CACHE / f"cfd_{inst}_prices.parquet"
+    if files or p.exists():
+        dukascopy_blocked(f"reading quarantined Dukascopy {inst} files in data/cache_N2/ "
+                          "(experiments/N2_intraday_momentum_last_half_hour.py)")
+    nonempty = [f for f in files if f.stat().st_size > 0]
     if p.exists():
         cached = pd.read_parquet(p)
         if cached.attrs.get("n_files", -1) == len(nonempty) or len(cached) >= len(nonempty):
@@ -1181,7 +1152,7 @@ def cfd_figure(cfd: dict, spy_s: pd.Series | None = None, spy_y: pd.Series | Non
         ax.axhline(0, color="k", lw=0.6)
         ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_N2_cfd_by_year.png", dpi=120)
+    fig.savefig(private_figure("fig_N2_cfd_by_year.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
     # cumulative timing P&L
     fig, ax = plt.subplots(figsize=(11, 4.5))
@@ -1195,7 +1166,7 @@ def cfd_figure(cfd: dict, spy_s: pd.Series | None = None, spy_y: pd.Series | Non
     ax.set_title("Index CFD: momentum into the close (15:30 -> 16:00 in the direction of prev close -> 15:30)")
     ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_N2_cfd_cum.png", dpi=120)
+    fig.savefig(private_figure("fig_N2_cfd_cum.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 
@@ -1230,7 +1201,7 @@ def figures(res, prof, pnl_store, xs, rev, days, fut, y, s):
     ax.set_title("N2: 15:30 -> close in the direction of the day so far (gross; net subtracts 1-20 bp/day)")
     ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_N2_cum.png", dpi=120)
+    fig.savefig(private_figure("fig_N2_cum.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
     # (3) LETF intensity vs slope
     fig, axs = plt.subplots(1, 2, figsize=(11, 4.5))
@@ -1259,13 +1230,12 @@ def figures(res, prof, pnl_store, xs, rev, days, fut, y, s):
         ax.axhline(0, color="k", lw=0.5)
         ax.axvline(0, color="k", lw=0.5)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_N2_postclose.png", dpi=120)
+    # one dot per day of Yahoo ES=F/NQ=F and SPY/QQQ returns (near-raw daily series): private, not results/
+    fig.savefig(private_figure("fig_N2_postclose.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    if "--download" in sys.argv:       # optional: (re)build the CFD minute-bar cache, then exit
-        download_cfd("USA500IDXUSD", "2023-01-02", "2024-03-29", step=1)
-        download_cfd("USA500IDXUSD", "2014-01-02", "2022-12-30", step=1)
-    else:
-        main()
+    if "--download" in sys.argv:       # round 3's Dukascopy cache builder: disabled (no consent)
+        dukascopy_blocked("--download (CFD minute-bar cache) in experiments/N2_intraday_momentum_last_half_hour.py")
+    main()

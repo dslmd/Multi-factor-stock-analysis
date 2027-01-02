@@ -75,6 +75,7 @@ import statsmodels.api as sm  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 import matplotlib  # noqa: E402
 
@@ -1134,7 +1135,7 @@ def make_figures(res, dfs, ic_year):
         ax.set_title(f"{col} cumulative return 2015-2026 (scaled to 10% gross vol); dashed = diagram baselines")
         ax.legend(fontsize=7, ncol=2)
     fig.tight_layout()
-    fig.savefig(core.RESULTS / "fig_N14_cum_gross_net.png", dpi=120)
+    fig.savefig(private_figure("fig_N14_cum_gross_net.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 

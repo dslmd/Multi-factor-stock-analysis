@@ -4,6 +4,12 @@ Every number is read from a results file written by an experiment script. Typed 
 labels, the curated choice of which variants to show, and the post-verification verdicts (FINAL, PICKS2),
 which are one-line summaries of the verifier outputs with the source experiment named in brackets.
 
+Data terms (see DATA_LICENSES.md): a verdict that quotes numbers built on Dukascopy CFD candles carries the [CFD]
+label, exactly as in report/REPORT.md, and its row gets a data_terms field (CFD_TERMS below): those candles were
+downloaded without the written consent the Dukascopy Terms of Use require, so the numbers are provisional until
+re-run on licensed data. Numbers built on Yahoo Finance data are provisional too. The JSON files name this script in
+their meta; they do not embed its source.
+
     python3 report/build_dashboard_data.py      # writes report/dashboard_data/*.json
 """
 from __future__ import annotations
@@ -15,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 OUT = ROOT / "report" / "dashboard_data"
 OUT.mkdir(parents=True, exist_ok=True)
-CODE = Path(__file__).read_text()
+SCRIPT = "report/build_dashboard_data.py"
 
 
 def clean(x):
@@ -28,9 +34,9 @@ def clean(x):
     return x
 
 
-def write(name, rows, inputs):
-    meta = [{"label": "build_dashboard_data.py", "value": CODE, "type": "code", "lang": "python"},
-            {"label": "Input", "value": ", ".join(inputs)}]
+def write(name, rows, inputs, extra_meta=()):
+    meta = [{"label": "Script", "value": SCRIPT},
+            {"label": "Input", "value": ", ".join(inputs)}, *extra_meta]
     rows = [{k: clean(v) for k, v in r.items()} for r in rows]
     (OUT / f"{name}.json").write_text(json.dumps({"rows": rows, "meta": meta}, ensure_ascii=False, indent=1))
     print(name, len(rows))
@@ -211,10 +217,10 @@ PICKS3 = [
      "dead", "加权以后不如普通反转（增量 t −0.95），vertex 系数符号相反；按正确杠杆重算不变 [N1A]"),
     ("N2", "P1 (pre-registered): momentum into the close, task universe ALL", "收盘前半小时的 propagator",
      "15:30 顺着当天方向开仓，收盘平仓（指数 ETF、3 倍 LETF）", "id", "2024-26 探索",
-     "dead", "2024-26 年符号反过来（指数 ETF SR −1.6）；2014-22 年的动量来自暴跌日 [N2V]"),
+     "dead", "2024-26 年符号反过来（指数 ETF SR −1.6）；2014-22 年的动量来自暴跌日 [CFD] [N2V]"),
     ("N2", "EX-POST contrarian 15:30->close on 3x LETFs (sign chosen after seeing P1)", "同上，反着做（事后）",
      "15:30 逆着当天方向做 3 倍 LETF，收盘平仓", "id", "2024-26 探索",
-     "weak", "方向是看了数据才定的；2024-26 年按成本表净 SR 约 0.5，成本翻倍为负，2024 年为负；加上 2017-23 年的最佳估计约 −0.5 [N2V]"),
+     "weak", "方向是看了数据才定的；2024-26 年按成本表净 SR 约 0.5，成本翻倍为负，2024 年为负；加上 2017-23 年的最佳估计约 −0.5 [CFD] [N2V]"),
     ("N3", "one-loop drag check (fund-years)", "One-loop 修正：LETF 波动损耗",
      "630 个基金年，实际损耗对 −L(L−1)/2·Σx²", "y", "2007-2026",
      "descriptive", "R² 0.98，斜率 1.08；同一基金内 R² 0.97，低波动的基金年 0.77；“暴跌年三阶项重要”是一天发散加一个丢掉的 NaN [N3V, N3A]"),
@@ -261,7 +267,7 @@ PICKS3 = [
      "dead", "只有在信号的同一个收盘价成交才有 SR 1.0，做不到；跳过 1 天是 −0.16 [N12]"),
     ("N12", "EM_ETF_overnight_reversal_to_US_session (dominant-mode trade)", "同上，主导模式",
      "SPY 当天涨跌以后，反向持有 EEM/FXI 过夜", "on", "2008-2026",
-     "known", "Levy-Lieberman (2013)；靠的是最后一小时；15:00 信号的版本 2012-26 年净 0.16 [N12V]"),
+     "known", "Levy-Lieberman (2013)；靠的是最后一小时 [CFD]；15:00 信号的版本 2012-26 年净 0.16 [CFD] [N12V]"),
     ("N13", "Real-time antisymmetric (EP) strategy, core21, 5-min bars", "日内的时间箭头",
      "5 分钟 K 线上的反对称 propagator，21 个品种", "5m", "42 天 探索",
      "dead", "5 分钟以上的 entropy production 不显著；break-even 0.02 bp [N13]"),
@@ -281,6 +287,26 @@ PICKS3 = [
      "调整日前多 IWM 空 SPY，调整后反过来", "event", "2013-2026",
      "weak", "所选窗口在验证 agent 的 30 个合理窗口里接近最好（中位数 t 1.0，最高 1.89）；留一法 t 1.3；净 SR 约 0.3 [N16V]"),
 ]
+# Rows whose verdict quotes numbers built on Dukascopy CFD candles (marked [CFD] above, as in REPORT.md 6.1/6.2).
+_CFD = ("Dukascopy CFD data, which were downloaded without the written consent the Dukascopy Terms of Use require; "
+        "provisional until re-run on licensed data (REPORT.md section 6.2)")
+CFD_TERMS = {
+    ("N2", "P1 (pre-registered): momentum into the close, task universe ALL"):
+        "provisional [CFD]: the 2014-22 clause rests on " + _CFD,
+    ("N2", "EX-POST contrarian 15:30->close on 3x LETFs (sign chosen after seeing P1)"):
+        "provisional [CFD]: the 2017-23 best estimate rests on " + _CFD,
+    ("N12", "EM_ETF_overnight_reversal_to_US_session (dominant-mode trade)"):
+        "provisional [CFD]: the last-hour split and the 2012-26 15:00-signal test rest on " + _CFD,
+}
+assert all(k[:2] in {(p[0], p[1]) for p in PICKS3} for k in CFD_TERMS)
+assert all("[CFD]" in p[7] for p in PICKS3 if (p[0], p[1]) in CFD_TERMS)
+DATA_TERMS_META = [{"label": "Data terms", "value": (
+    "Rows N2:P1 (pre-registered), N2:EX-POST contrarian and N12:EM_ETF_overnight_reversal_to_US_session quote numbers "
+    "built on Dukascopy CFD data, which were downloaded without the written consent the Dukascopy Terms of Use "
+    "require. They are marked [CFD] and are provisional until re-run on licensed data (per-row data_terms field; "
+    "REPORT.md section 6.2). Numbers built on Yahoo Finance data are provisional as well: Yahoo's Terms of Service "
+    "2(d) prohibit automated collection, and no Yahoo data are redistributed. No row uses the withdrawn Coinbase "
+    "BTC16/BTCUTC series.")}]
 rows = []
 for rid, name, label, test, freq, valid, fin, why in PICKS3:
     if rid not in s3:
@@ -304,11 +330,12 @@ for rid, name, label, test, freq, valid, fin, why in PICKS3:
         "verdict": VERDICT_ZH.get(f["verdict"], f["verdict"]),
         "final": VERDICT_ZH[fin],
         "final_why": why,
+        **({"data_terms": CFD_TERMS[(rid, name)]} if (rid, name) in CFD_TERMS else {}),
     })
 if rows:
     write("results_round3", rows, ["results/round3_agent_summaries.json (structured outputs of N1-N16 and N*V)",
                                   "results/round3_audit_summaries.json (N1A, N3A, N9A, N11A, OPENA, SCANA)",
-                                  "scripts: experiments/N*_*.py"])
+                                  "scripts: experiments/N*_*.py"], DATA_TERMS_META)
 
 # ---------------------------------------------------------------- 2b''. one-loop drag on LETF fund-years (N3, N3A)
 # The pool is the one behind N3's pooled fit (part1_theory.pooled.proxy): fund-years with at least 200 days, drag
@@ -388,7 +415,7 @@ for name in ROUND_FILES:
     f = OUT / f"{name}.json"
     if f.exists():
         allrows += json.loads(f.read_text())["rows"]
-write("results", allrows, [f"report/dashboard_data/{n}.json" for n in ROUND_FILES])
+write("results", allrows, [f"report/dashboard_data/{n}.json" for n in ROUND_FILES], DATA_TERMS_META)
 
 # ---------------------------------------------------------------- 2e. how many variants were tried
 def n_variants(path):

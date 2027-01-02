@@ -29,7 +29,7 @@ Windows, all taken from the literature (no other windows are examined):
             2025-11/12); a release on a market holiday (Good Friday) -> next trading day
                                                                           [Savor-Wilson 2013; Jones-Lamont-Lumsdaine 1998]
   NFP_ff    robustness only: first Friday of the month (the task's approximation)
-  CPI       SKIPPED: www.bls.gov answers HTTP 403 to automated requests (BLS bot policy). No substitute source.
+  CPI       SKIPPED: www.bls.gov blocks robots that do not identify their owner (BLS pss.htm); not retried.
 Instruments: SPY, QQQ (^NDX price index before 1999-03), IWM (^RUT before 2000-05), the 9 original
 sector SPDRs, TLT, and the LETFs TQQQ UPRO SOXL TMF. Excess returns over the French daily RF (forward-filled
 after 2026-10-30).
@@ -76,6 +76,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure  # noqa: E402
 
 warnings.filterwarnings("ignore")
 NAME = "N8_macro_calendar_currents"
@@ -1121,7 +1122,7 @@ def figures(evw, LR, strat_series, sp, cmvj_week, R, rf, tomlh, sel):
         ax.set_ylabel("cumulative log growth")
         ax.legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(RES / "fig_N8_strategy_cum.png", dpi=130)
+    fig.savefig(private_figure("fig_N8_strategy_cum.png"), dpi=130)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
     # 4. CMVJ week kernel + TOM long history
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.4))
@@ -1190,7 +1191,7 @@ def fomc_night_figure(fn, R, RON, rf, masks):
     axes[1].set_title("Pre-FOMC overnight excess by instrument (POST HOC)")
     axes[1].legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(RES / "fig_N8_fomc_night.png", dpi=130)
+    fig.savefig(private_figure("fig_N8_fomc_night.png"), dpi=130)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 
@@ -1247,7 +1248,8 @@ def main():
     n_var = sum(VARIANTS.values())
     out = {"meta": {"description": __doc__.split("PRE-REGISTERED")[0].strip(),
                     "windows": {w: WIN_DESC[w] for w in WINDOWS + ["NFP_ff"]},
-                    "cpi": "skipped: www.bls.gov returns HTTP 403 to automated requests (BLS bot policy)",
+                    "cpi": "skipped: www.bls.gov blocks robots that do not identify their owner (BLS pss.htm); "
+                           "not retried",
                     "periods": PERIODS, "letf_periods": LETF_PERIODS, "costs_one_way_bp": COST_BP,
                     "publication_year": PUB_YEAR, "data_info": info, "calendar_meta": cmeta,
                     "variants": VARIANTS, "n_variants_total": n_var, "runtime_s": time.time() - T0},

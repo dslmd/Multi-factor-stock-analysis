@@ -29,7 +29,7 @@
         "MARA_RIOT_CLSK": 10.0
       }
     },
-    "official_open_check": "independent official-open sources (api.nasdaq.com, wsj.com) were blocked from this sandbox; open-print consistency checked only within Yahoo (daily open vs hourly / 5-minute first trade)"
+    "official_open_check": "independent official-open checks against api.nasdaq.com and wsj.com were not made: requests refused by the sites; both sites' terms forbid automated collection; not retried. Open-print consistency was checked only within Yahoo (daily open vs hourly / 5-minute first trade)"
   },
   "A_attention": {
     "U10": {

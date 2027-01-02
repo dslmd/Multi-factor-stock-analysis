@@ -20,6 +20,10 @@ Parts
   (4) baselines: short VIXY, SVXY, CBOE BFLY/CNDR/PUT, variance-swap proxy, 1-day index reversal
   (5) replication: long synthetic 3x (RF+0.5% financing) vs short TQQQ  -> fees + tracking
 Run:  cd research/feynman_alpha && nice -n 10 timeout 1800 python3 experiments/N3_volatility_drag_harvest.py
+The daily return series (built from Yahoo, Cboe and Ken French data) go to
+data/private_results/N3_volatility_drag_harvest_daily_returns.csv.gz and are not published (DATA_LICENSES.md);
+results/ gets the JSON of summary statistics and the other figures. fig_N3_cum_core.png and fig_N3_rg_synthetic.png
+(withdrawn from the public tree) are written to data/private_results/figures/.
 """
 from __future__ import annotations
 
@@ -38,6 +42,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import private_figure, private_path, rel  # noqa: E402
 
 NAME = "N3_volatility_drag_harvest"
 CACHE = ROOT / "data" / "cache_N3"
@@ -794,7 +799,7 @@ def fig_cum(series: dict, fname: str, title: str):
     ax.set_title(title)
     ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(RES / fname, dpi=120)
+    fig.savefig(private_figure(fname), dpi=120)  # only caller: fig_N3_cum_core.png, withdrawn from results/
     plt.close(fig)
 
 
@@ -818,7 +823,7 @@ def fig_rg(rg: dict, syn_gspc_m: pd.Series):
     ax[1].set_title("S&P 500 synthetic +-3x pair short, monthly reset, cumulative sum of returns (%)")
     ax[1].grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(RES / "fig_N3_rg_synthetic.png", dpi=120)
+    fig.savefig(private_figure("fig_N3_rg_synthetic.png"), dpi=120)  # withdrawn from results/ (data-terms audit)
     plt.close(fig)
 
 
@@ -1204,7 +1209,9 @@ def main():
     fig_rg(rgc, SYNR["^GSPC_M"])
     ser = pd.concat({**{f"{k}_b0": v for k, v in R0.items()}, **{f"{k}_realistic": v for k, v in RRr.items()},
                      **{f"syn_{k}": v for k, v in SYNR.items()}, **{k: v for k, v in BL.items()}}, axis=1)
-    ser.to_csv(RES / f"{NAME}_daily_returns.csv.gz", compression="gzip")
+    f_ser = private_path(f"{NAME}_daily_returns.csv.gz")   # daily series: private copy only, not published
+    ser.to_csv(f_ser, compression="gzip")
+    J["daily_return_series"] = f"{rel(f_ser)} (private, not published: daily series derived from licensed data)"
     J["n_variants_tried"] = N_VARIANTS
     J["runtime_sec"] = round(time.time() - T0, 1)
     core.save_json(J, NAME)

@@ -1,0 +1,2449 @@
+{
+ "generated": "2027-01-02",
+ "sources": {
+  "yahoo": {
+   "terms_summary": "Yahoo Finance prices and fund data were collected with the unofficial yfinance client although the Yahoo Terms of Service (section 2(d)) forbid automated collection, so aggregates are provisional until re-run on licensed data and near-raw series are kept out of the public tree.",
+   "status": "provisional_yahoo"
+  },
+  "cboe": {
+   "terms_summary": "Cboe index, VIX-family and CFE futures settlement data may be kept as one private copy; daily derived series and charts of index paths are not published, and summary statistics carry Cboe attribution.",
+   "status": "ok_attribution"
+  },
+  "dukascopy": {
+   "terms_summary": "Dukascopy CFD candles were downloaded automatically without the written consent the Dukascopy Terms of Use require, so the raw files are quarantined, figures with any Dukascopy panel leave the public tree and numbers are labelled provisional [CFD].",
+   "status": "provisional_dukascopy"
+  },
+  "coinbase": {
+   "terms_summary": "The Coinbase Market Data Terms forbid derived works (such as the BTC16 and BTCUTC fixings) and algorithm or AI use without written consent, so all BTC16/BTCUTC results and figures are withdrawn.",
+   "status": "withdrawn_coinbase"
+  },
+  "bitstamp": {
+   "terms_summary": "Hourly BTC/USD candles from the free Bitstamp public API are kept for non-commercial research with source credit; the general Bitstamp terms could not be read by script and should be re-checked before wider publication.",
+   "status": "ok_attribution"
+  },
+  "binance_vision": {
+   "terms_summary": "Binance Vision public kline archives are licensed CC BY-NC-SA 4.0: non-commercial use with attribution, and shared derivatives carry the same licence.",
+   "status": "ok_attribution"
+  },
+  "french": {
+   "terms_summary": "Factor and industry portfolio returns from the Dartmouth (Tuck) data library: summary statistics and charts are fine with attribution, but derived return series are not posted.",
+   "status": "ok_attribution"
+  },
+  "jkp": {
+   "terms_summary": "Factor returns from the JKP global factor database are licensed CC BY-NC 4.0: non-commercial use with attribution.",
+   "status": "ok_attribution"
+  },
+  "osap": {
+   "terms_summary": "Open Source Asset Pricing signal documentation and portfolio returns (release 2026.10) are licensed CC BY 4.0: reuse with attribution and a note of changes.",
+   "status": "ok_attribution"
+  },
+  "bea": {
+   "terms_summary": "US Bureau of Economic Analysis input-output tables are public-domain government works: keep them and cite BEA.",
+   "status": "ok_attribution"
+  },
+  "fed": {
+   "terms_summary": "Federal Reserve Board FOMC meeting calendars are public-domain government works: keep them and cite the Board of Governors.",
+   "status": "ok_attribution"
+  },
+  "sec": {
+   "terms_summary": "SEC EDGAR fund filings (N-PORT, N-Q, N-SAR, N-CSR) are public records: keep them with attribution, and automated access must declare a User-Agent contact read from an environment variable.",
+   "status": "ok_attribution"
+  },
+  "proshares": {
+   "terms_summary": "ProShares fund files (NAV, shares, holdings) are for private research use: publish aggregates only, with attribution, fetched with an honest User-Agent.",
+   "status": "ok_attribution"
+  },
+  "direxion": {
+   "terms_summary": "Direxion fund files (NAV, shares, holdings) are for private research use: publish aggregates only, with attribution, fetched with an honest User-Agent.",
+   "status": "ok_attribution"
+  },
+  "other_etf_issuers": {
+   "terms_summary": "Fund files from the other ETF issuers fetched in round 4 (D1: SSGA, VanEck and others) are for private research use: publish aggregates only, with attribution, fetched with an honest User-Agent.",
+   "status": "ok_attribution"
+  },
+  "squeezemetrics": {
+   "terms_summary": "SqueezeMetrics DIX/GEX data may be used for research, but the series itself is not republished: statistics only, with attribution.",
+   "status": "ok_attribution"
+  },
+  "cftc": {
+   "terms_summary": "CFTC Commitments of Traders reports are public-domain government works: keep them and cite the CFTC.",
+   "status": "ok_attribution"
+  },
+  "shiller": {
+   "terms_summary": "Long-run US stock market data (prices, dividends, earnings, CAPE) from the Yale online data page are released under the ODC Public Domain Dedication and License: keep them and cite the source.",
+   "status": "ok_attribution"
+  },
+  "wikipedia": {
+   "terms_summary": "Wikipedia S&P index constituent and change tables are licensed CC BY-SA 4.0 (attribution, share-alike); the GICS labels in them are proprietary, so the mapping itself is not published.",
+   "status": "ok_attribution"
+  },
+  "github_lists": {
+   "terms_summary": "Two community S&P 500 membership lists on GitHub, one MIT-licensed (constituent history) and one CC BY-SA 4.0 (removals), are kept with their licence notices and attribution.",
+   "status": "ok_attribution"
+  },
+  "none": {
+   "terms_summary": "No external data: theory, simulation, literature notes or counts only.",
+   "status": "ok"
+  }
+ },
+ "files": {
+  "report/dashboard_data/drag_fit.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "report/build_dashboard_data.py",
+   "note": "Refit of the N3 fund-year drag statistics. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/drag_fund_years.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "report/build_dashboard_data.py",
+   "note": "630 annual fund-year rows from the N3 fund-year CSV (aggregates). meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/ep_decades.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "report/build_dashboard_data.py",
+   "note": "Decade windows from E4. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/identity_agreement.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "report/build_dashboard_data.py",
+   "note": "From V3_identity_table.json. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/identity_windows.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "report/build_dashboard_data.py",
+   "note": "From V3_identity_table.json. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/results.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "dukascopy",
+    "bitstamp",
+    "binance_vision",
+    "french",
+    "jkp",
+    "osap",
+    "bea",
+    "fed",
+    "sec",
+    "proshares",
+    "direxion",
+    "shiller",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_dukascopy",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "writer": "report/build_dashboard_data.py",
+   "private_copy": "data/private_results/results.json",
+   "terms_key": "data_terms (per row)",
+   "note": "Rows of rounds 1-3. The rows N2:P1 (pre-registered), N2:EX-POST contrarian and N12:EM_ETF_overnight_reversal_to_US_session quote CFD-based N2V/N12V numbers, labelled [CFD] and provisional in the row text and in the per-row data_terms field (meta 'Data terms' says the same); holds no BTC16 rows. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded. The private copy is the original before the terms edit."
+  },
+  "report/dashboard_data/results_round1.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "bea",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "report/build_dashboard_data.py",
+   "note": "meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/results_round2.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "osap",
+    "bea",
+    "fed",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "report/build_dashboard_data.py",
+   "note": "meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/results_round3.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "dukascopy",
+    "bitstamp",
+    "binance_vision",
+    "french",
+    "fed",
+    "sec",
+    "proshares",
+    "direxion",
+    "shiller",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_dukascopy",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "writer": "report/build_dashboard_data.py",
+   "private_copy": "data/private_results/results_round3.json",
+   "terms_key": "data_terms (per row)",
+   "note": "The rows N2:P1 (pre-registered), N2:EX-POST contrarian and N12:EM_ETF_overnight_reversal_to_US_session quote CFD-based N2V/N12V numbers, labelled [CFD] and provisional in the row text and in the per-row data_terms field (meta 'Data terms' says the same); holds no BTC16 rows. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded. The private copy is the original before the terms edit."
+  },
+  "report/dashboard_data/rg_flow.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "report/build_dashboard_data.py",
+   "note": "From E5 part (a): 49 industries and the market variance ratio. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "report/dashboard_data/variant_counts.json": {
+   "sources": [
+    "none"
+   ],
+   "status": "ok",
+   "writer": "report/build_dashboard_data.py",
+   "note": "Counts of variants tried per experiment. meta names the builder script (report/build_dashboard_data.py); its source code is no longer embedded."
+  },
+  "results/D1V_data_check.json": {
+   "sources": [
+    "yahoo",
+    "proshares",
+    "direxion",
+    "other_etf_issuers"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/D1V_data_check.py",
+   "private_copy": "data/private_results/D1V_data_check.json",
+   "terms_key": "data_terms_redaction",
+   "note": "Raw spot-check values were redacted from the public copy; differences, flags and aggregates remain. The synthetic M4 share counts were rescaled to 1,000,000 and 2,000,000; the temporary folder is shown as $D1V_TMP."
+  },
+  "results/D1_data.json": {
+   "sources": [
+    "yahoo",
+    "proshares",
+    "direxion",
+    "other_etf_issuers"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "src/build_etf_flows.py",
+   "private_copy": "data/private_results/D1_data.json",
+   "terms_key": "data_terms_redaction",
+   "note": "Downloads by src/fetch_etf_issuers.py; Yahoo supplies the calendar, premium checks and a few values; SEC was skipped. Single observations of third-party data were redacted from the public copy (see data_terms_redaction)."
+  },
+  "results/D2V_data_check.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "squeezemetrics"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/D2V_data_check.py",
+   "private_copy": "data/private_results/D2V_data_check.json",
+   "terms_key": "data_terms_redaction",
+   "note": "Raw spot-check values were redacted from the public copy; differences, flags and aggregates remain."
+  },
+  "results/D2_data.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "squeezemetrics"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "src/report_d2_data.py",
+   "private_copy": "data/private_results/D2_data.json",
+   "terms_key": "data_terms_redaction",
+   "note": "Yahoo ^GSPC and VIX closes are used as cross-checks. Single observations of third-party data were redacted from the public copy (see data_terms_redaction)."
+  },
+  "results/D3V_data_check.json": {
+   "sources": [
+    "cftc"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/D3V_data_check.py",
+   "note": "Yahoo and french files supplied only trading-session dates. The temporary work folder is shown as '<work dir>'."
+  },
+  "results/D3_data.json": {
+   "sources": [
+    "cftc"
+   ],
+   "status": "ok_attribution",
+   "writer": "none (no writer script in the tree; D3 workflow step, inputs from src/fetch_cftc_cot.py)",
+   "note": "Yahoo and french files supplied only trading-session dates."
+  },
+  "results/D4V_data_check.json": {
+   "sources": [
+    "binance_vision"
+   ],
+   "status": "pending",
+   "writer": "experiments/D4V_data_check.py",
+   "note": "Not yet written by the round-4 data workflow, nor is its writer script; sources are expected, not checked."
+  },
+  "results/D4_data.json": {
+   "sources": [
+    "binance_vision"
+   ],
+   "status": "pending",
+   "writer": "src/fetch_binance.py",
+   "note": "Not yet written by the round-4 data workflow; sources are expected, not checked."
+  },
+  "results/D5V_data_check.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "dukascopy",
+    "other_etf_issuers"
+   ],
+   "status": "provisional_dukascopy",
+   "writer": "experiments/D5V_data_check.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "terms_key": "data_terms_status",
+   "note": "Builder tests use synthetic files; quoted round-3 CFD numbers are labelled provisional [CFD]; SSGA NAV and Cboe VIX are reference checks."
+  },
+  "results/D5_data.json": {
+   "sources": [
+    "yahoo",
+    "dukascopy"
+   ],
+   "status": "provisional_dukascopy",
+   "writer": "src/fetch_dukascopy.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "terms_key": "data_terms_status",
+   "note": "Terms review; stores no Dukascopy prices; round-3 CFD alignment statistics are labelled provisional [CFD]."
+  },
+  "results/E1_tree_propagator.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E1_tree_propagator.py"
+  },
+  "results/E2_dyson_lightcone.json": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E2_dyson_lightcone.py"
+  },
+  "results/E2_dyson_lightcone_returns_m.csv": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "private_only",
+   "writer": "experiments/E2_dyson_lightcone.py",
+   "moved_to": "data/private_results/E2_dyson_lightcone_returns_m.csv",
+   "note": "Strategy return series built from french industry returns."
+  },
+  "results/E2_dyson_lightcone_returns_wg.csv": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "private_only",
+   "writer": "experiments/E2_dyson_lightcone.py",
+   "moved_to": "data/private_results/E2_dyson_lightcone_returns_wg.csv",
+   "note": "Strategy return series built from french industry returns."
+  },
+  "results/E3_vertices_industry.json": {
+   "sources": [
+    "cboe",
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E3_vertices_industry.py"
+  },
+  "results/E4_irreversibility.json": {
+   "sources": [
+    "cboe",
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E4_irreversibility.py",
+   "note": "Rolling entropy-production statistics are summary statistics, not return series."
+  },
+  "results/E5_rg_flow.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/E5_rg_flow.py",
+   "private_copy": "data/private_results/E5_rg_flow.json",
+   "terms_key": "data_terms_redaction",
+   "note": "Rolling two-year VIX window means were removed from the public copy; VIX enters only through correlations and quartile averages. The writer now saves the full copy with private_path() and the redacted copy (with data_terms_redaction) in results/."
+  },
+  "results/E6_stock_propagators.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/E6_stock_propagators.py"
+  },
+  "results/E7_stock_vertices_tadpoles.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/E7_stock_vertices_tadpoles.py",
+   "private_copy": "data/private_results/E7_stock_vertices_tadpoles.json",
+   "terms_key": "series_skip1_removed",
+   "note": "Weekly and monthly long-short return series (series_skip1) were removed from the public copy."
+  },
+  "results/E8_self_energy.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/E8_self_energy.py"
+  },
+  "results/N10V_verify.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N10V_verify.py",
+   "private_copy": "data/private_results/N10V_verify.json",
+   "terms_key": "withdrawn",
+   "removed_sources": [
+    "coinbase"
+   ],
+   "note": "The COIN/BTC16 claim section was removed from the public copy; the GDX/GLD claim is unchanged."
+  },
+  "results/N10_ou_restoring_force_pairs.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N10_ou_restoring_force_pairs.py",
+   "private_copy": "data/private_results/N10_ou_restoring_force_pairs.json",
+   "terms_key": "withdrawn",
+   "removed_sources": [
+    "coinbase"
+   ],
+   "note": "BTC16/BTCUTC pairs and checks were removed from the public copy; variant counts still include them."
+  },
+  "results/N11A_audit.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "direxion",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N11A_parts.py",
+   "note": "Run through experiments/N11A_audit.py (final step)."
+  },
+  "results/N11_letf_launch_perturbation.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N11_letf_launch_perturbation.py"
+  },
+  "results/N12V_verify.json": {
+   "sources": [
+    "yahoo",
+    "dukascopy",
+    "bitstamp",
+    "french"
+   ],
+   "status": "provisional_dukascopy",
+   "writer": "experiments/N12V_verify.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "terms_key": "data_terms_status",
+   "note": "Holds numbers built on Dukascopy CFD candles, labelled provisional [CFD] (sections listed under data_terms_status)."
+  },
+  "results/N12_cross_asset_thermometer.json": {
+   "sources": [
+    "yahoo",
+    "bitstamp",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N12_cross_asset_thermometer.py",
+   "note": "BTC at 16:00 New York is built from Bitstamp hourly candles, not Coinbase."
+  },
+  "results/N13V_verify.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N13V_verify.py"
+  },
+  "results/N13_intraday_arrow_of_time.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N13_intraday_arrow_of_time.py"
+  },
+  "results/N14V_verify.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N14V_verify.py"
+  },
+  "results/N14V_verify_audit.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N14V_verify.py"
+  },
+  "results/N14_ml_benchmark_kitchen_sink.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N14_ml_benchmark_kitchen_sink.py"
+  },
+  "results/N15V_verify.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N15V_verify.py"
+  },
+  "results/N15_liquid_single_names.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N15_liquid_single_names.py"
+  },
+  "results/N16V_verify.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N16V_verify.py"
+  },
+  "results/N16_forced_rebalancing_flows.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N16_forced_rebalancing_flows.py"
+  },
+  "results/N1A_audit.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "sec",
+    "proshares",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N1A_assemble.py",
+   "note": "Run through experiments/N1A_audit.py (assemble step)."
+  },
+  "results/N1_letf_rebalancing_vertex.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "sec",
+    "proshares",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N1_letf_rebalancing_vertex.py",
+   "note": "AUM anchors come mostly from SEC filings, then issuer files and a few Yahoo values."
+  },
+  "results/N2V_verify.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "dukascopy",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_dukascopy",
+   "writer": "experiments/N2V_verify.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "terms_key": "data_terms_status",
+   "note": "Holds numbers built on Dukascopy CFD candles, labelled provisional [CFD] (sections listed under data_terms_status)."
+  },
+  "results/N2_intraday_momentum_last_half_hour.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "dukascopy",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_dukascopy",
+   "writer": "experiments/N2_intraday_momentum_last_half_hour.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "terms_key": "data_terms_status",
+   "note": "Holds numbers built on Dukascopy CFD candles, labelled provisional [CFD] (sections listed under data_terms_status)."
+  },
+  "results/N3A_audit.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "sec",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N3A_audit.py",
+   "note": "SEC and Direxion figures are hand-entered citations."
+  },
+  "results/N3V_verify.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N3V_verify.py"
+  },
+  "results/N3_volatility_drag_harvest.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N3_volatility_drag_harvest.py"
+  },
+  "results/N3_volatility_drag_harvest_daily_returns.csv.gz": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N3_volatility_drag_harvest.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/N3_volatility_drag_harvest_daily_returns.csv.gz",
+   "note": "Daily strategy, single-instrument and Cboe BFLY/CNDR/PUT excess return series."
+  },
+  "results/N3_volatility_drag_harvest_theory_fund_years.csv": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N3_volatility_drag_harvest.py",
+   "note": "Annual fund-year drag statistics (aggregates)."
+  },
+  "results/N4V_verify.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "shiller"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N4V_verify.py",
+   "private_copy": "data/private_results/N4V_verify.json",
+   "terms_key": "data_terms_redaction",
+   "note": "Annual log-growth series of the synthetic 3x S&P 500 timing strategy were removed from the public copy."
+  },
+  "results/N4_leverage_timing_kelly.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "shiller"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N4_leverage_timing_kelly.py"
+  },
+  "results/N5V_verify.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N5V_verify.py"
+  },
+  "results/N5_vix_term_structure_propagator.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N5_vix_term_structure_propagator.py"
+  },
+  "results/N5_vix_term_structure_propagator_returns_d.csv": {
+   "sources": [
+    "yahoo",
+    "cboe"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N5_vix_term_structure_propagator.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/N5_vix_term_structure_propagator_returns_d.csv",
+   "note": "Daily strategy returns, VX futures index returns and the VIX/VIX3M ratio."
+  },
+  "results/N6V_verify.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N6V_verify.py"
+  },
+  "results/N6_overnight_intraday_channels.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N6_overnight_intraday_channels.py"
+  },
+  "results/N7V_verify.json": {
+   "sources": [
+    "yahoo",
+    "dukascopy",
+    "french"
+   ],
+   "status": "provisional_dukascopy",
+   "writer": "experiments/N7V_verify.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "private_copy": "data/private_results/N7V_verify.json",
+   "terms_key": "data_terms_status",
+   "note": "CFD sections are labelled provisional [CFD] and listed in data_terms_status.cfd_sections (including the verdict.duka_* keys, verdict.best_estimate_net_sharpe and _basis, and notes[2] and notes[3]); six dated Dukascopy-versus-Yahoo signal pairs were removed."
+  },
+  "results/N7_crypto_to_gated_equities.json": {
+   "sources": [
+    "yahoo",
+    "binance_vision",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N7_crypto_to_gated_equities.py",
+   "note": "BTC from Binance Vision 5-minute klines; Yahoo BTC-USD only as a cross-check. Carries the Binance Vision attribution and its licence (CC BY-NC-SA 4.0) under the keys attribution and license; the writer emits both.",
+   "terms_key": "attribution, license"
+  },
+  "results/N8V_verify.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N8V_verify.py"
+  },
+  "results/N8_macro_calendar_currents.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N8_macro_calendar_currents.py"
+  },
+  "results/N8_macro_calendar_currents_linear_response.csv": {
+   "sources": [
+    "yahoo",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N8_macro_calendar_currents.py",
+   "note": "Event-window regression statistics per ETF pair and event family (aggregates)."
+  },
+  "results/N9A_audit.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N9A_audit.py"
+  },
+  "results/N9_etf_flow_spillover.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N9_etf_flow_spillover.py"
+  },
+  "results/N9_etf_flow_spillover_events.csv": {
+   "sources": [
+    "yahoo",
+    "wikipedia"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N9_etf_flow_spillover.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/N9_etf_flow_spillover_events.csv",
+   "note": "Per-event residual returns and abnormal volumes."
+  },
+  "results/OPENA_audit.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "bitstamp",
+    "binance_vision",
+    "french",
+    "fed",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/OPENA_audit.py",
+   "note": "Uses no Dukascopy or Coinbase data."
+  },
+  "results/P0_literature.json": {
+   "sources": [
+    "none"
+   ],
+   "status": "ok",
+   "writer": "none (written by a workflow agent step; no script in the tree)",
+   "note": "Literature notes and citations only; no market data."
+  },
+  "results/P1V_verify.json": {
+   "sources": [
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P1V_verify.py"
+  },
+  "results/P1_jkp_daily.json": {
+   "sources": [
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P1_jkp_daily.py"
+  },
+  "results/P1_local_alpha.json": {
+   "sources": [
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P1_local_alpha.py"
+  },
+  "results/P1_persistence.json": {
+   "sources": [
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P1_persistence.py"
+  },
+  "results/P1_pubdecay.json": {
+   "sources": [
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P1_pubdecay.py"
+  },
+  "results/P2V_verify.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P2V_verify.py",
+   "note": "The strategy library uses Yahoo prices (including Yahoo copies of ^VIX and ^VIX3M)."
+  },
+  "results/P2_library.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P2_library.py",
+   "note": "The strategy library uses Yahoo prices (including Yahoo copies of ^VIX and ^VIX3M)."
+  },
+  "results/P2_meta.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P2_meta.py",
+   "note": "The strategy library uses Yahoo prices (including Yahoo copies of ^VIX and ^VIX3M)."
+  },
+  "results/P2_persistence.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P2_persistence.py",
+   "note": "The strategy library uses Yahoo prices (including Yahoo copies of ^VIX and ^VIX3M)."
+  },
+  "results/P2_summary.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P2_summary.py",
+   "note": "The strategy library uses Yahoo prices (including Yahoo copies of ^VIX and ^VIX3M)."
+  },
+  "results/P3V_verify.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3V_verify.py"
+  },
+  "results/P3_local_alpha.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "osap",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_local_alpha.py"
+  },
+  "results/P3_measure_etf_d.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_etf_m.json": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_etfxs_d.json": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_ff_d.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_ff_m.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_ind49_d.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_ind49_m.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_ind49raw_m.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_jkp_d.json": {
+   "sources": [
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_jkp_m.json": {
+   "sources": [
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_osap_m.json": {
+   "sources": [
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_measure_p2lib_d.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_measure.py",
+   "note": "Autocorrelations, spectra and other statistics, not return series."
+  },
+  "results/P3_predict.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "osap",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_predict.py"
+  },
+  "results/P3_theory_mc.json": {
+   "sources": [
+    "none"
+   ],
+   "status": "ok",
+   "writer": "experiments/P3_theory_mc.py",
+   "note": "Monte Carlo simulation only."
+  },
+  "results/P4_theory_vs_experiment.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "osap",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P4_theory_vs_experiment.py"
+  },
+  "results/R1_factor_space_propagator.json": {
+   "sources": [
+    "french",
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R1_factor_space_propagator.py"
+  },
+  "results/R1_factor_space_propagator_returns_m.LICENSE.md": {
+   "sources": [
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "none (licence notice written by the terms-audit step; no script)",
+   "note": "Attribution and licence notice for R1_factor_space_propagator_returns_m.csv. Cites the work by title, journal and link; names no person."
+  },
+  "results/R1_factor_space_propagator_returns_m.csv": {
+   "sources": [
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R1_factor_space_propagator.py",
+   "note": "Monthly strategy returns built only from jkp factor returns (CC BY-NC 4.0 allows sharing with attribution)."
+  },
+  "results/R2_rg_relevance_filter.json": {
+   "sources": [
+    "french",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R2_rg_relevance_filter.py"
+  },
+  "results/R2_rg_relevance_filter_predictors.LICENSE.md": {
+   "sources": [
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "none (licence notice written by the terms-audit step; no script)",
+   "note": "Attribution and licence notice for R2_rg_relevance_filter_predictors.csv. Cites the work by title, journal and link; names no person."
+  },
+  "results/R2_rg_relevance_filter_predictors.csv": {
+   "sources": [
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R2_rg_relevance_filter.py",
+   "note": "Per-predictor summary statistics of osap portfolios."
+  },
+  "results/R3_crowding_loop.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R3_crowding_loop.py"
+  },
+  "results/R4_etf_tradable_twins.json": {
+   "sources": [
+    "yahoo",
+    "french",
+    "bea"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R4_etf_tradable_twins.py"
+  },
+  "results/R5_fomc_retarded_propagator.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "bea",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R5_fomc_retarded_propagator.py"
+  },
+  "results/R5_fomc_retarded_propagator_events.csv": {
+   "sources": [
+    "fed"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R5_fomc_retarded_propagator.py",
+   "private_copy": "data/private_results/R5_fomc_retarded_propagator_events.csv",
+   "removed_sources": [
+    "yahoo",
+    "french",
+    "bea"
+   ],
+   "note": "Per-event return columns were moved to the private copy; the public copy keeps only FOMC dates with the Fed citation."
+  },
+  "results/SCANA_audit.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/SCANA_audit.py",
+   "note": "Uses no Dukascopy or Coinbase data."
+  },
+  "results/V1_verify_microcap_exchange.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V1_verify_microcap_exchange.py"
+  },
+  "results/V2_verify_stock_level.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/V2_verify_stock_level.py"
+  },
+  "results/V3_identity_table.json": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V3_verify_thermometer_identity.py",
+   "note": "Identity table windows use french portfolio returns only."
+  },
+  "results/V3_verify_thermometer_identity.json": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V3_verify_thermometer_identity.py"
+  },
+  "results/V4_verify_industry_survivors.json": {
+   "sources": [
+    "cboe",
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V4_verify_industry_survivors.py",
+   "note": "Cboe VIX is used only to scale trading costs."
+  },
+  "results/data_provenance.json": {
+   "sources": [
+    "none"
+   ],
+   "status": "ok",
+   "writer": "none (written by the terms-audit step; no script in the tree)",
+   "note": "This map: the data-terms status of every file in results/ and report/dashboard_data/, itself included."
+  },
+  "results/fig_E1_cumret.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E1_tree_propagator.py"
+  },
+  "results/fig_E1_design_vs_val.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E1_tree_propagator.py"
+  },
+  "results/fig_E2_cum_valid.png": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E2_dyson_lightcone.py"
+  },
+  "results/fig_E2_lightcone_fm.png": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E2_dyson_lightcone.py"
+  },
+  "results/fig_E2_speed_profiles.png": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E2_dyson_lightcone.py"
+  },
+  "results/fig_E3_background_slopes.png": {
+   "sources": [
+    "cboe",
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E3_vertices_industry.py"
+  },
+  "results/fig_E3_fm_vertices.png": {
+   "sources": [
+    "cboe",
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E3_vertices_industry.py"
+  },
+  "results/fig_E4_entropy_production.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E4_irreversibility.py"
+  },
+  "results/fig_E5_hstar_net_sharpe.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E5_rg_flow.py"
+  },
+  "results/fig_E5_lomac_decomposition.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E5_rg_flow.py"
+  },
+  "results/fig_E5_meshulam_bialek.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "wikipedia"
+   ],
+   "status": "private_only",
+   "writer": "experiments/E5_rg_flow.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_E5_meshulam_bialek.png",
+   "note": "Draws 2-year window means of VIX beside the stock-panel exponent."
+  },
+  "results/fig_E5_running_couplings.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E5_rg_flow.py"
+  },
+  "results/fig_E5_xs_coarse_graining.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/E5_rg_flow.py"
+  },
+  "results/fig_E6_cum.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/E6_stock_propagators.py"
+  },
+  "results/fig_E7_cumret.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/E7_stock_vertices_tadpoles.py"
+  },
+  "results/fig_E8_pca_k.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/E8_self_energy.py"
+  },
+  "results/fig_N10V_verify.png": {
+   "sources": [
+    "yahoo",
+    "coinbase"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N10V_verify.py",
+   "also": [
+    "withdrawn_coinbase",
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N10V_verify.png",
+   "note": "Middle and right panels: COIN versus Coinbase BTC16."
+  },
+  "results/fig_N10_cum.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N10_ou_restoring_force_pairs.py",
+   "note": "ETF pairs only."
+  },
+  "results/fig_N10_mass_drift.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N10_ou_restoring_force_pairs.py",
+   "note": "ETF pairs only."
+  },
+  "results/fig_N10_two_pole.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N10_ou_restoring_force_pairs.py",
+   "note": "ETF pairs only."
+  },
+  "results/fig_N10_young.png": {
+   "sources": [
+    "yahoo",
+    "coinbase"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N10_ou_restoring_force_pairs.py",
+   "also": [
+    "withdrawn_coinbase",
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N10_young.png",
+   "note": "Young pairs MSTR/BTC16 and COIN/BTC16."
+  },
+  "results/fig_N11_intensity_coupling.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N11_letf_launch_perturbation.py"
+  },
+  "results/fig_N11_kappa_consistency.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N11_letf_launch_perturbation.py"
+  },
+  "results/fig_N12V_verify.png": {
+   "sources": [
+    "yahoo",
+    "dukascopy",
+    "bitstamp"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N12V_verify.py",
+   "also": [
+    "provisional_dukascopy",
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N12V_verify.png",
+   "note": "Middle panel: Bitstamp BTC; right panel: Dukascopy CFD signals."
+  },
+  "results/fig_N12_em_mode.png": {
+   "sources": [
+    "yahoo",
+    "bitstamp",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N12_cross_asset_thermometer.py"
+  },
+  "results/fig_N12_ep_rolling.png": {
+   "sources": [
+    "yahoo",
+    "bitstamp",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N12_cross_asset_thermometer.py",
+   "note": "One curve adds Bitstamp BTC (16:00 New York) to the ETF panel."
+  },
+  "results/fig_N12_modes.png": {
+   "sources": [
+    "yahoo",
+    "bitstamp",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N12_cross_asset_thermometer.py"
+  },
+  "results/fig_N12_strategy_identity.png": {
+   "sources": [
+    "yahoo",
+    "bitstamp",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N12_cross_asset_thermometer.py"
+  },
+  "results/fig_N13V_verify.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N13V_verify.py"
+  },
+  "results/fig_N13_ep_vs_tau.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N13_intraday_arrow_of_time.py"
+  },
+  "results/fig_N13_leadlag.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N13_intraday_arrow_of_time.py"
+  },
+  "results/fig_N13_thermometer.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N13_intraday_arrow_of_time.py"
+  },
+  "results/fig_N13_tradability.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N13_intraday_arrow_of_time.py"
+  },
+  "results/fig_N14V_cum.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N14V_verify.py"
+  },
+  "results/fig_N14_cum_gross_net.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N14_ml_benchmark_kitchen_sink.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N14_cum_gross_net.png"
+  },
+  "results/fig_N14_ic_by_year.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N14_ml_benchmark_kitchen_sink.py"
+  },
+  "results/fig_N14_importance.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N14_ml_benchmark_kitchen_sink.py"
+  },
+  "results/fig_N15V_attention_costs_years.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N15V_verify.py"
+  },
+  "results/fig_N15_cum_and_couplings.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N15_liquid_single_names.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N15_cum_and_couplings.png"
+  },
+  "results/fig_N15_lag_profile_vix.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N15_liquid_single_names.py"
+  },
+  "results/fig_N16V_verify.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N16V_verify.py"
+  },
+  "results/fig_N16_forced_flows.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N16_forced_rebalancing_flows.py"
+  },
+  "results/fig_N16_russell_longhistory.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N16_forced_rebalancing_flows.py"
+  },
+  "results/fig_N1_letf_vertex.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "sec",
+    "proshares",
+    "direxion"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N1_letf_rebalancing_vertex.py"
+  },
+  "results/fig_N2V_verify.png": {
+   "sources": [
+    "yahoo",
+    "dukascopy"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N2V_verify.py",
+   "also": [
+    "provisional_dukascopy",
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N2V_verify.png",
+   "note": "Right panel: Dukascopy CFD then ETF hourly bars."
+  },
+  "results/fig_N2_cfd_by_year.png": {
+   "sources": [
+    "yahoo",
+    "dukascopy"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N2_intraday_momentum_last_half_hour.py",
+   "also": [
+    "provisional_dukascopy",
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N2_cfd_by_year.png"
+  },
+  "results/fig_N2_cfd_cum.png": {
+   "sources": [
+    "dukascopy"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N2_intraday_momentum_last_half_hour.py",
+   "also": [
+    "provisional_dukascopy"
+   ],
+   "moved_to": "data/private_results/figures/fig_N2_cfd_cum.png"
+  },
+  "results/fig_N2_cum.png": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N2_intraday_momentum_last_half_hour.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N2_cum.png"
+  },
+  "results/fig_N2_letf_intensity.png": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N2_intraday_momentum_last_half_hour.py"
+  },
+  "results/fig_N2_postclose.png": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N2_intraday_momentum_last_half_hour.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N2_postclose.png",
+   "note": "Scatter with one dot per day of Yahoo ES=F/NQ=F versus SPY/QQQ returns (a near-raw daily series); moved out of the public tree on 2027-01-02. The writer now saves it with private_figure()."
+  },
+  "results/fig_N2_profile.png": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N2_intraday_momentum_last_half_hour.py"
+  },
+  "results/fig_N3V_verify.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N3V_verify.py"
+  },
+  "results/fig_N3_cum_core.png": {
+   "sources": [
+    "yahoo",
+    "cboe"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N3_volatility_drag_harvest.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N3_cum_core.png",
+   "note": "Plots core-11 pair shorts, a single-instrument short-VIXY curve and the Cboe BFLY excess index path."
+  },
+  "results/fig_N3_decomposition.png": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N3_volatility_drag_harvest.py",
+   "note": "Plotting code uses only core-11 ETF pairs, although the terms audit listed it as Cboe-derived."
+  },
+  "results/fig_N3_drag_theory.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N3_volatility_drag_harvest.py"
+  },
+  "results/fig_N3_rg_synthetic.png": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N3_volatility_drag_harvest.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N3_rg_synthetic.png",
+   "note": "Synthetic +/-3x S&P 500 pair short, built from ^GSPC."
+  },
+  "results/fig_N4V_verify.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "shiller"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N4V_verify.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N4V_verify.png"
+  },
+  "results/fig_N4_cum.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "shiller"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N4_leverage_timing_kelly.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N4_cum.png",
+   "note": "Includes 1x underlying and constant-3x buy-and-hold curves."
+  },
+  "results/fig_N4_kelly_parabola.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "shiller"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N4_leverage_timing_kelly.py"
+  },
+  "results/fig_N4_leverage_scan.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "shiller"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N4_leverage_timing_kelly.py"
+  },
+  "results/fig_N4_loop_decomposition.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "shiller"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N4_leverage_timing_kelly.py"
+  },
+  "results/fig_N5V_verify_overview.png": {
+   "sources": [
+    "yahoo",
+    "cboe"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N5V_verify.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N5V_verify_overview.png",
+   "note": "Plots single-instrument short-VIXY curves and a bootstrap histogram."
+  },
+  "results/fig_N5_overview.png": {
+   "sources": [
+    "yahoo",
+    "cboe"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N5_vix_term_structure_propagator.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N5_overview.png",
+   "note": "Plots the cumulative -1x VX futures index (Cboe settlements) and short VIXY/SVXY curves."
+  },
+  "results/fig_N6V_verify.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N6V_verify.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N6V_verify.png"
+  },
+  "results/fig_N6_part1_cum.png": {
+   "sources": [
+    "yahoo",
+    "french"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N6_overnight_intraday_channels.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N6_part1_cum.png",
+   "note": "SPY, QQQ and TQQQ buy-and-hold, overnight and intraday curves."
+  },
+  "results/fig_N6_part2b_channel_persistence.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N6_overnight_intraday_channels.py"
+  },
+  "results/fig_N6_part3_halfstep_scatter.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N6_overnight_intraday_channels.py"
+  },
+  "results/fig_N6_part3_rolling_couplings.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N6_overnight_intraday_channels.py"
+  },
+  "results/fig_N7V_verify.png": {
+   "sources": [
+    "yahoo",
+    "dukascopy"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N7V_verify.py",
+   "also": [
+    "provisional_dukascopy",
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N7V_verify.png",
+   "note": "Right panel: independent pre-open signal from Dukascopy."
+  },
+  "results/fig_N7_binned.png": {
+   "sources": [
+    "yahoo",
+    "binance_vision"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N7_crypto_to_gated_equities.py"
+  },
+  "results/fig_N7_gated_propagator.png": {
+   "sources": [
+    "yahoo",
+    "binance_vision"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N7_crypto_to_gated_equities.py"
+  },
+  "results/fig_N8V_fomc_night_verify.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "fed"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N8V_verify.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N8V_fomc_night_verify.png"
+  },
+  "results/fig_N8_event_means.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N8_macro_calendar_currents.py"
+  },
+  "results/fig_N8_fomc_night.png": {
+   "sources": [
+    "yahoo",
+    "fed"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N8_macro_calendar_currents.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N8_fomc_night.png",
+   "note": "Cumulative QQQ returns on FOMC days (single-instrument event series)."
+  },
+  "results/fig_N8_kernel_tom_history.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N8_macro_calendar_currents.py"
+  },
+  "results/fig_N8_linear_response.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N8_macro_calendar_currents.py"
+  },
+  "results/fig_N8_placebo.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N8_macro_calendar_currents.py"
+  },
+  "results/fig_N8_strategy_cum.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "fed"
+   ],
+   "status": "private_only",
+   "writer": "experiments/N8_macro_calendar_currents.py",
+   "also": [
+    "provisional_yahoo"
+   ],
+   "moved_to": "data/private_results/figures/fig_N8_strategy_cum.png",
+   "note": "Includes buy-and-hold curves."
+  },
+  "results/fig_N9_cum.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N9_etf_flow_spillover.py"
+  },
+  "results/fig_N9_response.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/N9_etf_flow_spillover.py"
+  },
+  "results/fig_P3_discovery.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_local_alpha.py"
+  },
+  "results/fig_P3_phase.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_local_alpha.py"
+  },
+  "results/fig_P3_tau.png": {
+   "sources": [
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/P3_local_alpha.py"
+  },
+  "results/fig_P3_vr.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "jkp",
+    "osap"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/P3_local_alpha.py"
+  },
+  "results/fig_R1_cumret.png": {
+   "sources": [
+    "french",
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R1_factor_space_propagator.py"
+  },
+  "results/fig_R1_ep_identity.png": {
+   "sources": [
+    "french",
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R1_factor_space_propagator.py"
+  },
+  "results/fig_R1_kmp_eigen.png": {
+   "sources": [
+    "french",
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R1_factor_space_propagator.py"
+  },
+  "results/fig_R1_lag_profile.png": {
+   "sources": [
+    "french",
+    "jkp"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R1_factor_space_propagator.py"
+  },
+  "results/fig_R2_decay_retention.png": {
+   "sources": [
+    "french",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R2_rg_relevance_filter.py"
+  },
+  "results/fig_R2_delta_drift.png": {
+   "sources": [
+    "french",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R2_rg_relevance_filter.py"
+  },
+  "results/fig_R2_strategy.png": {
+   "sources": [
+    "french",
+    "osap"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/R2_rg_relevance_filter.py"
+  },
+  "results/fig_R3_cox_timeseries.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R3_crowding_loop.py"
+  },
+  "results/fig_R3_managed_cum.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R3_crowding_loop.py"
+  },
+  "results/fig_R3_placebo.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R3_crowding_loop.py"
+  },
+  "results/fig_R4_cum_net.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "bea"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R4_etf_tradable_twins.py"
+  },
+  "results/fig_R4_sharpe_bars.png": {
+   "sources": [
+    "yahoo",
+    "french",
+    "bea"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R4_etf_tradable_twins.py"
+  },
+  "results/fig_R5_cum.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "bea",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R5_fomc_retarded_propagator.py"
+  },
+  "results/fig_R5_fdt.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "bea",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R5_fomc_retarded_propagator.py"
+  },
+  "results/fig_R5_kernel.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "bea",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R5_fomc_retarded_propagator.py"
+  },
+  "results/fig_R5_placebo.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "bea",
+    "fed"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/R5_fomc_retarded_propagator.py"
+  },
+  "results/fig_V1_cum.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V1_verify_microcap_exchange.py"
+  },
+  "results/fig_V1_lags_boot.png": {
+   "sources": [
+    "french"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V1_verify_microcap_exchange.py"
+  },
+  "results/fig_V2_verify_stock_level.png": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/V2_verify_stock_level.py"
+  },
+  "results/fig_V3_identity.png": {
+   "sources": [
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V3_verify_thermometer_identity.py"
+  },
+  "results/fig_V4_C1_placebo.png": {
+   "sources": [
+    "cboe",
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V4_verify_industry_survivors.py"
+  },
+  "results/fig_V4_cum_net.png": {
+   "sources": [
+    "cboe",
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V4_verify_industry_survivors.py"
+  },
+  "results/fig_V4_lag_sweep.png": {
+   "sources": [
+    "cboe",
+    "french",
+    "bea"
+   ],
+   "status": "ok_attribution",
+   "writer": "experiments/V4_verify_industry_survivors.py"
+  },
+  "results/leverage_rescan.json": {
+   "sources": [
+    "yahoo"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "experiments/leverage_rescan.py"
+  },
+  "results/litsweep.json": {
+   "sources": [
+    "none"
+   ],
+   "status": "ok",
+   "writer": "none (written by a workflow agent step; no script in the tree)",
+   "note": "Literature sweep only; no market data. Pilot scripts it cites are in experiments/pilots/."
+  },
+  "results/round1_agent_summaries.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "bea",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "none (written by a workflow agent step; no script in the tree)",
+   "note": "Structured summaries of E1-E8. Files that left the public tree are marked '(moved to data/private_results/..., not public)'."
+  },
+  "results/round2_agent_summaries.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "french",
+    "jkp",
+    "osap",
+    "bea",
+    "fed",
+    "wikipedia"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "none (written by a workflow agent step; no script in the tree)",
+   "note": "Structured summaries of R1-R5 and V1-V4."
+  },
+  "results/round3_agent_summaries.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "bitstamp",
+    "binance_vision",
+    "french",
+    "fed",
+    "sec",
+    "proshares",
+    "direxion",
+    "shiller",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "none (written by a workflow agent step; no script in the tree)",
+   "private_copy": "data/private_results/round3_agent_summaries.json",
+   "terms_key": "data_terms_note (per entry)",
+   "removed_sources": [
+    "dukascopy",
+    "coinbase"
+   ],
+   "note": "Summaries of N1-N16 and verifiers. Dukascopy CFD numbers (N2, N7V, N12V) are nulled and marked '[CFD] provisional, not repeated here' (the labelled numbers are in the N2, N2V, N7V and N12V results files); Coinbase BTC16 numbers (N10) are nulled and marked 'withdrawn: data terms'. Files that left the public tree are marked '(moved to data/private_results/..., not public)'."
+  },
+  "results/round3_audit_summaries.json": {
+   "sources": [
+    "yahoo",
+    "cboe",
+    "bitstamp",
+    "binance_vision",
+    "french",
+    "fed",
+    "sec",
+    "proshares",
+    "direxion",
+    "wikipedia",
+    "github_lists"
+   ],
+   "status": "provisional_yahoo",
+   "writer": "none (written by a workflow agent step; no script in the tree)",
+   "note": "Summaries of N1A, N3A, N9A, N11A, OPENA and SCANA."
+  },
+  "results/wrds_access_check.json": {
+   "sources": [
+    "none"
+   ],
+   "status": "ok",
+   "writer": "none (written by a workflow agent step; no script in the tree)",
+   "note": "Notes on WRDS access rules; no market data. Names of AI products and vendors are replaced by descriptions, in quotes as well (the note field says so)."
+  }
+ },
+ "legend": {
+  "statuses": {
+   "ok": "No external data terms apply.",
+   "ok_attribution": "Allowed with the attribution given in DATA_LICENSES.md.",
+   "provisional_yahoo": "Aggregates of Yahoo Finance data, provisional until re-run on licensed data.",
+   "provisional_dukascopy": "Holds numbers built on Dukascopy CFD candles, provisional [CFD].",
+   "withdrawn_coinbase": "Holds Coinbase-derived BTC16/BTCUTC results, which are withdrawn.",
+   "private_only": "Moved out of the public tree into data/private_results/ (git-ignored).",
+   "pending": "Never-touch round-4 file not yet written; the lead fills it in later."
+  },
+  "file_status_rule": "A file takes the most restrictive status of its sources: private_only, withdrawn_coinbase, provisional_dukascopy, provisional_yahoo, ok_attribution, ok.",
+  "file_sources": "Sources of the current public content, taken from the inputs its writer script reads; figures inherit their script's inputs unless the plotting code was checked.",
+  "optional_file_keys": {
+   "also": "Other provisional or withdrawn statuses that apply to parts of the file.",
+   "moved_to": "Private location of a file that left the public tree.",
+   "private_copy": "Full original kept privately; the public copy was stripped.",
+   "removed_sources": "Sources whose content was removed from the public copy.",
+   "pending_action": "Decided action not yet carried out when this file was generated.",
+   "terms_key": "Key inside the file that records its terms edit or provisional label.",
+   "note": "Short explanation."
+  },
+  "scope": "Every file in results/ and report/dashboard_data/ when this map was generated, plus the two never-touch D4 files; files were still being moved and redacted at that time."
+ }
+}
