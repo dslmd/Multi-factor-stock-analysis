@@ -667,7 +667,7 @@ def loop_vs_trend(x: pd.Series, freq: str, L=3.0, w=0.5, periods=None) -> dict:
 
 # =============================================================================================== (4) baselines
 def cboe_excess(name: str) -> pd.Series:
-    df = pd.read_csv(CACHE / "cboe" / f"{name}_History.csv")
+    df = core.cboe_csv(name)  # data/raw/cboe_indices, cut at core.CBOE_ROUND3_END
     s = pd.Series(df[name].astype(float).values, index=pd.to_datetime(df["DATE"], format="%m/%d/%Y")).sort_index()
     s = s[s > 0]
     s = s[~s.index.duplicated()]

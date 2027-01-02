@@ -236,20 +236,22 @@
    "writer": "experiments/D1V_data_check.py",
    "private_copy": "data/private_results/D1V_data_check.json",
    "terms_key": "data_terms_redaction",
-   "note": "Raw spot-check values were redacted from the public copy; differences, flags and aggregates remain. The synthetic M4 share counts were rescaled to 1,000,000 and 2,000,000; the temporary folder is shown as $D1V_TMP."
+   "note": "Raw spot-check values were redacted from the public copy; differences, flags and aggregates remain. The synthetic M4 share counts were rescaled to 1,000,000 and 2,000,000; the temporary folder is shown as $D1V_TMP. Hand edits of 2027-01-02: the 3 absolute paths are now project-relative, and data_terms_redaction.yahoo_provisional marks the Yahoo cross-checks (frozen y3 panel and the Yahoo caches in data/cache_D1V) as provisional. The script now skips its Yahoo parts unless run with --use-frozen-yahoo, writes to data/private_results/D1V_data_check.json by default (a default run replaces the private copy) and refuses results/ and report/. Second hand edit of 2027-01-02: in section H the absolute USD gaps ('worst') were replaced by relative differences for the days off by more than 0.5%, and premium_with_yahoo_close was dropped from the cells (with a USD gap the two premiums gave the NAV and both closes). Section N no longer requests pages on do-not-fetch hosts; every redirect hop is checked. Third hand edit of 2027-01-02: the 25 per-event NAV-jump returns in L_quality (ticker, date, NAV and Yahoo log changes) were replaced by counts by issuer and by size. J7 now compares its holiday rules with nyse_sessions(), the builder's calendar."
   },
   "results/D1_data.json": {
    "sources": [
-    "yahoo",
     "proshares",
     "direxion",
     "other_etf_issuers"
    ],
-   "status": "provisional_yahoo",
+   "status": "ok_attribution",
    "writer": "src/build_etf_flows.py",
    "private_copy": "data/private_results/D1_data.json",
    "terms_key": "data_terms_redaction",
-   "note": "Downloads by src/fetch_etf_issuers.py; Yahoo supplies the calendar, premium checks and a few values; SEC was skipped. Single observations of third-party data were redacted from the public copy (see data_terms_redaction)."
+   "note": "Regenerated on 2027-01-02 by python3 -I -B src/build_etf_flows.py (offline, default folders). The writer reads no Yahoo file (calendar from nyse_sessions(), premium checks only with issuer closes) and writes the full report to data/private_results/D1_data.json and this copy through public_report(). The data/clean ETF panels were byte-identical before and after the run. The 2027-01-01 public and private versions, which used Yahoo, are archived privately in data/private_results/archive_2027-01-02_before_regen/.",
+   "removed_sources": [
+    "yahoo"
+   ]
   },
   "results/D2V_data_check.json": {
    "sources": [
@@ -261,35 +263,42 @@
    "writer": "experiments/D2V_data_check.py",
    "private_copy": "data/private_results/D2V_data_check.json",
    "terms_key": "data_terms_redaction",
-   "note": "Raw spot-check values were redacted from the public copy; differences, flags and aggregates remain."
+   "note": "Raw spot-check values were redacted from the public copy; differences, flags and aggregates remain. data_terms_redaction.yahoo_provisional (hand note of 2027-01-02) marks the Yahoo cross-checks (frozen y3 and stk_ret_d files) as provisional. The script now skips them unless run with --use-frozen-yahoo, writes to data/private_results/D2V_data_check.json by default (a default run replaces the private copy and keeps only its hand-written verdicts) and refuses results/ and report/. On 2027-01-02 the news quotes of index levels that the script uses as web evidence moved to data/private_results/D2V_web_evidence.json; without that file the checks that use them are skipped. The terms re-check marks quotes not_checked when a cached page is missing."
   },
   "results/D2_data.json": {
    "sources": [
-    "yahoo",
     "cboe",
     "squeezemetrics"
    ],
-   "status": "provisional_yahoo",
+   "status": "ok_attribution",
    "writer": "src/report_d2_data.py",
    "private_copy": "data/private_results/D2_data.json",
    "terms_key": "data_terms_redaction",
-   "note": "Yahoo ^GSPC and VIX closes are used as cross-checks. Single observations of third-party data were redacted from the public copy (see data_terms_redaction)."
+   "note": "Regenerated on 2027-01-02 by python3 -I -B src/report_d2_data.py (offline, default folders). Cboe's own index files are the reference; the Yahoo cross-checks of 2027-01-01 are dropped. The writer writes the full report to data/private_results/D2_data.json and this copy through public_report() (DIX yearly medians rounded to 2 decimals). The 2027-01-01 versions are archived privately in data/private_results/archive_2027-01-02_before_regen/.",
+   "removed_sources": [
+    "yahoo"
+   ]
   },
   "results/D3V_data_check.json": {
    "sources": [
-    "cftc"
+    "yahoo",
+    "cftc",
+    "french"
    ],
-   "status": "ok_attribution",
+   "status": "provisional_yahoo",
    "writer": "experiments/D3V_data_check.py",
-   "note": "Yahoo and french files supplied only trading-session dates. The temporary work folder is shown as '<work dir>'."
+   "terms_key": "data_terms_note",
+   "note": "Yahoo enters only through the session dates of check A1 (SPY dates and the S&P 1500 panel), which the file marks provisional (data_terms_note, hand edit of 2027-01-02; it also records that the 2027-01-01 run opened Wikimedia pages with a generic User-Agent and opened FINRA pages). The temporary work folder is shown as '<work dir>'. The script now runs offline by default, checks every URL with check_fetch_allowed() (FINRA is on the do-not-fetch list; a local FINRA block stays as a second guard), sends Wikimedia requests only with WIKI_USER_AGENT, takes its calendar from the French factor dates plus NYSE holiday rules, writes to data/private_results/D3V_data_check.json by default and refuses results/ and report/. The 90 NaN values were written as null by hand on 2027-01-02."
   },
   "results/D3_data.json": {
    "sources": [
-    "cftc"
+    "yahoo",
+    "cftc",
+    "french"
    ],
-   "status": "ok_attribution",
+   "status": "provisional_yahoo",
    "writer": "none (no writer script in the tree; D3 workflow step, inputs from src/fetch_cftc_cot.py)",
-   "note": "Yahoo and french files supplied only trading-session dates."
+   "note": "One leaf was edited by hand on 2027-01-02 (publication_timing.nyse_calendar): the fetcher now uses the rules-based nyse_sessions() calendar, and a rebuild with it gave identical release and availability dates for all 1952 report dates; this build had used French factor dates and Yahoo SPY dates. checks.date_alignment_sanity correlates COT changes with ETF and BTC-USD returns from adjusted closes on the report dates; the only adjusted closes in the project for all its tickers are the frozen round-3 Yahoo file y3_daily_adjclose.parquet, so those correlations are provisional. The rest is CFTC data."
   },
   "results/D4V_data_check.json": {
    "sources": [
@@ -297,7 +306,7 @@
    ],
    "status": "pending",
    "writer": "experiments/D4V_data_check.py",
-   "note": "Not yet written by the round-4 data workflow, nor is its writer script; sources are expected, not checked."
+   "note": "Not yet written by the round-4 data workflow, nor is its writer script; sources are expected, not checked. The script should follow rule 9 for scripts in DATA_LICENSES.md (full output to data/private_results/ by default; results/ and report/ refused)."
   },
   "results/D4_data.json": {
    "sources": [
@@ -305,7 +314,8 @@
    ],
    "status": "pending",
    "writer": "src/fetch_binance.py",
-   "note": "Not yet written by the round-4 data workflow; sources are expected, not checked."
+   "note": "Being written by the round-4 data workflow (a draft dated 2027-01-02 is present, not final); sources are expected, not checked.",
+   "pending_action": "src/fetch_binance.py (still being built) reads frozen Yahoo panels as references: y3_meta.csv, y3_daily_ret.parquet and stk_ret_d.parquet in _us_reference_returns(), y3_daily_close.parquet and stk_close_d.parquet in _us_reference_prices(), and y3_daily_close.parquet and y3_hourly_close.parquet in consistency_checks(). Yahoo data are frozen and not used for new analysis, so these reads must be removed, or made opt-in and provisional, before this file is final (DATA_LICENSES.md, rule 8 for scripts)."
   },
   "results/D5V_data_check.json": {
    "sources": [
@@ -320,7 +330,7 @@
     "provisional_yahoo"
    ],
    "terms_key": "data_terms_status",
-   "note": "Builder tests use synthetic files; quoted round-3 CFD numbers are labelled provisional [CFD]; SSGA NAV and Cboe VIX are reference checks."
+   "note": "Builder tests use synthetic files; quoted round-3 CFD numbers are labelled provisional [CFD]; SSGA NAV and Cboe VIX are reference checks. Hand edits of 2027-01-02 (data_terms_status.hand_edits): T3 crawler names paraphrased; U1, U3, S1 and the update and selftest blocks replaced by offline-test values; U4 removed. K3, D1, D2 and the drift block came from frozen Yahoo files and are provisional (data_terms_status.yahoo_checks); the script now skips them, writes to data/private_results/D5V_data_check.json by default and refuses results/ and report/. The per-date lists in drift.spot_checks (20 dates per series with premium or daily change values in bp) were removed by hand on 2027-01-02; n and the summary statistics remain."
   },
   "results/D5_data.json": {
    "sources": [
@@ -333,7 +343,8 @@
     "provisional_yahoo"
    ],
    "terms_key": "data_terms_status",
-   "note": "Terms review; stores no Dukascopy prices; round-3 CFD alignment statistics are labelled provisional [CFD]."
+   "note": "Terms review; stores no Dukascopy prices; round-3 CFD alignment statistics are labelled provisional [CFD]. Edited by hand on 2027-01-02 to match the current fetcher (data_terms_status.hand_edits); the report command was not re-run. calendar_check_vs_SPY, etf_index_ratio_drift, the last sources entry and the statements resting on them came from frozen Yahoo files; on 2027-01-02 they were replaced by hand with the text of the current static_report() (data_terms_status.yahoo_sections), which keeps two round-4 Yahoo results as provisional text. The fetcher no longer reads Yahoo files: the checks that need a reference close (16:00 basis, SPY calendar, ratio drift) are skipped, and build --ref-close takes a licensed close series instead. Since 2027-01-02 build and update write the full report (with price levels) to data/private_results/D5_data.json and refuse results/; the report command writes this copy through public_report(). Later on 2027-01-02 coverage_and_missing was set by hand to the current static_report() text, and public_report() was extended: it also drops single-event returns (outlier 1-minute returns, overnight jumps, split jump ratios; counts kept) and scrubs keys carried over from the old public copy.",
+   "pending_action": "Re-run python3 src/fetch_dukascopy.py report (offline) once the owner agrees: it rewrites data/private_results/D5_data.json and this copy through public_report(). legacy_caches_round3 would then list the quarantined caches as absent."
   },
   "results/E1_tree_propagator.json": {
    "sources": [
@@ -599,7 +610,7 @@
    ],
    "status": "provisional_yahoo",
    "writer": "experiments/N1A_assemble.py",
-   "note": "Run through experiments/N1A_audit.py (assemble step)."
+   "note": "Run through experiments/N1A_audit.py (assemble step). Absolute project paths were made project-relative by hand on 2027-01-02. Since 2027-01-02 the writer script writes project-relative paths (data_terms.rel())."
   },
   "results/N1_letf_rebalancing_vertex.json": {
    "sources": [
@@ -867,7 +878,7 @@
    ],
    "status": "provisional_yahoo",
    "writer": "experiments/OPENA_audit.py",
-   "note": "Uses no Dukascopy or Coinbase data."
+   "note": "Uses no Dukascopy or Coinbase data. Absolute project paths were made project-relative by hand on 2027-01-02. Since 2027-01-02 the writer script writes project-relative paths (data_terms.rel())."
   },
   "results/P0_literature.json": {
    "sources": [
@@ -969,7 +980,7 @@
    ],
    "status": "provisional_yahoo",
    "writer": "experiments/P2_summary.py",
-   "note": "The strategy library uses Yahoo prices (including Yahoo copies of ^VIX and ^VIX3M)."
+   "note": "The strategy library uses Yahoo prices (including Yahoo copies of ^VIX and ^VIX3M). Absolute project paths were made project-relative by hand on 2027-01-02. Since 2027-01-02 the writer script writes project-relative paths (data_terms.rel())."
   },
   "results/P3V_verify.json": {
    "sources": [
@@ -1202,7 +1213,8 @@
     "fed"
    ],
    "status": "provisional_yahoo",
-   "writer": "experiments/R5_fomc_retarded_propagator.py"
+   "writer": "experiments/R5_fomc_retarded_propagator.py",
+   "note": "Absolute project paths were made project-relative by hand on 2027-01-02. Since 2027-01-02 the writer script writes project-relative paths (data_terms.rel())."
   },
   "results/R5_fomc_retarded_propagator_events.csv": {
    "sources": [
@@ -2354,7 +2366,7 @@
    ],
    "status": "provisional_yahoo",
    "writer": "none (written by a workflow agent step; no script in the tree)",
-   "note": "Structured summaries of E1-E8. Files that left the public tree are marked '(moved to data/private_results/..., not public)'."
+   "note": "Structured summaries of E1-E8. Files that left the public tree are marked '(moved to data/private_results/..., not public)'. Absolute project paths were made project-relative by hand on 2027-01-02."
   },
   "results/round2_agent_summaries.json": {
    "sources": [
@@ -2369,7 +2381,7 @@
    ],
    "status": "provisional_yahoo",
    "writer": "none (written by a workflow agent step; no script in the tree)",
-   "note": "Structured summaries of R1-R5 and V1-V4."
+   "note": "Structured summaries of R1-R5 and V1-V4. Absolute project paths were made project-relative by hand on 2027-01-02."
   },
   "results/round3_agent_summaries.json": {
    "sources": [
@@ -2394,7 +2406,7 @@
     "dukascopy",
     "coinbase"
    ],
-   "note": "Summaries of N1-N16 and verifiers. Dukascopy CFD numbers (N2, N7V, N12V) are nulled and marked '[CFD] provisional, not repeated here' (the labelled numbers are in the N2, N2V, N7V and N12V results files); Coinbase BTC16 numbers (N10) are nulled and marked 'withdrawn: data terms'. Files that left the public tree are marked '(moved to data/private_results/..., not public)'."
+   "note": "Summaries of N1-N16 and verifiers. Dukascopy CFD numbers (N2, N7V, N12V) are nulled and marked '[CFD] provisional, not repeated here' (the labelled numbers are in the N2, N2V, N7V and N12V results files); Coinbase BTC16 numbers (N10) are nulled and marked 'withdrawn: data terms'. Files that left the public tree are marked '(moved to data/private_results/..., not public)'. Absolute project paths were made project-relative by hand on 2027-01-02."
   },
   "results/round3_audit_summaries.json": {
    "sources": [
@@ -2412,7 +2424,7 @@
    ],
    "status": "provisional_yahoo",
    "writer": "none (written by a workflow agent step; no script in the tree)",
-   "note": "Summaries of N1A, N3A, N9A, N11A, OPENA and SCANA."
+   "note": "Summaries of N1A, N3A, N9A, N11A, OPENA and SCANA. Absolute project paths were made project-relative by hand on 2027-01-02."
   },
   "results/wrds_access_check.json": {
    "sources": [
@@ -2420,7 +2432,7 @@
    ],
    "status": "ok",
    "writer": "none (written by a workflow agent step; no script in the tree)",
-   "note": "Notes on WRDS access rules; no market data. Names of AI products and vendors are replaced by descriptions, in quotes as well (the note field says so)."
+   "note": "Notes on WRDS access rules; no market data. Names of AI products and vendors are replaced by descriptions, in quotes as well (the note field says so). The two absolute project paths were made project-relative on 2027-01-02."
   }
  },
  "legend": {
@@ -2431,7 +2443,7 @@
    "provisional_dukascopy": "Holds numbers built on Dukascopy CFD candles, provisional [CFD].",
    "withdrawn_coinbase": "Holds Coinbase-derived BTC16/BTCUTC results, which are withdrawn.",
    "private_only": "Moved out of the public tree into data/private_results/ (git-ignored).",
-   "pending": "Never-touch round-4 file not yet written; the lead fills it in later."
+   "pending": "Never-touch round-4 file not yet written or not final; the lead fills it in later."
   },
   "file_status_rule": "A file takes the most restrictive status of its sources: private_only, withdrawn_coinbase, provisional_dukascopy, provisional_yahoo, ok_attribution, ok.",
   "file_sources": "Sources of the current public content, taken from the inputs its writer script reads; figures inherit their script's inputs unless the plotting code was checked.",
@@ -2444,6 +2456,6 @@
    "terms_key": "Key inside the file that records its terms edit or provisional label.",
    "note": "Short explanation."
   },
-  "scope": "Every file in results/ and report/dashboard_data/ when this map was generated, plus the two never-touch D4 files; files were still being moved and redacted at that time."
+  "scope": "Every file in results/ and report/dashboard_data/ when this map was last updated (2027-01-02, after the third clean-up pass), plus results/D4V_data_check.json, which is not written yet. Entries of files that left the public tree stay, with moved_to."
  }
 }

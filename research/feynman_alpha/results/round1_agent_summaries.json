@@ -2,8 +2,8 @@
  {
   "id": "E1",
   "experiment": "E1_tree_propagator: tree-level lag-1 ridge propagator (parts full/diag/offdiag/sym/anti), principal-portfolio truncations (rank-k SVD, leading +/- i*sigma anti pairs) and a novel RG block-spin propagator (Ward clusters of the trailing correlation matrix, K x K block propagator, IR+UV, IR/UV projections of the same G), on 49 VW industries at daily/weekly/monthly frequency, plus monthly robustness on 30/12 industries and 25/100 size-BM portfolios.",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E1_tree_propagator.py (helper engine: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E1_engine.py). Stages: design_m design_w design_d val_m val_w val_d robust placebo stability sbm_diag report. Intermediate caches are in data/cache_E1/, which is git-ignored. Figures: results/fig_E1_cumret.png, results/fig_E1_design_vs_val.png",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E1_tree_propagator.json",
+  "script": "experiments/E1_tree_propagator.py (helper engine: experiments/E1_engine.py). Stages: design_m design_w design_d val_m val_w val_d robust placebo stability sbm_diag report. Intermediate caches are in data/cache_E1/, which is git-ignored. Figures: results/fig_E1_cumret.png, results/fig_E1_design_vs_val.png",
+  "results_json": "results/E1_tree_propagator.json",
   "n_variants_tried": 1443,
   "headline": "The tree-level industry propagator gives no alpha you can implement today. The monthly 49-industry full propagator, configured on <=1989 data only, earns a 1990-2026 Sharpe of 0.30 (t 1.75, FF5+UMD+STR alpha t 2.49) and 0.25 in 2015-26, which drops to 0.06 if 2026 is excluded. It disappears entirely with a 5-trading-day implementation lag (SR 0.01), and the weekly (0.50) and daily skip=1 (0.45) versions are 1-day/stale-price effects that break even at only 1-5 bp. The RG block propagator does not beat the full one: blk16|full alpha t is 0.16, and the 'noise' UV part adds alpha t 2.8 over the IR projection. Low-rank truncation adds nothing (lr10|full -0.29). The antisymmetric/irreversible part carries the weekly alpha (SR 0.69, anti|sym alpha t 3.65), but only as a 1-day effect. The one robust positive result: the same pre-registered monthly propagator applied without re-tuning to 25/100 size-BM portfolios gives 1990-2026 SR 0.72/0.71 (alpha t 4.4/5.0) and 2015-26 SR 0.34/0.51. It survives a 5-trading-day lag (0.52/0.62) and factor-momentum controls, but its profit comes mostly from the smallest size quintile and it breaks even at only ~22-25 bp one-way.",
   "findings": [
@@ -320,8 +320,8 @@
  {
   "id": "E2",
   "experiment": "E2_dyson_lightcone: Dyson resummation and the retarded 'light-cone' propagator on economic networks of 48 FF industries (FF49 minus 'Other'; VW, excess returns). Networks: BEA input-output (customer = row-normalize(F), supplier = row-normalize(F'), both = row-normalize(F+F'), each also in a cross-sector-only version that drops links between FF industries sharing a BEA code), a kNN network (k=5, correlation of market-residual daily returns over the trailing 252 days, refreshed monthly), and an empirical lead-lag network (trailing ridge lag-1 propagator, off-diagonal positive part, row-normalized). Frequencies: monthly; weekly with skip 0 and 1; and weekly with a 1-day gap (Thu-Thu signal week, trade at Friday close, earn Fri-Fri), which is the stale-price-robust weekly test. Helper code is in experiments/E2_lib.py. Figures: results/fig_E2_lightcone_fm.png, fig_E2_speed_profiles.png, fig_E2_cum_valid.png. Strategy returns: results/E2_dyson_lightcone_returns_m.csv and _wg.csv (both moved to data/private_results/, not public). All hyper-parameters were fixed in advance (k=5, Dyson lam=0.5, order 3, lead-lag windows 120 months / 520 weeks, ridge 1.0).",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E2_dyson_lightcone.py",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E2_dyson_lightcone.json",
+  "script": "experiments/E2_dyson_lightcone.py",
+  "results_json": "results/E2_dyson_lightcone.json",
   "n_variants_tried": 337,
   "headline": "Monthly supply-chain (BEA IO) 1-hop momentum is real over 1927-2026 (Sharpe 0.31-0.34; label-permutation p<=0.005) but weak after 1990: 1990-2026 Sharpe is 0.22-0.28, 7-factor alpha t 1.6-2.3, 2015-26 Sharpe 0.08-0.21, break-even only 6-8 bp, and it is not significant over own-industry MOM/REV (t 0.5-1.2). Dyson resummation and the retarded light-cone signal add no significant alpha. The best is the light cone on the 'both' network (1990-2026 Sharpe 0.34 vs 0.28 for 1-hop, incremental t 0.9); the best incremental t anywhere is 1.5 monthly and 2.2 weekly-gap. The n x k Fama-MacBeth matrices show no light cone: n=2,3 peak at k=n-1 in 13-33% of cases against a 25% null, and pure 2-hop information arrives at the same lag as 1-hop. The scouted 2-hop gain was a closed-walk (loop) own-return artifact (corr with own return 0.31-0.56; alpha driven by an STR beta of about -0.5). Every weekly network effect turns negative or near zero in 1990-2026 once a 1-day gap is imposed.",
   "findings": [
@@ -604,8 +604,8 @@
  {
   "id": "E3",
   "experiment": "E3_vertices_industry: connected 3-point vertices at the FF49 industry level. Three kinds were tested: (1) background-field vertices, where the payoff of a 2-point lead-lag book depends on a market state z_t; (2) asset-specific s x x vertices, Wick normal-ordered; (3) own x peer vertices (IO-supplier peers and correlation-kNN peers). Frequencies: monthly, weekly, and daily with skip=1.",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E3_vertices_industry.py",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E3_vertices_industry.json",
+  "script": "experiments/E3_vertices_industry.py",
+  "results_json": "results/E3_vertices_industry.json",
   "n_variants_tried": 308,
   "headline": "No connected 3-point vertex survives at the FF49 industry level. In 23 normal-ordered Fama-MacBeth interaction tests (s x x and own x peer), none has |t|>2 in 1990-2026, and the sd of the t-stats is 0.93, which is what pure noise gives. Of 80 market-state (background-field) slopes, one passes Bonferroni (3.42): the weekly IO lead-lag payoff x |past-month market move|, t=-3.68. It has the opposite sign before 1990 (+1.17) and is mostly a disconnected diagram (book beta x market autocorrelation); removing the market leg cuts it to t=-2.1. Books managed on market states never beat a plain vol-managed book out of sample. The one robust effect is lower-order: vol-managed weekly industry momentum (validation SR 0.81 vs 0.43, incremental alpha 5.0%/yr t=3.68, break-even 28 bp; recent SR 0.53 vs 0.35, t=1.2). That is a known effect, not a new vertex.",
   "findings": [
@@ -825,8 +825,8 @@
  {
   "id": "E4",
   "experiment": "E4_irreversibility: broken detailed balance / entropy production of the US market (French industry + size portfolios, 1926-2026) as (a) a 100-year efficiency thermometer and (b) a timing signal for lead-lag propagator strategies",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E4_irreversibility.py",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E4_irreversibility.json (figure: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_E4_entropy_production.png). End-to-end run without cache: 277 s, deterministic (re-run reproduced every number exactly).",
+  "script": "experiments/E4_irreversibility.py",
+  "results_json": "results/E4_irreversibility.json (figure: results/fig_E4_entropy_production.png). End-to-end run without cache: 277 s, deterministic (re-run reproduced every number exactly).",
   "n_variants_tried": 176,
   "headline": "Industry-level entropy production works as a 100-year efficiency thermometer. EP here is the cross-fitted ||A||^2 of the whitened lag-1 propagator. Daily 12-VW-industry EP was strongly significant in every decade from the 1930s to the 1990s (decade windows 0.04-0.14, z 6-18 vs time-reversal surrogates). Since 2000 it has been statistically zero (2000s/2010s/2020s: 0.003/-0.005/0.009, |z|<1). The large-to-small size-decile current died about a decade later (2000s 0.072, z 5.9; 2010s 0.010). About 84% of the pre-1990 daily EP is one-factor market lead-lag (Dimson alignment keeps 16%, lag 2 keeps 12%), and uniform staleness creates no EP (EW49 is 0.70x VW49). As a month-to-month timing signal EP fails. Across 72 timing regressions per period, design and validation signs agree only 47% of the time, and no tradeable strategy has t>2 in both. EP-managed monthly lead-lag does not beat unmanaged in 1990-2026 (Sharpe 0.28->0.27 antisymmetric, 0.39->0.41 full). EP tracks lead-lag profitability only at the decade scale (Spearman 0.70-0.88), so it is a slow regime thermometer, not a source of alpha.",
   "findings": [
@@ -1045,8 +1045,8 @@
  {
   "id": "E5",
   "experiment": "E5_rg_flow",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E5_rg_flow.py",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E5_rg_flow.json",
+  "script": "experiments/E5_rg_flow.py",
+  "results_json": "results/E5_rg_flow.json",
   "n_variants_tried": 1432,
   "headline": "Under time coarse-graining, the own (diagonal) industry self-propagator is close to marginal after 1990: |rho_own,rel| <= 0.05 for h <= 63, with sign flips at h~1.4 and ~24 days. The cross lead-lag couplings get larger as h grows but lose significance (ind49 excess RMS per pair 0.017 -> 0.070, null z 33 -> 2). The only propagator signal that survives out of sample is at the design-optimal h*=10 days. On ind49 it gives a 1990-2026 SR of 0.37 and FF5+UMD+STR alpha 5.6%/yr (t 3.38), but break-even is 5.1 bp, below the ETF cost. On size deciles it gives SR 0.95, alpha 8.8%/yr (t 5.17) and break-even 14 bp, but the edge sits in the two microcap deciles (SR 0.33-0.38 without them) and is net-negative in 2015-26. Daily-horizon Sharpes above 1.5 are stale-price artifacts: ind49 falls from 1.75 to 0.38 with a 1-day lag and to about -0.1 by 3 days. Meshulam-Bialek RG on stocks gives alpha_raw = 1.80, fully explained by the market mode (minus the equicorrelated value: -0.003). The market-residual exponent is 1.41, with no scale-invariant fixed point and no flow to the Gaussian.",
   "findings": [
@@ -1176,7 +1176,7 @@
     "turnover_per_period": 2.59,
     "breakeven_bps": 1.1,
     "verdict": "dead",
-    "notes": "PROP_full validation SR for N=49/30/17/12: 0.10/0.11/0.14/0.13 at h=5 (recent -0.03/-0.13/-0.27/-0.17; alpha t -0.52/-0.27/-0.40/+0.48, mostly absorbed by STR) and 0.11/0.11/0.03/0.05 at h=21. Own relative coupling in 1990-2026 at h=5: -0.024/-0.022/-0.015/-0.017. Off-diagonal excess RMS: 0.018/0.020/0.022/0.015 (z 7.2/6.4/6.2/2.0). In 1963-89 the own coupling at h=5 grew under aggregation (0.049/0.077/0.108/0.120), a relevant direction then and irrelevant now. Spatial coarse-graining creates no new predictability. Figure: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_E5_xs_coarse_graining.png"
+    "notes": "PROP_full validation SR for N=49/30/17/12: 0.10/0.11/0.14/0.13 at h=5 (recent -0.03/-0.13/-0.27/-0.17; alpha t -0.52/-0.27/-0.40/+0.48, mostly absorbed by STR) and 0.11/0.11/0.03/0.05 at h=21. Own relative coupling in 1990-2026 at h=5: -0.024/-0.022/-0.015/-0.017. Off-diagonal excess RMS: 0.018/0.020/0.022/0.015 (z 7.2/6.4/6.2/2.0). In 1963-89 the own coupling at h=5 grew under aggregation (0.049/0.077/0.108/0.120), a relevant direction then and irrelevant now. Spatial coarse-graining creates no new predictability. Figure: results/fig_E5_xs_coarse_graining.png"
    },
    {
     "name": "Running own coupling (relative self-propagator) vs h: sign changes and crossover scale",
@@ -1192,7 +1192,7 @@
     "turnover_per_period": -99,
     "breakeven_bps": -99,
     "verdict": "descriptive",
-    "notes": "ind49 values by h=1/2/5/10/21/63/126/252. 1926-62: -0.068 (t -7.2), -0.064, -0.045, -0.001, +0.006, +0.001, +0.050, +0.077 (t 2.6); zero crossing at h=11.5 days. 1963-89: positive at every scale (0.104, t 21.7 at h=1; 0.100 at h=252), a staleness/slow-diffusion phase. 1990-2026: +0.015 (t 3.2), -0.018 (t -3.0), -0.024 (t -2.8), -0.011, -0.001, +0.004, +0.050, +0.011; crossings at h=1.4 (pos->neg) and h=24 (neg->pos). 2015-26: negative from h=2 to 63, crossing at h=94. The own coupling is near-marginal (near the random-walk fixed point), and its crossover scale flows to longer h over time. Figure: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_E5_running_couplings.png"
+    "notes": "ind49 values by h=1/2/5/10/21/63/126/252. 1926-62: -0.068 (t -7.2), -0.064, -0.045, -0.001, +0.006, +0.001, +0.050, +0.077 (t 2.6); zero crossing at h=11.5 days. 1963-89: positive at every scale (0.104, t 21.7 at h=1; 0.100 at h=252), a staleness/slow-diffusion phase. 1990-2026: +0.015 (t 3.2), -0.018 (t -3.0), -0.024 (t -2.8), -0.011, -0.001, +0.004, +0.050, +0.011; crossings at h=1.4 (pos->neg) and h=24 (neg->pos). 2015-26: negative from h=2 to 63, crossing at h=94. The own coupling is near-marginal (near the random-walk fixed point), and its crossover scale flows to longer h over time. Figure: results/fig_E5_running_couplings.png"
    },
    {
     "name": "Running cross coupling (off-diagonal lead-lag of relative returns) and broken detailed balance",
@@ -1208,7 +1208,7 @@
     "turnover_per_period": -99,
     "breakeven_bps": -99,
     "verdict": "descriptive",
-    "notes": "ind49, 1990-2026, excess RMS (z) by h: 0.017 (33.1) at h=1, 0.016 (11.3) at h=2, 0.018 (7.2) at h=5, 0.027 (7.6) at h=10, 0.034 (6.0) at h=21, 0.055 (4.9) at h=63, 0.068 (3.2) at h=126, 0.070 (2.0) at h=252. The magnitude grows about like h^0.3 (relevant), while significance falls (irrelevant to estimation) because there are about 1/h fewer blocks. 2015-26 z: 10.1/7.8/3.6/2.5/1.2/0.8/1.5/0.4. Antisymmetric z: 24.9 at h=1 -> 5.0 at h=21 (1990-2026). size10 excess RMS: 0.046 at h=1 -> 0.106 at h=21 -> 0.118 at h=252. sbm25: 0.040 -> 0.063 -> 0.155. Lo-MacKinlay decomposition: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_E5_lomac_decomposition.png"
+    "notes": "ind49, 1990-2026, excess RMS (z) by h: 0.017 (33.1) at h=1, 0.016 (11.3) at h=2, 0.018 (7.2) at h=5, 0.027 (7.6) at h=10, 0.034 (6.0) at h=21, 0.055 (4.9) at h=63, 0.068 (3.2) at h=126, 0.070 (2.0) at h=252. The magnitude grows about like h^0.3 (relevant), while significance falls (irrelevant to estimation) because there are about 1/h fewer blocks. 2015-26 z: 10.1/7.8/3.6/2.5/1.2/0.8/1.5/0.4. Antisymmetric z: 24.9 at h=1 -> 5.0 at h=21 (1990-2026). size10 excess RMS: 0.046 at h=1 -> 0.106 at h=21 -> 0.118 at h=252. sbm25: 0.040 -> 0.063 -> 0.155. Lo-MacKinlay decomposition: results/fig_E5_lomac_decomposition.png"
    },
    {
     "name": "Market-mode variance ratios VR(h): regime flip around 1990",
@@ -1240,7 +1240,7 @@
     "turnover_per_period": -99,
     "breakeven_bps": -99,
     "verdict": "descriptive",
-    "notes": "alpha_raw has mean 1.799, ranging from 1.658 (window ending 2002-04) to 1.887 (ending 2012-04). corr(alpha_raw, mean pairwise rho) = 0.98, and alpha_raw minus the equicorrelated value = -0.003, so the raw exponent is purely the market mean field. alpha_resid has mean 1.406 (1.288 ending 2006-10 to 1.547 ending 2022-07) and is scale-dependent (1.47 at small K, 1.27 at large K). Shuffled null: 1.074, the greedy-pairing bias. Spectrum mu (raw) is 0.52/0.57/0.63/0.70 at K=32/64/128/256 (MP null 0.25), drifting rather than fixed. Excess kurtosis goes 6.0 -> 3.0 -> 3.2 (raw) and 7.9 -> 3.5 (residual) at K=1 -> 16 -> 256, while the null goes 6.0 -> 0.03: tails stay non-Gaussian under coarse-graining (common shocks). corr(alpha_raw, VIX) = 0.46 and corr(alpha_resid, VIX) = 0.26; high-VIX quartile alpha_raw 1.811 vs 1.762 in the low quartile. Figure: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_E5_meshulam_bialek.png (moved to data/private_results/figures/, not public)"
+    "notes": "alpha_raw has mean 1.799, ranging from 1.658 (window ending 2002-04) to 1.887 (ending 2012-04). corr(alpha_raw, mean pairwise rho) = 0.98, and alpha_raw minus the equicorrelated value = -0.003, so the raw exponent is purely the market mean field. alpha_resid has mean 1.406 (1.288 ending 2006-10 to 1.547 ending 2022-07) and is scale-dependent (1.47 at small K, 1.27 at large K). Shuffled null: 1.074, the greedy-pairing bias. Spectrum mu (raw) is 0.52/0.57/0.63/0.70 at K=32/64/128/256 (MP null 0.25), drifting rather than fixed. Excess kurtosis goes 6.0 -> 3.0 -> 3.2 (raw) and 7.9 -> 3.5 (residual) at K=1 -> 16 -> 256, while the null goes 6.0 -> 0.03: tails stay non-Gaussian under coarse-graining (common shocks). corr(alpha_raw, VIX) = 0.46 and corr(alpha_resid, VIX) = 0.26; high-VIX quartile alpha_raw 1.811 vs 1.762 in the low quartile. Figure: results/fig_E5_meshulam_bialek.png (moved to data/private_results/figures/, not public)"
    }
   ],
   "placebo_check": "Main placebo: a random-signal strategy (iid Gaussian score per asset) run through the identical machinery on ind49: block construction, phase averaging, rank weights, skip, drift-adjusted turnover and the alpha regression. Full-sample skip1 SR/NW t was +0.10/+0.98 at h=1, -0.03/-0.33 at h=5, +0.00/+0.06 at h=21 and +0.03/+0.33 at h=252. 1990-2026 SR was +0.09/-0.18/-0.02/-0.10. So the pipeline shows no leakage or look-ahead.\n\nEquivalence checks, all passed:\n- The vectorized multi-lam propagator matches src/diagrams.rolling_propagator_forecast to a max abs diff of 1.8e-9, with identical NaN patterns.\n- perf_block reproduces core.perf exactly (ind49 h=1 MOM, 1990+): SR 0.6476, t 4.17, alpha t 5.64, turnover 2.593.\n- The rank weights and turnover replicas match core to 1e-15.\n\nOther nulls:\n- Coupling significance uses a 100-draw circular-shift null.\n- The M-B exponents are benchmarked against a time-shuffled null (alpha 1.074, kurtosis flowing to 0.03, mu64 0.25) and against the equicorrelated formula. Synthetic tests: independent data gives alpha 1.08, and rho=0.3 gives 1.806 versus the formula.\n\nStaleness diagnostics: lag-decay curves at 0-10 day implementation lags, and re-runs without the two smallest size deciles and without the ME1 row of the 25 size-BM portfolios.",
@@ -1268,8 +1268,8 @@
  {
   "id": "E6",
   "experiment": "E6_stock_propagators: stock-level peer propagators on the Yahoo S&P1500 panel: tree-level peer and leader-to-follower, amputated (market-residual) and connected (orthogonalized) legs, multi-hop/Dyson on a sub-industry kNN network. About 990 names per date with 60-day dollar volume of at least $1M. Evaluation 2000-2026: design 2000-2007, validation 2008-2026, recent 2015-2026. Specs: daily h=1 with skip 0 and 1; weekly and monthly at skip 0 and with a 1-day implementation lag (w1, m1). Factors (FF5+UMD+STR) are compounded over exactly the same holding windows.",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E6_stock_propagators.py (helpers in /home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E6_lib.py). Run: cd /home/user/Multi-factor-stock-analysis/research/feynman_alpha && timeout 1500 python3 experiments/E6_stock_propagators.py (about 4 min with single-threaded BLAS). Ready for a survivorship-free CRSP re-run: --prefix crsp --tag _crsp --topk 1500 --liq 0.",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E6_stock_propagators.json (figure: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_E6_cum.png)",
+  "script": "experiments/E6_stock_propagators.py (helpers in experiments/E6_lib.py). Run: cd research/feynman_alpha && timeout 1500 python3 experiments/E6_stock_propagators.py (about 4 min with single-threaded BLAS). Ready for a survivorship-free CRSP re-run: --prefix crsp --tag _crsp --topk 1500 --liq 0.",
+  "results_json": "results/E6_stock_propagators.json (figure: results/fig_E6_cum.png)",
   "n_variants_tried": 294,
   "headline": "At stock level (survivorship-biased S&P1500, validation 2008-2026) the bare tree-level peer propagator is dead once stale prices are removed. Sub-industry peer returns (EW or dollar-volume weighted), Hou-style leader-to-follower returns and 1-hop/2-hop/Dyson sub-industry-network signals all have zero or negative standalone Sharpe: weekly peer -0.23, leaders -0.08, network 1-hop -0.38. Multi-hop terms add negative incremental alpha (Dyson over 1-hop t -1.6 weekly, -2.6 monthly). The only robust term is the self-propagator (own reversal, weekly Sharpe 0.75) dressed by the peer bath. The catch-up gap (peer minus own) reaches weekly Sharpe 1.11 (alpha 5.7%/yr, t 4.0; incremental over own reversal t 4.1, permutation p<0.05), but its edge is variance reduction, not prediction: mean 8.9% vs 10.4%, vol 8.0% vs 13.8%, and the Fama-MacBeth slope on peer return given own return has t 0.8. With a 1-day lag it falls to Sharpe 0.80 (t 2.4) and 0.49 (t 0.55) in 2015-2026, and it breaks even at only 4-7 bp one-way against 10-30 bp realistic costs: no tradable stock-level propagator alpha.",
   "findings": [
@@ -1489,8 +1489,8 @@
  {
   "id": "E7",
   "experiment": "E7_stock_vertices_tadpoles",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E7_stock_vertices_tadpoles.py (helper: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E7_fetch_sp500_added.py -> data/raw/other/sp500_date_added_wikipedia.csv; figure: /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_E7_cumret.png)",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E7_stock_vertices_tadpoles.json",
+  "script": "experiments/E7_stock_vertices_tadpoles.py (helper: experiments/E7_fetch_sp500_added.py -> data/raw/other/sp500_date_added_wikipedia.csv; figure: results/fig_E7_cumret.png)",
+  "results_json": "results/E7_stock_vertices_tadpoles.json",
   "n_variants_tried": 132,
   "headline": "The connected volume vertex <r(t+1) r(t) AV(t)>_c has a stable sign: moves on low abnormal volume reverse and moves on high volume do not (monthly reversal slope, low-minus-high AV tercile, -19bp per sd, t -2.4 in 2008-26). Even so, it is DEAD weekly (design FM t 2.9, falling to 1.3 in validation; strategy SR 0.28; incremental alpha t 0.13; break-even 1bp) and only WEAK monthly (validation SR 0.59; French-factor alpha 2.2%/yr, t 2.8; incremental t 2.6 over reversal+volume; recent SR 0.59). About half of the monthly vertex is reproduced by a placebo that keeps only the |r|-AV link; it fades in a point-in-time S&P500 (FM t 1.0), its alpha sits entirely in the long leg, and break-even is ~8bp, below the 10-30bp cost. The cross-asset vertices (peer x AV, peer x range) are dead, with no attention effect. The RV/MAX/range tadpoles come out with the WRONG sign (alpha t about -3) and shrink 30-55% once the future-inclusion look-ahead is removed, so they are a survivorship artifact.",
   "findings": [
@@ -1775,8 +1775,8 @@
  {
   "id": "E8",
   "experiment": "E8_self_energy",
-  "script": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/E8_self_energy.py",
-  "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/E8_self_energy.json",
+  "script": "experiments/E8_self_energy.py",
+  "results_json": "results/E8_self_energy.json",
   "n_variants_tried": 70,
   "headline": "Stripping out the bath (residualizing on market + GICS sub-industry, or removing the top ~3 PCA modes) makes weekly reversal on S&P1500 survivors much more efficient. With a 1-day skip, 2008-2026 Sharpe is 0.84 vs 0.52 for plain reversal, with incremental alpha 2.8%/yr (t=3.0). With 50% partial rebalancing it reaches Sharpe 1.00 and FF5+UMD+STR alpha 6.1% (t=4.5), 4.1% (t=3.45) above equally smoothed plain reversal. The gain is a noise effect, not a stronger coupling: pooled channel slopes are all about -0.02/week, with no industry continuation even with sector-size baths. Break-even costs are only 4 bp (10.5 bp smoothed; 6 bp in 2015-2026), below realistic 10-30 bp, and half the 2008-2026 return comes from 2008, 2009 and 2020. At the French-49 industry level, residualizing on market beta does not help; 1-month industry momentum (sign chosen on 1963-89) has alpha 7.6% (t=3.6) but raw Sharpe only 0.23.",
   "findings": [

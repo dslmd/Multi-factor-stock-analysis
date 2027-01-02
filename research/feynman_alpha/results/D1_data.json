@@ -1,0 +1,2557 @@
+{
+ "prefix": "D1",
+ "title": "Daily ETF shares outstanding, NAV, AUM and primary-market flows from official issuer files",
+ "generated_utc": "2027-01-02T06:02:51+00:00",
+ "build_seconds": 99.1,
+ "scripts": {
+  "fetch": "src/fetch_etf_issuers.py",
+  "build": "src/build_etf_flows.py"
+ },
+ "how_to_update": "python -I src/fetch_etf_issuers.py  (downloads what is older than 12 h, then rebuilds). Daily Direxion snapshots: python -I src/fetch_etf_issuers.py --sources direxion (after 11:00 ET). Offline rebuild from data/raw: python -I src/build_etf_flows.py (--out-dir, --report-dir, --public-dir send the outputs to a scratch folder for a test).",
+ "window": {
+  "start": "2000-09-29",
+  "end": "2026-12-31"
+ },
+ "sources": {
+  "proshares": {
+   "issuer": "ProShares (ProShare Advisors LLC)",
+   "urls": [
+    "https://accounts.profunds.com/etfdata/historical_nav.csv",
+    "https://accounts.profunds.com/etfdata/etf_splits.csv"
+   ],
+   "landing_page": "https://www.proshares.com/resources/data-downloads",
+   "robots": "https://accounts.profunds.com/robots.txt returns 404 (no rules). www.proshares.com/robots.txt disallows /funds/, /product-data/, /api/ (not used).",
+   "terms_url": "https://www.proshares.com/legal/terms-and-conditions",
+   "terms_quotes": [
+    "The content on the ProShares website is provided for information, education and non-commercial purposes only",
+    "No permission is granted to sell, copy, publish, reproduce, distribute, modify, post, \"mirror\" on any server, transfer or frame, in whole or in part, any of the contents ... without the advance, express, written permission of ProShares."
+   ],
+   "terms_assessment": "No clause on automated access; the files are offered on a public 'Data Downloads' page. Personal, non-commercial research use; data must not be redistributed (data/ is not committed).",
+   "content": "All current ProShares ETFs (about 165): daily NAV, prior NAV, shares outstanding (thousands), AUM (USD), restated to the current split basis; official split list.",
+   "publication": "Bulk file for date t observed with Last-Modified about 02:38 GMT on t+1 = 21:38 ET on t (2026-12-31 data, Last-Modified Fri 01 Jan 2027 02:38:45 GMT).",
+   "known_shift_trading_days": 1
+  },
+  "ssga": {
+   "issuer": "State Street Investment Management (SPDR ETFs)",
+   "urls": [
+    "https://www.ssga.com/library-content/products/fund-data/etfs/us/navhist-us-en-<ticker>.xlsx",
+    "https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-product-data-us-en.xlsx"
+   ],
+   "landing_page": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy (Fund 'NAV History' download)",
+   "robots": "https://www.ssga.com/robots.txt does not disallow /library-content/products/fund-data/.",
+   "terms_url": "https://www.ssga.com/us/en/footer/terms-and-conditions",
+   "terms_quotes": [
+    "You may not copy, reproduce, duplicate, modify, adopt or lend, sell, disseminate or otherwise transfer, in whole or in part, any of the information contained in this Site, except for the purpose of accessing the Site and producing print-outs for your own personal use",
+    "(iv) allow or cause any information transmitted from State Street Investment Management's databases ... to be published, redistributed or retransmitted for other than use for or on behalf of yourself"
+   ],
+   "terms_assessment": "No clause on automated access; personal use only, no redistribution (data/ is not committed).",
+   "content": "Current SPDR ETFs (190 files, incl. GLD and GLDM whose ssga.com fund pages link the same navhist file): daily NAV (from inception or 2003), shares outstanding and total net assets (from 2006-05-31 for SPY and the sector SPDRs), as printed at the time (not split-restated).",
+   "publication": "navhist file for date t observed with Last-Modified 06:01 GMT on t+1 = 01:01 ET on t+1 (SPY file with data through 2026-12-30, Last-Modified Thu 31 Dec 2026 06:01:08 GMT).",
+   "known_shift_trading_days": 1
+  },
+  "vaneck": {
+   "issuer": "VanEck",
+   "urls": [
+    "https://www.vaneck.com/us/en/investments/<slug>/downloads/fundhistoprices/"
+   ],
+   "landing_page": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/ (Prices / 'Download' history)",
+   "robots": "https://www.vaneck.com/robots.txt: 'Crawl-delay: 25' (honoured: one request per 25 s); download path not disallowed.",
+   "terms_url": "https://www.vaneck.com/us/en/legal/",
+   "terms_quotes": [
+    "No information contained on this site may be reproduced, transmitted, displayed, distributed, published or otherwise used for commercial purposes without the prior consent of VanEck. You may, however, print or electronically store copies of the information for your own personal use."
+   ],
+   "terms_assessment": "Personal storage allowed; no automated-access clause.",
+   "content": "SMH, GDX, GDXJ, OIH: daily NAV, closing price, premium/discount, AUM (USD), index level; NAV restated to the current split basis; no shares column (shares = AUM/NAV).",
+   "publication": "File name carries the as-of date (e.g. SMH_asof_12_31_26); Last-Modified is recorded in manifest.jsonl. Assumed public before the open of t+1.",
+   "known_shift_trading_days": 1
+  },
+  "direxion": {
+   "issuer": "Direxion",
+   "urls": [
+    "https://www.direxion.com/holdings/<TICKER>.csv"
+   ],
+   "landing_page": "https://www.direxion.com/ (fund page 'Holdings' download)",
+   "robots": "https://www.direxion.com/robots.txt allows / for generic agents (blocks archive crawlers only).",
+   "terms_url": "https://www.direxion.com/legal",
+   "terms_quotes": [
+    "Information contained in this website is for informational, educational and non-commercial purposes only"
+   ],
+   "terms_assessment": "No automated-access clause; no redistribution.",
+   "content": "Daily holdings file with a 'Shares Outstanding:' header line; net assets implied by MarketValue/HoldingsPercent. No history: forward snapshots only.",
+   "publication": "File stamped TradeDate d posted about 15:10 GMT (10:10 ET) on d (SOXL 2026-12-31: Last-Modified Thu 31 Dec 2026 15:10:37 GMT); net assets match the close of d-1 (SOXL on 2026-12-30: implied NAV 0.11% above the Yahoo close). As-of date = d-1, known date = d.",
+   "known_shift_trading_days": 1
+  },
+  "manual": {
+   "issuer": "files downloaded by a person in a web browser (e.g. iShares fund 'Download' spreadsheet)",
+   "urls": [
+    "data/raw/etf_issuers/manual/ishares/<TICKER>*.xls",
+    "data/raw/etf_issuers/manual/generic/<TICKER>.csv"
+   ],
+   "terms_assessment": "BlackRock allows use of 'generally available third-party web browsers'; the script never downloads these files itself.",
+   "publication": "Not verified; assumed public before the open of t+1.",
+   "known_shift_trading_days": 1
+  }
+ },
+ "skipped_sources": [
+  {
+   "source": "iShares / BlackRock",
+   "funds": "IWM TLT IEF EEM FXI HYG SOXX IBB IGV IJR ITA ITB EFA EWJ EWZ EWG INDA LQD SHY TIP EMB MTUM QUAL USMV VLUE IBIT ETHA SLV IYR IYT",
+   "url": "https://www.blackrock.com/corporate/compliance/terms-and-conditions",
+   "reason": "Terms forbid automated access: 'Use any robot, spider, intelligent agent, other automatic device, or manual process to search, monitor or copy this Website or the reports, data, information... without BlackRock's permission, provided that generally available third-party web browsers may be used without such permission'. Files downloaded by hand in a browser can be dropped in data/raw/etf_issuers/manual/ishares/."
+  },
+  {
+   "source": "Invesco",
+   "funds": "QQQ RSP SPLV SPHB DBC UUP FXE FXY FXB",
+   "url": "https://www.invesco.com/us/en/resources/terms-of-use.html",
+   "reason": "Terms forbid 'devices (including software) that are designed to provide repeated automated access to the Website' and 'any data mining, robots, or similar data gathering and extraction tools'. Invesco also publishes no shares-outstanding history file."
+  },
+  {
+   "source": "SPDR Gold Shares (World Gold Trust Services)",
+   "funds": "GLD (and GLDM on that site)",
+   "url": "https://www.spdrgoldshares.com/terms-and-conditions/",
+   "reason": "api.spdrgoldshares.com/robots.txt is 'User-agent: * Disallow: /'; terms prohibit access 'other than using the Website's navigational structure'. Not used. GLD and GLDM are nevertheless covered from ssga.com (https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld links navhist-us-en-gld.xlsx), under the ssga.com terms."
+  },
+  {
+   "source": "GraniteShares",
+   "funds": "NVDL CONL TSLR NVD AMDL",
+   "url": "https://graniteshares.com/terms-and-conditions/",
+   "reason": "'The use of automated tools or systems to collect data from the Website is strictly prohibited. This includes spiders, bots, web crawlers, screen scrapers...'"
+  },
+  {
+   "source": "REX Shares / T-Rex",
+   "funds": "MSTU MSTZ NVDX NVDQ TSLT TSLZ",
+   "url": "https://www.rexshares.com/terms-and-conditions/",
+   "reason": "Robot/spider clause ('Use any robot, spider, ... or other automatic device ... to ... copy') ; robots.txt Crawl-delay 10."
+  },
+  {
+   "source": "Tradr ETFs",
+   "funds": "TSLQ",
+   "url": "https://www.tradretfs.com/termsandconditions",
+   "reason": "'Systematic retrieval of content from this Website to create or compile, directly or indirectly, a collection, compilation, database or directory (whether through robots, spiders, automatic devices or manual processes)... is strictly prohibited'"
+  },
+  {
+   "source": "USCF",
+   "funds": "USO UNG",
+   "url": "https://www.uscfinvestments.com/terms-of-use",
+   "reason": "'You agree not to (i) use or launch any automated system, including without limitation, \"robots,\" \"spiders,\" \"offline readers,\"...'"
+  },
+  {
+   "source": "KraneShares",
+   "funds": "KWEB",
+   "url": "https://kraneshares.com/robots.txt",
+   "reason": "The data API path /product-json/ is disallowed in robots.txt."
+  },
+  {
+   "source": "Grayscale",
+   "funds": "GBTC",
+   "url": "https://www.grayscale.com/",
+   "reason": "Site answers automated clients with a bot check (HTTP 429 security checkpoint)."
+  },
+  {
+   "source": "Defiance ETFs",
+   "funds": "MSTX",
+   "url": "https://www.defianceetfs.com/",
+   "reason": "No downloadable NAV/shares history found (only daily premium/discount PDFs) and no terms page found."
+  },
+  {
+   "source": "Volatility Shares",
+   "funds": "UVIX SVIX",
+   "url": "https://www.volatilityshares.com/",
+   "reason": "No downloadable NAV/shares history file found."
+  },
+  {
+   "source": "ARK, Vanguard, Fidelity, iPath (Barclays), Leverage Shares",
+   "funds": "ARKK VNQ FBTC VXX 3NVD.L 3TSL.L",
+   "url": "https://ark-funds.com/robots.txt (disallows /wp-content/)",
+   "reason": "Not pursued: ARK data files sit under a robots-disallowed path; no shares history files located for the others within this round."
+  },
+  {
+   "source": "SEC EDGAR (N-PORT, N-CEN, 24F-2)",
+   "funds": "all",
+   "url": "https://www.sec.gov/os/accessing-edgar-data",
+   "reason": "EDGAR requires a User-Agent with a personal contact e-mail; skipped, needs the user's permission."
+  }
+ ],
+ "latest_downloads": {
+  "manifest": "data/raw/etf_issuers/manifest.jsonl",
+  "n_requests_logged": 264,
+  "publication_evidence": [
+   {
+    "source": "proshares",
+    "item": "historical_nav",
+    "ticker": null,
+    "fetched_utc": "2027-01-01T21:59:10+00:00",
+    "http_last_modified": "Fri, 01 Jan 2027 02:38:45 GMT",
+    "content_disposition": null,
+    "trade_date_in_file": null,
+    "last_data_date_in_file": "2026-12-31",
+    "url": "https://accounts.profunds.com/etfdata/historical_nav.csv"
+   },
+   {
+    "source": "proshares",
+    "item": "etf_splits",
+    "ticker": null,
+    "fetched_utc": "2027-01-01T21:59:06+00:00",
+    "http_last_modified": "Thu, 31 Dec 2026 10:00:43 GMT",
+    "content_disposition": null,
+    "trade_date_in_file": null,
+    "last_data_date_in_file": null,
+    "url": "https://accounts.profunds.com/etfdata/etf_splits.csv"
+   },
+   {
+    "source": "ssga",
+    "item": "navhist",
+    "ticker": "SPY",
+    "fetched_utc": "2027-01-01T21:59:11+00:00",
+    "http_last_modified": "Thu, 31 Dec 2026 06:01:08 GMT",
+    "content_disposition": null,
+    "trade_date_in_file": null,
+    "last_data_date_in_file": "2026-12-30",
+    "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/navhist-us-en-spy.xlsx"
+   },
+   {
+    "source": "ssga",
+    "item": "navhist",
+    "ticker": "XLK",
+    "fetched_utc": "2027-01-01T21:59:17+00:00",
+    "http_last_modified": "Thu, 31 Dec 2026 06:04:21 GMT",
+    "content_disposition": null,
+    "trade_date_in_file": null,
+    "last_data_date_in_file": "2026-12-30",
+    "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/navhist-us-en-xlk.xlsx"
+   },
+   {
+    "source": "ssga",
+    "item": "product_list",
+    "ticker": null,
+    "fetched_utc": "2027-01-01T21:59:11+00:00",
+    "http_last_modified": "Wed, 30 Dec 2026 19:30:17 GMT",
+    "content_disposition": null,
+    "trade_date_in_file": null,
+    "last_data_date_in_file": null,
+    "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-product-data-us-en.xlsx"
+   },
+   {
+    "source": "vaneck",
+    "item": "fundhistoprices",
+    "ticker": "SMH",
+    "fetched_utc": "2027-01-01T21:59:58+00:00",
+    "http_last_modified": null,
+    "content_disposition": "attachment; filename=SMH_asof_12_31_26.xlsx; filename*=UTF-8''SMH_asof_12_31_26.xlsx",
+    "trade_date_in_file": null,
+    "last_data_date_in_file": "2026-12-31",
+    "url": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/downloads/fundhistoprices/"
+   },
+   {
+    "source": "vaneck",
+    "item": "fundhistoprices",
+    "ticker": "GDX",
+    "fetched_utc": "2027-01-01T22:00:25+00:00",
+    "http_last_modified": null,
+    "content_disposition": "attachment; filename=GDX_asof_12_31_26.xlsx; filename*=UTF-8''GDX_asof_12_31_26.xlsx",
+    "trade_date_in_file": null,
+    "last_data_date_in_file": "2026-12-31",
+    "url": "https://www.vaneck.com/us/en/investments/gold-miners-etf-gdx/downloads/fundhistoprices/"
+   },
+   {
+    "source": "direxion",
+    "item": "holdings",
+    "ticker": "SOXL",
+    "fetched_utc": "2027-01-01T21:59:00+00:00",
+    "http_last_modified": "Thu, 31 Dec 2026 15:10:37 GMT",
+    "content_disposition": null,
+    "trade_date_in_file": "2026-12-31",
+    "last_data_date_in_file": "2026-12-30",
+    "url": "https://www.direxion.com/holdings/SOXL.csv"
+   }
+  ]
+ },
+ "series": [
+  {
+   "name": "etf_shares_d",
+   "path": "data/clean/etf_shares_d.parquet",
+   "description": "shares outstanding, current split basis",
+   "units": "shares",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "as of 4:00 pm ET NAV of t; public evening of t / night after",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 1106886,
+   "shape": [
+    6602,
+    426
+   ]
+  },
+  {
+   "name": "etf_nav_d",
+   "path": "data/clean/etf_nav_d.parquet",
+   "description": "NAV per share, current split basis",
+   "units": "USD",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "as of 4:00 pm ET NAV of t; public evening of t / night after",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 1126668,
+   "shape": [
+    6602,
+    426
+   ]
+  },
+  {
+   "name": "etf_aum_d",
+   "path": "data/clean/etf_aum_d.parquet",
+   "description": "net assets = shares * NAV",
+   "units": "USD",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "as of 4:00 pm ET NAV of t; public evening of t / night after",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 1106886,
+   "shape": [
+    6602,
+    426
+   ]
+  },
+  {
+   "name": "etf_flow_d",
+   "path": "data/clean/etf_flow_d.parquet",
+   "description": "primary-market flow (shares_t - shares_prev) * NAV_t, BAD_OBS removed (flow bridges them, GAP flag)",
+   "units": "USD",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "as of t (issuer date stamp); not known at close of t",
+   "n_instruments": 359,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 1106460,
+   "shape": [
+    6602,
+    359
+   ]
+  },
+  {
+   "name": "etf_flow_raw_d",
+   "path": "data/clean/etf_flow_raw_d.parquet",
+   "description": "flow from every printed value (no BAD_OBS removal)",
+   "units": "USD",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "as of t (issuer date stamp)",
+   "n_instruments": 359,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 1106534,
+   "shape": [
+    6602,
+    359
+   ]
+  },
+  {
+   "name": "etf_flow_flags_d",
+   "path": "data/clean/etf_flow_flags_d.parquet",
+   "description": "bitmask of data-quality flags, see flag_bits",
+   "units": "int",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "as of t",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 7679,
+   "shape": [
+    6602,
+    426
+   ]
+  },
+  {
+   "name": "etf_split_factor_d",
+   "path": "data/clean/etf_split_factor_d.parquet",
+   "description": "F_t: shares_raw = shares / F, nav_raw = nav * F (1 where no split)",
+   "units": "ratio",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "as of t; F uses later splits (do not use as signal)",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 1126683,
+   "shape": [
+    6602,
+    426
+   ]
+  },
+  {
+   "name": "etf_premium_d",
+   "path": "data/clean/etf_premium_d.parquet",
+   "description": "close / NAV - 1 with the issuer's own closing price (VanEck; manual files with a close column); no premium for funds whose issuer prints no price",
+   "units": "fraction",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "close of t and NAV of t; NAV part public after t",
+   "n_instruments": 4,
+   "start": "2000-09-29",
+   "end": "2026-12-31",
+   "non_missing_cells": 17059,
+   "shape": [
+    6602,
+    4
+   ]
+  },
+  {
+   "name": "etf_shares_known_d",
+   "path": "data/clean/etf_shares_known_d.parquet",
+   "description": "shares outstanding, current split basis -- shifted to first trading day public",
+   "units": "shares",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "value in row d is the as-of value of the previous trading day d-1; public before the open of d for ProShares/SSGA/VanEck and about 10:10 ET on d for Direxion; usable at the close of d for all issuers (project convention: signal at close of d, skip=1)",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2027-01-04",
+   "non_missing_cells": 1106886,
+   "shape": [
+    6603,
+    426
+   ]
+  },
+  {
+   "name": "etf_nav_known_d",
+   "path": "data/clean/etf_nav_known_d.parquet",
+   "description": "NAV per share, current split basis -- shifted to first trading day public",
+   "units": "USD",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "value in row d is the as-of value of the previous trading day d-1; public before the open of d for ProShares/SSGA/VanEck and about 10:10 ET on d for Direxion; usable at the close of d for all issuers (project convention: signal at close of d, skip=1)",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2027-01-04",
+   "non_missing_cells": 1126668,
+   "shape": [
+    6603,
+    426
+   ]
+  },
+  {
+   "name": "etf_aum_known_d",
+   "path": "data/clean/etf_aum_known_d.parquet",
+   "description": "net assets = shares * NAV -- shifted to first trading day public",
+   "units": "USD",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "value in row d is the as-of value of the previous trading day d-1; public before the open of d for ProShares/SSGA/VanEck and about 10:10 ET on d for Direxion; usable at the close of d for all issuers (project convention: signal at close of d, skip=1)",
+   "n_instruments": 426,
+   "start": "2000-09-29",
+   "end": "2027-01-04",
+   "non_missing_cells": 1106886,
+   "shape": [
+    6603,
+    426
+   ]
+  },
+  {
+   "name": "etf_flow_known_d",
+   "path": "data/clean/etf_flow_known_d.parquet",
+   "description": "primary-market flow (shares_t - shares_prev) * NAV_t, BAD_OBS removed (flow bridges them, GAP flag) -- shifted to first trading day public",
+   "units": "USD",
+   "timezone": "tz-naive dates = NYSE trading days (US/Eastern)",
+   "timestamp_meaning": "value in row d is the as-of value of the previous trading day d-1; public before the open of d for ProShares/SSGA/VanEck and about 10:10 ET on d for Direxion; usable at the close of d for all issuers (project convention: signal at close of d, skip=1)",
+   "n_instruments": 359,
+   "start": "2000-09-29",
+   "end": "2027-01-04",
+   "non_missing_cells": 1106460,
+   "shape": [
+    6603,
+    359
+   ]
+  }
+ ],
+ "flag_bits": {
+  "GAP": 1,
+  "ROUND_TRIP": 2,
+  "NAV_MISMATCH": 4,
+  "SPLIT_DAY": 8,
+  "AUM_MISMATCH": 16,
+  "STALE": 32,
+  "EXTREME_FLOW": 64,
+  "NONPOSITIVE": 128,
+  "FIRST_OBS": 256,
+  "PREMIUM_GT10": 512,
+  "SNAPSHOT": 1024,
+  "BAD_OBS": 2048,
+  "PREMIUM_BASIS": 4096
+ },
+ "severe_mask": 2176,
+ "coverage_by_issuer": [
+  {
+   "issuer": "direxion",
+   "n_funds": 67,
+   "first": "2026-12-30",
+   "last": "2026-12-30",
+   "median_pct_missing": 0.0,
+   "n_obs": 67,
+   "n_severe": 0
+  },
+  {
+   "issuer": "proshares",
+   "n_funds": 165,
+   "first": "2006-06-13",
+   "last": "2026-12-31",
+   "median_pct_missing": 0.0,
+   "n_obs": 538098,
+   "n_severe": 0
+  },
+  {
+   "issuer": "ssga",
+   "n_funds": 190,
+   "first": "2004-11-18",
+   "last": "2026-12-31",
+   "median_pct_missing": 0.0,
+   "n_obs": 551666,
+   "n_severe": 681
+  },
+  {
+   "issuer": "vaneck",
+   "n_funds": 4,
+   "first": "2006-05-22",
+   "last": "2026-12-31",
+   "median_pct_missing": 0.0,
+   "n_obs": 17055,
+   "n_severe": 0
+  }
+ ],
+ "coverage_priority_lists": {
+  "core": {
+   "SPY": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLB": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLC": {
+    "issuer": "ssga",
+    "first": "2018-06-19",
+    "last": "2026-12-30",
+    "n_obs": 2145,
+    "pct_missing_in_life": 0.0
+   },
+   "XLE": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5179,
+    "pct_missing_in_life": 0.0
+   },
+   "XLF": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLI": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLK": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLP": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLRE": {
+    "issuer": "ssga",
+    "first": "2015-10-07",
+    "last": "2026-12-30",
+    "n_obs": 2824,
+    "pct_missing_in_life": 0.0
+   },
+   "XLU": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLV": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "XLY": {
+    "issuer": "ssga",
+    "first": "2006-05-31",
+    "last": "2026-12-30",
+    "n_obs": 5178,
+    "pct_missing_in_life": 0.019
+   },
+   "QQQ": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "Invesco"
+   },
+   "IWM": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "iShares / BlackRock"
+   },
+   "TLT": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "iShares / BlackRock"
+   },
+   "IEF": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "iShares / BlackRock"
+   },
+   "GLD": {
+    "issuer": "ssga",
+    "first": "2004-11-18",
+    "last": "2026-12-31",
+    "n_obs": 5563,
+    "pct_missing_in_life": 0.018
+   },
+   "EEM": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "iShares / BlackRock"
+   },
+   "FXI": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "iShares / BlackRock"
+   },
+   "HYG": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "iShares / BlackRock"
+   },
+   "SMH": {
+    "issuer": "vaneck",
+    "first": "2011-12-20",
+    "last": "2026-12-31",
+    "n_obs": 3779,
+    "pct_missing_in_life": 0.0
+   },
+   "SOXX": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "iShares / BlackRock"
+   },
+   "XBI": {
+    "issuer": "ssga",
+    "first": "2006-02-21",
+    "last": "2026-12-30",
+    "n_obs": 5247,
+    "pct_missing_in_life": 0.019
+   },
+   "KRE": {
+    "issuer": "ssga",
+    "first": "2006-06-20",
+    "last": "2026-12-30",
+    "n_obs": 5164,
+    "pct_missing_in_life": 0.019
+   },
+   "XOP": {
+    "issuer": "ssga",
+    "first": "2006-06-20",
+    "last": "2026-12-30",
+    "n_obs": 5164,
+    "pct_missing_in_life": 0.019
+   },
+   "GDX": {
+    "issuer": "vaneck",
+    "first": "2006-05-22",
+    "last": "2026-12-31",
+    "n_obs": 5186,
+    "pct_missing_in_life": 0.0
+   }
+  },
+  "leveraged": {
+   "TQQQ": {
+    "issuer": "proshares",
+    "first": "2010-02-09",
+    "last": "2026-12-31",
+    "n_obs": 4250,
+    "pct_missing_in_life": 0.0
+   },
+   "SQQQ": {
+    "issuer": "proshares",
+    "first": "2010-02-09",
+    "last": "2026-12-31",
+    "n_obs": 4250,
+    "pct_missing_in_life": 0.0
+   },
+   "UPRO": {
+    "issuer": "proshares",
+    "first": "2009-06-23",
+    "last": "2026-12-31",
+    "n_obs": 4409,
+    "pct_missing_in_life": 0.0
+   },
+   "SPXU": {
+    "issuer": "proshares",
+    "first": "2009-06-23",
+    "last": "2026-12-31",
+    "n_obs": 4409,
+    "pct_missing_in_life": 0.0
+   },
+   "SSO": {
+    "issuer": "proshares",
+    "first": "2006-06-19",
+    "last": "2026-12-31",
+    "n_obs": 5167,
+    "pct_missing_in_life": 0.0
+   },
+   "SDS": {
+    "issuer": "proshares",
+    "first": "2006-07-11",
+    "last": "2026-12-31",
+    "n_obs": 5152,
+    "pct_missing_in_life": 0.0
+   },
+   "QLD": {
+    "issuer": "proshares",
+    "first": "2006-06-19",
+    "last": "2026-12-31",
+    "n_obs": 5167,
+    "pct_missing_in_life": 0.0
+   },
+   "QID": {
+    "issuer": "proshares",
+    "first": "2006-07-11",
+    "last": "2026-12-31",
+    "n_obs": 5152,
+    "pct_missing_in_life": 0.0
+   },
+   "SOXL": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "SOXS": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "TNA": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "TZA": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "FAS": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "FAZ": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "TECL": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "TECS": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "LABU": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "LABD": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "SPXL": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "SPXS": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "NUGT": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "DUST": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "GUSH": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "DRIP": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "ERX": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "ERY": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "TMF": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "TMV": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "YINN": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "YANG": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "UVXY": {
+    "issuer": "proshares",
+    "first": "2011-10-03",
+    "last": "2026-12-31",
+    "n_obs": 3834,
+    "pct_missing_in_life": 0.0
+   },
+   "SVXY": {
+    "issuer": "proshares",
+    "first": "2011-10-03",
+    "last": "2026-12-31",
+    "n_obs": 3834,
+    "pct_missing_in_life": 0.0
+   }
+  },
+  "single_stock": {
+   "TSLL": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "TSLQ": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "Tradr ETFs"
+   },
+   "NVDL": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "GraniteShares"
+   },
+   "NVDU": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   },
+   "CONL": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "GraniteShares"
+   },
+   "MSTU": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "REX Shares / T-Rex"
+   },
+   "MSTX": {
+    "issuer": null,
+    "status": "not covered",
+    "reason": "Defiance ETFs"
+   },
+   "AAPU": {
+    "issuer": "direxion",
+    "first": "2026-12-30",
+    "last": "2026-12-30",
+    "n_obs": 1,
+    "pct_missing_in_life": 0.0
+   }
+  }
+ },
+ "per_fund_coverage_file": "data/clean/etf_flow_meta.csv",
+ "missing_data": {
+  "cells_in_fund_life": 1107567,
+  "valid_cells": 1106886,
+  "pct_missing_in_life_overall": 0.061,
+  "funds_with_pct_missing_gt_5": []
+ },
+ "checks": {
+  "calendar": {
+   "source": "nyse_sessions() in src/fetch_cboe_indices.py (rules-based NYSE holidays plus the special closures listed there; add new unscheduled closures there)",
+   "first": "2000-09-29",
+   "last": "2026-12-31",
+   "n_sessions": 6602,
+   "issuer_consensus_last": "2026-12-31",
+   "issuer_consensus_dates_not_nyse_sessions": [],
+   "nyse_sessions_missing_in_proshares_after_2007": [],
+   "note": "both cross-check lists should be empty; a consensus date that is not a session means a closure missing from the calendar rules, a session without ProShares values means an unscheduled closure or a gap in the ProShares file"
+  },
+  "price_reference": {
+   "source": "the issuer's own closing price only (VanEck 'Last Trade'; manual files with a close column)",
+   "funds_with_issuer_price": 4,
+   "funds_with_issuer_price_by_issuer": {
+    "direxion": 0,
+    "proshares": 0,
+    "ssga": 0,
+    "vaneck": 4
+   },
+   "funds_without_price_by_issuer": {
+    "direxion": 67,
+    "proshares": 165,
+    "ssga": 190,
+    "vaneck": 0
+   },
+   "skipped_for_funds_without_price": [
+    "premium (etf_premium_d)",
+    "flags PREMIUM_GT10, PREMIUM_BASIS, NAV_MISMATCH",
+    "price-confirmed split check (share-jump and round-ratio checks still run)",
+    "order-lag tests on premia"
+   ],
+   "note": "ProShares, SSGA and Direxion files print no market price, so these checks are skipped for their funds (column price_reference in etf_flow_meta.csv). Until 2027-01-02 Yahoo closes filled this role; they are no longer read (Yahoo Finance terms, see DATA_LICENSES.md)."
+  },
+  "nontrading_rows_dropped": {
+   "proshares": 6,
+   "ssga": 482,
+   "vaneck": 3491
+  },
+  "proshares_shares_aum_over_nav_vs_reported": {
+   "cells_with_reported_gt_100k": 406367,
+   "median_abs_rel_diff": 0.0,
+   "share_of_cells_rel_diff_gt_1pct": 0.0,
+   "note": "ProShares prints shares in thousands (restated to the current split basis, tiny for heavy reverse splitters); shares = AUM/NAV is used instead."
+  },
+  "split_days": {
+   "n_split_events_in_data": 393,
+   "n_with_abs_dlog_shares_gt_0.35": 3,
+   "n_with_abs_dlog_nav_minus_issuer_close_gt_0.1": 0,
+   "worst": [
+    {
+     "ticker": "NZAC",
+     "date": "2022-04-22",
+     "q": 4.0,
+     "dlog_shares_adj": 0.6931,
+     "dlog_nav_adj": -0.0248,
+     "issuer_close_dlog": null
+    },
+    {
+     "ticker": "KOLD",
+     "date": "2016-07-25",
+     "q": 3.0,
+     "dlog_shares_adj": -0.5884,
+     "dlog_nav_adj": 0.0223,
+     "issuer_close_dlog": null
+    },
+    {
+     "ticker": "UCO",
+     "date": "2020-04-21",
+     "q": 0.04,
+     "dlog_shares_adj": 0.3766,
+     "dlog_nav_adj": -0.8612,
+     "issuer_close_dlog": null
+    },
+    {
+     "ticker": "EFO",
+     "date": "2018-05-24",
+     "q": 3.0,
+     "dlog_shares_adj": -0.3102,
+     "dlog_nav_adj": -0.0067,
+     "issuer_close_dlog": null
+    },
+    {
+     "ticker": "UVXY",
+     "date": "2012-03-08",
+     "q": 0.16666666666666666,
+     "dlog_shares_adj": 0.2954,
+     "dlog_nav_adj": -0.0725,
+     "issuer_close_dlog": null
+    },
+    {
+     "ticker": "EZJ",
+     "date": "2018-05-24",
+     "q": 3.0,
+     "dlog_shares_adj": -0.2877,
+     "dlog_nav_adj": -0.0128,
+     "issuer_close_dlog": null
+    },
+    {
+     "ticker": "UGE",
+     "date": "2013-06-10",
+     "q": 2.0,
+     "dlog_shares_adj": -0.2877,
+     "dlog_nav_adj": 0.0019,
+     "issuer_close_dlog": null
+    },
+    {
+     "ticker": "UGE",
+     "date": "2016-07-25",
+     "q": 3.0,
+     "dlog_shares_adj": -0.2513,
+     "dlog_nav_adj": 0.0019,
+     "issuer_close_dlog": null
+    }
+   ]
+  },
+  "unexplained_joint_share_nav_jumps_gt_log1.8": {
+   "n": 0,
+   "examples": []
+  },
+  "premium_vs_issuer_close": {
+   "n_funds_with_price": 4,
+   "median_abs_premium_by_issuer": {
+    "direxion": null,
+    "proshares": null,
+    "ssga": null,
+    "vaneck": 0.0009148225392923148
+   },
+   "funds_with_20d_median_abs_premium_gt_5pct_days_after_basis_fix": {},
+   "premium_basis_mismatch_days": {},
+   "note": "Close = the issuer's own closing price (VanEck; manual files with a close column); funds without one have no premium. Large persistent premia reveal basis differences (PREMIUM_BASIS cells are set to NaN)."
+  },
+  "issuer_wide_error_days": {
+   "direxion": [],
+   "proshares": [],
+   "ssga": [
+    "2014-10-07"
+   ],
+   "vaneck": []
+  },
+  "ssga_tna_vs_nav_times_shares": {
+   "cells": 551737,
+   "share_abs_dev_gt_0.5pct": 6.935697316602624e-05,
+   "share_abs_dev_gt_5pct": 5.899328752052807e-05,
+   "max_ratio": 64.49999909248154,
+   "min_ratio": 0.5477386891320482
+  },
+  "flag_counts": {
+   "GAP": 104,
+   "ROUND_TRIP": 2974,
+   "NAV_MISMATCH": 1,
+   "SPLIT_DAY": 396,
+   "AUM_MISMATCH": 74,
+   "STALE": 2829,
+   "EXTREME_FLOW": 472,
+   "NONPOSITIVE": 607,
+   "FIRST_OBS": 426,
+   "PREMIUM_GT10": 2,
+   "SNAPSHOT": 67,
+   "BAD_OBS": 74,
+   "PREMIUM_BASIS": 0
+  },
+  "creation_unit_granularity": {
+   "by_issuer": {
+    "direxion": {},
+    "proshares": {
+     "10000.0": 34,
+     "5000.0": 32,
+     "NaN": 30,
+     "25000.0": 26,
+     "50000.0": 21,
+     "1000.0": 4
+    },
+    "ssga": {
+     "50000": 59,
+     "10000": 36,
+     "100000": 34,
+     "25000": 18,
+     "5000": 2
+    },
+    "vaneck": {
+     "NaN": 3,
+     "2500.0": 1
+    }
+   },
+   "examples": {
+    "SPY": {
+     "unit": 50000,
+     "share_multiple": 0.997,
+     "n_changes": 5132
+    },
+    "XLK": {
+     "unit": 50000,
+     "share_multiple": 0.997,
+     "n_changes": 4527
+    },
+    "XLF": {
+     "unit": 50000,
+     "share_multiple": 0.997,
+     "n_changes": 5097
+    },
+    "TQQQ": {
+     "unit": 50000,
+     "share_multiple": 1.0,
+     "n_changes": 2954
+    },
+    "SQQQ": {
+     "unit": 50000,
+     "share_multiple": 0.996,
+     "n_changes": 2755
+    },
+    "SMH": {
+     "unit": null,
+     "share_multiple": null,
+     "n_changes": 3323
+    },
+    "GDX": {
+     "unit": null,
+     "share_multiple": null,
+     "n_changes": 3276
+    },
+    "UVXY": {
+     "unit": 50000,
+     "share_multiple": 0.94,
+     "n_changes": 1730
+    }
+   },
+   "note": "largest unit u such that >= 90 % of non-zero raw share changes are multiples of u (tolerance 10 shares); VanEck shares are AUM/NAV so only approximately integer."
+  },
+  "proshares_vs_round3_cache_2026_12_30": {
+   "funds": 31,
+   "funds_with_any_difference": [],
+   "detail": {
+    "DDM": {
+     "overlap_days": 5165,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "DIG": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "DOG": {
+     "overlap_days": 5165,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "DUG": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "DXD": {
+     "overlap_days": 5150,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "PSQ": {
+     "overlap_days": 5165,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "QID": {
+     "overlap_days": 5150,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "QLD": {
+     "overlap_days": 5165,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "REW": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "ROM": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "RWM": {
+     "overlap_days": 5016,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SDOW": {
+     "overlap_days": 4248,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SDS": {
+     "overlap_days": 5150,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SH": {
+     "overlap_days": 5169,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SKF": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SPXU": {
+     "overlap_days": 4407,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SQQQ": {
+     "overlap_days": 4248,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SRTY": {
+     "overlap_days": 4248,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SSG": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "SSO": {
+     "overlap_days": 5165,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "TBT": {
+     "overlap_days": 4698,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "TQQQ": {
+     "overlap_days": 4248,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "TTT": {
+     "overlap_days": 3711,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "TWM": {
+     "overlap_days": 5016,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "UBT": {
+     "overlap_days": 4263,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "UDOW": {
+     "overlap_days": 4248,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "UPRO": {
+     "overlap_days": 4407,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "URTY": {
+     "overlap_days": 4248,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "USD": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "UWM": {
+     "overlap_days": 5016,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    },
+    "UYG": {
+     "overlap_days": 5012,
+     "last_old": "2026-12-29",
+     "aum_cells_differ": 0,
+     "nav_cells_differ": 0,
+     "shares000_cells_differ": 0,
+     "dates_differ": []
+    }
+   },
+   "note": "Same ProShares data downloaded 2 days apart (per-fund CSV on 2026-12-30 vs bulk CSV on 2027-01-01): differences would mean revisions of already published values."
+  },
+  "dropped_checks": {
+   "yahoo_reference": "Yahoo closes (y3_daily_close) as price reference for premia, NAV-vs-price and split checks: no longer read since 2027-01-02 (data-terms audit); see price_reference.",
+   "vs_round3_N1_letf_aum_daily": "comparison with data/cache_N1/letf_aum_daily.parquet: dropped, that panel was built with Yahoo closes. The ProShares overlap is still checked against the issuer's own files (proshares_vs_round3_cache_2026_12_30)."
+  }
+ },
+ "timing": {
+  "publication": {
+   "proshares": "Bulk file for date t observed with Last-Modified about 02:38 GMT on t+1 = 21:38 ET on t (2026-12-31 data, Last-Modified Fri 01 Jan 2027 02:38:45 GMT).",
+   "ssga": "navhist file for date t observed with Last-Modified 06:01 GMT on t+1 = 01:01 ET on t+1 (SPY file with data through 2026-12-30, Last-Modified Thu 31 Dec 2026 06:01:08 GMT).",
+   "vaneck": "File name carries the as-of date (e.g. SMH_asof_12_31_26); Last-Modified is recorded in manifest.jsonl. Assumed public before the open of t+1.",
+   "direxion": "File stamped TradeDate d posted about 15:10 GMT (10:10 ET) on d (SOXL 2026-12-31: Last-Modified Thu 31 Dec 2026 15:10:37 GMT); net assets match the close of d-1 (SOXL on 2026-12-30: implied NAV 0.11% above the Yahoo close). As-of date = d-1, known date = d.",
+   "manual": "Not verified; assumed public before the open of t+1."
+  },
+  "known_panels_rule": "value as of trading date t is placed on the next NYSE trading date (t+1) in *_known_d; public before the open of t+1 for ProShares (about 21:40 ET on t), SSGA (about 01:00 ET on t+1) and VanEck (assumed); for Direxion the as-of date is the trading day before the file's TradeDate and the known date is the TradeDate (posted about 10:10 ET, i.e. after the open: usable at the close only). A next-trading-day row is appended so the newest values are usable live (NYSE holiday rules; special closures cannot be foreseen).",
+  "order_lag_tests": {
+   "method": "Which day's AP orders are in the shares printed for date t?\nShare growth f_t is correlated with the ETF premium p_{t-k} (close vs NAV) and with NAV\nreturns r_{t-k}. Arbitrage creations follow premia, so the k with the largest positive\ncorrelation is the order lag L: shares printed for t include orders placed on t-L.",
+   "by_issuer": {
+    "direxion": {
+     "all": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "0": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "2": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "3": {
+        "median_corr": null,
+        "n_funds": 0
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2006-2012": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "0": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "2": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "3": {
+        "median_corr": null,
+        "n_funds": 0
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2013-2019": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "0": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "2": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "3": {
+        "median_corr": null,
+        "n_funds": 0
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2020-2026": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "0": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "1": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "2": {
+        "median_corr": null,
+        "n_funds": 0
+       },
+       "3": {
+        "median_corr": null,
+        "n_funds": 0
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     }
+    },
+    "proshares": {
+     "all": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.001,
+        "n_funds": 158
+       },
+       "0": {
+        "median_corr": -0.0092,
+        "n_funds": 158
+       },
+       "1": {
+        "median_corr": -0.0018,
+        "n_funds": 158
+       },
+       "2": {
+        "median_corr": -0.0015,
+        "n_funds": 158
+       },
+       "3": {
+        "median_corr": 0.0009,
+        "n_funds": 158
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2006-2012": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": 0.0082,
+        "n_funds": 97
+       },
+       "0": {
+        "median_corr": -0.009,
+        "n_funds": 97
+       },
+       "1": {
+        "median_corr": -0.0019,
+        "n_funds": 97
+       },
+       "2": {
+        "median_corr": -0.0249,
+        "n_funds": 97
+       },
+       "3": {
+        "median_corr": -0.0159,
+        "n_funds": 97
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2013-2019": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0024,
+        "n_funds": 117
+       },
+       "0": {
+        "median_corr": -0.0033,
+        "n_funds": 117
+       },
+       "1": {
+        "median_corr": -0.0003,
+        "n_funds": 117
+       },
+       "2": {
+        "median_corr": 0.0033,
+        "n_funds": 117
+       },
+       "3": {
+        "median_corr": 0.0062,
+        "n_funds": 117
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2020-2026": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0009,
+        "n_funds": 158
+       },
+       "0": {
+        "median_corr": -0.0141,
+        "n_funds": 158
+       },
+       "1": {
+        "median_corr": 0.0061,
+        "n_funds": 158
+       },
+       "2": {
+        "median_corr": 0.0047,
+        "n_funds": 158
+       },
+       "3": {
+        "median_corr": 0.0026,
+        "n_funds": 158
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     }
+    },
+    "ssga": {
+     "all": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0005,
+        "n_funds": 175
+       },
+       "0": {
+        "median_corr": 0.0013,
+        "n_funds": 176
+       },
+       "1": {
+        "median_corr": 0.0128,
+        "n_funds": 176
+       },
+       "2": {
+        "median_corr": 0.0144,
+        "n_funds": 176
+       },
+       "3": {
+        "median_corr": 0.0078,
+        "n_funds": 176
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2006-2012": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0026,
+        "n_funds": 86
+       },
+       "0": {
+        "median_corr": -0.0066,
+        "n_funds": 86
+       },
+       "1": {
+        "median_corr": 0.0231,
+        "n_funds": 86
+       },
+       "2": {
+        "median_corr": 0.0165,
+        "n_funds": 86
+       },
+       "3": {
+        "median_corr": 0.0108,
+        "n_funds": 86
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2013-2019": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0097,
+        "n_funds": 125
+       },
+       "0": {
+        "median_corr": 0.0036,
+        "n_funds": 125
+       },
+       "1": {
+        "median_corr": 0.0114,
+        "n_funds": 125
+       },
+       "2": {
+        "median_corr": 0.0139,
+        "n_funds": 125
+       },
+       "3": {
+        "median_corr": 0.0195,
+        "n_funds": 125
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     },
+     "2020-2026": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "0": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "1": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "2": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       },
+       "3": {
+        "median_corr": null,
+        "share_positive": null,
+        "n_funds": 0,
+        "n_pairs": 0
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": 0.0022,
+        "n_funds": 175
+       },
+       "0": {
+        "median_corr": -0.0006,
+        "n_funds": 176
+       },
+       "1": {
+        "median_corr": 0.0152,
+        "n_funds": 176
+       },
+       "2": {
+        "median_corr": 0.0183,
+        "n_funds": 176
+       },
+       "3": {
+        "median_corr": 0.011,
+        "n_funds": 176
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {}
+     }
+    },
+    "vaneck": {
+     "all": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": 0.0253,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 16976
+       },
+       "0": {
+        "median_corr": 0.0253,
+        "share_positive": 1.0,
+        "n_funds": 4,
+        "n_pairs": 16980
+       },
+       "1": {
+        "median_corr": 0.0799,
+        "share_positive": 1.0,
+        "n_funds": 4,
+        "n_pairs": 16979
+       },
+       "2": {
+        "median_corr": 0.074,
+        "share_positive": 1.0,
+        "n_funds": 4,
+        "n_pairs": 16976
+       },
+       "3": {
+        "median_corr": 0.0297,
+        "share_positive": 0.5,
+        "n_funds": 4,
+        "n_pairs": 16974
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0175,
+        "n_funds": 4
+       },
+       "0": {
+        "median_corr": 0.0074,
+        "n_funds": 4
+       },
+       "1": {
+        "median_corr": 0.1155,
+        "n_funds": 4
+       },
+       "2": {
+        "median_corr": 0.0181,
+        "n_funds": 4
+       },
+       "3": {
+        "median_corr": -0.0218,
+        "n_funds": 4
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {
+       "coef": {
+        "-1": {
+         "b": 0.0189,
+         "t": 1.65
+        },
+        "0": {
+         "b": 0.019,
+         "t": 2.04
+        },
+        "1": {
+         "b": 0.0694,
+         "t": 5.29
+        },
+        "2": {
+         "b": 0.0746,
+         "t": 6.19
+        },
+        "3": {
+         "b": 0.0274,
+         "t": 3.02
+        }
+       },
+       "n_obs": 16956,
+       "n_funds": 4,
+       "n_dates": 5184
+      }
+     },
+     "2006-2012": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": 0.0306,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 2961
+       },
+       "0": {
+        "median_corr": 0.0047,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 2965
+       },
+       "1": {
+        "median_corr": 0.0217,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 2964
+       },
+       "2": {
+        "median_corr": 0.0352,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 2961
+       },
+       "3": {
+        "median_corr": 0.0066,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 2959
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0012,
+        "n_funds": 4
+       },
+       "0": {
+        "median_corr": 0.039,
+        "n_funds": 4
+       },
+       "1": {
+        "median_corr": 0.1788,
+        "n_funds": 4
+       },
+       "2": {
+        "median_corr": 0.0181,
+        "n_funds": 4
+       },
+       "3": {
+        "median_corr": -0.0445,
+        "n_funds": 4
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {
+       "coef": {
+        "-1": {
+         "b": 0.0405,
+         "t": 1.59
+        },
+        "0": {
+         "b": 0.0079,
+         "t": 0.41
+        },
+        "1": {
+         "b": 0.038,
+         "t": 2.16
+        },
+        "2": {
+         "b": 0.0552,
+         "t": 3.25
+        },
+        "3": {
+         "b": 0.0264,
+         "t": 1.78
+        }
+       },
+       "n_obs": 2955,
+       "n_funds": 4,
+       "n_dates": 1663
+      }
+     },
+     "2013-2019": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": 0.0267,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 6983
+       },
+       "0": {
+        "median_corr": 0.0219,
+        "share_positive": 1.0,
+        "n_funds": 4,
+        "n_pairs": 6987
+       },
+       "1": {
+        "median_corr": 0.1291,
+        "share_positive": 1.0,
+        "n_funds": 4,
+        "n_pairs": 6983
+       },
+       "2": {
+        "median_corr": 0.129,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 6979
+       },
+       "3": {
+        "median_corr": 0.0598,
+        "share_positive": 0.5,
+        "n_funds": 4,
+        "n_pairs": 6975
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0188,
+        "n_funds": 4
+       },
+       "0": {
+        "median_corr": -0.0202,
+        "n_funds": 4
+       },
+       "1": {
+        "median_corr": 0.1852,
+        "n_funds": 4
+       },
+       "2": {
+        "median_corr": 0.0174,
+        "n_funds": 4
+       },
+       "3": {
+        "median_corr": -0.0412,
+        "n_funds": 4
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {
+       "coef": {
+        "-1": {
+         "b": 0.0036,
+         "t": 0.23
+        },
+        "0": {
+         "b": 0.0036,
+         "t": 0.25
+        },
+        "1": {
+         "b": 0.1001,
+         "t": 4.37
+        },
+        "2": {
+         "b": 0.0992,
+         "t": 5.25
+        },
+        "3": {
+         "b": 0.0365,
+         "t": 2.24
+        }
+       },
+       "n_obs": 6967,
+       "n_funds": 4,
+       "n_dates": 1758
+      }
+     },
+     "2020-2026": {
+      "corr_f_t_with_premium_t_minus_k": {
+       "-1": {
+        "median_corr": 0.0117,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 7024
+       },
+       "0": {
+        "median_corr": 0.0114,
+        "share_positive": 0.5,
+        "n_funds": 4,
+        "n_pairs": 7028
+       },
+       "1": {
+        "median_corr": 0.0672,
+        "share_positive": 1.0,
+        "n_funds": 4,
+        "n_pairs": 7024
+       },
+       "2": {
+        "median_corr": 0.1983,
+        "share_positive": 0.75,
+        "n_funds": 4,
+        "n_pairs": 7020
+       },
+       "3": {
+        "median_corr": 0.0739,
+        "share_positive": 0.5,
+        "n_funds": 4,
+        "n_pairs": 7016
+       }
+      },
+      "corr_f_t_with_navret_t_minus_k": {
+       "-1": {
+        "median_corr": -0.0501,
+        "n_funds": 4
+       },
+       "0": {
+        "median_corr": 0.0019,
+        "n_funds": 4
+       },
+       "1": {
+        "median_corr": 0.0827,
+        "n_funds": 4
+       },
+       "2": {
+        "median_corr": 0.0624,
+        "n_funds": 4
+       },
+       "3": {
+        "median_corr": 0.016,
+        "n_funds": 4
+       }
+      },
+      "pooled_regression_f_on_premium_lags": {
+       "coef": {
+        "-1": {
+         "b": 0.0227,
+         "t": 1.26
+        },
+        "0": {
+         "b": 0.0439,
+         "t": 2.43
+        },
+        "1": {
+         "b": 0.1063,
+         "t": 3.37
+        },
+        "2": {
+         "b": 0.1553,
+         "t": 3.86
+        },
+        "3": {
+         "b": 0.0544,
+         "t": 2.71
+        }
+       },
+       "n_obs": 7002,
+       "n_funds": 4,
+       "n_dates": 1755
+      }
+     }
+    }
+   },
+   "issuer_L": {
+    "direxion": null,
+    "proshares": null,
+    "ssga": null,
+    "vaneck": 2
+   },
+   "interpretation": {
+    "vaneck": "largest clustered t-stat at k=2 (t=6.19), next k=1 (t=5.29); ambiguous between these lags; 2020-2026 peak at k=2. Shares printed for date t mostly contain creations/redemptions ordered on t-2 and t-1."
+   }
+  }
+ },
+ "revisions_vs_previous_build": {
+  "etf_aum_d": {
+   "cells_compared": 1106886,
+   "cells_changed": 0,
+   "cells_new_in_overlap": 0,
+   "cells_removed": 0,
+   "top_changed_tickers": {},
+   "last_dates_changed": []
+  },
+  "etf_flow_d": {
+   "cells_compared": 1106460,
+   "cells_changed": 0,
+   "cells_new_in_overlap": 0,
+   "cells_removed": 0,
+   "top_changed_tickers": {},
+   "last_dates_changed": []
+  }
+ },
+ "known_issues": [
+  "Survivorship: every universe is the issuer's CURRENT fund list (ProShares bulk file and SSGA product list contain only live funds; funds closed before 2027-01-01 are missing). The fetcher archives rows of funds that disappear from the ProShares file from now on (proshares/delisted_rows.csv.gz).",
+  "Coverage gaps by terms of use: no iShares (IWM, TLT, IEF, EEM, FXI, HYG, SOXX ...), Invesco (QQQ), GLD, GraniteShares, REX, Tradr, USCF, KraneShares, Grayscale data (automated download forbidden or blocked). iShares files downloaded by hand can be dropped into data/raw/etf_issuers/manual/ishares/.",
+  "Direxion publishes no history: only forward daily snapshots (first snapshot 2026-12-31). No Direxion flows until the collector has run on consecutive trading days (run fetch_etf_issuers.py --sources direxion every trading day after 11:00 ET).",
+  "SSGA shares outstanding / TNA start 2006-05-31 for the old funds (NAV earlier). Some SPDR funds have gaps; see etf_flow_meta.csv pct_missing_in_life.",
+  "ProShares and VanEck restate NAV and shares to the current split basis; every new split restates the whole history of that fund (AUM and USD flows are unaffected). Adjusted levels embed later split decisions (look-ahead in levels).",
+  "VanEck and ProShares shares = AUM/NAV (VanEck prints no shares; ProShares prints thousands restated to the current basis, which rounds to 0 for heavy reverse splitters). Implied shares are exact to about 1e-5 relative.",
+  "Publication times are verified on one or two recent days only (HTTP Last-Modified); historical publication delays are unknown. manifest.jsonl accumulates Last-Modified evidence on every run.",
+  "Which day's orders a printed share count contains (order lag L) is estimated statistically (timing tests); issuers differ. Flows in the as-of panels are not aligned to order dates. The tests need a premium, so they run only for issuers that print a close (VanEck); the ProShares and SSGA estimates of the 2027-01-01 build used Yahoo closes.",
+  "Calendar = the rules-based NYSE calendar nyse_sessions() in src/fetch_cboe_indices.py (holiday rules plus listed special closures); dates on which most ProShares funds print a value are a cross-check (checks.calendar). Until 2027-01-02 the calendar came from Yahoo SPY dates.",
+  "No Yahoo data is read (data-terms audit 2027-01-02). Premium, NAV-vs-price and price-confirmed split checks use the issuer's own close and run only where the issuer prints one (VanEck, manual files with a close column); they are skipped for ProShares, SSGA and Direxion funds (etf_flow_meta.csv column price_reference). Splits of SSGA funds are confirmed by share jumps and round ratios (NAV, shares and net assets only).",
+  "Direxion snapshot NAV/AUM are implied from the holdings file (net assets = MarketValue*100/HoldingsPercent, consistent across lines) and the printed 'Shares Outstanding'; not an official NAV print. Which day's orders the printed shares contain is unknown until several snapshots exist.",
+  "VanEck files carry no Last-Modified header; their as-of date comes from the file name. Publication before the next open is assumed, not verified.",
+  "SSGA prints a few odd share counts (e.g. GLD in 2004-2005: a count 3 shares above a round number, then the round number), giving flows of a few hundred dollars; left as printed.",
+  "Outliers: only observations with independent evidence of error (BAD_OBS: printed TNA inconsistent with shares*NAV, or round trips on an issuer-wide error day such as SSGA 2014-10-07) are removed; everything else is flagged in etf_flow_flags_d. ROUND_TRIP marks share jumps undone within 5 days: mostly real heartbeat/AP inventory trades (tax-motivated in-kind round trips, frequent around index rebalances and December) that carry no investor demand; mask them for flow-demand signals. Young funds have huge relative flows (EXTREME_FLOW) that are real."
+ ],
+ "signals_enabled_round4": [
+  "ETF flow reversal (Brown, Davies, Ringgenberg 2021 'ETF arbitrage, non-fundamental demand and return predictability'): sort ETFs on past 1-20 day flow/AUM from the *_known_d panels; cross-section of ~190 SPDR + 165 ProShares + 4 VanEck funds.",
+  "Leveraged-ETF rebalancing demand with exact daily AUM: demand_t = sum_i AUM_{i,t-1} * L_i (L_i - 1) * r_t (ProShares UltraPro/Ultra/Short families, daily since 2006; AUM_{t-1} is public the evening before, so the imbalance estimate is available intraday on t for MOC trading). Direxion AUM accumulates forward.",
+  "Leveraged/inverse ETF flow sentiment: contrarian retail flows into bull vs bear pairs (TQQQ/SQQQ, UPRO/SPXU, SSO/SDS, QLD/QID, UVXY/SVXY) as a market-timing signal.",
+  "Sector rotation flows: daily creations/redemptions in the 11 Select Sector SPDRs and SPDR industry ETFs (XBI, KRE, KBE, XOP, XME, XRT, XHB, XAR, XSD ...) -> sector momentum/reversal and flow-pressure signals.",
+  "Flow-induced pressure on underlying stocks: dollar flow_t * index weights (SPY, sector SPDRs, SMH, GDX, XBI) mapped to constituents; needs weights (not in this dataset).",
+  "ETF premium/discount mean reversion and AP arbitrage timing (etf_premium_d; only funds whose issuer prints a close, at present VanEck).",
+  "Volatility ETP (UVXY, SVXY, VIXY, VIXM) AUM and flows vs VIX futures roll demand."
+ ],
+ "archived_proshares_funds": 0,
+ "data_terms_redaction": {
+  "date": "2027-01-02",
+  "applied": "in code on every run: public_report() in src/build_etf_flows.py",
+  "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, index levels) may not be republished under the issuers' terms, so the public copy carries none.",
+  "removed": "keys holding raw values (aum, aum_reported, close, close_issuer, index_level, level, market_price, nav, nav_raw, price, shares, shares_raw, shares_reported, tna) and absolute paths; the report texts are written without raw values",
+  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, t-statistics, aggregates over many observations, terms quotes",
+  "full_copy": "data/private_results/D1_data.json (git-ignored; private use only)"
+ }
+}

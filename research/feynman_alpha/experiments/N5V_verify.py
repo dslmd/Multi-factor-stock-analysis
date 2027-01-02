@@ -2,7 +2,7 @@
 
 Independent re-implementation (does NOT import N5_lib):
   * returns recomputed per ticker on its own trading days from y3_daily_{adjclose,open,close};
-  * CBOE VIX / VIX3M / VIX9D closes read directly from data/raw/other (4:15pm ET), checked against Yahoo;
+  * CBOE VIX / VIX3M / VIX9D closes read directly from data/raw/cboe_indices (4:15pm ET), checked against Yahoo;
   * an EXACT short-ETP account: -1x short of VIXY re-hedged at each 4pm close, decision taken at the 4:15pm index
     close of day t, switch executed at the next open (no implicit re-hedge at the open, unlike N5's compounding),
     costs on every share traded, borrow on the overnight short at calendar-day accrual, short rebate at rf;
@@ -77,7 +77,7 @@ RET = {t: own(t) for t in TK}
 
 
 def cboe(nm):
-    v = pd.read_csv(ROOT / "data" / "raw" / "other" / f"{nm}_History.csv")
+    v = core.cboe_csv(nm)  # data/raw/cboe_indices, cut at core.CBOE_ROUND3_END
     v.index = pd.to_datetime(v["DATE"], format="%m/%d/%Y")
     s = pd.to_numeric(v["CLOSE"], errors="coerce")
     return s[s > 0].sort_index()

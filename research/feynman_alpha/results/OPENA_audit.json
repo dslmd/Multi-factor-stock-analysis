@@ -1,16 +1,16 @@
 {
  "experiment": "OPENA_audit",
  "scripts": [
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_mask.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n11.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n12.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n13.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n15.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n2.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n6.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n7.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n8.py"
+  "experiments/OPENA_audit.py",
+  "experiments/OPENA_audit_mask.py",
+  "experiments/OPENA_audit_n11.py",
+  "experiments/OPENA_audit_n12.py",
+  "experiments/OPENA_audit_n13.py",
+  "experiments/OPENA_audit_n15.py",
+  "experiments/OPENA_audit_n2.py",
+  "experiments/OPENA_audit_n6.py",
+  "experiments/OPENA_audit_n7.py",
+  "experiments/OPENA_audit_n8.py"
  ],
  "mask": {
   "definition": {
@@ -21,7 +21,7 @@
    "primary": "a|b|c|d (task definition)",
    "broad": "primary | every exact open==close | every exact open==previous close (non-crypto)"
   },
-  "file": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/cache_OPENA/suspect_open.parquet",
+  "file": "data/cache_OPENA/suspect_open.parquet",
   "bit_codes": "1=a 2=b 4=c 8=d 16=broad open==close 32=broad open==prev close 64=era extension (info)",
   "by_category": {
    "crypto": {
@@ -1347,7 +1347,7 @@
     ]
    }
   },
-  "by_ticker_year_primary_file": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/cache_OPENA/mask_counts.json",
+  "by_ticker_year_primary_file": "data/cache_OPENA/mask_counts.json",
   "flag_b_note": "Yahoo daily high/low are clamped to include the open, so flag (b) almost never fires (39 of 1184917 ticker-days, mostly futures). Any bad-open filter of the form 'open outside [low, high]' (N15, N5_lib, N14) is therefore close to inactive."
  },
  "exposure_flagged_opens_in_experiment_samples": {

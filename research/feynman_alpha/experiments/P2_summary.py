@@ -27,6 +27,9 @@ import pandas as pd  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import P2_lib as L  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from data_terms import rel  # noqa: E402
+
 T0 = time.time()
 NAME = "P2_summary"
 N_BOOT = 2000
@@ -79,9 +82,9 @@ def main():
         "universe": "159 tradable instruments: 82 ETFs, 67 leveraged/inverse ETFs, 7 volatility ETPs, 3 spot crypto; "
                     "no single stocks or single-stock LETFs",
         "candidates_live_by_year": lib["candidates_live_by_year"],
-        "files": {"net_daily": str(L.CLEAN / "p2_library_net_d.parquet"),
-                  "gross_daily": str(L.CLEAN / "p2_library_gross_d.parquet"),
-                  "meta": str(L.CLEAN / "p2_library_meta.csv")}}
+        "files": {"net_daily": rel(L.CLEAN / "p2_library_net_d.parquet"),
+                  "gross_daily": rel(L.CLEAN / "p2_library_gross_d.parquet"),
+                  "meta": rel(L.CLEAN / "p2_library_meta.csv")}}
 
     # ------------------------------------------------------------------ primary
     pr = meta["primary"]
@@ -217,7 +220,7 @@ def main():
     persistence_kernel = {
         "what": "mean cross-sectional Spearman IC between trailing-W net Sharpe at month-end m and the net return in "
                 "month m+h (raw, and standardised by trailing vol), NW t over formation months",
-        "by_W": kern, "full_curves": str(L.RESULTS / "P2_persistence.json")}
+        "by_W": kern, "full_curves": rel(L.RESULTS / "P2_persistence.json")}
 
     disc = {}
     for W, d in per["discovery_event_time"].items():
@@ -371,7 +374,7 @@ def main():
            "library": library, "n_variants": nv, "primary": primary, "grid": grid, "baselines": base,
            "persistence_kernel": persistence_kernel, "discovery_event_time": discovery_event_time,
            "persistence_time_months": pt, "notes": notes, "caveats": caveats,
-           "sources": {k: str(L.RESULTS / f"{k}.json") for k in ("P2_library", "P2_meta", "P2_persistence")},
+           "sources": {k: rel(L.RESULTS / f"{k}.json") for k in ("P2_library", "P2_meta", "P2_persistence")},
            "runtime_s": time.time() - T0}
     p = L.save_json(res, NAME)
     print(f"saved {p} in {time.time() - T0:.1f}s")

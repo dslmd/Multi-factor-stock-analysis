@@ -2,8 +2,8 @@
  "id": "N1A",
  "audited": "N1 (experiments/N1_letf_rebalancing_vertex.py, experiments/N1_fetch_aum.py)",
  "scripts": [
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N1A_audit.py",
-  "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N1A_assemble.py"
+  "experiments/N1A_audit.py",
+  "experiments/N1A_assemble.py"
  ],
  "reproduction_check": {
   "n_leaf_mismatches_vs_original_json": 0,
@@ -832,7 +832,7 @@
    "delta_corr_minus_orig": 0.0
   }
  },
- "corrected_full_tree_path": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/cache_N1A/main_corr.json",
+ "corrected_full_tree_path": "data/cache_N1A/main_corr.json",
  "adversarial": {
   "builder_equivalence_max_abs_diff": 0.0,
   "calendar_checks": {

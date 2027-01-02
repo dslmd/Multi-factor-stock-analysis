@@ -180,8 +180,8 @@
       "June 27-28 Meeting - 2007: end 2007-06-28 vs statement 2007-06-18"
     ],
     "n_with_statement_link": 233,
-    "csv": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/clean/fomc_dates.csv",
-    "raw_html": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/raw/fomc",
+    "csv": "data/clean/fomc_dates.csv",
+    "raw_html": "data/raw/fomc",
     "rule": "announcement = last day of each scheduled meeting (heading contains 'Meeting', no '(unscheduled)'/'(cancelled)'/'(notation vote)'/'Conference Call'); 2021-2026 from fomccalendars.htm, 1994-2020 from fomchistorical{YEAR}.htm"
   },
   "ff49": {
@@ -16673,13 +16673,13 @@
     "total": 146
   },
   "files": {
-    "fomc_dates": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/clean/fomc_dates.csv",
-    "events_csv": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/R5_fomc_retarded_propagator_events.csv",
+    "fomc_dates": "data/clean/fomc_dates.csv",
+    "events_csv": "results/R5_fomc_retarded_propagator_events.csv",
     "figures": [
-      "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_R5_kernel.png",
-      "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_R5_placebo.png",
-      "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_R5_fdt.png",
-      "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/fig_R5_cum.png"
+      "results/fig_R5_kernel.png",
+      "results/fig_R5_placebo.png",
+      "results/fig_R5_fdt.png",
+      "results/fig_R5_cum.png"
     ]
   }
 }

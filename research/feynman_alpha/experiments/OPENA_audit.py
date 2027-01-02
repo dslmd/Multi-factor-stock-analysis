@@ -34,6 +34,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "src"))
 import core  # noqa: E402
+from data_terms import rel  # noqa: E402
 from OPENA_audit_mask import load_mask  # noqa: E402
 
 CACHE = ROOT / "data" / "cache_OPENA"
@@ -144,11 +145,11 @@ def mask_overview():
                                 "leveraged/inverse products' first 60 own trading days",
                            "primary": "a|b|c|d (task definition)",
                            "broad": "primary | every exact open==close | every exact open==previous close (non-crypto)"},
-            "file": str(CACHE / "suspect_open.parquet"), "bit_codes": "1=a 2=b 4=c 8=d 16=broad open==close 32=broad open==prev close 64=era extension (info)",
+            "file": rel(CACHE / "suspect_open.parquet"), "bit_codes": "1=a 2=b 4=c 8=d 16=broad open==close 32=broad open==prev close 64=era extension (info)",
             "by_category": mc["by_category"],
             "top25_tickers_by_non_era_flags": top_ex_era.reset_index().to_dict(orient="records"),
             "non_era_flags_by_category_and_year_[count,pct_of_obs]": by_cat_year,
-            "by_ticker_year_primary_file": str(CACHE / "mask_counts.json"),
+            "by_ticker_year_primary_file": rel(CACHE / "mask_counts.json"),
             "flag_b_note": "Yahoo daily high/low are clamped to include the open, so flag (b) almost never fires "
                            f"({int(df['b'].sum())} of {int(df['n_obs'].sum())} ticker-days, mostly futures). Any bad-open filter of the "
                            "form 'open outside [low, high]' (N15, N5_lib, N14) is therefore close to inactive."}
@@ -468,7 +469,7 @@ def count_variants(A):
 def main():
     if "--rerun" in sys.argv:
         rerun_helpers()
-    res = {"experiment": "OPENA_audit", "scripts": sorted(str(p) for p in HERE.glob("OPENA_audit*.py")),
+    res = {"experiment": "OPENA_audit", "scripts": sorted(rel(p) for p in HERE.glob("OPENA_audit*.py")),
            "mask": mask_overview()}
     log("mask overview done")
     res["exposure_flagged_opens_in_experiment_samples"] = exposure()

@@ -1,0 +1,836 @@
+{
+ "prefix": "D5",
+ "title": "Dukascopy 1-minute BID/ASK CFD candles (long-history intraday): terms review, disabled fetcher, local builder",
+ "generated_utc": "2027-01-01T22:00:55+00:00",
+ "status": "NOT_DOWNLOADED - Dukascopy's Terms of Use forbid automated access/acquisition of data accessed through the website without prior express written consent, and database construction; no consent on file. No clean Dukascopy panel was built.",
+ "decision_basis": "Task rule: 'If automated download is forbidden, do not download; report it.'",
+ "fetcher": {
+  "script": "src/fetch_dukascopy.py",
+  "commands": [
+   "status",
+   "report",
+   "build",
+   "selftest",
+   "download (disabled)",
+   "update (disabled)"
+  ],
+  "download_gate": "download/update raise DataTermsBlocked before any request and exit with code 2: dukascopy_blocked() is called unconditionally and check_fetch_allowed() refuses datafeed.dukascopy.com (src/data_terms.py); no command-line flag opens them",
+  "politeness_if_enabled": "single connection, default 0.5 req/s, hard cap 2.0 req/s, Retry-After honoured on 429/503, exponential back-off, resume (existing files skipped, 404 markers for old days), stop after 20 consecutive failures, User-Agent 'research-script/1.0'",
+  "resources": "single process, BLAS threads = 1, one instrument-year in memory (selftest peak RSS about 0.25 GB)"
+ },
+ "sources": [
+  {
+   "name": "Dukascopy historical datafeed: 1-minute BID/ASK candles",
+   "host": "datafeed.dukascopy.com",
+   "url_pattern": "https://datafeed.dukascopy.com/datafeed/<INST>/<YYYY>/<MM-1, 00=Jan>/<DD>/<BID|ASK>_candles_min_1.bi5",
+   "used_by_D5": false,
+   "note": "back end of the website's historical-data tool and of the JForex platform; one LZMA file per UTC day and side, 24-byte big-endian records (seconds since 00:00 UTC, open, close, low, high as integers, volume float32)"
+  },
+  {
+   "name": "Dukascopy website Terms of Use",
+   "url": "https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/",
+   "retrieved_utc": "2027-01-01T21:3x",
+   "local_copy": "data/raw/dukascopy/tou/terms_of_use_extracted_2027-01-01.txt (extracted text, sha256 7ada40f6...)"
+  },
+  {
+   "name": "Dukascopy llms.txt (guidance for crawlers and AI agents)",
+   "url": "https://www.dukascopy.com/llms.txt",
+   "local_copy": "data/raw/dukascopy/tou/llms_www.dukascopy.com_2027-01-01.txt"
+  },
+  {
+   "name": "Dukascopy robots.txt",
+   "url": "https://www.dukascopy.com/robots.txt",
+   "local_copy": "data/raw/dukascopy/tou/robots_www.dukascopy.com_2027-01-01.txt"
+  },
+  {
+   "name": "Dukascopy Historical Data Export page (manual, user-driven export route)",
+   "url": "https://www.dukascopy.com/swiss/english/marketwatch/historical/"
+  },
+  {
+   "name": "dukascopy-node instrument metadata (third party, not affiliated with Dukascopy)",
+   "url": "https://github.com/Leo4815162342/dukascopy-node/blob/master/src/utils/instrument-meta-data/generated/instrument-meta-data.json",
+   "used_for": "instrument codes and first-history dates only (facts); the package was not installed or run. Its README: 'dukascopy-node is not affiliated, endorsed, or vetted by Dukascopy Bank SA.'"
+  },
+  {
+   "name": "official closes for the build's 16:00 basis check",
+   "path": "none: the check needs a licensed daily close series (build --ref-close); the frozen round-3 Yahoo panels are not read"
+  }
+ ],
+ "terms_of_use": {
+  "url": "https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/",
+  "checked": "2027-01-01",
+  "quotes": {
+   "automated_access": "You shall not use or attempt to use any \"scraper,\" \"robot,\" \"bot,\" \"spider,\" \"data mining,\" \"computer code,\" or any other automate device, program, tool, algorithm, process or methodology to access, acquire, copy, or monitor any portion of the WEBSITE, any data or content found on or accessed through the WEBSITE, or any other WEBSITE information without the prior express written consent of DUKASCOPY.",
+   "database": "The WEBSITE and the information contained therein may not be used to construct a database of any kind. Nor may the WEBSITE be stored (in its entirety or in any part) in databases for access by you or any third party or to distribute any database WEBSITEs containing all or part of the WEBSITE.",
+   "licence": "Such download is licensed to you by DUKASCOPY ONLY for your own personal, non-commercial use in accordance with the TCU and does not transfer any other rights to you.",
+   "non_commercial": "you agree to use the WEBSITE solely for your own non-commercial use and benefit, and not for resale or other transfer or disposition to, or use by or for the benefit of, any other person or entity.",
+   "headers": "You may not forge headers or otherwise manipulate identifiers in order to disguise the origin of any other content.",
+   "load": "You may neither take nor attempt any action that, in the sole discretion of DUKASCOPY, imposes or may impose an unreasonable or disproportionately large load or burden on the WEBSITE or the infrastructure of the WEBSITE."
+  },
+  "llms_txt": {
+   "url": "https://www.dukascopy.com/llms.txt",
+   "quotes": [
+    "We do not mind being read. We mind the speed: the same servers show these pages to people, and heavy parallel traffic makes the site slow for them.",
+    "Open one page at a time and wait at least 10 seconds between requests. Count all your workers and IP addresses together.",
+    "After a 429 or 503 response, wait for the number of seconds in Retry-After."
+   ]
+  },
+  "robots": {
+   "https://www.dukascopy.com/robots.txt": "'User-agent: *' with an empty 'Disallow:' (no path disallowed for generic agents); two named AI crawlers get Crawl-delay: 10",
+   "https://datafeed.dukascopy.com/robots.txt": "none (HTTP 503 at 21:32 UTC, HTTP 404 at 21:55 UTC)"
+  },
+  "conclusion": "automated download forbidden without prior express written consent -> not downloaded"
+ },
+ "requests_made_to_dukascopy": {
+  "summary": "D5 sent 17 requests to Dukascopy hosts on 2027-01-01, one at a time with a generic 'research-script/1.0' user agent: robots.txt x3 on www, 2 on datafeed, 1 on freeserv; llms.txt x2; the Terms of Use, the disclaimer, the historical-data page x3, the widget page x2, one forum thread (HTTP 410); and 2 datafeed candle files.",
+  "datafeed_candle_requests": [
+   {
+    "url": "https://datafeed.dukascopy.com/datafeed/USA500IDXUSD/2024/00/02/BID_candles_min_1.bi5",
+    "status": 503,
+    "stored": false
+   },
+   {
+    "url": "https://datafeed.dukascopy.com/datafeed/USA500IDXUSD/2024/00/02/ASK_candles_min_1.bi5",
+    "status": 200,
+    "bytes": 12372,
+    "stored": false,
+    "note": "connectivity probe sent BEFORE the Terms of Use were read; the body went to /dev/null"
+   }
+  ],
+  "third_party": "raw.githubusercontent.com (dukascopy-node metadata, LICENSE, README, a few 404 path probes), api.github.com (403), support.tickstory.com (one thread), web search"
+ },
+ "legacy_caches_round3": {
+  "inventory": {
+   "data/cache_N2/duka_raw/USA500IDXUSD": {
+    "instrument": "USA500IDXUSD",
+    "side": "BID only (file name YYYYMMDD.bi5 = BID_candles_min_1)",
+    "files": 1542,
+    "nonempty": 1542,
+    "bytes": 17880863,
+    "first": "20140102",
+    "last": "20240329",
+    "nonempty_by_year": {
+     "2014": 133,
+     "2015": 124,
+     "2016": 129,
+     "2017": 138,
+     "2018": 137,
+     "2019": 140,
+     "2020": 127,
+     "2021": 136,
+     "2022": 155,
+     "2023": 258,
+     "2024": 65
+    }
+   },
+   "data/cache_N2V/duka_raw/USA500IDXUSD": {
+    "instrument": "USA500IDXUSD",
+    "side": "BID only (file name YYYYMMDD.bi5 = BID_candles_min_1)",
+    "files": 1128,
+    "nonempty": 1128,
+    "bytes": 12828172,
+    "first": "20140103",
+    "last": "20230421",
+    "nonempty_by_year": {
+     "2014": 126,
+     "2015": 137,
+     "2016": 131,
+     "2017": 122,
+     "2018": 124,
+     "2019": 121,
+     "2020": 135,
+     "2021": 125,
+     "2022": 105,
+     "2023": 2
+    }
+   },
+   "data/cache_N2V/duka_raw/USATECHIDXUSD": {
+    "instrument": "USATECHIDXUSD",
+    "side": "BID only (file name YYYYMMDD.bi5 = BID_candles_min_1)",
+    "files": 2121,
+    "nonempty": 2121,
+    "bytes": 29517938,
+    "first": "20140102",
+    "last": "20240329",
+    "nonempty_by_year": {
+     "2014": 205,
+     "2015": 207,
+     "2016": 206,
+     "2017": 207,
+     "2018": 207,
+     "2019": 205,
+     "2020": 204,
+     "2021": 202,
+     "2022": 207,
+     "2023": 207,
+     "2024": 64
+    }
+   },
+   "data/cache_N2/cfd_USA500IDXUSD_prices.parquet": {
+    "derived_from_legacy_raw": true,
+    "bytes": 138631
+   },
+   "data/cache_N2V/cfd_USA500IDXUSD.parquet": {
+    "derived_from_legacy_raw": true,
+    "bytes": 725015
+   },
+   "data/cache_N2V/cfd_USATECHIDXUSD.parquet": {
+    "derived_from_legacy_raw": true,
+    "bytes": 610565
+   }
+  },
+  "acquisition": "automated (N2 download_cfd 6 threads; N2V_download.py 4 threads), User-Agent 'Mozilla/5.0', BID side only",
+  "D5_usage": "not opened; listing only"
+ },
+ "local_raw_inventory": {
+  "instruments": {},
+  "csv_unmatched": []
+ },
+ "series": [
+  {
+   "instrument": "USA500IDXUSD",
+   "name": "USA500.IDX/USD",
+   "label": "SPX500",
+   "class": "index_cfd",
+   "default_set": true,
+   "minute_history_start": "2011-09-18",
+   "tick_history_start": "2012-01-16",
+   "effective_start": "2011-09-18",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [
+    "^GSPC",
+    "SPY"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "USATECHIDXUSD",
+   "name": "USATECH.IDX/USD",
+   "label": "NDX100",
+   "class": "index_cfd",
+   "default_set": true,
+   "minute_history_start": "2011-09-18",
+   "tick_history_start": "2013-01-01",
+   "effective_start": "2011-09-18",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [
+    "^NDX",
+    "QQQ"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "USA30IDXUSD",
+   "name": "USA30.IDX/USD",
+   "label": "DJI30",
+   "class": "index_cfd",
+   "default_set": true,
+   "minute_history_start": "2013-09-30",
+   "tick_history_start": "2013-01-01",
+   "effective_start": "2013-09-30",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [
+    "^DJI",
+    "DIA"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "USSC2000IDXUSD",
+   "name": "USSC2000.IDX/USD",
+   "label": "RUT2000",
+   "class": "index_cfd",
+   "default_set": true,
+   "minute_history_start": "2018-08-08",
+   "tick_history_start": null,
+   "effective_start": "2018-08-08",
+   "window_requested": "2018-01 .. latest available",
+   "references_for_basis_check": [
+    "^RUT",
+    "IWM"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "'US Small Cap 2000' CFD (Russell 2000 proxy)",
+   "built": false
+  },
+  {
+   "instrument": "TSLAUSUSD",
+   "name": "TSLA.US/USD",
+   "label": "TSLA",
+   "class": "stock_cfd",
+   "default_set": true,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "TSLA"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {
+    "2020-08-31": 5,
+    "2022-08-25": 3
+   },
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "NVDAUSUSD",
+   "name": "NVDA.US/USD",
+   "label": "NVDA",
+   "class": "stock_cfd",
+   "default_set": true,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "NVDA"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {
+    "2021-07-20": 4,
+    "2024-06-10": 10
+   },
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "AAPLUSUSD",
+   "name": "AAPL.US/USD",
+   "label": "AAPL",
+   "class": "stock_cfd",
+   "default_set": true,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "AAPL"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {
+    "2020-08-31": 4
+   },
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "MSFTUSUSD",
+   "name": "MSFT.US/USD",
+   "label": "MSFT",
+   "class": "stock_cfd",
+   "default_set": true,
+   "minute_history_start": "2015-08-26",
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2015-08-26",
+   "window_requested": "2015-01 .. latest available",
+   "references_for_basis_check": [
+    "MSFT"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "AMZNUSUSD",
+   "name": "AMZN.US/USD",
+   "label": "AMZN",
+   "class": "stock_cfd",
+   "default_set": true,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "AMZN"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {
+    "2022-06-06": 20
+   },
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "FBUSUSD",
+   "name": "FB.US/USD",
+   "label": "META",
+   "class": "stock_cfd",
+   "default_set": true,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "META"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "Meta Platforms is still listed under the old code FB.US/USD",
+   "built": false
+  },
+  {
+   "instrument": "GOOGLUSUSD",
+   "name": "GOOGL.US/USD",
+   "label": "GOOGL",
+   "class": "stock_cfd",
+   "default_set": true,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "GOOGL"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {
+    "2022-07-18": 20
+   },
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "XAUUSD",
+   "name": "XAU/USD",
+   "label": "XAUUSD",
+   "class": "metal",
+   "default_set": true,
+   "minute_history_start": "2003-05-05",
+   "tick_history_start": "2003-05-05",
+   "effective_start": "2003-05-05",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [
+    "GC=F",
+    "GLD"
+   ],
+   "check_time_et": "13:30",
+   "listed_splits": {},
+   "note": "spot gold; compared with COMEX GC=F (settles 13:30 ET)",
+   "built": false
+  },
+  {
+   "instrument": "LIGHTCMDUSD",
+   "name": "LIGHT.CMD/USD",
+   "label": "WTI",
+   "class": "energy",
+   "default_set": true,
+   "minute_history_start": "2011-09-23",
+   "tick_history_start": "2013-01-01",
+   "effective_start": "2011-09-23",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [
+    "CL=F"
+   ],
+   "check_time_et": "14:30",
+   "listed_splits": {},
+   "note": "futures-based WTI CFD; compared with NYMEX CL=F (14:30 ET)",
+   "built": false
+  },
+  {
+   "instrument": "BRENTCMDUSD",
+   "name": "BRENT.CMD/USD",
+   "label": "BRENT",
+   "class": "energy",
+   "default_set": true,
+   "minute_history_start": "2010-12-02",
+   "tick_history_start": "2010-12-02",
+   "effective_start": "2010-12-02",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [],
+   "check_time_et": "14:30",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "EURUSD",
+   "name": "EUR/USD",
+   "label": "EURUSD",
+   "class": "fx",
+   "default_set": true,
+   "minute_history_start": "2003-05-04",
+   "tick_history_start": "2003-05-04",
+   "effective_start": "2003-05-04",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "USDJPY",
+   "name": "USD/JPY",
+   "label": "USDJPY",
+   "class": "fx",
+   "default_set": true,
+   "minute_history_start": "2003-05-04",
+   "tick_history_start": "2003-05-04",
+   "effective_start": "2003-05-04",
+   "window_requested": "2014-01 .. latest available",
+   "references_for_basis_check": [],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "VOLIDXUSD",
+   "name": "VOL.IDX/USD",
+   "label": "VOLIDX",
+   "class": "vol_cfd",
+   "default_set": true,
+   "minute_history_start": "2022-10-05",
+   "tick_history_start": null,
+   "effective_start": "2022-10-05",
+   "window_requested": "2022-01 .. latest available",
+   "references_for_basis_check": [
+    "^VIX"
+   ],
+   "check_time_et": "16:15",
+   "listed_splits": {},
+   "note": "Dukascopy 'Volatility Index' CFD; its link to VIX futures is unverified",
+   "built": false
+  },
+  {
+   "instrument": "SPYUSUSD",
+   "name": "SPY.US/USD",
+   "label": "SPY",
+   "class": "etf_cfd",
+   "default_set": false,
+   "minute_history_start": null,
+   "tick_history_start": "2017-02-16",
+   "effective_start": "2017-02-16",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "SPY"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "QQQUSUSD",
+   "name": "QQQ.US/USD",
+   "label": "QQQ",
+   "class": "etf_cfd",
+   "default_set": false,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "QQQ"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "IWMUSUSD",
+   "name": "IWM.US/USD",
+   "label": "IWM",
+   "class": "etf_cfd",
+   "default_set": false,
+   "minute_history_start": null,
+   "tick_history_start": "2017-01-26",
+   "effective_start": "2017-01-26",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [
+    "IWM"
+   ],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  },
+  {
+   "instrument": "DOLLARIDXUSD",
+   "name": "DOLLAR.IDX/USD",
+   "label": "DXY",
+   "class": "fx_index",
+   "default_set": false,
+   "minute_history_start": null,
+   "tick_history_start": "2017-12-01",
+   "effective_start": "2017-12-01",
+   "window_requested": "2017-01 .. latest available",
+   "references_for_basis_check": [],
+   "check_time_et": "16:00",
+   "listed_splits": {},
+   "note": "",
+   "built": false
+  }
+ ],
+ "outputs_planned": [
+  {
+   "name": "duka_1m_<INST>_<YYYY>",
+   "path": "data/clean/duka_1m/duka_1m_<INST>_<YYYY>.parquet",
+   "built": false,
+   "frequency": "1 minute (active minutes only)",
+   "index": "ts_et = minute START, tz America/New_York (DST from the IANA database)",
+   "columns": "bid_o bid_h bid_l bid_c bid_v ask_o ask_h ask_l ask_c ask_v rth"
+  },
+  {
+   "name": "duka_5m",
+   "path": "data/clean/duka_5m.parquet",
+   "built": false,
+   "frequency": "5 minutes",
+   "index": "ts_et = 5-minute bar START, tz America/New_York; long format, one row per (ts_et, inst)",
+   "columns": "inst mid_o mid_h mid_l mid_c bid_c ask_c spread_bp spread_bp_mean vol_bid vol_ask n_min rth trade_date adj"
+  }
+ ],
+ "outputs_built": [],
+ "coverage_and_missing": "none built; `build` writes coverage, missing days (NYSE calendar for US-linked instruments, weekdays for FX/metals/energy), RTH activity, spreads and outliers into the 'build' section of data/private_results/D5_data.json; `report` copies a redacted version (no price levels, no single-event returns) into results/D5_data.json",
+ "publication_timing": {
+  "duka_1m (per candle)": "OHLC of the quotes in [ts_et, ts_et + 1 min). The close is the last quote before ts_et + 1 min. A trader watching a live Dukascopy feed knows it at ts_et + 1 min. Dukascopy serves the daily historical file only after the UTC day ends.",
+  "duka_5m (per bar)": "Aggregate of the 1-minute candles starting in [ts_et, ts_et + 5 min); known at ts_et + 5 min. mid_c of the bar starting 15:55 ET is the CFD mid at 16:00:00 ET.",
+  "rth, trade_date": "Deterministic exchange calendar, known in advance. Rule-based NYSE holidays, early closes at 13:00 (July 3 Mon-Thu, the day after Thanksgiving, Dec 24 Mon-Thu) and special closures (2001-09-11..14, 2004-06-11, 2007-01-02, 2012-10-29/30, 2018-12-05, 2025-01-09). A round-4 comparison with SPY trading days from the frozen round-3 Yahoo files found them identical over 2000-2026 (provisional; not recomputed).",
+  "adj (stock CFDs)": "Back-adjustment to the latest share basis: adj(t) = 1 / product of split ratios that take effect after t. It uses future split dates. That is harmless for returns and signals scaled by returns, but it is look-ahead in price levels. Use raw prices (adj = 1) for level-based signals such as round-number effects.",
+  "reference closes used in checks": "Official index close known about 16:00-16:05 ET; SPY/QQQ closing-auction print about 16:00 ET; COMEX gold settlement 13:30 ET; NYMEX WTI 14:30 ET; VIX close 16:15 ET."
+ },
+ "checks_done": [
+  "Terms of Use, robots.txt (www, datafeed, freeserv) and llms.txt read and archived under data/raw/dukascopy/tou/.",
+  "Searched for any Dukascopy statement that permits automated datafeed use; none found. The only published terms are the website TCU. A third-party vendor (Tickstory) tells its users they are bound by Dukascopy's licence terms, and its forum reports the JForex download prompt reads 'PERSONAL USE'.",
+  "Builder verified on synthetic data, run by `python3 src/fetch_dukascopy.py selftest` and embedded below: UTC->ET mapping exact across both 2023 DST switches; RTH flags (390 minutes, 210 on the 2023-11-24 early close); 5-minute aggregation; spread; price-scale detection; basis (+2.0 bp recovered); timing-offset scan (0 min, and -5 min for a reference taken at 15:55); split detection and adjustment; trade_date roll; CSV import in both GMT and local+offset formats identical to the bi5 path; the BID-only legacy path is used only with the flag; a time base that ignores DST is flagged at both switches (activity profile and spread profile); download and update refuse before any request (exit 2, nothing written).",
+  "Rule-based NYSE calendar (holidays, 13:00 early closes, special closures). The comparison with SPY trading days (calendar_check_vs_SPY) and the index/ETF close ratio drift (etf_index_ratio_drift) are skipped: both need a licensed close series (Yahoo data are frozen and not used for new analysis).",
+  "Every quoted Terms of Use and llms.txt sentence checked verbatim against the archived copies."
+ ],
+ "selftest_results": [
+  {
+   "check": "scale detected (3 decimals)",
+   "pass": true,
+   "detail": "per-sample ratio to same-unit reference ^GSPC (raw prices)"
+  },
+  {
+   "check": "basis vs ^GSPC = +2 bp",
+   "pass": true,
+   "detail": "2.0"
+  },
+  {
+   "check": "timing offset vs ^GSPC = 0 min",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "check": "timing offset vs a 15:55 reference = -5 min",
+   "pass": true,
+   "detail": "-5"
+  },
+  {
+   "check": "basis vs SPY = 1e4*log(10) + 2 bp",
+   "pass": true,
+   "detail": "23027.85"
+  },
+  {
+   "check": "DST: both 2023 switches checked, none flagged",
+   "pass": true,
+   "detail": "[('2023-03-12', 17, 17), ('2023-11-05', 17, 17)]"
+  },
+  {
+   "check": "DST: quiet hour stays 17:00 ET",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "split verdict = unadjusted",
+   "pass": true,
+   "detail": "{'ratio': 10, 'price_jump_ratio': 9.975550471833001, 'verdict': 'unadjusted'}"
+  },
+  {
+   "check": "stock basis vs split-converted reference = 0",
+   "pass": true,
+   "detail": "-0.0001"
+  },
+  {
+   "check": "1m: no quotes 17:00-18:00 ET in either DST regime",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "1m: <= 390 RTH minutes per day, <= 210 on the 2023-11-24 early close",
+   "pass": true,
+   "detail": "(388, 210)"
+  },
+  {
+   "check": "1m: mid equals the synthetic truth at the same ET minute",
+   "pass": true,
+   "detail": "50281 minutes"
+  },
+  {
+   "check": "5m: DatetimeIndex with tz America/New_York",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "5m: mid_c equals the last 1-minute truth in the bar",
+   "pass": true,
+   "detail": "17718 bars"
+  },
+  {
+   "check": "5m: RTH spread = 1 bp",
+   "pass": true,
+   "detail": "1.0"
+  },
+  {
+   "check": "5m: <= 78 RTH bars per day",
+   "pass": true,
+   "detail": "78"
+  },
+  {
+   "check": "5m: split-adjusted stock series has no split jump",
+   "pass": true,
+   "detail": "0.0198"
+  },
+  {
+   "check": "5m: 18:00 ET bars belong to the next trade date",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "incremental rebuild reuses 1m files and keeps all instruments in the 5m panel",
+   "pass": true,
+   "detail": "0.4s"
+  },
+  {
+   "check": "CSV import (GMT and local+offset) identical to the bi5 path",
+   "pass": true,
+   "detail": "rows 50281 vs 50281, max diff 9.09e-13"
+  },
+  {
+   "check": "legacy caches ignored without the flag",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "BID-only input: mid NaN, bid kept, basis on bid = 2 bp - half spread",
+   "pass": true,
+   "detail": "1.5"
+  },
+  {
+   "check": "DST error (time base ignores DST) is flagged at both switches",
+   "pass": true,
+   "detail": "[('2023-03-12', 17, 18), ('2023-11-05', 18, 17)]"
+  },
+  {
+   "check": "FX: price-range rule picks 5 decimals",
+   "pass": true,
+   "detail": "1.0885"
+  },
+  {
+   "check": "FX: spread-profile DST test clean on correct data, flags the DST error",
+   "pass": true,
+   "detail": "(0, 2)"
+  },
+  {
+   "check": "download disabled: CLI exits 2 with the data-terms message, download() raises DataTermsBlocked even with a consent string, check_fetch_allowed() refuses datafeed URLs; nothing written",
+   "pass": true,
+   "detail": "(2, True, True)"
+  }
+ ],
+ "calendar_check_vs_SPY": {
+  "status": "skipped: comparing the rule-based NYSE calendar with SPY trading days needs a licensed close series (Yahoo data are frozen and not used for new analysis)"
+ },
+ "round3_prior_real_data_checks": {
+  "caveat": "computed in round 3 from the BID-only legacy caches (see known_issues); not re-run by D5",
+  "N2": {
+   "USA500IDXUSD": {
+    "inst": "USA500IDXUSD",
+    "n_days": 1465,
+    "start": "2014-01-02",
+    "end": "2024-03-28",
+    "note": "Dukascopy CFD (futures-based quote, BID side); prices at exact New York minutes; early closes dropped",
+    "check_corr_cc_vs_official_index": 0.9995038369815943,
+    "check_median_abs_diff_bp": 1.7985109434515145,
+    "check_overlap_days": 39,
+    "check_corr_last_halfhour_vs_etf": 0.9987013732338186,
+    "check_corr_sofar_vs_etf": 0.9986356858332952
+   }
+  },
+  "N2V_alignment_median_abs_bp_vs_official_close": {
+   "USA500IDXUSD": {
+    "c15:58": 4.015415167564207,
+    "c15:59": 3.6115547006598803,
+    "c16:00": 1.8203361505375604,
+    "o16:00": 1.8595003516153064,
+    "c16:01": 3.0737959954607597,
+    "c16:02": 3.265267140786232,
+    "c16:00_plus1h": 4.506075495511741,
+    "c16:00_minus1h": 13.94313448476181
+   },
+   "USATECHIDXUSD": {
+    "c15:58": 4.759491657173598,
+    "c15:59": 4.121682665086945,
+    "c16:00": 1.9680921881093383,
+    "o16:00": 2.0390076692844428,
+    "c16:01": 3.46505898843108,
+    "c16:02": 3.800762223120646,
+    "c16:00_plus1h": 5.244187423646407,
+    "c16:00_minus1h": 16.328029379368836
+   }
+  },
+  "N2V_note": "c16:00 = close of the candle STARTING 15:59 ET (price at 16:00:00); c16:00_minus1h / _plus1h = the same minute one hour off (DST-error test). The best match is at c16:00."
+ },
+ "etf_index_ratio_drift": {
+  "status": "skipped: the index/ETF close ratio drift needs a licensed close series (Yahoo data are frozen and not used for new analysis)"
+ },
+ "known_issues": [
+  "NOT DOWNLOADED. The Dukascopy Terms of Use forbid using any scraper, robot, bot or other automated tool to access, acquire or copy data 'found on or accessed through the WEBSITE' without Dukascopy's prior express written consent. They also forbid using the information 'to construct a database of any kind' and license downloads 'ONLY for your own personal, non-commercial use'. The historical datafeed serves the website's own historical-data tool, so a script that pulls it is automated acquisition. No consent is on file, so D5 ran no bulk download. datafeed.dukascopy.com has no robots.txt and www.dukascopy.com/robots.txt disallows nothing; neither grants a data licence. The llms.txt asks for one request at a time and at least 10 s between page requests.",
+  "Round-3 legacy caches (data/cache_N2/duka_raw, data/cache_N2V/duka_raw). experiments/N2_intraday_momentum_last_half_hour.py (download_cfd: 6 threads) and experiments/N2V_download.py (4 threads) fetched them automatically with a browser-like 'Mozilla/5.0' user agent. The Terms of Use also say 'You may not forge headers or otherwise manipulate identifiers in order to disguise the origin'. The caches hold BID candles only: USA500IDXUSD on 2,670 UTC days and USATECHIDXUSD on 2,121 UTC days, 2014-01-02..2024-03-29. D5 opened none of these files; it only listed their names and sizes. The derived parquet caches and the round-3 CFD results (N2 cfd_long_history, N2V C1) carry the same caveat. Decision (data-terms audit, 2027-01-02): no Dukascopy download without written consent, so `download` and `update` raise DataTermsBlocked before any request; the round-3 raw files are quarantined (moved, not deleted); `build --use-legacy-caches` raises; numbers built on those files are labelled provisional [CFD].",
+  "D5 sent two datafeed candle requests as a connectivity probe before it read the Terms of Use: BID returned 503, ASK returned 200 (12,372 bytes). Nothing was stored.",
+  "Once data are obtained legitimately, these properties of the source still apply. CFD quotes are Dukascopy's own prices, not exchange trades. Index CFDs follow the futures with a basis adjustment to the cash index, so the 16:00 ET mid differs from the official close. Round 3 measured this on BID data: median |CFD 16:00 - official close| was 1.8 bp for the S&P 500 and 2.0 bp for the Nasdaq-100, with the best match at the close of the 15:59 candle. Volumes are Dukascopy's internal units, not exchange volume. Spreads are Dukascopy CFD spreads; do not use them as cost estimates for ETFs or stocks.",
+  "History is shorter than 2014 for some instruments. Stock CFDs have ticks from 2017-01-26 (MSFT minute candles are listed from 2015-08-26). USSC2000IDXUSD (Russell 2000 proxy) starts 2018-08-08 and VOLIDXUSD starts 2022-10-05. Meta is listed under the old code FBUSUSD. What VOL.IDX/USD is built from (VIX futures or spot) is unverified.",
+  "Stock CFD split handling is unknown: the build tests every listed split (TSLA 2020-08-31 5:1 and 2022-08-25 3:1; NVDA 2021-07-20 4:1 and 2024-06-10 10:1; AAPL 2020-08-31 4:1; AMZN 2022-06-06 20:1; GOOGL 2022-07-18 20:1) and sets adj accordingly; overnight moves over 50 % are listed for review. WTI had a negative front-month settlement on 2020-04-20; check what LIGHT.CMD/USD did that week before using it.",
+  "No licensed reference close series is in the project, so the build runs coverage, spread, outlier, split and DST checks but skips the 16:00 basis check (it needs a licensed close series; the frozen round-3 Yahoo files are not read). EURUSD, USDJPY and Brent would have no reference even then. For FX and metals the DST test uses the spread-by-hour profile. London and Tokyo change DST on other dates, so for these instruments the test is indicative only.",
+  "The single-stock list (TSLA, NVDA, AAPL, MSFT, AMZN, META, GOOGL) is today's mega caps, chosen with hindsight: a survivorship and selection bias for any cross-sectional use. Dukascopy's US stock CFD list is itself a current list.",
+  "The 5-minute mid high and low are (bid_h + ask_h) / 2 and (bid_l + ask_l) / 2, an approximation of the true mid extremes. Minutes without quotes are absent, not NaN-filled, so as-of lookups must allow gaps; the daily checks look back up to 60 minutes.",
+  "The price scale is detected at build time: the per-sample ratio to a same-unit reference, or the price-range rule when no reference exists (the normal case now). A disagreement with the default decimals is reported, not hidden.",
+  "The only verification so far is synthetic (selftest). Real-data basis, drift and timing checks against the official SPY/QQQ and index closes will exist only after `build` runs on legitimately obtained files with a licensed close series.",
+  "Interpretation aid for a future SPY/QQQ basis check: the index/ETF close ratio drifts on its own, so any CFD-vs-ETF basis inherits that drift and the ex-dividend steps. A round-4 measurement on the frozen round-3 Yahoo files put the daily noise at about 2.5 bp MAD (provisional; no longer computed)."
+ ],
+ "signals_enabled_for_round4": {
+  "now": [],
+  "if_data_obtained_legitimately": [
+   "Intraday momentum and reversal over 12 years, where round 3 had 730 days of hourly bars: first half hour -> last half hour and r_sofar(15:30) -> r_last on SPX, NDX, DJI and RUT CFDs (2014-2026; RUT from 2018-08) and on the mega-cap CFDs (2017-2026).",
+   "Gamma-conditioned closing behaviour: last-30-minute return and post-close drift (16:00-17:00 ET from the 23-hour index CFD) conditioned on D2's GEX/DIX.",
+   "Overnight and opening effects: close-to-open split into post-close, Asia, Europe and US pre-market segments; opening gap vs the pre-open drift; weekend gaps from the Sunday 18:00 ET reopen.",
+   "Intraday lead-lag at 1-5 minutes between the index CFDs, the mega-cap CFDs, gold, WTI/Brent, EURUSD and USDJPY, estimated on past data only.",
+   "Event responses at minute resolution: FOMC (data/clean/fomc_dates.csv), 08:30 ET macro releases, and the half-hour around the close on LETF-heavy days.",
+   "Spread and liquidity state as a conditioning variable (spread_bp, n_min); intraday VOL.IDX vs VIX from 2022-10."
+  ]
+ },
+ "how_to_enable": [
+  "Option A (automated datafeed download): closed by the data-terms audit, 2027-01-02. `download` and `update` raise DataTermsBlocked before any request, whatever the command line says: dukascopy_blocked() is called unconditionally and check_fetch_allowed() refuses datafeed.dukascopy.com, which is on the do-not-fetch list in src/data_terms.py. No command-line flag or consent string opens them. Written consent can be requested through https://www.dukascopy.com/swiss/english/about/contact/. If Dukascopy grants it, the block is lifted in one reviewed change: record the consent reference in src/data_terms.py, remove datafeed.dukascopy.com from DO_NOT_FETCH there, and remove the dukascopy_blocked() calls in download() and main() of this script. The default set 2014-2026 is about 110k files (BID+ASK), about 61 h at 0.5 req/s; use only the rate the consent allows.",
+  "Option B (manual, personal use): export 1-minute BID and ASK CSVs with Dukascopy's own tools (website Historical Data Export, or JForex Historical Data Manager with a free demo account; read the licence text JForex shows). Save them in data/raw/dukascopy/csv/ keeping the instrument and BID/ASK in the file name, then run python3 src/fetch_dukascopy.py build. If the time column has no GMT/UTC marker, add --csv-tz. The build report goes to data/private_results/D5_data.json (git-ignored), because it holds price levels of the source; python3 src/fetch_dukascopy.py report then writes the public copy results/D5_data.json without them (public_report()). The data stay for personal, non-commercial use, as the licence says.",
+  "Option C (closed by the data-terms audit, 2027-01-02): building from the round-3 caches is refused, because they were fetched by automated download without Dukascopy's consent; --use-legacy-caches raises."
+ ],
+ "instruments_table_source": "codes and history starts: dukascopy-node metadata (see sources); decimals are defaults verified at build time",
+ "data_terms_status": {
+  "date": "2027-01-02",
+  "status": "provisional",
+  "label": "[CFD]",
+  "cfd_sections": [
+   "round3_prior_real_data_checks",
+   "legacy_caches_round3",
+   "known_issues (round-3 measurements)"
+  ],
+  "reason": "These numbers were computed in round 3 from Dukascopy CFD caches downloaded without the written consent that Dukascopy's Terms of Use require. They are kept only as provisional, labelled [CFD] numbers; no new work may use the caches.",
+  "quarantine": "The round-3 Dukascopy caches (data/cache_N2*/duka_raw, cfd_*.parquet, data/cache_N7V, data/cache_N12V duka files) were moved to data/quarantine/dukascopy/ (same relative paths, git-ignored) on 2027-01-02; paths in this file refer to their old locations.",
+  "note": "No raw Dukascopy prices are stored in this file (only counts, bp differences and correlations).",
+  "hand_edits": "Edited by hand on 2027-01-02 to match the current src/fetch_dukascopy.py: title, fetcher.commands, fetcher.download_gate, terms_of_use.robots (www line), the last selftest_results entry (offline selftest run on 2027-01-02, 26/26 passed), the end of checks_done[2] and known_issues[1], and how_to_enable. The report command was not re-run; generated_utc and all other fields are unchanged. Second edit on 2027-01-02: the Yahoo-derived parts listed in yahoo_sections, and how_to_enable (option B now names the private report). From now on src/fetch_dukascopy.py writes its full report to data/private_results/D5_data.json (build and update; --report under results/ or report/ is refused), and the `report` command writes this public copy through public_report(), which drops price levels (price_median_by_year, scale.median_price, scale.raw_median_integer) and machine paths. 2027-01-02 (lead): coverage_and_missing set to the current static_report() text.",
+  "yahoo_sections": "calendar_check_vs_SPY, etf_index_ratio_drift, the last sources entry, checks_done 3-4, publication_timing ('rth, trade_date') and known_issues 6, 9, 10 and 11 came from the frozen round-3 Yahoo files. On 2027-01-02 they were replaced by hand with the text of the current static_report() in src/fetch_dukascopy.py (Yahoo data are frozen and not used for new analysis); the old values were removed, and two round-4 results are kept as provisional text (calendar identical to SPY trading days 2000-2026; about 2.5 bp daily MAD noise of the index/ETF close ratio)."
+ }
+}

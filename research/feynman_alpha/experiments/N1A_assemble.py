@@ -9,6 +9,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "src"))
+from data_terms import rel  # noqa: E402
+
 CACHE_A = ROOT / "data" / "cache_N1A"
 ORIG_JSON = ROOT / "results" / "N1_letf_rebalancing_vertex.json"
 
@@ -356,12 +359,12 @@ def main(extra: dict | None = None):
     out = {
         "id": "N1A",
         "audited": "N1 (experiments/N1_letf_rebalancing_vertex.py, experiments/N1_fetch_aum.py)",
-        "scripts": [str(HERE / "N1A_audit.py"), str(HERE / "N1A_assemble.py")],
+        "scripts": [rel(HERE / "N1A_audit.py"), rel(HERE / "N1A_assemble.py")],
         "reproduction_check": {"n_leaf_mismatches_vs_original_json": len(mism), "examples": [list(map(str, m)) for m in mism[:10]],
                                "builder_equivalence_max_abs_diff": adv.get("builder_equivalence_max_abs_diff")},
         "leverage_fix_gamma_changes": adv["gamma_change_corr_vs_orig"],
         "original_vs_corrected": table(orig, rep, corr),
-        "corrected_full_tree_path": str(CACHE_A / "main_corr.json"),
+        "corrected_full_tree_path": rel(CACHE_A / "main_corr.json"),
         "adversarial": {k: v for k, v in adv.items() if k not in ("gamma_change_corr_vs_orig",)},
         "extra_checks": ext,
         "adv250_driver": ext2,

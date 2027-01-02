@@ -66,7 +66,7 @@ def ticker_returns(tickers, start="1990-01-01"):
 
 
 def cboe_index(name, col="CLOSE"):
-    v = pd.read_csv(ROOT / "data" / "raw" / "other" / f"{name}_History.csv")
+    v = core.cboe_csv(name)  # data/raw/cboe_indices, cut at core.CBOE_ROUND3_END
     v.index = pd.to_datetime(v["DATE"], format="%m/%d/%Y")
     s = pd.to_numeric(v[col], errors="coerce")
     return s[s > 0].sort_index()

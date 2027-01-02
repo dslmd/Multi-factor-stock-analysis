@@ -281,9 +281,9 @@ def build_panel():
     # market state (broadcast)
     vix = core.vix().reindex(cal).ffill(limit=3)
     v3 = D["close"]["^VIX3M"].reindex(cal)
-    p3 = ROOT / "data" / "raw" / "other" / "VIX3M_History.csv"
+    p3 = core.CBOE_RAW / "VIX3M_History.csv"
     if p3.exists():
-        cb = pd.read_csv(p3)
+        cb = core.cboe_csv("VIX3M")  # cut at core.CBOE_ROUND3_END
         cb.index = pd.to_datetime(cb["DATE"], format="%m/%d/%Y")
         v3 = v3.fillna(cb["CLOSE"].reindex(cal))
     v3 = v3.ffill(limit=3)

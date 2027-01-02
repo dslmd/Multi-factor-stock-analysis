@@ -1,0 +1,6161 @@
+{
+ "prefix": "D3",
+ "generated_utc": "2027-01-01T22:16:14+00:00",
+ "title": "Short-sale and positioning data: CFTC Commitments of Traders built; FINRA short volume / short interest and Wikipedia pageviews skipped (terms / contact-detail requirements)",
+ "how_to_update": {
+  "cftc": "python3 src/fetch_cftc_cot.py   # downloads missing files, conditional GET for the current and previous year until Jan 20, then rebuilds both panels (~20 s, ~0.5 GB peak RAM). Options: --start/--end YEAR, --download-only, --build-only, --refresh-all (re-check closed years; the CFTC regenerates old yearly files, e.g. 2022-2024 on 2026-01-15), --discover (list contract codes to extend MARKETS).",
+  "new_markets": "add the CFTC contract code to MARKETS (and optionally HEADLINE) in src/fetch_cftc_cot.py and run --build-only",
+  "calendar_maintenance": "after any new government shutdown / incident / EO closure, add entries to OVERRIDES or EO_CLOSURES from https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm; release dates after the last announced one are rule-based",
+  "wikipedia": "python3 src/fetch_wiki_pageviews.py --user-agent 'name/1.0 (contact URL or e-mail)'  # only with the user's own contact details; --selftest runs offline"
+ },
+ "outputs": {
+  "data/clean/cftc_cot_w.parquet": {
+   "shape": [
+    187322,
+    78
+   ],
+   "layout": "long table, one row per (report family, contract code, report_date)",
+   "index": "report_date: DatetimeIndex, tz-naive exchange trade date; values are end-of-day positions as of the close of business on that date",
+   "descriptive_columns": {
+    "report": "legacy_fut | legacy_comb | disagg_fut | disagg_comb | tff_fut | tff_comb",
+    "code": "CFTC contract market code",
+    "market": "our key (see MARKETS in the script)",
+    "group": "equity_index | equity_sector | volatility | rates | metals | energy | fx | crypto",
+    "cftc_name": "market and exchange name as published",
+    "contract_units": "as published (unreliable for consolidated series)",
+    "release_date": "date of the 15:30 ET release (tz-naive)",
+    "release_dt_et": "tz-aware America/New_York release timestamp",
+    "release_rule": "approx_monthly_pre1990 | approx_biweekly_1990_2000 | rule_3rd_business_day | rule_2nd_business_day_semiweekly | override_announced | override_bound",
+    "avail_close": "first NYSE session whose 16:00 close is after the release (aggressive)",
+    "avail_date": "first NYSE session strictly after release_date (conservative; known before the open)",
+    "source_file": "raw zip the row came from"
+   },
+   "value_columns": "open interest and positions in contracts ('_All' = all contract months): oi; legacy nc_/comm_/totrept_/nonrept_ long/short(/spread); disaggregated pm_/swap_/mm_/oth_; TFF dealer_/am_/lev_/oth_; tr_* = number of traders; conc_gross4/8_, conc_net4/8_ = % of OI held by the 4/8 largest traders. Columns of other families are NaN. Change and percent-of-OI columns and Old/Other crop-year splits were not kept (derivable)."
+  },
+  "data/clean/cftc_cot_net_w.parquet": {
+   "shape": [
+    1899,
+    244
+   ],
+   "index": "avail_date (tz-naive NYSE session date): first session strictly after the release; the row holds the latest report released before that session's open (when two reports map to one session, the later as-of date is kept: 53 rows)",
+   "columns": "{MKT}_{cat}_net_oi = (long - short) / open interest, futures-only reports: cat in lev/am/dealer/othrept (TFF, financial markets), mm/pm/swap/othrept (disaggregated, commodities), nc/comm/smallspec (legacy, all markets, long history); {MKT}_oi = legacy open interest (contracts; E-mini equivalents for SP500/NDX/DJIA, $50-multiplier equivalents for RUT); plus report_date, release_date, release_rule, avail_close",
+   "construction": {
+    "SP500": "CFTC consolidated 13874+ from 2010-06-15 (rescaled to E-mini equivalents: the series is in big-contract units until 2023-04-25 and E-mini units incl. micros from 2023-05-02); before 2010-06-15 synthetic big*5 (10 before the Nov-1997 split) + E-mini. Synthetic vs official on 2010-06-15..2021-09-14: corr 1.0, max |diff| 2e-6, OI ratio 1 +/- 1e-6.",
+    "NDX": "consolidated 20974+ from 2010-06-15; before: big*5 + E-mini (check corr 1.0)",
+    "DJIA": "consolidated 12460+ from 2010-06-15; before: $10 contract*2 + $5 contract (check corr 1.0)",
+    "RUT": "synthetic sum in $50 equivalents: CME big*10 (to 2008-09) + CME E-mini (*2 in 2002-2008, *1 from 2017) + ICE mini (*2 to 2016-11-29, *1 after) + ICE big*10 (2008 Q4); micros excluded; the Sep-2017 ICE->CME migration week counts both venues",
+    "splices": "GBP 096742 over 096741 (1988), DXY 098662 over 098661 (1992), COPPER 085692 over 085691 (1989); EUR starts 1999 (1986 ECU rows excluded)",
+    "single_code": "SP400 33874A, VIX 1170E1, UST2Y/5Y/10Y/ULTRA10Y/BOND/ULTRABOND, JPY, CHF, CAD, AUD, MXN, NZD, BTC 133741, ETH 146021, SOL 177741, XRP 176740, GOLD, SILVER, WTI (NYMEX), NATGAS (NYMEX)"
+   },
+   "usage": "daily = W.drop(columns=['report_date','release_date','release_rule','avail_close']).reindex(trading_days, method='ffill'); a signal built on day t from this frame is known at the close of t (conservative), so it can be traded from the close of t with the project's skip convention"
+  },
+  "data/raw/cftc/": "66 zip files (169 MB) in six sub-folders with <file>.meta.json sidecars (url, Last-Modified, ETag, sha256); download_log.json (last run) and build_summary.json (all checks)"
+ },
+ "file_inventory_raw": [
+  {
+   "file": "disagg_comb/com_disagg_txt_2017.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:10 GMT",
+   "bytes": 1794263,
+   "sha256": "83b75e0da711593f1f25fc569e3c6284693e338e060b22b9d97a38faccf26700",
+   "downloaded_utc": "2027-01-01T21:45:56+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2018.zip",
+   "last_modified": "Fri, 08 Feb 2019 20:20:17 GMT",
+   "bytes": 2047343,
+   "sha256": "b6fb4aac99e4b1dbab468e5948529a8b4e7a86edd045aa06906cb5703e5b2cb8",
+   "downloaded_utc": "2027-01-01T21:45:57+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2019.zip",
+   "last_modified": "Mon, 06 Jan 2020 20:33:58 GMT",
+   "bytes": 2056717,
+   "sha256": "80b8038908c0f5ac2885d4ba9b7c7c2b9f005ba764151cd5c2234f071e8bd7ab",
+   "downloaded_utc": "2027-01-01T21:45:58+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2020.zip",
+   "last_modified": "Fri, 29 Oct 2021 19:28:03 GMT",
+   "bytes": 2005733,
+   "sha256": "4fa720045cfb9577505bb28cea44e95bf2fcfc0f33f804b332d8f189dca1d9a9",
+   "downloaded_utc": "2027-01-01T21:45:59+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2021.zip",
+   "last_modified": "Fri, 14 Jan 2022 20:27:00 GMT",
+   "bytes": 2013057,
+   "sha256": "2f745ebcdb5a02d0716ed9d7de2f4925b03943d1dcca244cc8a346d27860571d",
+   "downloaded_utc": "2027-01-01T21:46:00+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2022.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:01:52 GMT",
+   "bytes": 2105261,
+   "sha256": "9307ad2ee3ab61ed134625bebe1307923c64d8eebab925cb421c80d2fdd30287",
+   "downloaded_utc": "2027-01-01T21:46:01+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2023.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:01:53 GMT",
+   "bytes": 2257219,
+   "sha256": "73eb9a8f17e249cce182b4c41786b40151c48e9b7fbe4b20f02c1c1b66455c3b",
+   "downloaded_utc": "2027-01-01T21:46:02+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2024.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:01:53 GMT",
+   "bytes": 2445082,
+   "sha256": "711b1b8da84dc3ba1bf8c76e743197569f7cd88b9bb3fedb7225e78a7fb7f570",
+   "downloaded_utc": "2027-01-01T21:46:03+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2025.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:27:54 GMT",
+   "bytes": 2498864,
+   "sha256": "727c78bb431fea3994a4c73cebafd17e33e0ae83bea199a66ff65b742e9b25bc",
+   "downloaded_utc": "2027-01-01T21:46:04+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_2026.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:27:54 GMT",
+   "bytes": 2652981,
+   "sha256": "80100b490c665a596d93dcaf971577aacd86cacc58903f3ee7794e644c1d83d2",
+   "downloaded_utc": "2027-01-01T21:46:05+00:00"
+  },
+  {
+   "file": "disagg_comb/com_disagg_txt_hist_2006_2016.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:14 GMT",
+   "bytes": 12912932,
+   "sha256": "28b9fe128d0894316fc77a30d466d1e41749e52f053c7b97d87a8b9d1806d3c0",
+   "downloaded_utc": "2027-01-01T21:45:55+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2017.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:03 GMT",
+   "bytes": 1805242,
+   "sha256": "6fc467b989df527a4fbea4ba07185e8951f35cb72563f156488904a37c100e43",
+   "downloaded_utc": "2027-01-01T21:45:44+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2018.zip",
+   "last_modified": "Fri, 08 Feb 2019 20:20:19 GMT",
+   "bytes": 1961740,
+   "sha256": "df4bf7d72e8984d6ea04087f793c9f2bf3503ea8c2149f4b01eedeef4fbe40a8",
+   "downloaded_utc": "2027-01-01T21:45:45+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2019.zip",
+   "last_modified": "Mon, 06 Jan 2020 20:34:07 GMT",
+   "bytes": 1981332,
+   "sha256": "942a438bcc6f66e65aaf594a1a1fdb8c1505fe4a0feece77a1fd97270317e753",
+   "downloaded_utc": "2027-01-01T21:45:46+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2020.zip",
+   "last_modified": "Fri, 29 Oct 2021 19:28:13 GMT",
+   "bytes": 1930322,
+   "sha256": "0aa03c0fd6360f56b6897b6eaff30e8dba774c826bf93cac61598312e19bd1cd",
+   "downloaded_utc": "2027-01-01T21:45:47+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2021.zip",
+   "last_modified": "Fri, 14 Jan 2022 20:27:10 GMT",
+   "bytes": 1943806,
+   "sha256": "12d5d49a8963367fd3439050e3e20e6a5338757dfa083432795c5556827ff8ae",
+   "downloaded_utc": "2027-01-01T21:45:48+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2022.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:19 GMT",
+   "bytes": 2049193,
+   "sha256": "74205d75d4d7b75a9f4159ef2e6abed53eeb4771a74e5a4bf78bc0451410ab7f",
+   "downloaded_utc": "2027-01-01T21:45:49+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2023.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:19 GMT",
+   "bytes": 2202972,
+   "sha256": "9fe75dba0256819d476bb0d01f9e8e5ac6ec2c4390f609a7e3259e85796b79ce",
+   "downloaded_utc": "2027-01-01T21:45:50+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2024.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:19 GMT",
+   "bytes": 2381296,
+   "sha256": "5e40f60993120d26c116ab347beaf93702f5da60c7bdccbbee43cb3d0a91d01a",
+   "downloaded_utc": "2027-01-01T21:45:51+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2025.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:28:05 GMT",
+   "bytes": 2420076,
+   "sha256": "17ac2fef1b53303d01e486bbf5768a4e062308a3c34a2970871f3eab89829cbc",
+   "downloaded_utc": "2027-01-01T21:45:52+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_2026.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:28:04 GMT",
+   "bytes": 2552647,
+   "sha256": "692b228847d24978eae892554edfd098a71cd526a8736f554f4d29d4f7570151",
+   "downloaded_utc": "2027-01-01T21:45:53+00:00"
+  },
+  {
+   "file": "disagg_fut/fut_disagg_txt_hist_2006_2016.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:08 GMT",
+   "bytes": 12240715,
+   "sha256": "68c593209136ab7cfda2ec17ac5ed0bffb4b19a49f52c01308b4cedb315514c8",
+   "downloaded_utc": "2027-01-01T21:45:43+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2017.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:36 GMT",
+   "bytes": 1691344,
+   "sha256": "810aa672585243f2f300adf6dffe3d38dfd5c016515420476d394bb88aeba0dc",
+   "downloaded_utc": "2027-01-01T21:45:32+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2018.zip",
+   "last_modified": "Fri, 08 Feb 2019 20:20:18 GMT",
+   "bytes": 1964208,
+   "sha256": "802da10d132f44827c29ed9b74a8cbb922da32b3548b89609390b1c6ce167a6d",
+   "downloaded_utc": "2027-01-01T21:45:33+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2019.zip",
+   "last_modified": "Mon, 06 Jan 2020 20:34:05 GMT",
+   "bytes": 1961236,
+   "sha256": "e006ba341bc529369aa74da67cefa53b0be6e723ada2d7472350cf014948d293",
+   "downloaded_utc": "2027-01-01T21:45:34+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2020.zip",
+   "last_modified": "Fri, 29 Oct 2021 19:28:08 GMT",
+   "bytes": 1898698,
+   "sha256": "a99dbf45ad2a552db2d18cd99c19a33481690ee99625b4cbba89cd7f48f697ba",
+   "downloaded_utc": "2027-01-01T21:45:35+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2021.zip",
+   "last_modified": "Fri, 14 Jan 2022 20:27:05 GMT",
+   "bytes": 1939349,
+   "sha256": "6dcdb1556d6318af68d67106d333a8d78adf7797b5092d36ab980bf2d931c17a",
+   "downloaded_utc": "2027-01-01T21:45:36+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2022.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:05 GMT",
+   "bytes": 2027966,
+   "sha256": "b1fbbcd33f2cb79b4d25b1d172684eb88d5c45b88f1cf682e1cad8de10032c4d",
+   "downloaded_utc": "2027-01-01T21:45:37+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2023.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:06 GMT",
+   "bytes": 2159748,
+   "sha256": "daee0cee7fbead2fe091f7da11e4ad0007d772adfb43c0d72c4c0e751886476a",
+   "downloaded_utc": "2027-01-01T21:45:38+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2024.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:06 GMT",
+   "bytes": 2352514,
+   "sha256": "3542c0dc33450215f2b855bfe45a93c639e25cfa5ba58c561821c3e6bde633bf",
+   "downloaded_utc": "2027-01-01T21:45:39+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2025.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:27:59 GMT",
+   "bytes": 2454106,
+   "sha256": "c9ec5dd8f6f302754486b3d0691115ab42c9f56398d4028cec20b48e94f72c04",
+   "downloaded_utc": "2027-01-01T21:45:40+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo2026.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:28:00 GMT",
+   "bytes": 2712225,
+   "sha256": "eb3737c43dba03165da835db3d9077c5065e014b95099ff38956d7a37604186b",
+   "downloaded_utc": "2027-01-01T21:45:41+00:00"
+  },
+  {
+   "file": "legacy_comb/deahistfo_1995_2016.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:46 GMT",
+   "bytes": 19261109,
+   "sha256": "7ffdddca23ca86c7413c7b30b4eae5482cd1d07e79bd4a3d8f75d5cc6ae7a2ba",
+   "downloaded_utc": "2027-01-01T21:45:32+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot1986_2016.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:34 GMT",
+   "bytes": 22917634,
+   "sha256": "e9221f0f2c819f63c1f611e72f21fca31ee9142316127f9d1d69978d2c684791",
+   "downloaded_utc": "2027-01-01T21:45:19+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2017.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:21 GMT",
+   "bytes": 1711091,
+   "sha256": "5e910b93b5af5e1c8f4006eaeee10109754ee5dd2c7f9d04520bd9770c8ece2b",
+   "downloaded_utc": "2027-01-01T21:45:20+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2018.zip",
+   "last_modified": "Fri, 08 Feb 2019 20:20:17 GMT",
+   "bytes": 1900546,
+   "sha256": "adaecbfadf54f117308cc8a135cd9ba827deac3eb1489a5febc642c403728527",
+   "downloaded_utc": "2027-01-01T21:45:21+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2019.zip",
+   "last_modified": "Mon, 06 Jan 2020 20:34:05 GMT",
+   "bytes": 1904592,
+   "sha256": "3f2707b5fcab1491329684c82cc03759ab66899839f533e09ff0a5dcf517b0c5",
+   "downloaded_utc": "2027-01-01T21:45:22+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2020.zip",
+   "last_modified": "Fri, 29 Oct 2021 19:28:07 GMT",
+   "bytes": 1838852,
+   "sha256": "8c83c820e5f6fd193a0923aa02cfe520d20dbe74bba571a576c92baf7a186317",
+   "downloaded_utc": "2027-01-01T21:45:23+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2021.zip",
+   "last_modified": "Fri, 14 Jan 2022 20:27:04 GMT",
+   "bytes": 1882568,
+   "sha256": "423d20412ec3fb629500fcbfbaa7b6973c5868965000d13963e9b63700c90952",
+   "downloaded_utc": "2027-01-01T21:45:24+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2022.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:03 GMT",
+   "bytes": 1983765,
+   "sha256": "206364f467eb0013b0a5f8e9526426cc6fcfc5bad4e4f91b25e00311a0184cfa",
+   "downloaded_utc": "2027-01-01T21:45:25+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2023.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:03 GMT",
+   "bytes": 2116244,
+   "sha256": "fd17a44cb7c9acb068515380f5c9ff450052d4a89f45d6b97f0d71ca2d69425c",
+   "downloaded_utc": "2027-01-01T21:45:26+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2024.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:03 GMT",
+   "bytes": 2302771,
+   "sha256": "3a33564a5677a4dad90b2513b07a81d8d55308318f9dcd6c8e80690a25c6b768",
+   "downloaded_utc": "2027-01-01T21:45:27+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2025.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:27:58 GMT",
+   "bytes": 2392119,
+   "sha256": "e5ae323dadda5ebbf69b6989af0d912fb1a4aebd954372f999eccb3a692352f9",
+   "downloaded_utc": "2027-01-01T21:45:28+00:00"
+  },
+  {
+   "file": "legacy_fut/deacot2026.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:27:58 GMT",
+   "bytes": 2631305,
+   "sha256": "d40621cfaa38a8567dccca408433dce34dc2077f4d576fce625997e69bb7b60f",
+   "downloaded_utc": "2027-01-01T21:45:29+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2017.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:19 GMT",
+   "bytes": 399468,
+   "sha256": "a5d91b5c2a30a19db5a293e7aa58c943058e765be9dee197a2fc18f83ee01c17",
+   "downloaded_utc": "2027-01-01T21:46:20+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2018.zip",
+   "last_modified": "Fri, 08 Feb 2019 20:20:14 GMT",
+   "bytes": 462370,
+   "sha256": "36db8de41d51d2519a3974d908cf3e3ce2fa4e83b52c562eb875506e3af13f7b",
+   "downloaded_utc": "2027-01-01T21:46:21+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2019.zip",
+   "last_modified": "Mon, 06 Jan 2020 20:33:58 GMT",
+   "bytes": 460374,
+   "sha256": "51e19f6ff5fd702e060860ea06a2633efade68e849819e3a1cec3ef07634ac2e",
+   "downloaded_utc": "2027-01-01T21:46:22+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2020.zip",
+   "last_modified": "Fri, 29 Oct 2021 19:28:05 GMT",
+   "bytes": 437946,
+   "sha256": "4c0f6b1580cbb329a4aec3e7adeb74d84fd8ecd65098754fa8ad39dd5b63b820",
+   "downloaded_utc": "2027-01-01T21:46:23+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2021.zip",
+   "last_modified": "Fri, 14 Jan 2022 20:27:01 GMT",
+   "bytes": 473014,
+   "sha256": "a1fee86c7e3fe7352e4ed12cf249a971aaa4543ebb089f47d4b60c80d14043bd",
+   "downloaded_utc": "2027-01-01T21:46:24+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2022.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:01:58 GMT",
+   "bytes": 498767,
+   "sha256": "f18814368e50aed3d5c70537a934ae8c0daa0d80936855f733b0a44c72ae000f",
+   "downloaded_utc": "2027-01-01T21:46:25+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2023.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:01:58 GMT",
+   "bytes": 512075,
+   "sha256": "05424d67195882efa87a0a4cd660860ad11f1233fe354ff830db063c2cb38043",
+   "downloaded_utc": "2027-01-01T21:46:26+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2024.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:01:58 GMT",
+   "bytes": 568886,
+   "sha256": "334c39c9a55dac9f94632ed87a42df4a07f201db0de058363203da7861e00bf4",
+   "downloaded_utc": "2027-01-01T21:46:27+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2025.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:27:55 GMT",
+   "bytes": 632629,
+   "sha256": "caf7af4b41588fc83b6b599874fc95247f6df6d9146ceae0a3709f2e5dcb403f",
+   "downloaded_utc": "2027-01-01T21:46:28+00:00"
+  },
+  {
+   "file": "tff_comb/com_fin_txt_2026.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:27:56 GMT",
+   "bytes": 773309,
+   "sha256": "7732af43725e23d46fdadfbfb4d448a4762fc1943d71c999056a0f6836e8f3ea",
+   "downloaded_utc": "2027-01-01T21:46:29+00:00"
+  },
+  {
+   "file": "tff_comb/fin_com_txt_2006_2016.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:21 GMT",
+   "bytes": 3208506,
+   "sha256": "3e47f1076a537a95874c86edd57394ff84fd51feeda8e12b2d16dddfe9bbc78b",
+   "downloaded_utc": "2027-01-01T21:46:19+00:00"
+  },
+  {
+   "file": "tff_fut/fin_fut_txt_2006_2016.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:18 GMT",
+   "bytes": 3166765,
+   "sha256": "c3a8d01765133a24ce9c082de88933816497d06f1b03eec8c53750bdd818f14b",
+   "downloaded_utc": "2027-01-01T21:46:07+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2017.zip",
+   "last_modified": "Thu, 04 Jan 2018 18:03:14 GMT",
+   "bytes": 395830,
+   "sha256": "e6e2dd537efcc57cdd6cdcc4e45e567fd47e65d8afc8369d8383bf09195ae7f5",
+   "downloaded_utc": "2027-01-01T21:46:08+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2018.zip",
+   "last_modified": "Fri, 08 Feb 2019 20:20:19 GMT",
+   "bytes": 458570,
+   "sha256": "6843d130a25a17c6248df67463810f02077ef4eeafdd629299d21c18f5125e40",
+   "downloaded_utc": "2027-01-01T21:46:09+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2019.zip",
+   "last_modified": "Mon, 06 Jan 2020 20:34:06 GMT",
+   "bytes": 454803,
+   "sha256": "631b31880d513072aa50d63117c896184dd35db3cc8fcdd6debd80197ee7a661",
+   "downloaded_utc": "2027-01-01T21:46:10+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2020.zip",
+   "last_modified": "Fri, 29 Oct 2021 19:28:15 GMT",
+   "bytes": 430721,
+   "sha256": "c90d98d94db708772d669f263fb8061c75f8a7f681ba231fb21247e5c9798e6b",
+   "downloaded_utc": "2027-01-01T21:46:11+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2021.zip",
+   "last_modified": "Fri, 14 Jan 2022 20:27:12 GMT",
+   "bytes": 466549,
+   "sha256": "5c929991038c70ae2501661b6d442b9e784d3c29d3166ceac2e21b45ac93d56a",
+   "downloaded_utc": "2027-01-01T21:46:12+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2022.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:23 GMT",
+   "bytes": 494559,
+   "sha256": "94c9c1fdee9dfbe377a09923ddfe26b88d3460605dd076081f221ad367d88601",
+   "downloaded_utc": "2027-01-01T21:46:13+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2023.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:24 GMT",
+   "bytes": 506931,
+   "sha256": "43c3dbdd4d01fceefad5e457003751cdc0974c7cf46097b322e26e9e2fe44d7a",
+   "downloaded_utc": "2027-01-01T21:46:14+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2024.zip",
+   "last_modified": "Thu, 15 Jan 2026 17:02:25 GMT",
+   "bytes": 563591,
+   "sha256": "3f00585741a7cf76c207df640951d644dd91ff22a1106b38ca37a2469c765637",
+   "downloaded_utc": "2027-01-01T21:46:15+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2025.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:28:06 GMT",
+   "bytes": 627068,
+   "sha256": "2ea0cda6395f7dd6501c27422be3763e1f2f5b41b768cfd36b871f092a07d438",
+   "downloaded_utc": "2027-01-01T21:46:16+00:00"
+  },
+  {
+   "file": "tff_fut/fut_fin_txt_2026.zip",
+   "last_modified": "Wed, 30 Dec 2026 20:28:06 GMT",
+   "bytes": 766902,
+   "sha256": "9801be843688e339c92191a2d0f3e61e0419f21b4955da7410d19a4b2b14d519",
+   "downloaded_utc": "2027-01-01T21:46:17+00:00"
+  }
+ ],
+ "sources": [
+  {
+   "name": "CFTC Commitments of Traders, Historical Compressed (text)",
+   "status": "downloaded",
+   "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm",
+   "file_base": "https://www.cftc.gov/files/dea/history/",
+   "files": {
+    "legacy_fut": [
+     "deacot1986_2016.zip",
+     "deacot2017..2026.zip"
+    ],
+    "legacy_comb": [
+     "deahistfo_1995_2016.zip",
+     "deahistfo2017..2026.zip"
+    ],
+    "disagg_fut": [
+     "fut_disagg_txt_hist_2006_2016.zip",
+     "fut_disagg_txt_2017..2026.zip"
+    ],
+    "disagg_comb": [
+     "com_disagg_txt_hist_2006_2016.zip",
+     "com_disagg_txt_2017..2026.zip"
+    ],
+    "tff_fut": [
+     "fin_fut_txt_2006_2016.zip",
+     "fut_fin_txt_2017..2026.zip"
+    ],
+    "tff_comb": [
+     "fin_com_txt_2006_2016.zip",
+     "com_fin_txt_2017..2026.zip"
+    ]
+   },
+   "downloaded_utc": "2027-01-01 (21:45 UTC); update check 2027-01-01 22:0x UTC (304 Not Modified for 2026 files, 404 for 2027 files)"
+  },
+  {
+   "name": "CFTC COT release schedule",
+   "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+   "status": "read (timing)"
+  },
+  {
+   "name": "CFTC COT historical special announcements",
+   "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
+   "status": "read (timing, revisions)"
+  },
+  {
+   "name": "CFTC About the COT reports (publication history)",
+   "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/AbouttheCOTReports/index.htm",
+   "status": "read (timing)"
+  },
+  {
+   "name": "CFTC press releases 6745-13, 7864-19, 9138-25, 9147-25, 9316-26, 9336-26",
+   "url": "https://www.cftc.gov/PressRoom/PressReleases/9336-26",
+   "status": "read (shutdown catch-up schedules, semiweekly switch)"
+  },
+  {
+   "name": "FINRA Daily Short Sale Volume Files (Reg SHO, CNMS/FNQC/FNRA/FNSQ/FNYX/FORF)",
+   "url": "https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files",
+   "status": "skipped (terms of use)"
+  },
+  {
+   "name": "FINRA Equity Short Interest (Rule 4560, twice monthly)",
+   "url": "https://www.finra.org/finra-data/browse-catalog/equity-short-interest/data",
+   "status": "skipped (terms of use)"
+  },
+  {
+   "name": "FINRA API Platform (regShoDaily, consolidatedShortInterest)",
+   "url": "https://developer.finra.org/docs",
+   "status": "not used (needs the user's account, credential and acceptance of the API terms)"
+  },
+  {
+   "name": "Wikimedia Analytics API, per-article pageviews",
+   "url": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/",
+   "status": "skipped (429; compliant access needs contact details)"
+  }
+ ],
+ "terms_of_use": {
+  "CFTC": {
+   "verdict": "DOWNLOADED. US-government public-domain data; robots.txt allows generic agents; content signal forbids AI training.",
+   "quotes": [
+    {
+     "text": "Government information at the CFTC website is in the public domain. Public domain information may be freely distributed and copied, but it is requested that in any subsequent use the CFTC be given appropriate acknowledgement.",
+     "url": "https://www.cftc.gov/WebPolicy/index.htm"
+    },
+    {
+     "text": "User-agent: * / Content-Signal: search=yes,ai-train=no,use=reference / Allow: /  (preamble: 'As a condition of accessing this website, you agree to abide by the following content signals ... ai-train: training or fine-tuning AI models.')",
+     "url": "https://www.cftc.gov/robots.txt"
+    },
+    {
+     "text": "publicreporting.cftc.gov robots.txt sets Crawl-delay: 1 (that host was not used; the compressed files on www.cftc.gov were).",
+     "url": "https://publicreporting.cftc.gov/robots.txt"
+    }
+   ],
+   "how_complied": "66 zip files fetched once each with User-Agent 'research-script/1.0', >= 1 s between requests, conditional GETs (If-Modified-Since/ETag) on re-runs, closed years never re-fetched; attribution: 'Source: CFTC Commitments of Traders'. The data must not be used to train or fine-tune AI models (ai-train=no)."
+  },
+  "FINRA_website": {
+   "verdict": "NOT DOWNLOADED (daily Reg SHO short-sale volume files and bi-monthly short-interest files). The FINRA website Terms of Use forbid bulk copying/robots, building a database, and use with predictive-analytics/ML programs; these files link only to these generic terms.",
+   "quotes": [
+    {
+     "text": "the content and material provided through the FINRA Website shall be used ONLY for your own non-commercial personal or professional use.",
+     "url": "https://www.finra.org/terms-of-use"
+    },
+    {
+     "text": "d. develop or create a database of data using the FINRA Website, except as expressly permitted by any other terms of use on the FINRA Website;",
+     "url": "https://www.finra.org/terms-of-use"
+    },
+    {
+     "text": "e. use any process to monitor or copy the FINRA Website in bulk, or use any data mining, scraping or harvesting tools (including robots), or any similar data-gathering or extraction tools;",
+     "url": "https://www.finra.org/terms-of-use"
+    },
+    {
+     "text": "m. use any portion of the FINRA Website in the development of any software program or in conjunction with any machine learning, neural network, deep learning, predictive analytics or other artificial intelligence computer or software program, including, without limitation, by using any portion of the FINRA Website in conjunction with a model, algorithm, or process that is designed to predict trades for or within an individual portfolio, fund, or other investment vehicle;",
+     "url": "https://www.finra.org/terms-of-use"
+    },
+    {
+     "text": "Last modified: November 9, 2023",
+     "url": "https://www.finra.org/terms-of-use"
+    }
+   ],
+   "robots": "www.finra.org/robots.txt does not block /finra-data; cdn.finra.org/robots.txt returns 403 AccessDenied. Robots permission does not override the Terms of Use."
+  },
+  "FINRA_API": {
+   "verdict": "NOT USED. The sanctioned programmatic route (datasets regShoDaily, consolidatedShortInterest) needs the user's own FINRA API account and credential and acceptance of the API Terms of Service (click-through); equity data are limited to non-commercial personal or professional use. Needs the user's decision.",
+   "quotes": [
+    {
+     "text": "(d) use any process other than the Licensed APIs to monitor or copy the Licensed Materials in bulk, or use any data mining, scraping, or harvesting tools (including robots), or any similar data-gathering or extraction tools.",
+     "url": "https://developer.finra.org/finra-api-terms-service"
+    },
+    {
+     "text": "Developer and its Authorized Users may access and use the Equity Data only for Developer's non-commercial personal or professional use.",
+     "url": "https://developer.finra.org/specific-terms-equity-data"
+    },
+    {
+     "text": "... for individual investors, researchers, etc. that need access to public data provided by FINRA via the API Platform. It is not intended for commercial purposes at this time.",
+     "url": "https://developer.finra.org/docs"
+    }
+   ]
+  },
+  "Wikimedia": {
+   "verdict": "NOT DOWNLOADED. The pageviews API returned HTTP 429 three times (about 3 min, Retry-After 1/42/4 s) to the generic User-Agent; the compliant tier requires contact information in the User-Agent, which would be the user's personal detail. Data licence itself is CC0. A consent-gated fetcher (src/fetch_wiki_pageviews.py) is provided but was not run against the API.",
+   "quotes": [
+    {
+     "text": "The API requires an HTTP User-Agent header for all requests. This helps identify your app and ensures that system administrators can contact you if a problem arises. Clients making requests without a User-Agent header may be blocked without notice.",
+     "url": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html"
+    },
+    {
+     "text": "Scripts should use an informative User-Agent string with contact information, or they may be blocked without notice.",
+     "url": "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy"
+    },
+    {
+     "text": "Unidentified: Requests with no identifying characteristics other than IP address - 10 req/min; User-Agent only: Unauthenticated bot requests with a compliant User-Agent header - 200 req/min; ... limit the number of concurrent requests to 3 or fewer ... respect the Retry-After header",
+     "url": "https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits"
+    },
+    {
+     "text": "Always identify your bot clearly via its User-Agent HTTP header ... Consider if dumps are more efficient than live requests.",
+     "url": "https://wikitech.wikimedia.org/wiki/Robot_policy"
+    },
+    {
+     "text": "All Analytics datasets are available under the Creative Commons Zero (CC0) public domain dedication",
+     "url": "https://dumps.wikimedia.org/legal.html"
+    },
+    {
+     "text": "API 429 body: 'You are making too many requests to the API ... contact bot-traffic@wikimedia.org'",
+     "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
+    }
+   ],
+   "dumps": "Pageview dumps (dumps.wikimedia.org/other/pageview_complete) need no contact details but are ~0.5 GB per day (~2 TB for 2015-2026): not feasible on this shared machine."
+  }
+ },
+ "series": [
+  {
+   "name": "cftc_cot_w[legacy_fut]",
+   "file": "data/clean/cftc_cot_w.parquet",
+   "filter": "report == 'legacy_fut'",
+   "description": "Legacy COT, futures only: commercial / noncommercial / nonreportable",
+   "start": "1986-01-15",
+   "end": "2026-12-28",
+   "frequency": "semi-monthly 1986-1992, weekly 1993-2026-12-08, semiweekly from 2026-12-14",
+   "n_instruments": 71,
+   "rows": 57175,
+   "n_report_dates": 1952,
+   "timing": "positions as of the close of business on report_date (exchange trade date; Tuesday until 2026-12-08, Monday and Wednesday from 2026-12-14; other weekdays around holidays and in 1986-1992); released 15:30 ET on release_date (normally the 3rd federal business day = Friday; 2nd business day from 2026-12-14 = Wednesday/Friday; shutdown / ION / holiday delays per release_rule); known before the open of avail_date (first NYSE session after release_date, conservative) or at the close of avail_close (aggressive: trade within 30 min of the release)"
+  },
+  {
+   "name": "cftc_cot_w[legacy_comb]",
+   "file": "data/clean/cftc_cot_w.parquet",
+   "filter": "report == 'legacy_comb'",
+   "description": "Legacy COT, futures and delta-adjusted options combined",
+   "start": "1995-03-21",
+   "end": "2026-12-28",
+   "frequency": "weekly, semiweekly from 2026-12-14",
+   "n_instruments": 68,
+   "rows": 52485,
+   "n_report_dates": 1661,
+   "timing": "positions as of the close of business on report_date (exchange trade date; Tuesday until 2026-12-08, Monday and Wednesday from 2026-12-14; other weekdays around holidays and in 1986-1992); released 15:30 ET on release_date (normally the 3rd federal business day = Friday; 2nd business day from 2026-12-14 = Wednesday/Friday; shutdown / ION / holiday delays per release_rule); known before the open of avail_date (first NYSE session after release_date, conservative) or at the close of avail_close (aggressive: trade within 30 min of the release)"
+  },
+  {
+   "name": "cftc_cot_w[disagg_fut]",
+   "file": "data/clean/cftc_cot_w.parquet",
+   "filter": "report == 'disagg_fut'",
+   "description": "Disaggregated COT, futures only: producer-merchant / swap dealer / managed money / other reportable",
+   "start": "2006-06-13",
+   "end": "2026-12-28",
+   "frequency": "weekly, semiweekly from 2026-12-14",
+   "n_instruments": 8,
+   "rows": 7347,
+   "n_report_dates": 1074,
+   "timing": "positions as of the close of business on report_date (exchange trade date; Tuesday until 2026-12-08, Monday and Wednesday from 2026-12-14; other weekdays around holidays and in 1986-1992); released 15:30 ET on release_date (normally the 3rd federal business day = Friday; 2nd business day from 2026-12-14 = Wednesday/Friday; shutdown / ION / holiday delays per release_rule); known before the open of avail_date (first NYSE session after release_date, conservative) or at the close of avail_close (aggressive: trade within 30 min of the release)"
+  },
+  {
+   "name": "cftc_cot_w[disagg_comb]",
+   "file": "data/clean/cftc_cot_w.parquet",
+   "filter": "report == 'disagg_comb'",
+   "description": "Disaggregated COT, futures and options combined",
+   "start": "2006-06-13",
+   "end": "2026-12-28",
+   "frequency": "weekly, semiweekly from 2026-12-14",
+   "n_instruments": 8,
+   "rows": 7347,
+   "n_report_dates": 1074,
+   "timing": "positions as of the close of business on report_date (exchange trade date; Tuesday until 2026-12-08, Monday and Wednesday from 2026-12-14; other weekdays around holidays and in 1986-1992); released 15:30 ET on release_date (normally the 3rd federal business day = Friday; 2nd business day from 2026-12-14 = Wednesday/Friday; shutdown / ION / holiday delays per release_rule); known before the open of avail_date (first NYSE session after release_date, conservative) or at the close of avail_close (aggressive: trade within 30 min of the release)"
+  },
+  {
+   "name": "cftc_cot_w[tff_fut]",
+   "file": "data/clean/cftc_cot_w.parquet",
+   "filter": "report == 'tff_fut'",
+   "description": "Traders in Financial Futures, futures only: dealer / asset manager / leveraged funds / other reportable",
+   "start": "2006-06-13",
+   "end": "2026-12-28",
+   "frequency": "weekly, semiweekly from 2026-12-14",
+   "n_instruments": 59,
+   "rows": 31462,
+   "n_report_dates": 1074,
+   "timing": "positions as of the close of business on report_date (exchange trade date; Tuesday until 2026-12-08, Monday and Wednesday from 2026-12-14; other weekdays around holidays and in 1986-1992); released 15:30 ET on release_date (normally the 3rd federal business day = Friday; 2nd business day from 2026-12-14 = Wednesday/Friday; shutdown / ION / holiday delays per release_rule); known before the open of avail_date (first NYSE session after release_date, conservative) or at the close of avail_close (aggressive: trade within 30 min of the release)"
+  },
+  {
+   "name": "cftc_cot_w[tff_comb]",
+   "file": "data/clean/cftc_cot_w.parquet",
+   "filter": "report == 'tff_comb'",
+   "description": "Traders in Financial Futures, futures and options combined",
+   "start": "2006-06-13",
+   "end": "2026-12-28",
+   "frequency": "weekly, semiweekly from 2026-12-14",
+   "n_instruments": 59,
+   "rows": 31506,
+   "n_report_dates": 1074,
+   "timing": "positions as of the close of business on report_date (exchange trade date; Tuesday until 2026-12-08, Monday and Wednesday from 2026-12-14; other weekdays around holidays and in 1986-1992); released 15:30 ET on release_date (normally the 3rd federal business day = Friday; 2nd business day from 2026-12-14 = Wednesday/Friday; shutdown / ION / holiday delays per release_rule); known before the open of avail_date (first NYSE session after release_date, conservative) or at the close of avail_close (aggressive: trade within 30 min of the release)"
+  },
+  {
+   "name": "cftc_cot_net_w (headline positioning panel)",
+   "file": "data/clean/cftc_cot_net_w.parquet",
+   "description": "net positions / open interest per trader category for 31 headline markets; index futures are spliced/aggregated across contract sizes and venues (see outputs)",
+   "start": "1986-02-13",
+   "end": "2026-12-31",
+   "frequency": "one row per NYSE session on which a new report became available (weekly; semiweekly from 2026-12-16); forward-fill to daily",
+   "n_instruments": 30,
+   "markets": [
+    "SP500",
+    "NDX",
+    "DJIA",
+    "RUT",
+    "SP400",
+    "VIX",
+    "UST2Y",
+    "UST5Y",
+    "UST10Y",
+    "ULTRA10Y",
+    "USTBOND",
+    "ULTRABOND",
+    "EUR",
+    "JPY",
+    "GBP",
+    "CHF",
+    "CAD",
+    "AUD",
+    "MXN",
+    "NZD",
+    "DXY",
+    "BTC",
+    "ETH",
+    "SOL",
+    "XRP",
+    "GOLD",
+    "SILVER",
+    "COPPER",
+    "WTI",
+    "NATGAS"
+   ],
+   "timing": "index avail_date = first NYSE session strictly after the 15:30 ET release; every value in a row is known before that session's 09:30 ET open (row also carries report_date, release_date, release_rule, avail_close)"
+  }
+ ],
+ "coverage": {
+  "headline_panel": {
+   "SP500": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "NDX": {
+    "nc_net_oi": {
+     "first": "1996-04-29",
+     "last": "2026-12-31",
+     "n": 1601
+    },
+    "comm_net_oi": {
+     "first": "1996-04-29",
+     "last": "2026-12-31",
+     "n": 1601
+    },
+    "smallspec_net_oi": {
+     "first": "1996-04-29",
+     "last": "2026-12-31",
+     "n": 1601
+    },
+    "oi": {
+     "first": "1996-04-29",
+     "last": "2026-12-31",
+     "n": 1601
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "DJIA": {
+    "nc_net_oi": {
+     "first": "1997-10-20",
+     "last": "2026-12-31",
+     "n": 1524
+    },
+    "comm_net_oi": {
+     "first": "1997-10-20",
+     "last": "2026-12-31",
+     "n": 1524
+    },
+    "smallspec_net_oi": {
+     "first": "1997-10-20",
+     "last": "2026-12-31",
+     "n": 1524
+    },
+    "oi": {
+     "first": "1997-10-20",
+     "last": "2026-12-31",
+     "n": 1524
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "RUT": {
+    "nc_net_oi": {
+     "first": "1993-03-01",
+     "last": "2026-12-31",
+     "n": 1766
+    },
+    "comm_net_oi": {
+     "first": "1993-03-01",
+     "last": "2026-12-31",
+     "n": 1766
+    },
+    "smallspec_net_oi": {
+     "first": "1993-03-01",
+     "last": "2026-12-31",
+     "n": 1766
+    },
+    "oi": {
+     "first": "1993-03-01",
+     "last": "2026-12-31",
+     "n": 1766
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "SP400": {
+    "nc_net_oi": {
+     "first": "2002-11-11",
+     "last": "2026-12-31",
+     "n": 1256
+    },
+    "comm_net_oi": {
+     "first": "2002-11-11",
+     "last": "2026-12-31",
+     "n": 1256
+    },
+    "smallspec_net_oi": {
+     "first": "2002-11-11",
+     "last": "2026-12-31",
+     "n": 1256
+    },
+    "oi": {
+     "first": "2002-11-11",
+     "last": "2026-12-31",
+     "n": 1256
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "VIX": {
+    "nc_net_oi": {
+     "first": "2004-08-02",
+     "last": "2026-12-31",
+     "n": 1126
+    },
+    "comm_net_oi": {
+     "first": "2004-08-02",
+     "last": "2026-12-31",
+     "n": 1126
+    },
+    "smallspec_net_oi": {
+     "first": "2004-08-02",
+     "last": "2026-12-31",
+     "n": 1126
+    },
+    "oi": {
+     "first": "2004-08-02",
+     "last": "2026-12-31",
+     "n": 1126
+    },
+    "lev_net_oi": {
+     "first": "2006-09-05",
+     "last": "2026-12-31",
+     "n": 1030
+    },
+    "am_net_oi": {
+     "first": "2006-09-05",
+     "last": "2026-12-31",
+     "n": 1030
+    },
+    "dealer_net_oi": {
+     "first": "2006-09-05",
+     "last": "2026-12-31",
+     "n": 1030
+    },
+    "othrept_net_oi": {
+     "first": "2006-09-05",
+     "last": "2026-12-31",
+     "n": 1030
+    }
+   },
+   "UST2Y": {
+    "nc_net_oi": {
+     "first": "1990-07-12",
+     "last": "2026-12-31",
+     "n": 1839
+    },
+    "comm_net_oi": {
+     "first": "1990-07-12",
+     "last": "2026-12-31",
+     "n": 1839
+    },
+    "smallspec_net_oi": {
+     "first": "1990-07-12",
+     "last": "2026-12-31",
+     "n": 1839
+    },
+    "oi": {
+     "first": "1990-07-12",
+     "last": "2026-12-31",
+     "n": 1839
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "UST5Y": {
+    "nc_net_oi": {
+     "first": "1988-06-14",
+     "last": "2026-12-31",
+     "n": 1871
+    },
+    "comm_net_oi": {
+     "first": "1988-06-14",
+     "last": "2026-12-31",
+     "n": 1871
+    },
+    "smallspec_net_oi": {
+     "first": "1988-06-14",
+     "last": "2026-12-31",
+     "n": 1871
+    },
+    "oi": {
+     "first": "1988-06-14",
+     "last": "2026-12-31",
+     "n": 1871
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "UST10Y": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "ULTRA10Y": {
+    "nc_net_oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    },
+    "comm_net_oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    },
+    "smallspec_net_oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    },
+    "oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    },
+    "lev_net_oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    },
+    "am_net_oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    },
+    "dealer_net_oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    },
+    "othrept_net_oi": {
+     "first": "2016-03-14",
+     "last": "2026-12-31",
+     "n": 564
+    }
+   },
+   "USTBOND": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "ULTRABOND": {
+    "nc_net_oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    },
+    "comm_net_oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    },
+    "smallspec_net_oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    },
+    "oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    },
+    "lev_net_oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    },
+    "am_net_oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    },
+    "dealer_net_oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    },
+    "othrept_net_oi": {
+     "first": "2010-03-08",
+     "last": "2026-12-31",
+     "n": 877
+    }
+   },
+   "EUR": {
+    "nc_net_oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1458
+    },
+    "comm_net_oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1458
+    },
+    "smallspec_net_oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1458
+    },
+    "oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1458
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "JPY": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "GBP": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "CHF": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "CAD": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1899
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "AUD": {
+    "nc_net_oi": {
+     "first": "1987-02-13",
+     "last": "2026-12-31",
+     "n": 1800
+    },
+    "comm_net_oi": {
+     "first": "1987-02-13",
+     "last": "2026-12-31",
+     "n": 1800
+    },
+    "smallspec_net_oi": {
+     "first": "1987-02-13",
+     "last": "2026-12-31",
+     "n": 1800
+    },
+    "oi": {
+     "first": "1987-02-13",
+     "last": "2026-12-31",
+     "n": 1800
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "MXN": {
+    "nc_net_oi": {
+     "first": "1995-06-05",
+     "last": "2026-12-31",
+     "n": 1648
+    },
+    "comm_net_oi": {
+     "first": "1995-06-05",
+     "last": "2026-12-31",
+     "n": 1648
+    },
+    "smallspec_net_oi": {
+     "first": "1995-06-05",
+     "last": "2026-12-31",
+     "n": 1648
+    },
+    "oi": {
+     "first": "1995-06-05",
+     "last": "2026-12-31",
+     "n": 1648
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "NZD": {
+    "nc_net_oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1167
+    },
+    "comm_net_oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1167
+    },
+    "smallspec_net_oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1167
+    },
+    "oi": {
+     "first": "1999-01-19",
+     "last": "2026-12-31",
+     "n": 1167
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1068
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1068
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1068
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1068
+    }
+   },
+   "DXY": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1832
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1832
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1832
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1832
+    },
+    "lev_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "am_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "dealer_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "BTC": {
+    "nc_net_oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    },
+    "comm_net_oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    },
+    "smallspec_net_oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    },
+    "oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    },
+    "lev_net_oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    },
+    "am_net_oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    },
+    "dealer_net_oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    },
+    "othrept_net_oi": {
+     "first": "2018-04-16",
+     "last": "2026-12-31",
+     "n": 457
+    }
+   },
+   "ETH": {
+    "nc_net_oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    },
+    "comm_net_oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    },
+    "smallspec_net_oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    },
+    "oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    },
+    "lev_net_oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    },
+    "am_net_oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    },
+    "dealer_net_oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    },
+    "othrept_net_oi": {
+     "first": "2021-04-12",
+     "last": "2026-12-31",
+     "n": 301
+    }
+   },
+   "SOL": {
+    "nc_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    },
+    "comm_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    },
+    "smallspec_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    },
+    "oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    },
+    "lev_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    },
+    "am_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    },
+    "dealer_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    },
+    "othrept_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 77
+    }
+   },
+   "XRP": {
+    "nc_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    },
+    "comm_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    },
+    "smallspec_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    },
+    "oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    },
+    "lev_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    },
+    "am_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    },
+    "dealer_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    },
+    "othrept_net_oi": {
+     "first": "2025-07-28",
+     "last": "2026-12-31",
+     "n": 74
+    }
+   },
+   "GOLD": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "mm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "pm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "swap_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "SILVER": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "mm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "pm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "swap_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "COPPER": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1897
+    },
+    "mm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "pm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "swap_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "WTI": {
+    "nc_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1896
+    },
+    "comm_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1896
+    },
+    "smallspec_net_oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1896
+    },
+    "oi": {
+     "first": "1986-02-13",
+     "last": "2026-12-31",
+     "n": 1896
+    },
+    "mm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "pm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "swap_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   },
+   "NATGAS": {
+    "nc_net_oi": {
+     "first": "1990-04-25",
+     "last": "2026-12-31",
+     "n": 1842
+    },
+    "comm_net_oi": {
+     "first": "1990-04-25",
+     "last": "2026-12-31",
+     "n": 1842
+    },
+    "smallspec_net_oi": {
+     "first": "1990-04-25",
+     "last": "2026-12-31",
+     "n": 1842
+    },
+    "oi": {
+     "first": "1990-04-25",
+     "last": "2026-12-31",
+     "n": 1842
+    },
+    "mm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "pm_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "swap_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    },
+    "othrept_net_oi": {
+     "first": "2006-06-19",
+     "last": "2026-12-31",
+     "n": 1071
+    }
+   }
+  },
+  "per_code": [
+   {
+    "report": "disagg_comb",
+    "code": "023391",
+    "market": "NG_ice",
+    "group": "energy",
+    "first": "2010-01-12",
+    "last": "2026-12-28",
+    "n": 887,
+    "span_reports": 887,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_comb",
+    "code": "023651",
+    "market": "NG",
+    "group": "energy",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_comb",
+    "code": "067411",
+    "market": "CL_ice",
+    "group": "energy",
+    "first": "2009-07-28",
+    "last": "2026-12-28",
+    "n": 911,
+    "span_reports": 911,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_comb",
+    "code": "067651",
+    "market": "CL",
+    "group": "energy",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_comb",
+    "code": "084691",
+    "market": "SI",
+    "group": "metals",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_comb",
+    "code": "085692",
+    "market": "HG",
+    "group": "metals",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_comb",
+    "code": "088691",
+    "market": "GC",
+    "group": "metals",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_comb",
+    "code": "088695",
+    "market": "MGC",
+    "group": "metals",
+    "first": "2020-12-01",
+    "last": "2026-12-28",
+    "n": 179,
+    "span_reports": 319,
+    "missing_in_span": 0.4389
+   },
+   {
+    "report": "disagg_fut",
+    "code": "023391",
+    "market": "NG_ice",
+    "group": "energy",
+    "first": "2010-01-12",
+    "last": "2026-12-28",
+    "n": 887,
+    "span_reports": 887,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_fut",
+    "code": "023651",
+    "market": "NG",
+    "group": "energy",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_fut",
+    "code": "067411",
+    "market": "CL_ice",
+    "group": "energy",
+    "first": "2009-07-28",
+    "last": "2026-12-28",
+    "n": 911,
+    "span_reports": 911,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_fut",
+    "code": "067651",
+    "market": "CL",
+    "group": "energy",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_fut",
+    "code": "084691",
+    "market": "SI",
+    "group": "metals",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_fut",
+    "code": "085692",
+    "market": "HG",
+    "group": "metals",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_fut",
+    "code": "088691",
+    "market": "GC",
+    "group": "metals",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "disagg_fut",
+    "code": "088695",
+    "market": "MGC",
+    "group": "metals",
+    "first": "2020-12-01",
+    "last": "2026-12-28",
+    "n": 179,
+    "span_reports": 319,
+    "missing_in_span": 0.4389
+   },
+   {
+    "report": "legacy_comb",
+    "code": "020601",
+    "market": "ZB",
+    "group": "rates",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1660,
+    "span_reports": 1661,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_comb",
+    "code": "020604",
+    "market": "UB",
+    "group": "rates",
+    "first": "2010-03-02",
+    "last": "2026-12-28",
+    "n": 880,
+    "span_reports": 880,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "023391",
+    "market": "NG_ice",
+    "group": "energy",
+    "first": "2010-01-12",
+    "last": "2026-12-28",
+    "n": 887,
+    "span_reports": 887,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "023651",
+    "market": "NG",
+    "group": "energy",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1642,
+    "span_reports": 1661,
+    "missing_in_span": 0.0114
+   },
+   {
+    "report": "legacy_comb",
+    "code": "042601",
+    "market": "ZT",
+    "group": "rates",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1659,
+    "span_reports": 1661,
+    "missing_in_span": 0.0012
+   },
+   {
+    "report": "legacy_comb",
+    "code": "043602",
+    "market": "ZN",
+    "group": "rates",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1660,
+    "span_reports": 1661,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_comb",
+    "code": "043607",
+    "market": "TN",
+    "group": "rates",
+    "first": "2016-03-08",
+    "last": "2026-12-28",
+    "n": 564,
+    "span_reports": 566,
+    "missing_in_span": 0.0035
+   },
+   {
+    "report": "legacy_comb",
+    "code": "044601",
+    "market": "ZF",
+    "group": "rates",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1660,
+    "span_reports": 1661,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_comb",
+    "code": "067411",
+    "market": "CL_ice",
+    "group": "energy",
+    "first": "2009-07-28",
+    "last": "2026-12-28",
+    "n": 911,
+    "span_reports": 911,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "067651",
+    "market": "CL",
+    "group": "energy",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1642,
+    "span_reports": 1661,
+    "missing_in_span": 0.0114
+   },
+   {
+    "report": "legacy_comb",
+    "code": "084691",
+    "market": "SI",
+    "group": "metals",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1659,
+    "span_reports": 1661,
+    "missing_in_span": 0.0012
+   },
+   {
+    "report": "legacy_comb",
+    "code": "085692",
+    "market": "HG",
+    "group": "metals",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1659,
+    "span_reports": 1661,
+    "missing_in_span": 0.0012
+   },
+   {
+    "report": "legacy_comb",
+    "code": "088691",
+    "market": "GC",
+    "group": "metals",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1659,
+    "span_reports": 1661,
+    "missing_in_span": 0.0012
+   },
+   {
+    "report": "legacy_comb",
+    "code": "088695",
+    "market": "MGC",
+    "group": "metals",
+    "first": "2020-12-01",
+    "last": "2026-12-28",
+    "n": 179,
+    "span_reports": 319,
+    "missing_in_span": 0.4389
+   },
+   {
+    "report": "legacy_comb",
+    "code": "090741",
+    "market": "6C",
+    "group": "fx",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1660,
+    "span_reports": 1661,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_comb",
+    "code": "092741",
+    "market": "6S",
+    "group": "fx",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1658,
+    "span_reports": 1661,
+    "missing_in_span": 0.0018
+   },
+   {
+    "report": "legacy_comb",
+    "code": "094741",
+    "market": "DEM",
+    "group": "fx",
+    "first": "1995-03-21",
+    "last": "2000-03-07",
+    "n": 260,
+    "span_reports": 260,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "095741",
+    "market": "6M",
+    "group": "fx",
+    "first": "1995-05-23",
+    "last": "2026-12-28",
+    "n": 1651,
+    "span_reports": 1652,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_comb",
+    "code": "096742",
+    "market": "6B",
+    "group": "fx",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1660,
+    "span_reports": 1661,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_comb",
+    "code": "097741",
+    "market": "6J",
+    "group": "fx",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1660,
+    "span_reports": 1661,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_comb",
+    "code": "098662",
+    "market": "DX",
+    "group": "fx",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1597,
+    "span_reports": 1661,
+    "missing_in_span": 0.0385
+   },
+   {
+    "report": "legacy_comb",
+    "code": "099741",
+    "market": "6E",
+    "group": "fx",
+    "first": "1999-01-05",
+    "last": "2026-12-28",
+    "n": 1462,
+    "span_reports": 1463,
+    "missing_in_span": 0.0007
+   },
+   {
+    "report": "legacy_comb",
+    "code": "112741",
+    "market": "6N",
+    "group": "fx",
+    "first": "1999-01-05",
+    "last": "2026-12-28",
+    "n": 1170,
+    "span_reports": 1463,
+    "missing_in_span": 0.2003
+   },
+   {
+    "report": "legacy_comb",
+    "code": "1170E1",
+    "market": "VX",
+    "group": "volatility",
+    "first": "2004-07-27",
+    "last": "2026-12-28",
+    "n": 1129,
+    "span_reports": 1172,
+    "missing_in_span": 0.0367
+   },
+   {
+    "report": "legacy_comb",
+    "code": "12460+",
+    "market": "DJ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "124601",
+    "market": "DJ_big",
+    "group": "equity_index",
+    "first": "1997-10-07",
+    "last": "2014-12-16",
+    "n": 699,
+    "span_reports": 899,
+    "missing_in_span": 0.2225
+   },
+   {
+    "report": "legacy_comb",
+    "code": "124603",
+    "market": "YM",
+    "group": "equity_index",
+    "first": "2002-05-21",
+    "last": "2026-12-28",
+    "n": 1281,
+    "span_reports": 1287,
+    "missing_in_span": 0.0047
+   },
+   {
+    "report": "legacy_comb",
+    "code": "124608",
+    "market": "YM_micro",
+    "group": "equity_index",
+    "first": "2022-07-26",
+    "last": "2026-12-16",
+    "n": 94,
+    "span_reports": 231,
+    "missing_in_span": 0.5931
+   },
+   {
+    "report": "legacy_comb",
+    "code": "1330E1",
+    "market": "BTC_cboe",
+    "group": "crypto",
+    "first": "2017-12-19",
+    "last": "2019-04-30",
+    "n": 72,
+    "span_reports": 72,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "133741",
+    "market": "BTC",
+    "group": "crypto",
+    "first": "2018-04-10",
+    "last": "2026-12-28",
+    "n": 457,
+    "span_reports": 457,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "133742",
+    "market": "BTC_micro",
+    "group": "crypto",
+    "first": "2021-05-04",
+    "last": "2026-12-28",
+    "n": 297,
+    "span_reports": 297,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "133LM1",
+    "market": "BTC_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-07",
+    "last": "2026-12-28",
+    "n": 166,
+    "span_reports": 166,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "133LM4",
+    "market": "BTC_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874+",
+    "market": "ES_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "138741",
+    "market": "ES_big",
+    "group": "equity_index",
+    "first": "1995-03-21",
+    "last": "2021-09-14",
+    "n": 1379,
+    "span_reports": 1384,
+    "missing_in_span": 0.0036
+   },
+   {
+    "report": "legacy_comb",
+    "code": "138747",
+    "market": "XAY",
+    "group": "equity_sector",
+    "first": "2018-06-12",
+    "last": "2026-06-02",
+    "n": 6,
+    "span_reports": 417,
+    "missing_in_span": 0.9856
+   },
+   {
+    "report": "legacy_comb",
+    "code": "138748",
+    "market": "XAP",
+    "group": "equity_sector",
+    "first": "2017-09-12",
+    "last": "2026-12-28",
+    "n": 319,
+    "span_reports": 487,
+    "missing_in_span": 0.345
+   },
+   {
+    "report": "legacy_comb",
+    "code": "138749",
+    "market": "XAE",
+    "group": "equity_sector",
+    "first": "2017-12-05",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 475,
+    "missing_in_span": 0.0842
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874A",
+    "market": "ES",
+    "group": "equity_index",
+    "first": "1997-09-16",
+    "last": "2026-12-28",
+    "n": 1524,
+    "span_reports": 1531,
+    "missing_in_span": 0.0046
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874C",
+    "market": "XAF",
+    "group": "equity_sector",
+    "first": "2017-05-30",
+    "last": "2026-12-28",
+    "n": 446,
+    "span_reports": 502,
+    "missing_in_span": 0.1116
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874E",
+    "market": "XAV",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 245,
+    "span_reports": 500,
+    "missing_in_span": 0.51
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874F",
+    "market": "XAI",
+    "group": "equity_sector",
+    "first": "2018-08-21",
+    "last": "2026-12-16",
+    "n": 174,
+    "span_reports": 436,
+    "missing_in_span": 0.6009
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874H",
+    "market": "XAB",
+    "group": "equity_sector",
+    "first": "2018-10-30",
+    "last": "2026-12-16",
+    "n": 66,
+    "span_reports": 426,
+    "missing_in_span": 0.8451
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874I",
+    "market": "XAK",
+    "group": "equity_sector",
+    "first": "2017-12-12",
+    "last": "2026-12-16",
+    "n": 197,
+    "span_reports": 472,
+    "missing_in_span": 0.5826
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874J",
+    "market": "XAU",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 500,
+    "missing_in_span": 0.13
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874P",
+    "market": "XAZ",
+    "group": "equity_sector",
+    "first": "2024-02-27",
+    "last": "2026-12-28",
+    "n": 87,
+    "span_reports": 150,
+    "missing_in_span": 0.42
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874R",
+    "market": "XAR",
+    "group": "equity_sector",
+    "first": "2024-01-16",
+    "last": "2025-09-16",
+    "n": 28,
+    "span_reports": 88,
+    "missing_in_span": 0.6818
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874U",
+    "market": "ES_micro",
+    "group": "equity_index",
+    "first": "2020-07-28",
+    "last": "2026-12-28",
+    "n": 292,
+    "span_reports": 337,
+    "missing_in_span": 0.1335
+   },
+   {
+    "report": "legacy_comb",
+    "code": "146021",
+    "market": "ETH",
+    "group": "crypto",
+    "first": "2021-04-06",
+    "last": "2026-12-28",
+    "n": 301,
+    "span_reports": 301,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "146022",
+    "market": "ETH_micro",
+    "group": "crypto",
+    "first": "2021-12-14",
+    "last": "2026-12-28",
+    "n": 265,
+    "span_reports": 265,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "146LM1",
+    "market": "ETH_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-14",
+    "last": "2026-12-28",
+    "n": 165,
+    "span_reports": 165,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "146LM3",
+    "market": "ETH_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "176740",
+    "market": "XRP",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 74,
+    "span_reports": 77,
+    "missing_in_span": 0.039
+   },
+   {
+    "report": "legacy_comb",
+    "code": "177741",
+    "market": "SOL",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "177742",
+    "market": "SOL_micro",
+    "group": "crypto",
+    "first": "2025-08-26",
+    "last": "2026-10-27",
+    "n": 42,
+    "span_reports": 62,
+    "missing_in_span": 0.3226
+   },
+   {
+    "report": "legacy_comb",
+    "code": "177LM1",
+    "market": "SOL_nano_cb",
+    "group": "crypto",
+    "first": "2025-02-25",
+    "last": "2026-12-28",
+    "n": 98,
+    "span_reports": 98,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "177LM3",
+    "market": "SOL_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-08-19",
+    "last": "2026-12-28",
+    "n": 73,
+    "span_reports": 73,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "20974+",
+    "market": "NQ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "209741",
+    "market": "NQ_big",
+    "group": "equity_index",
+    "first": "1996-04-16",
+    "last": "2015-06-16",
+    "n": 867,
+    "span_reports": 1002,
+    "missing_in_span": 0.1347
+   },
+   {
+    "report": "legacy_comb",
+    "code": "209742",
+    "market": "NQ",
+    "group": "equity_index",
+    "first": "1999-06-22",
+    "last": "2026-12-28",
+    "n": 1438,
+    "span_reports": 1439,
+    "missing_in_span": 0.0007
+   },
+   {
+    "report": "legacy_comb",
+    "code": "209747",
+    "market": "NQ_micro",
+    "group": "equity_index",
+    "first": "2020-08-04",
+    "last": "2026-12-28",
+    "n": 323,
+    "span_reports": 336,
+    "missing_in_span": 0.0387
+   },
+   {
+    "report": "legacy_comb",
+    "code": "232741",
+    "market": "6A",
+    "group": "fx",
+    "first": "1995-03-21",
+    "last": "2026-12-28",
+    "n": 1634,
+    "span_reports": 1661,
+    "missing_in_span": 0.0163
+   },
+   {
+    "report": "legacy_comb",
+    "code": "239741",
+    "market": "RTY_big_cme",
+    "group": "equity_index",
+    "first": "1995-03-21",
+    "last": "2008-09-16",
+    "n": 705,
+    "span_reports": 706,
+    "missing_in_span": 0.0014
+   },
+   {
+    "report": "legacy_comb",
+    "code": "239742",
+    "market": "RTY",
+    "group": "equity_index",
+    "first": "2002-08-13",
+    "last": "2026-12-28",
+    "n": 803,
+    "span_reports": 1275,
+    "missing_in_span": 0.3702
+   },
+   {
+    "report": "legacy_comb",
+    "code": "239747",
+    "market": "RTY_micro",
+    "group": "equity_index",
+    "first": "2021-11-30",
+    "last": "2026-12-28",
+    "n": 155,
+    "span_reports": 267,
+    "missing_in_span": 0.4195
+   },
+   {
+    "report": "legacy_comb",
+    "code": "239777",
+    "market": "RTY_big_ice",
+    "group": "equity_index",
+    "first": "2008-09-30",
+    "last": "2008-12-16",
+    "n": 12,
+    "span_reports": 12,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "23977A",
+    "market": "RTY_mini_ice",
+    "group": "equity_index",
+    "first": "2008-07-08",
+    "last": "2018-06-05",
+    "n": 518,
+    "span_reports": 518,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_comb",
+    "code": "33874A",
+    "market": "EMD",
+    "group": "equity_index",
+    "first": "2002-11-05",
+    "last": "2026-12-28",
+    "n": 1259,
+    "span_reports": 1263,
+    "missing_in_span": 0.0032
+   },
+   {
+    "report": "legacy_fut",
+    "code": "020601",
+    "market": "ZB",
+    "group": "rates",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1951,
+    "span_reports": 1952,
+    "missing_in_span": 0.0005
+   },
+   {
+    "report": "legacy_fut",
+    "code": "020604",
+    "market": "UB",
+    "group": "rates",
+    "first": "2010-03-02",
+    "last": "2026-12-28",
+    "n": 880,
+    "span_reports": 880,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "023391",
+    "market": "NG_ice",
+    "group": "energy",
+    "first": "2010-01-12",
+    "last": "2026-12-28",
+    "n": 887,
+    "span_reports": 887,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "023651",
+    "market": "NG",
+    "group": "energy",
+    "first": "1990-04-12",
+    "last": "2026-12-28",
+    "n": 1847,
+    "span_reports": 1850,
+    "missing_in_span": 0.0016
+   },
+   {
+    "report": "legacy_fut",
+    "code": "042601",
+    "market": "ZT",
+    "group": "rates",
+    "first": "1990-06-29",
+    "last": "2026-12-28",
+    "n": 1843,
+    "span_reports": 1845,
+    "missing_in_span": 0.0011
+   },
+   {
+    "report": "legacy_fut",
+    "code": "043602",
+    "market": "ZN",
+    "group": "rates",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1951,
+    "span_reports": 1952,
+    "missing_in_span": 0.0005
+   },
+   {
+    "report": "legacy_fut",
+    "code": "043607",
+    "market": "TN",
+    "group": "rates",
+    "first": "2016-03-08",
+    "last": "2026-12-28",
+    "n": 564,
+    "span_reports": 566,
+    "missing_in_span": 0.0035
+   },
+   {
+    "report": "legacy_fut",
+    "code": "044601",
+    "market": "ZF",
+    "group": "rates",
+    "first": "1988-05-31",
+    "last": "2026-12-28",
+    "n": 1894,
+    "span_reports": 1895,
+    "missing_in_span": 0.0005
+   },
+   {
+    "report": "legacy_fut",
+    "code": "067411",
+    "market": "CL_ice",
+    "group": "energy",
+    "first": "2009-07-28",
+    "last": "2026-12-28",
+    "n": 911,
+    "span_reports": 911,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "067651",
+    "market": "CL",
+    "group": "energy",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1949,
+    "span_reports": 1952,
+    "missing_in_span": 0.0015
+   },
+   {
+    "report": "legacy_fut",
+    "code": "084691",
+    "market": "SI",
+    "group": "metals",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1950,
+    "span_reports": 1952,
+    "missing_in_span": 0.001
+   },
+   {
+    "report": "legacy_fut",
+    "code": "085691",
+    "market": "HG_old",
+    "group": "metals",
+    "first": "1986-01-15",
+    "last": "1989-12-15",
+    "n": 95,
+    "span_reports": 95,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "085692",
+    "market": "HG",
+    "group": "metals",
+    "first": "1989-07-31",
+    "last": "2026-12-28",
+    "n": 1865,
+    "span_reports": 1867,
+    "missing_in_span": 0.0011
+   },
+   {
+    "report": "legacy_fut",
+    "code": "088691",
+    "market": "GC",
+    "group": "metals",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1950,
+    "span_reports": 1952,
+    "missing_in_span": 0.001
+   },
+   {
+    "report": "legacy_fut",
+    "code": "088695",
+    "market": "MGC",
+    "group": "metals",
+    "first": "2020-12-01",
+    "last": "2026-12-28",
+    "n": 179,
+    "span_reports": 319,
+    "missing_in_span": 0.4389
+   },
+   {
+    "report": "legacy_fut",
+    "code": "090741",
+    "market": "6C",
+    "group": "fx",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1951,
+    "span_reports": 1952,
+    "missing_in_span": 0.0005
+   },
+   {
+    "report": "legacy_fut",
+    "code": "092741",
+    "market": "6S",
+    "group": "fx",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1949,
+    "span_reports": 1952,
+    "missing_in_span": 0.0015
+   },
+   {
+    "report": "legacy_fut",
+    "code": "094741",
+    "market": "DEM",
+    "group": "fx",
+    "first": "1986-01-15",
+    "last": "2000-03-07",
+    "n": 550,
+    "span_reports": 551,
+    "missing_in_span": 0.0018
+   },
+   {
+    "report": "legacy_fut",
+    "code": "095741",
+    "market": "6M",
+    "group": "fx",
+    "first": "1995-05-23",
+    "last": "2026-12-28",
+    "n": 1652,
+    "span_reports": 1653,
+    "missing_in_span": 0.0006
+   },
+   {
+    "report": "legacy_fut",
+    "code": "096741",
+    "market": "6B_old",
+    "group": "fx",
+    "first": "1986-01-15",
+    "last": "1988-05-31",
+    "n": 58,
+    "span_reports": 58,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "096742",
+    "market": "6B",
+    "group": "fx",
+    "first": "1988-04-29",
+    "last": "2026-12-28",
+    "n": 1896,
+    "span_reports": 1897,
+    "missing_in_span": 0.0005
+   },
+   {
+    "report": "legacy_fut",
+    "code": "097741",
+    "market": "6J",
+    "group": "fx",
+    "first": "1986-01-15",
+    "last": "2026-12-28",
+    "n": 1951,
+    "span_reports": 1952,
+    "missing_in_span": 0.0005
+   },
+   {
+    "report": "legacy_fut",
+    "code": "098661",
+    "market": "DX_old",
+    "group": "fx",
+    "first": "1986-01-15",
+    "last": "1992-06-15",
+    "n": 155,
+    "span_reports": 155,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "098662",
+    "market": "DX",
+    "group": "fx",
+    "first": "1992-05-29",
+    "last": "2026-12-28",
+    "n": 1732,
+    "span_reports": 1799,
+    "missing_in_span": 0.0372
+   },
+   {
+    "report": "legacy_fut",
+    "code": "099741",
+    "market": "6E",
+    "group": "fx",
+    "first": "1999-01-05",
+    "last": "2026-12-28",
+    "n": 1462,
+    "span_reports": 1463,
+    "missing_in_span": 0.0007
+   },
+   {
+    "report": "legacy_fut",
+    "code": "099741",
+    "market": "ECU",
+    "group": "fx",
+    "first": "1986-01-15",
+    "last": "1986-08-29",
+    "n": 10,
+    "span_reports": 16,
+    "missing_in_span": 0.375
+   },
+   {
+    "report": "legacy_fut",
+    "code": "112741",
+    "market": "6N",
+    "group": "fx",
+    "first": "1999-01-05",
+    "last": "2026-12-28",
+    "n": 1170,
+    "span_reports": 1463,
+    "missing_in_span": 0.2003
+   },
+   {
+    "report": "legacy_fut",
+    "code": "1170E1",
+    "market": "VX",
+    "group": "volatility",
+    "first": "2004-07-27",
+    "last": "2026-12-28",
+    "n": 1129,
+    "span_reports": 1172,
+    "missing_in_span": 0.0367
+   },
+   {
+    "report": "legacy_fut",
+    "code": "12460+",
+    "market": "DJ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "124601",
+    "market": "DJ_big",
+    "group": "equity_index",
+    "first": "1997-10-07",
+    "last": "2014-12-16",
+    "n": 698,
+    "span_reports": 900,
+    "missing_in_span": 0.2244
+   },
+   {
+    "report": "legacy_fut",
+    "code": "124603",
+    "market": "YM",
+    "group": "equity_index",
+    "first": "2002-05-21",
+    "last": "2026-12-28",
+    "n": 1281,
+    "span_reports": 1287,
+    "missing_in_span": 0.0047
+   },
+   {
+    "report": "legacy_fut",
+    "code": "124608",
+    "market": "YM_micro",
+    "group": "equity_index",
+    "first": "2022-07-26",
+    "last": "2026-12-16",
+    "n": 94,
+    "span_reports": 231,
+    "missing_in_span": 0.5931
+   },
+   {
+    "report": "legacy_fut",
+    "code": "1330E1",
+    "market": "BTC_cboe",
+    "group": "crypto",
+    "first": "2017-12-19",
+    "last": "2019-04-30",
+    "n": 72,
+    "span_reports": 72,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "133741",
+    "market": "BTC",
+    "group": "crypto",
+    "first": "2018-04-10",
+    "last": "2026-12-28",
+    "n": 457,
+    "span_reports": 457,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "133742",
+    "market": "BTC_micro",
+    "group": "crypto",
+    "first": "2021-05-04",
+    "last": "2026-12-28",
+    "n": 297,
+    "span_reports": 297,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "133LM1",
+    "market": "BTC_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-07",
+    "last": "2026-12-28",
+    "n": 166,
+    "span_reports": 166,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "133LM4",
+    "market": "BTC_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874+",
+    "market": "ES_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "138741",
+    "market": "ES_big",
+    "group": "equity_index",
+    "first": "1986-01-15",
+    "last": "2021-09-14",
+    "n": 1632,
+    "span_reports": 1675,
+    "missing_in_span": 0.0257
+   },
+   {
+    "report": "legacy_fut",
+    "code": "138747",
+    "market": "XAY",
+    "group": "equity_sector",
+    "first": "2018-06-12",
+    "last": "2026-06-02",
+    "n": 6,
+    "span_reports": 417,
+    "missing_in_span": 0.9856
+   },
+   {
+    "report": "legacy_fut",
+    "code": "138748",
+    "market": "XAP",
+    "group": "equity_sector",
+    "first": "2017-09-12",
+    "last": "2026-12-28",
+    "n": 319,
+    "span_reports": 487,
+    "missing_in_span": 0.345
+   },
+   {
+    "report": "legacy_fut",
+    "code": "138749",
+    "market": "XAE",
+    "group": "equity_sector",
+    "first": "2017-12-05",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 475,
+    "missing_in_span": 0.0842
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874A",
+    "market": "ES",
+    "group": "equity_index",
+    "first": "1997-09-16",
+    "last": "2026-12-28",
+    "n": 1525,
+    "span_reports": 1532,
+    "missing_in_span": 0.0046
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874C",
+    "market": "XAF",
+    "group": "equity_sector",
+    "first": "2017-05-30",
+    "last": "2026-12-28",
+    "n": 446,
+    "span_reports": 502,
+    "missing_in_span": 0.1116
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874E",
+    "market": "XAV",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 245,
+    "span_reports": 500,
+    "missing_in_span": 0.51
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874F",
+    "market": "XAI",
+    "group": "equity_sector",
+    "first": "2018-08-21",
+    "last": "2026-12-16",
+    "n": 174,
+    "span_reports": 436,
+    "missing_in_span": 0.6009
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874H",
+    "market": "XAB",
+    "group": "equity_sector",
+    "first": "2018-10-30",
+    "last": "2026-12-16",
+    "n": 66,
+    "span_reports": 426,
+    "missing_in_span": 0.8451
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874I",
+    "market": "XAK",
+    "group": "equity_sector",
+    "first": "2017-12-12",
+    "last": "2026-12-16",
+    "n": 197,
+    "span_reports": 472,
+    "missing_in_span": 0.5826
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874J",
+    "market": "XAU",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 500,
+    "missing_in_span": 0.13
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874P",
+    "market": "XAZ",
+    "group": "equity_sector",
+    "first": "2024-02-27",
+    "last": "2026-12-28",
+    "n": 87,
+    "span_reports": 150,
+    "missing_in_span": 0.42
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874R",
+    "market": "XAR",
+    "group": "equity_sector",
+    "first": "2024-01-16",
+    "last": "2025-09-16",
+    "n": 28,
+    "span_reports": 88,
+    "missing_in_span": 0.6818
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874U",
+    "market": "ES_micro",
+    "group": "equity_index",
+    "first": "2020-07-28",
+    "last": "2026-12-28",
+    "n": 291,
+    "span_reports": 337,
+    "missing_in_span": 0.1365
+   },
+   {
+    "report": "legacy_fut",
+    "code": "146021",
+    "market": "ETH",
+    "group": "crypto",
+    "first": "2021-04-06",
+    "last": "2026-12-28",
+    "n": 301,
+    "span_reports": 301,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "146022",
+    "market": "ETH_micro",
+    "group": "crypto",
+    "first": "2021-12-14",
+    "last": "2026-12-28",
+    "n": 265,
+    "span_reports": 265,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "146LM1",
+    "market": "ETH_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-14",
+    "last": "2026-12-28",
+    "n": 165,
+    "span_reports": 165,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "146LM3",
+    "market": "ETH_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "176740",
+    "market": "XRP",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 74,
+    "span_reports": 77,
+    "missing_in_span": 0.039
+   },
+   {
+    "report": "legacy_fut",
+    "code": "177741",
+    "market": "SOL",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "177742",
+    "market": "SOL_micro",
+    "group": "crypto",
+    "first": "2025-08-26",
+    "last": "2026-10-27",
+    "n": 40,
+    "span_reports": 62,
+    "missing_in_span": 0.3548
+   },
+   {
+    "report": "legacy_fut",
+    "code": "177LM1",
+    "market": "SOL_nano_cb",
+    "group": "crypto",
+    "first": "2025-02-25",
+    "last": "2026-12-28",
+    "n": 98,
+    "span_reports": 98,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "177LM3",
+    "market": "SOL_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-08-19",
+    "last": "2026-12-28",
+    "n": 73,
+    "span_reports": 73,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "20974+",
+    "market": "NQ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "209741",
+    "market": "NQ_big",
+    "group": "equity_index",
+    "first": "1996-04-16",
+    "last": "2015-06-16",
+    "n": 868,
+    "span_reports": 1003,
+    "missing_in_span": 0.1346
+   },
+   {
+    "report": "legacy_fut",
+    "code": "209742",
+    "market": "NQ",
+    "group": "equity_index",
+    "first": "1999-06-22",
+    "last": "2026-12-28",
+    "n": 1438,
+    "span_reports": 1439,
+    "missing_in_span": 0.0007
+   },
+   {
+    "report": "legacy_fut",
+    "code": "209747",
+    "market": "NQ_micro",
+    "group": "equity_index",
+    "first": "2020-08-04",
+    "last": "2026-12-28",
+    "n": 321,
+    "span_reports": 336,
+    "missing_in_span": 0.0446
+   },
+   {
+    "report": "legacy_fut",
+    "code": "232741",
+    "market": "6A",
+    "group": "fx",
+    "first": "1987-01-30",
+    "last": "2026-12-28",
+    "n": 1814,
+    "span_reports": 1927,
+    "missing_in_span": 0.0586
+   },
+   {
+    "report": "legacy_fut",
+    "code": "239741",
+    "market": "RTY_big_cme",
+    "group": "equity_index",
+    "first": "1993-02-16",
+    "last": "2008-09-16",
+    "n": 815,
+    "span_reports": 816,
+    "missing_in_span": 0.0012
+   },
+   {
+    "report": "legacy_fut",
+    "code": "239742",
+    "market": "RTY",
+    "group": "equity_index",
+    "first": "2002-08-13",
+    "last": "2026-12-28",
+    "n": 803,
+    "span_reports": 1275,
+    "missing_in_span": 0.3702
+   },
+   {
+    "report": "legacy_fut",
+    "code": "239747",
+    "market": "RTY_micro",
+    "group": "equity_index",
+    "first": "2021-11-30",
+    "last": "2026-12-28",
+    "n": 155,
+    "span_reports": 267,
+    "missing_in_span": 0.4195
+   },
+   {
+    "report": "legacy_fut",
+    "code": "239777",
+    "market": "RTY_big_ice",
+    "group": "equity_index",
+    "first": "2008-09-30",
+    "last": "2008-12-16",
+    "n": 12,
+    "span_reports": 12,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "23977A",
+    "market": "RTY_mini_ice",
+    "group": "equity_index",
+    "first": "2008-07-22",
+    "last": "2018-06-05",
+    "n": 516,
+    "span_reports": 516,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "legacy_fut",
+    "code": "33874A",
+    "market": "EMD",
+    "group": "equity_index",
+    "first": "2002-11-05",
+    "last": "2026-12-28",
+    "n": 1259,
+    "span_reports": 1263,
+    "missing_in_span": 0.0032
+   },
+   {
+    "report": "tff_comb",
+    "code": "020601",
+    "market": "ZB",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "020604",
+    "market": "UB",
+    "group": "rates",
+    "first": "2010-03-02",
+    "last": "2026-12-28",
+    "n": 880,
+    "span_reports": 880,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "042601",
+    "market": "ZT",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "043602",
+    "market": "ZN",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "043607",
+    "market": "TN",
+    "group": "rates",
+    "first": "2016-03-08",
+    "last": "2026-12-28",
+    "n": 564,
+    "span_reports": 566,
+    "missing_in_span": 0.0035
+   },
+   {
+    "report": "tff_comb",
+    "code": "044601",
+    "market": "ZF",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "090741",
+    "market": "6C",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "092741",
+    "market": "6S",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "095741",
+    "market": "6M",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "096742",
+    "market": "6B",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "097741",
+    "market": "6J",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "098662",
+    "market": "DX",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "099741",
+    "market": "6E",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "112741",
+    "market": "6N",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1071,
+    "span_reports": 1074,
+    "missing_in_span": 0.0028
+   },
+   {
+    "report": "tff_comb",
+    "code": "1170E1",
+    "market": "VX",
+    "group": "volatility",
+    "first": "2006-08-29",
+    "last": "2026-12-28",
+    "n": 1033,
+    "span_reports": 1063,
+    "missing_in_span": 0.0282
+   },
+   {
+    "report": "tff_comb",
+    "code": "12460+",
+    "market": "DJ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "124601",
+    "market": "DJ_big",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2014-12-16",
+    "n": 246,
+    "span_reports": 445,
+    "missing_in_span": 0.4472
+   },
+   {
+    "report": "tff_comb",
+    "code": "124603",
+    "market": "YM",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "124608",
+    "market": "YM_micro",
+    "group": "equity_index",
+    "first": "2022-07-26",
+    "last": "2026-12-16",
+    "n": 94,
+    "span_reports": 231,
+    "missing_in_span": 0.5931
+   },
+   {
+    "report": "tff_comb",
+    "code": "1330E1",
+    "market": "BTC_cboe",
+    "group": "crypto",
+    "first": "2017-12-19",
+    "last": "2019-05-07",
+    "n": 73,
+    "span_reports": 73,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "133741",
+    "market": "BTC",
+    "group": "crypto",
+    "first": "2018-04-10",
+    "last": "2026-12-28",
+    "n": 457,
+    "span_reports": 457,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "133742",
+    "market": "BTC_micro",
+    "group": "crypto",
+    "first": "2021-05-04",
+    "last": "2026-12-28",
+    "n": 297,
+    "span_reports": 297,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "133LM1",
+    "market": "BTC_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-07",
+    "last": "2026-12-28",
+    "n": 166,
+    "span_reports": 166,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "133LM4",
+    "market": "BTC_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874+",
+    "market": "ES_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "138741",
+    "market": "ES_big",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2021-09-14",
+    "n": 793,
+    "span_reports": 797,
+    "missing_in_span": 0.005
+   },
+   {
+    "report": "tff_comb",
+    "code": "138747",
+    "market": "XAY",
+    "group": "equity_sector",
+    "first": "2018-06-12",
+    "last": "2026-06-02",
+    "n": 6,
+    "span_reports": 417,
+    "missing_in_span": 0.9856
+   },
+   {
+    "report": "tff_comb",
+    "code": "138748",
+    "market": "XAP",
+    "group": "equity_sector",
+    "first": "2017-09-12",
+    "last": "2026-12-28",
+    "n": 319,
+    "span_reports": 487,
+    "missing_in_span": 0.345
+   },
+   {
+    "report": "tff_comb",
+    "code": "138749",
+    "market": "XAE",
+    "group": "equity_sector",
+    "first": "2017-12-05",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 475,
+    "missing_in_span": 0.0842
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874A",
+    "market": "ES",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874C",
+    "market": "XAF",
+    "group": "equity_sector",
+    "first": "2017-05-30",
+    "last": "2026-12-28",
+    "n": 446,
+    "span_reports": 502,
+    "missing_in_span": 0.1116
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874E",
+    "market": "XAV",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 245,
+    "span_reports": 500,
+    "missing_in_span": 0.51
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874F",
+    "market": "XAI",
+    "group": "equity_sector",
+    "first": "2018-08-21",
+    "last": "2026-12-16",
+    "n": 174,
+    "span_reports": 436,
+    "missing_in_span": 0.6009
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874H",
+    "market": "XAB",
+    "group": "equity_sector",
+    "first": "2018-10-30",
+    "last": "2026-12-16",
+    "n": 66,
+    "span_reports": 426,
+    "missing_in_span": 0.8451
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874I",
+    "market": "XAK",
+    "group": "equity_sector",
+    "first": "2017-12-12",
+    "last": "2026-12-16",
+    "n": 197,
+    "span_reports": 472,
+    "missing_in_span": 0.5826
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874J",
+    "market": "XAU",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 500,
+    "missing_in_span": 0.13
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874P",
+    "market": "XAZ",
+    "group": "equity_sector",
+    "first": "2024-02-27",
+    "last": "2026-12-28",
+    "n": 87,
+    "span_reports": 150,
+    "missing_in_span": 0.42
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874R",
+    "market": "XAR",
+    "group": "equity_sector",
+    "first": "2024-01-16",
+    "last": "2025-09-16",
+    "n": 28,
+    "span_reports": 88,
+    "missing_in_span": 0.6818
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874U",
+    "market": "ES_micro",
+    "group": "equity_index",
+    "first": "2020-07-28",
+    "last": "2026-12-28",
+    "n": 292,
+    "span_reports": 337,
+    "missing_in_span": 0.1335
+   },
+   {
+    "report": "tff_comb",
+    "code": "146021",
+    "market": "ETH",
+    "group": "crypto",
+    "first": "2021-04-06",
+    "last": "2026-12-28",
+    "n": 301,
+    "span_reports": 301,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "146022",
+    "market": "ETH_micro",
+    "group": "crypto",
+    "first": "2021-12-14",
+    "last": "2026-12-28",
+    "n": 265,
+    "span_reports": 265,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "146LM1",
+    "market": "ETH_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-14",
+    "last": "2026-12-28",
+    "n": 165,
+    "span_reports": 165,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "146LM3",
+    "market": "ETH_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "176740",
+    "market": "XRP",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 74,
+    "span_reports": 77,
+    "missing_in_span": 0.039
+   },
+   {
+    "report": "tff_comb",
+    "code": "177741",
+    "market": "SOL",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "177742",
+    "market": "SOL_micro",
+    "group": "crypto",
+    "first": "2025-08-26",
+    "last": "2026-10-27",
+    "n": 42,
+    "span_reports": 62,
+    "missing_in_span": 0.3226
+   },
+   {
+    "report": "tff_comb",
+    "code": "177LM1",
+    "market": "SOL_nano_cb",
+    "group": "crypto",
+    "first": "2025-02-25",
+    "last": "2026-12-28",
+    "n": 98,
+    "span_reports": 98,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "177LM3",
+    "market": "SOL_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-08-19",
+    "last": "2026-12-28",
+    "n": 73,
+    "span_reports": 73,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "20974+",
+    "market": "NQ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "209741",
+    "market": "NQ_big",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2015-06-16",
+    "n": 337,
+    "span_reports": 471,
+    "missing_in_span": 0.2845
+   },
+   {
+    "report": "tff_comb",
+    "code": "209742",
+    "market": "NQ",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "209747",
+    "market": "NQ_micro",
+    "group": "equity_index",
+    "first": "2020-08-04",
+    "last": "2026-12-28",
+    "n": 323,
+    "span_reports": 336,
+    "missing_in_span": 0.0387
+   },
+   {
+    "report": "tff_comb",
+    "code": "232741",
+    "market": "6A",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "239741",
+    "market": "RTY_big_cme",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2008-09-16",
+    "n": 119,
+    "span_reports": 119,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "239742",
+    "market": "RTY",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 610,
+    "span_reports": 1074,
+    "missing_in_span": 0.432
+   },
+   {
+    "report": "tff_comb",
+    "code": "239747",
+    "market": "RTY_micro",
+    "group": "equity_index",
+    "first": "2021-11-30",
+    "last": "2026-12-28",
+    "n": 155,
+    "span_reports": 267,
+    "missing_in_span": 0.4195
+   },
+   {
+    "report": "tff_comb",
+    "code": "239777",
+    "market": "RTY_big_ice",
+    "group": "equity_index",
+    "first": "2008-09-30",
+    "last": "2008-12-16",
+    "n": 12,
+    "span_reports": 12,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "23977A",
+    "market": "RTY_mini_ice",
+    "group": "equity_index",
+    "first": "2008-07-08",
+    "last": "2018-06-05",
+    "n": 518,
+    "span_reports": 518,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_comb",
+    "code": "33874A",
+    "market": "EMD",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "020601",
+    "market": "ZB",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "020604",
+    "market": "UB",
+    "group": "rates",
+    "first": "2010-03-02",
+    "last": "2026-12-28",
+    "n": 880,
+    "span_reports": 880,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "042601",
+    "market": "ZT",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "043602",
+    "market": "ZN",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "043607",
+    "market": "TN",
+    "group": "rates",
+    "first": "2016-03-08",
+    "last": "2026-12-28",
+    "n": 564,
+    "span_reports": 566,
+    "missing_in_span": 0.0035
+   },
+   {
+    "report": "tff_fut",
+    "code": "044601",
+    "market": "ZF",
+    "group": "rates",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "090741",
+    "market": "6C",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "092741",
+    "market": "6S",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "095741",
+    "market": "6M",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "096742",
+    "market": "6B",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "097741",
+    "market": "6J",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "098662",
+    "market": "DX",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "099741",
+    "market": "6E",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "112741",
+    "market": "6N",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1071,
+    "span_reports": 1074,
+    "missing_in_span": 0.0028
+   },
+   {
+    "report": "tff_fut",
+    "code": "1170E1",
+    "market": "VX",
+    "group": "volatility",
+    "first": "2006-08-29",
+    "last": "2026-12-28",
+    "n": 1033,
+    "span_reports": 1063,
+    "missing_in_span": 0.0282
+   },
+   {
+    "report": "tff_fut",
+    "code": "12460+",
+    "market": "DJ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "124601",
+    "market": "DJ_big",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2014-12-16",
+    "n": 244,
+    "span_reports": 445,
+    "missing_in_span": 0.4517
+   },
+   {
+    "report": "tff_fut",
+    "code": "124603",
+    "market": "YM",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "124608",
+    "market": "YM_micro",
+    "group": "equity_index",
+    "first": "2022-07-26",
+    "last": "2026-12-16",
+    "n": 94,
+    "span_reports": 231,
+    "missing_in_span": 0.5931
+   },
+   {
+    "report": "tff_fut",
+    "code": "1330E1",
+    "market": "BTC_cboe",
+    "group": "crypto",
+    "first": "2017-12-19",
+    "last": "2019-05-07",
+    "n": 73,
+    "span_reports": 73,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "133741",
+    "market": "BTC",
+    "group": "crypto",
+    "first": "2018-04-10",
+    "last": "2026-12-28",
+    "n": 457,
+    "span_reports": 457,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "133742",
+    "market": "BTC_micro",
+    "group": "crypto",
+    "first": "2021-05-04",
+    "last": "2026-12-28",
+    "n": 297,
+    "span_reports": 297,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "133LM1",
+    "market": "BTC_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-07",
+    "last": "2026-12-28",
+    "n": 166,
+    "span_reports": 166,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "133LM4",
+    "market": "BTC_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874+",
+    "market": "ES_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "138741",
+    "market": "ES_big",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2021-09-14",
+    "n": 758,
+    "span_reports": 797,
+    "missing_in_span": 0.0489
+   },
+   {
+    "report": "tff_fut",
+    "code": "138747",
+    "market": "XAY",
+    "group": "equity_sector",
+    "first": "2018-06-12",
+    "last": "2026-06-02",
+    "n": 6,
+    "span_reports": 417,
+    "missing_in_span": 0.9856
+   },
+   {
+    "report": "tff_fut",
+    "code": "138748",
+    "market": "XAP",
+    "group": "equity_sector",
+    "first": "2017-09-12",
+    "last": "2026-12-28",
+    "n": 319,
+    "span_reports": 487,
+    "missing_in_span": 0.345
+   },
+   {
+    "report": "tff_fut",
+    "code": "138749",
+    "market": "XAE",
+    "group": "equity_sector",
+    "first": "2017-12-05",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 475,
+    "missing_in_span": 0.0842
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874A",
+    "market": "ES",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874C",
+    "market": "XAF",
+    "group": "equity_sector",
+    "first": "2017-05-30",
+    "last": "2026-12-28",
+    "n": 446,
+    "span_reports": 502,
+    "missing_in_span": 0.1116
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874E",
+    "market": "XAV",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 245,
+    "span_reports": 500,
+    "missing_in_span": 0.51
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874F",
+    "market": "XAI",
+    "group": "equity_sector",
+    "first": "2018-08-21",
+    "last": "2026-12-16",
+    "n": 174,
+    "span_reports": 436,
+    "missing_in_span": 0.6009
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874H",
+    "market": "XAB",
+    "group": "equity_sector",
+    "first": "2018-10-30",
+    "last": "2026-12-16",
+    "n": 66,
+    "span_reports": 426,
+    "missing_in_span": 0.8451
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874I",
+    "market": "XAK",
+    "group": "equity_sector",
+    "first": "2017-12-12",
+    "last": "2026-12-16",
+    "n": 197,
+    "span_reports": 472,
+    "missing_in_span": 0.5826
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874J",
+    "market": "XAU",
+    "group": "equity_sector",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 435,
+    "span_reports": 500,
+    "missing_in_span": 0.13
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874P",
+    "market": "XAZ",
+    "group": "equity_sector",
+    "first": "2024-02-27",
+    "last": "2026-12-28",
+    "n": 87,
+    "span_reports": 150,
+    "missing_in_span": 0.42
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874R",
+    "market": "XAR",
+    "group": "equity_sector",
+    "first": "2024-01-16",
+    "last": "2025-09-16",
+    "n": 28,
+    "span_reports": 88,
+    "missing_in_span": 0.6818
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874U",
+    "market": "ES_micro",
+    "group": "equity_index",
+    "first": "2020-07-28",
+    "last": "2026-12-28",
+    "n": 291,
+    "span_reports": 337,
+    "missing_in_span": 0.1365
+   },
+   {
+    "report": "tff_fut",
+    "code": "146021",
+    "market": "ETH",
+    "group": "crypto",
+    "first": "2021-04-06",
+    "last": "2026-12-28",
+    "n": 301,
+    "span_reports": 301,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "146022",
+    "market": "ETH_micro",
+    "group": "crypto",
+    "first": "2021-12-14",
+    "last": "2026-12-28",
+    "n": 265,
+    "span_reports": 265,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "146LM1",
+    "market": "ETH_nano_cb",
+    "group": "crypto",
+    "first": "2023-11-14",
+    "last": "2026-12-28",
+    "n": 165,
+    "span_reports": 165,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "146LM3",
+    "market": "ETH_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "176740",
+    "market": "XRP",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 74,
+    "span_reports": 77,
+    "missing_in_span": 0.039
+   },
+   {
+    "report": "tff_fut",
+    "code": "177741",
+    "market": "SOL",
+    "group": "crypto",
+    "first": "2025-07-22",
+    "last": "2026-12-28",
+    "n": 77,
+    "span_reports": 77,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "177742",
+    "market": "SOL_micro",
+    "group": "crypto",
+    "first": "2025-08-26",
+    "last": "2026-10-27",
+    "n": 40,
+    "span_reports": 62,
+    "missing_in_span": 0.3548
+   },
+   {
+    "report": "tff_fut",
+    "code": "177LM1",
+    "market": "SOL_nano_cb",
+    "group": "crypto",
+    "first": "2025-02-25",
+    "last": "2026-12-28",
+    "n": 98,
+    "span_reports": 98,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "177LM3",
+    "market": "SOL_nano_perp_cb",
+    "group": "crypto",
+    "first": "2025-08-19",
+    "last": "2026-12-28",
+    "n": 73,
+    "span_reports": 73,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "20974+",
+    "market": "NQ_cons",
+    "group": "equity_index",
+    "first": "2010-06-15",
+    "last": "2026-12-28",
+    "n": 865,
+    "span_reports": 865,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "209741",
+    "market": "NQ_big",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2015-06-16",
+    "n": 337,
+    "span_reports": 471,
+    "missing_in_span": 0.2845
+   },
+   {
+    "report": "tff_fut",
+    "code": "209742",
+    "market": "NQ",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "209747",
+    "market": "NQ_micro",
+    "group": "equity_index",
+    "first": "2020-08-04",
+    "last": "2026-12-28",
+    "n": 321,
+    "span_reports": 336,
+    "missing_in_span": 0.0446
+   },
+   {
+    "report": "tff_fut",
+    "code": "232741",
+    "market": "6A",
+    "group": "fx",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "239741",
+    "market": "RTY_big_cme",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2008-09-16",
+    "n": 119,
+    "span_reports": 119,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "239742",
+    "market": "RTY",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 610,
+    "span_reports": 1074,
+    "missing_in_span": 0.432
+   },
+   {
+    "report": "tff_fut",
+    "code": "239747",
+    "market": "RTY_micro",
+    "group": "equity_index",
+    "first": "2021-11-30",
+    "last": "2026-12-28",
+    "n": 155,
+    "span_reports": 267,
+    "missing_in_span": 0.4195
+   },
+   {
+    "report": "tff_fut",
+    "code": "239777",
+    "market": "RTY_big_ice",
+    "group": "equity_index",
+    "first": "2008-09-30",
+    "last": "2008-12-16",
+    "n": 12,
+    "span_reports": 12,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "23977A",
+    "market": "RTY_mini_ice",
+    "group": "equity_index",
+    "first": "2008-07-22",
+    "last": "2018-06-05",
+    "n": 516,
+    "span_reports": 516,
+    "missing_in_span": 0.0
+   },
+   {
+    "report": "tff_fut",
+    "code": "33874A",
+    "market": "EMD",
+    "group": "equity_index",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 1074,
+    "span_reports": 1074,
+    "missing_in_span": 0.0
+   }
+  ],
+  "note": "per_code.missing_in_span = share of the family's report dates between the code's first and last report with no row (market below the 20-trader reporting threshold, delisted and relaunched contracts, or thin sector/micro contracts)"
+ },
+ "missing_data_summary": {
+  "series_total": 274,
+  "series_without_gaps": 128,
+  "largest_gaps": [
+   {
+    "report": "tff_comb",
+    "code": "138747",
+    "market": "XAY",
+    "first": "2018-06-12",
+    "last": "2026-06-02",
+    "n": 6,
+    "span_reports": 417,
+    "missing_in_span": 0.9856
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874H",
+    "market": "XAB",
+    "first": "2018-10-30",
+    "last": "2026-12-16",
+    "n": 66,
+    "span_reports": 426,
+    "missing_in_span": 0.8451
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874R",
+    "market": "XAR",
+    "first": "2024-01-16",
+    "last": "2025-09-16",
+    "n": 28,
+    "span_reports": 88,
+    "missing_in_span": 0.6818
+   },
+   {
+    "report": "tff_comb",
+    "code": "13874F",
+    "market": "XAI",
+    "first": "2018-08-21",
+    "last": "2026-12-16",
+    "n": 174,
+    "span_reports": 436,
+    "missing_in_span": 0.6009
+   },
+   {
+    "report": "legacy_comb",
+    "code": "124608",
+    "market": "YM_micro",
+    "first": "2022-07-26",
+    "last": "2026-12-16",
+    "n": 94,
+    "span_reports": 231,
+    "missing_in_span": 0.5931
+   },
+   {
+    "report": "legacy_comb",
+    "code": "13874I",
+    "market": "XAK",
+    "first": "2017-12-12",
+    "last": "2026-12-16",
+    "n": 197,
+    "span_reports": 472,
+    "missing_in_span": 0.5826
+   },
+   {
+    "report": "legacy_fut",
+    "code": "13874E",
+    "market": "XAV",
+    "first": "2017-06-13",
+    "last": "2026-12-28",
+    "n": 245,
+    "span_reports": 500,
+    "missing_in_span": 0.51
+   },
+   {
+    "report": "tff_fut",
+    "code": "124601",
+    "market": "DJ_big",
+    "first": "2006-06-13",
+    "last": "2014-12-16",
+    "n": 244,
+    "span_reports": 445,
+    "missing_in_span": 0.4517
+   },
+   {
+    "report": "disagg_comb",
+    "code": "088695",
+    "market": "MGC",
+    "first": "2020-12-01",
+    "last": "2026-12-28",
+    "n": 179,
+    "span_reports": 319,
+    "missing_in_span": 0.4389
+   },
+   {
+    "report": "tff_comb",
+    "code": "239742",
+    "market": "RTY",
+    "first": "2006-06-13",
+    "last": "2026-12-28",
+    "n": 610,
+    "span_reports": 1074,
+    "missing_in_span": 0.432
+   },
+   {
+    "report": "tff_fut",
+    "code": "13874P",
+    "market": "XAZ",
+    "first": "2024-02-27",
+    "last": "2026-12-28",
+    "n": 87,
+    "span_reports": 150,
+    "missing_in_span": 0.42
+   },
+   {
+    "report": "legacy_comb",
+    "code": "239747",
+    "market": "RTY_micro",
+    "first": "2021-11-30",
+    "last": "2026-12-28",
+    "n": 155,
+    "span_reports": 267,
+    "missing_in_span": 0.4195
+   },
+   {
+    "report": "legacy_fut",
+    "code": "099741",
+    "market": "ECU",
+    "first": "1986-01-15",
+    "last": "1986-08-29",
+    "n": 10,
+    "span_reports": 16,
+    "missing_in_span": 0.375
+   },
+   {
+    "report": "legacy_fut",
+    "code": "177742",
+    "market": "SOL_micro",
+    "first": "2025-08-26",
+    "last": "2026-10-27",
+    "n": 40,
+    "span_reports": 62,
+    "missing_in_span": 0.3548
+   },
+   {
+    "report": "legacy_comb",
+    "code": "138748",
+    "market": "XAP",
+    "first": "2017-09-12",
+    "last": "2026-12-28",
+    "n": 319,
+    "span_reports": 487,
+    "missing_in_span": 0.345
+   }
+  ],
+  "column_missingness": {
+   "legacy_fut": {},
+   "legacy_comb": {},
+   "disagg_fut": {
+    "tr_pm_long": 0.0061,
+    "tr_pm_short": 0.001,
+    "tr_swap_long": 0.0154,
+    "tr_swap_short": 0.006,
+    "tr_swap_spread": 0.0011,
+    "tr_mm_long": 0.0225,
+    "tr_mm_short": 0.0211,
+    "tr_mm_spread": 0.0093,
+    "tr_oth_long": 0.0005,
+    "tr_oth_short": 0.0007,
+    "tr_oth_spread": 0.0001
+   },
+   "disagg_comb": {
+    "tr_pm_long": 0.0061,
+    "tr_pm_short": 0.001,
+    "tr_swap_long": 0.0186,
+    "tr_swap_short": 0.0057,
+    "tr_swap_spread": 0.0011,
+    "tr_mm_long": 0.0199,
+    "tr_mm_short": 0.0212,
+    "tr_mm_spread": 0.0093,
+    "tr_oth_long": 0.0005,
+    "tr_oth_short": 0.0005,
+    "tr_oth_spread": 0.0001
+   },
+   "tff_fut": {
+    "tr_oth_long": 0.2256,
+    "tr_oth_short": 0.2203,
+    "tr_oth_spread": 0.3765,
+    "tr_dealer_long": 0.1411,
+    "tr_dealer_short": 0.1151,
+    "tr_dealer_spread": 0.3166,
+    "tr_am_long": 0.1127,
+    "tr_am_short": 0.1813,
+    "tr_am_spread": 0.2382,
+    "tr_lev_long": 0.0762,
+    "tr_lev_short": 0.0694,
+    "tr_lev_spread": 0.1574
+   },
+   "tff_comb": {
+    "tr_oth_long": 0.2043,
+    "tr_oth_short": 0.1935,
+    "tr_oth_spread": 0.2891,
+    "tr_dealer_long": 0.1407,
+    "tr_dealer_short": 0.1142,
+    "tr_dealer_spread": 0.212,
+    "tr_am_long": 0.112,
+    "tr_am_short": 0.1793,
+    "tr_am_spread": 0.225,
+    "tr_lev_long": 0.0754,
+    "tr_lev_short": 0.0687,
+    "tr_lev_spread": 0.1029
+   }
+  },
+  "column_missingness_note": "columns of other report families are 100% NaN by design and omitted here; in the TFF and disaggregated files trader counts of 1-3 are blank (NaN) while the positions are published (TFF: 8-38% of rows depending on the category); legacy trader counts are complete",
+  "report_date_gaps_over_8_days_since_1994": [
+   {
+    "after": "2001-12-28",
+    "next": "2002-01-08",
+    "days": 11
+   }
+  ],
+  "headline_panel_ratio_range": [
+   -0.9047,
+   0.9787
+  ]
+ },
+ "publication_timing": {
+  "summary": "positions as of the close of business on report_date (exchange trade date; Tuesday until 2026-12-08, Monday and Wednesday from 2026-12-14; other weekdays around holidays and in 1986-1992); released 15:30 ET on release_date (normally the 3rd federal business day = Friday; 2nd business day from 2026-12-14 = Wednesday/Friday; shutdown / ION / holiday delays per release_rule); known before the open of avail_date (first NYSE session after release_date, conservative) or at the close of avail_close (aggressive: trade within 30 min of the release)",
+  "cftc_statements": [
+   {
+    "text": "Those original reports then were compiled on an end-of-month basis and published on the 11th or 12th calendar day of the following month.",
+    "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/AbouttheCOTReports/index.htm"
+   },
+   {
+    "text": "The COT report is published more often-switching to mid-month and month-end in 1990, to every two weeks in 1992, and to weekly in 2000.",
+    "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/AbouttheCOTReports/index.htm"
+   },
+   {
+    "text": "The COT report is released more quickly-moving the publication to the sixth business day after the \"as of\" date in 1990 and then to the third business day after the \"as of\" date in 1992.",
+    "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/AbouttheCOTReports/index.htm"
+   },
+   {
+    "text": "The Commitments of Traders reports are released at 3:30 p.m. Eastern time. The Futures Only reports and Futures and Options Combined reports are now released on Wednesday and Friday. The Wednesday report will include data from the previous Monday and the Friday report will include data from the previous Wednesday. ... Federal holidays may delay release by one or two days.",
+    "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm"
+   },
+   {
+    "text": "The inaugural semiweekly COT Report being released Dec. 16 at 3:30 p.m. ET will reflect data as of Dec. 14. Moving forward, data from Monday will publish Wednesday, and data from Wednesday will publish Friday.",
+    "url": "https://www.cftc.gov/PressRoom/PressReleases/9336-26"
+   }
+  ],
+  "calendar_rules": {
+   "before 1990": "12th calendar day of the following month, next business day (approximate; the files hold mid-month and month-end rows although the report was monthly)",
+   "1990-2000": "3rd business day after (as-of + 7 days): conservative, because publication was semi-monthly/biweekly until 2000 while the files hold weekly rows from 1993 (a row may have been published only with the next report)",
+   "2001 - 2026-12-13": "3rd federal business day after the as-of date (Tuesday -> Friday), 15:30 ET",
+   "from 2026-12-14": "2nd federal business day (Monday -> Wednesday, Wednesday -> Friday)",
+   "business days": "weekdays minus US federal holidays (pandas USFederalHolidayCalendar), executive-order closures 2001-12-24, 2003-12-26, 2007-12-24, 2008-12-26, 2012-12-24, 2014-12-26, 2015-12-24, 2018-12-24, 2019-12-24, 2020-12-24, 2024-12-24, 2025-12-24, 2025-12-26, days of mourning 1994-04-27, 2004-06-11, 2007-01-02, 2018-12-05, 2025-01-09, OPM weather closures 2003-02-18, 2010-02-08, 2010-02-09, 2010-02-10, 2010-02-11, 2012-10-29, 2012-10-30, 2016-01-25, 2016-01-26; inauguration days are not closures (the 2017 schedule listed a Friday Jan 20 release)",
+   "overrides": [
+    {
+     "as_of": "2013-10-01",
+     "release_date": "2013-10-25",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2013-10-08",
+     "release_date": "2013-11-01",
+     "basis": "bound"
+    },
+    {
+     "as_of": "2013-10-15",
+     "release_date": "2013-11-01",
+     "basis": "bound"
+    },
+    {
+     "as_of": "2013-10-22",
+     "release_date": "2013-11-08",
+     "basis": "bound"
+    },
+    {
+     "as_of": "2013-10-29",
+     "release_date": "2013-11-08",
+     "basis": "bound"
+    },
+    {
+     "as_of": "2013-11-05",
+     "release_date": "2013-11-08",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2018-12-24",
+     "release_date": "2019-02-01",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2018-12-31",
+     "release_date": "2019-02-05",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-01-08",
+     "release_date": "2019-02-08",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-01-15",
+     "release_date": "2019-02-12",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-01-22",
+     "release_date": "2019-02-15",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-01-29",
+     "release_date": "2019-02-19",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-02-05",
+     "release_date": "2019-02-22",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-02-12",
+     "release_date": "2019-02-26",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-02-19",
+     "release_date": "2019-03-01",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-02-26",
+     "release_date": "2019-03-05",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2019-03-05",
+     "release_date": "2019-03-08",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2023-01-31",
+     "release_date": "2023-02-24",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2023-02-07",
+     "release_date": "2023-03-03",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2023-02-14",
+     "release_date": "2023-03-08",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2023-02-21",
+     "release_date": "2023-03-10",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2023-02-28",
+     "release_date": "2023-03-14",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2023-03-07",
+     "release_date": "2023-03-16",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2023-03-14",
+     "release_date": "2023-03-21",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-09-30",
+     "release_date": "2025-11-19",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-10-07",
+     "release_date": "2025-11-21",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-10-14",
+     "release_date": "2025-11-25",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-10-21",
+     "release_date": "2025-12-02",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-10-28",
+     "release_date": "2025-12-05",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-11-04",
+     "release_date": "2025-12-09",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-11-10",
+     "release_date": "2025-12-10",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-11-18",
+     "release_date": "2025-12-12",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-11-25",
+     "release_date": "2025-12-15",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-12-02",
+     "release_date": "2025-12-17",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-12-09",
+     "release_date": "2025-12-19",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-12-16",
+     "release_date": "2025-12-23",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2025-12-23",
+     "release_date": "2025-12-29",
+     "basis": "announced"
+    },
+    {
+     "as_of": "2014-07-01",
+     "release_date": "2014-07-04",
+     "basis": "announced"
+    }
+   ],
+   "counts": {
+    "rule_3rd_business_day": 1317,
+    "approx_biweekly_1990_2000": 497,
+    "approx_monthly_pre1990": 96,
+    "override_announced": 34,
+    "override_bound": 4,
+    "rule_2nd_business_day_semiweekly": 4
+   },
+   "latency_days_by_rule": {
+    "approx_biweekly_1990_2000": {
+     "n": 497,
+     "min": 10,
+     "median": 10.0,
+     "max": 13
+    },
+    "approx_monthly_pre1990": {
+     "n": 96,
+     "min": 12,
+     "median": 20.0,
+     "max": 31
+    },
+    "override_announced": {
+     "n": 34,
+     "min": 3,
+     "median": 21.5,
+     "max": 50
+    },
+    "override_bound": {
+     "n": 4,
+     "min": 10,
+     "median": 17.0,
+     "max": 24
+    },
+    "rule_2nd_business_day_semiweekly": {
+     "n": 4,
+     "min": 2,
+     "median": 2.0,
+     "max": 2
+    },
+    "rule_3rd_business_day": {
+     "n": 1317,
+     "min": 3,
+     "median": 3.0,
+     "max": 8
+    }
+   }
+  },
+  "nyse_calendar": "sessions from the rules-based calendar nyse_sessions() in src/fetch_cboe_indices.py (holiday rules plus listed special closures) since 2027-01-02; this build used data/clean/factors_d.parquet (CRSP dates) and SPY dates in y3_daily_close.parquet (to 2026-12-30), rule-based after; a rebuild with the new calendar gave identical release_date, avail_close and avail_date for all 1952 report dates (byte-identical parquet files); early closes (day after Thanksgiving, Dec 24, Jul 3; approximate) push avail_close to the next session",
+  "tests": {
+   "documented_examples": [
+    {
+     "as_of": "2008-12-22",
+     "expected": "2008-12-29",
+     "got": "2008-12-29",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement Dec 2008: releases Monday Dec 29 (Monday data) and Monday Jan 5"
+    },
+    {
+     "as_of": "2008-12-30",
+     "expected": "2009-01-05",
+     "got": "2009-01-05",
+     "in_data": true,
+     "pass": true,
+     "source": "same announcement"
+    },
+    {
+     "as_of": "2009-12-29",
+     "expected": "2010-01-04",
+     "got": "2010-01-04",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: 'COT data published on January 4 (as of December 29)'"
+    },
+    {
+     "as_of": "2010-04-20",
+     "expected": "2010-04-23",
+     "got": "2010-04-23",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: 'reports published on April 23, 2010 for trade date April 20, 2010'"
+    },
+    {
+     "as_of": "2010-05-18",
+     "expected": "2010-05-21",
+     "got": "2010-05-21",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: trade date May 18, 2010, reports published on May 21, 2010"
+    },
+    {
+     "as_of": "2010-08-17",
+     "expected": "2010-08-20",
+     "got": "2010-08-20",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: trade date August 17, 2010, report published on August 20, 2010"
+    },
+    {
+     "as_of": "2011-11-08",
+     "expected": "2011-11-14",
+     "got": "2011-11-14",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: 'scheduled to publish on Monday, November 14, for the week of Tuesday, November 8'"
+    },
+    {
+     "as_of": "2014-07-01",
+     "expected": "2014-07-04",
+     "got": "2014-07-04",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: reports 'inadvertently published on Friday, July 4, 2014 at 3:30 pm'"
+    },
+    {
+     "as_of": "2015-06-30",
+     "expected": "2015-07-06",
+     "got": "2015-07-06",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: complete report released Monday July 6 (premature incomplete release on July 3)"
+    },
+    {
+     "as_of": "2018-09-18",
+     "expected": "2018-09-21",
+     "got": "2018-09-21",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: 'published on September 21, 2018 for records dated September 18, 2018'"
+    },
+    {
+     "as_of": "2018-12-24",
+     "expected": "2019-02-01",
+     "got": "2019-02-01",
+     "in_data": true,
+     "pass": true,
+     "source": "PR 7864-19 catch-up schedule"
+    },
+    {
+     "as_of": "2019-03-05",
+     "expected": "2019-03-08",
+     "got": "2019-03-08",
+     "in_data": true,
+     "pass": true,
+     "source": "PR 7864-19: back on schedule"
+    },
+    {
+     "as_of": "2019-03-26",
+     "expected": "2019-03-29",
+     "got": "2019-03-29",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: trade date March 26, 2019, reports published on March 29, 2019"
+    },
+    {
+     "as_of": "2019-10-15",
+     "expected": "2019-10-18",
+     "got": "2019-10-18",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: trade date October 15, 2019, reports published on October 18, 2019"
+    },
+    {
+     "as_of": "2021-06-15",
+     "expected": "2021-06-21",
+     "got": "2021-06-21",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: Juneteenth, data from Tuesday June 15 published Monday June 21, 2021"
+    },
+    {
+     "as_of": "2023-01-31",
+     "expected": "2023-02-24",
+     "got": "2023-02-24",
+     "in_data": true,
+     "pass": true,
+     "source": "ION special announcement Feb 24, 2023"
+    },
+    {
+     "as_of": "2023-03-14",
+     "expected": "2023-03-21",
+     "got": "2023-03-21",
+     "in_data": true,
+     "pass": true,
+     "source": "ION special announcement Mar 21, 2023"
+    },
+    {
+     "as_of": "2025-01-07",
+     "expected": "2025-01-13",
+     "got": "2025-01-13",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement: Carter day of mourning, released Monday January 13, 2025"
+    },
+    {
+     "as_of": "2025-09-30",
+     "expected": "2025-11-19",
+     "got": "2025-11-19",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement Dec 9, 2025 (shutdown catch-up)"
+    },
+    {
+     "as_of": "2025-12-23",
+     "expected": "2025-12-29",
+     "got": "2025-12-29",
+     "in_data": true,
+     "pass": true,
+     "source": "special announcement Dec 9, 2025: publication returns to normal schedule"
+    },
+    {
+     "as_of": "2026-12-08",
+     "expected": "2026-12-11",
+     "got": "2026-12-11",
+     "in_data": true,
+     "pass": true,
+     "source": "2026 release schedule page"
+    },
+    {
+     "as_of": "2026-12-14",
+     "expected": "2026-12-16",
+     "got": "2026-12-16",
+     "in_data": true,
+     "pass": true,
+     "source": "PR 9336-26: first semiweekly report Dec 16 with data as of Dec 14"
+    },
+    {
+     "as_of": "2026-12-16",
+     "expected": "2026-12-18",
+     "got": "2026-12-18",
+     "in_data": true,
+     "pass": true,
+     "source": "2026 release schedule page"
+    },
+    {
+     "as_of": "2026-12-21",
+     "expected": "2026-12-23",
+     "got": "2026-12-23",
+     "in_data": true,
+     "pass": true,
+     "source": "2026 release schedule page"
+    },
+    {
+     "as_of": "2026-12-28",
+     "expected": "2026-12-30",
+     "got": "2026-12-30",
+     "in_data": true,
+     "pass": true,
+     "source": "2026 release schedule page"
+    }
+   ],
+   "n_pass": 25,
+   "n_tests": 25,
+   "rule_only_vs_2025_original_schedule": [
+    {
+     "as_of": "2025-09-30",
+     "expected_original": "2025-10-03",
+     "rule": "2025-10-03",
+     "pass": true
+    },
+    {
+     "as_of": "2025-10-07",
+     "expected_original": "2025-10-10",
+     "rule": "2025-10-10",
+     "pass": true
+    },
+    {
+     "as_of": "2025-10-14",
+     "expected_original": "2025-10-17",
+     "rule": "2025-10-17",
+     "pass": true
+    },
+    {
+     "as_of": "2025-10-21",
+     "expected_original": "2025-10-24",
+     "rule": "2025-10-24",
+     "pass": true
+    },
+    {
+     "as_of": "2025-10-28",
+     "expected_original": "2025-10-31",
+     "rule": "2025-10-31",
+     "pass": true
+    },
+    {
+     "as_of": "2025-11-04",
+     "expected_original": "2025-11-07",
+     "rule": "2025-11-07",
+     "pass": true
+    },
+    {
+     "as_of": "2025-11-10",
+     "expected_original": "2025-11-14",
+     "rule": "2025-11-14",
+     "pass": true
+    },
+    {
+     "as_of": "2025-11-18",
+     "expected_original": "2025-11-21",
+     "rule": "2025-11-21",
+     "pass": true
+    },
+    {
+     "as_of": "2025-11-25",
+     "expected_original": "2025-12-01",
+     "rule": "2025-12-01",
+     "pass": true
+    },
+    {
+     "as_of": "2025-12-02",
+     "expected_original": "2025-12-05",
+     "rule": "2025-12-05",
+     "pass": true
+    },
+    {
+     "as_of": "2025-12-09",
+     "expected_original": "2025-12-12",
+     "rule": "2025-12-12",
+     "pass": true
+    },
+    {
+     "as_of": "2025-12-16",
+     "expected_original": "2025-12-19",
+     "rule": "2025-12-19",
+     "pass": true
+    },
+    {
+     "as_of": "2025-12-23",
+     "expected_original": "2025-12-29",
+     "rule": "2025-12-31",
+     "pass": false
+    }
+   ],
+   "rule_only_n_pass": 12
+  }
+ },
+ "checks": {
+  "zip_integrity": "zipfile.testzip() on every download; sha256 recorded in the .meta.json sidecars",
+  "header_layout": "one header layout per family across all files (legacy 129, disaggregated 191, TFF 87 columns); every record has the header's field count",
+  "dates": {
+   "legacy_fut": {
+    "yymmdd_mismatches": 0,
+    "unparsed": 0
+   },
+   "legacy_comb": {
+    "yymmdd_mismatches": 0,
+    "unparsed": 0
+   },
+   "disagg_fut": {
+    "yymmdd_mismatches": 0,
+    "unparsed": 0
+   },
+   "disagg_comb": {
+    "yymmdd_mismatches": 0,
+    "unparsed": 0
+   },
+   "tff_fut": {
+    "yymmdd_mismatches": 0,
+    "unparsed": 0
+   },
+   "tff_comb": {
+    "yymmdd_mismatches": 0,
+    "unparsed": 0
+   }
+  },
+  "duplicates_dropped": {
+   "legacy_fut": 0,
+   "legacy_comb": 0,
+   "disagg_fut": 0,
+   "disagg_comb": 0,
+   "tff_fut": 0,
+   "tff_comb": 0
+  },
+  "open_interest_identities": {
+   "legacy_fut": {
+    "identity_long_side_eq_oi_share": 1.0,
+    "identity_short_side_eq_oi_share": 1.0,
+    "identity_totrept_plus_nonrept_eq_oi_share": 1.0
+   },
+   "legacy_comb": {
+    "identity_long_side_eq_oi_share": 1.0,
+    "identity_short_side_eq_oi_share": 1.0,
+    "identity_totrept_plus_nonrept_eq_oi_share": 1.0
+   },
+   "disagg_fut": {
+    "identity_long_side_eq_oi_share": 1.0,
+    "identity_short_side_eq_oi_share": 1.0,
+    "identity_totrept_plus_nonrept_eq_oi_share": 1.0
+   },
+   "disagg_comb": {
+    "identity_long_side_eq_oi_share": 0.99891,
+    "identity_short_side_eq_oi_share": 0.99905,
+    "identity_totrept_plus_nonrept_eq_oi_share": 1.0
+   },
+   "tff_fut": {
+    "identity_long_side_eq_oi_share": 0.99584,
+    "identity_short_side_eq_oi_share": 0.99606,
+    "identity_totrept_plus_nonrept_eq_oi_share": 1.0
+   },
+   "tff_comb": {
+    "identity_long_side_eq_oi_share": 0.99886,
+    "identity_short_side_eq_oi_share": 0.99889,
+    "identity_totrept_plus_nonrept_eq_oi_share": 1.0
+   }
+  },
+  "identity_note": "failures are rounding of <= 4 contracts (<= 0.01% of OI), almost all in the consolidated 12460+/20974+/13874+ series and in options-combined reports",
+  "negative_values": {
+   "legacy_fut": 12,
+   "legacy_comb": 0,
+   "disagg_fut": 0,
+   "disagg_comb": 0,
+   "tff_fut": 0,
+   "tff_comb": 0
+  },
+  "cross_family_open_interest_equal_share": {
+   "oi_legacy_fut_vs_tff_fut_equal_share": 1.0,
+   "oi_legacy_fut_vs_disagg_fut_equal_share": 1.0
+  },
+  "synthetic_vs_official_consolidated": {
+   "SP500_tff_fut_lev_net_oi_synthetic_vs_official": {
+    "n_dates": 549,
+    "first": "2010-06-15",
+    "last": "2021-09-14",
+    "corr": 1.0,
+    "max_abs_diff": 2e-06,
+    "median_abs_diff": 0.0,
+    "oi_official_scaled_over_synthetic_min": 0.999999,
+    "oi_official_scaled_over_synthetic_max": 1.000001
+   },
+   "SP500_legacy_fut_nc_net_oi_synthetic_vs_official": {
+    "n_dates": 546,
+    "first": "2010-06-15",
+    "last": "2021-09-14",
+    "corr": 1.0,
+    "max_abs_diff": 1e-06,
+    "median_abs_diff": 0.0,
+    "oi_official_scaled_over_synthetic_min": 0.999999,
+    "oi_official_scaled_over_synthetic_max": 1.000001
+   },
+   "NDX_tff_fut_lev_net_oi_synthetic_vs_official": {
+    "n_dates": 128,
+    "first": "2010-06-15",
+    "last": "2015-06-16",
+    "corr": 1.0,
+    "max_abs_diff": 1e-05,
+    "median_abs_diff": 3e-06,
+    "oi_official_scaled_over_synthetic_min": 0.999995,
+    "oi_official_scaled_over_synthetic_max": 1.000005
+   },
+   "NDX_legacy_fut_nc_net_oi_synthetic_vs_official": {
+    "n_dates": 128,
+    "first": "2010-06-15",
+    "last": "2015-06-16",
+    "corr": 1.0,
+    "max_abs_diff": 1e-05,
+    "median_abs_diff": 4e-06,
+    "oi_official_scaled_over_synthetic_min": 0.999995,
+    "oi_official_scaled_over_synthetic_max": 1.000005
+   },
+   "DJIA_tff_fut_lev_net_oi_synthetic_vs_official": {
+    "n_dates": 55,
+    "first": "2010-06-15",
+    "last": "2014-12-16",
+    "corr": 1.0,
+    "max_abs_diff": 1e-05,
+    "median_abs_diff": 1e-06,
+    "oi_official_scaled_over_synthetic_min": 1.0,
+    "oi_official_scaled_over_synthetic_max": 1.00001
+   },
+   "DJIA_legacy_fut_nc_net_oi_synthetic_vs_official": {
+    "n_dates": 55,
+    "first": "2010-06-15",
+    "last": "2014-12-16",
+    "corr": 1.0,
+    "max_abs_diff": 1.1e-05,
+    "median_abs_diff": 1e-06,
+    "oi_official_scaled_over_synthetic_min": 1.0,
+    "oi_official_scaled_over_synthetic_max": 1.00001
+   },
+   "wide_rows_dropped_same_avail_date": 53
+  },
+  "splice_continuity": "largest week-on-week OI changes of the spliced index series fall on quarterly expiry weeks and the Sep-2017 ICE->CME Russell migration; no jumps at 1997-11 (S&P split), 2010-06-15, 2016-12 (ICE $100->$50) or 2023-05-02 (consolidated unit switch)",
+  "release_calendar_tests": "25/25 documented as-of -> release pairs reproduced; plain rule reproduces 12/13 'original publish dates' of the Dec-9-2025 table (the miss is Christmas 2025, when the CFTC published on the original date despite the EO closures; covered by an override)",
+  "weekday_counts_of_report_dates": {
+   "Tuesday": 1785,
+   "Friday": 73,
+   "Monday": 43,
+   "Wednesday": 27,
+   "Thursday": 24
+  },
+  "resources": {
+   "peak_rss_mb": 502.5,
+   "build_seconds": 17.2,
+   "threads": "OMP/MKL/OPENBLAS/NUMEXPR = 1, single process, chunked zip streaming"
+  },
+  "update_mode_test": "re-run on 2027-01-01: 60 closed files skipped, 6 conditional GETs -> 304, 6 requests for 2027 files -> 404 (not yet published)",
+  "wikipedia_fetcher": "offline --selftest passed (title summing, tail merge, refusal of the generic User-Agent); no request sent to Wikimedia by it",
+  "date_alignment_sanity": {
+   "method": "correlation of the change in net/OI between consecutive weekly reports (2006-06..2026-12, gaps <= 8 days) with the ETF log return over the same as-of interval (adjusted closes on the report dates), the previous interval and the next interval",
+   "result": {
+    "GOLD_mm_net_oi~GLD": {
+     "n": 1068,
+     "corr_prev_week": 0.129,
+     "corr_same_week": 0.48,
+     "corr_next_week": -0.018
+    },
+    "SILVER_mm_net_oi~SLV": {
+     "n": 1068,
+     "corr_prev_week": 0.141,
+     "corr_same_week": 0.447,
+     "corr_next_week": 0.012
+    },
+    "WTI_mm_net_oi~USO": {
+     "n": 1068,
+     "corr_prev_week": 0.056,
+     "corr_same_week": 0.425,
+     "corr_next_week": 0.019
+    },
+    "NATGAS_mm_net_oi~UNG": {
+     "n": 1023,
+     "corr_prev_week": 0.153,
+     "corr_same_week": 0.501,
+     "corr_next_week": -0.03
+    },
+    "SP500_lev_net_oi~SPY": {
+     "n": 1068,
+     "corr_prev_week": 0.039,
+     "corr_same_week": -0.337,
+     "corr_next_week": 0.005
+    },
+    "SP500_am_net_oi~SPY": {
+     "n": 1068,
+     "corr_prev_week": 0.083,
+     "corr_same_week": 0.335,
+     "corr_next_week": -0.02
+    },
+    "EUR_lev_net_oi~FXE": {
+     "n": 1068,
+     "corr_prev_week": 0.179,
+     "corr_same_week": 0.288,
+     "corr_next_week": 0.009
+    },
+    "JPY_lev_net_oi~FXY": {
+     "n": 1033,
+     "corr_prev_week": 0.221,
+     "corr_same_week": 0.306,
+     "corr_next_week": -0.013
+    },
+    "BTC_am_net_oi~BTC-USD": {
+     "n": 456,
+     "corr_prev_week": -0.108,
+     "corr_same_week": 0.272,
+     "corr_next_week": -0.033
+    },
+    "BTC_lev_net_oi~BTC-USD": {
+     "n": 456,
+     "corr_prev_week": 0.119,
+     "corr_same_week": -0.187,
+     "corr_next_week": 0.018
+    }
+   },
+   "reading": "same-interval correlations are large with the expected signs (managed money / leveraged funds in commodities and FX trend-follow: +0.29..+0.50; S&P 500 asset managers +0.34, leveraged funds -0.34; CME bitcoin asset managers +0.27, leveraged funds -0.19 = basis trade), next-interval correlations are ~0: report dates are aligned to the right trading days. Not a trading signal test (the data become known only at avail_date)."
+  }
+ },
+ "known_issues": [
+  "Vintage: the CFTC files hold the latest revised values, not the values first published (e.g. positions added after reporting-firm errors for 2010-05-18, 2019-03-26, 2019-10-15; legacy concentration ratios for 2018-09-18 corrected; ION-period reports of Feb-Mar 2023 partly estimated); yearly files are regenerated (2020 file 2021-10-29, 2022-2024 files 2026-01-15). First-release vintages would need the weekly HTML archives (cftc.gov/files/dea/cotarchives), not downloaded.",
+  "Release dates for 1986-2000 are approximations chosen to be late (conservative); the 2013 catch-up dates for 2013-10-08..10-29 are upper bounds (exact dates not published); 2019 catch-up dates follow the announced Tuesday/Friday cadence; 2023-03-21 data assumed released on the normal 2023-03-24.",
+  "Executive-order closure days are counted as non-business days (conservative); inauguration days are not; OPM weather closures (2010-02-08..11) are counted, which pushes the 2010-02-09 report to 2010-02-17 (may be late by a few days).",
+  "From 2026-12-14 the COT is semiweekly (Monday and Wednesday data); there is no 2026-12-23 report in the files. Signals mixing pre- and post-switch data see a frequency break.",
+  "1986-1992 rows are semi-monthly; 1986-1989 rows include mid-month dates although the report was monthly then; pre-1993 weekdays vary.",
+  "Consolidated index series: big-contract units until 2023-04-25, E-mini units incl. micros from 2023-05-02; the contract_units text is wrong for some 2017-2020 rows ('$50' while values are in $250 units). The headline panel rescales; the long table keeps values as published.",
+  "Contract migrations/resizes: S&P big contract $500 -> $250 (Nov 1997), delisted 2021-09; Nasdaq big delisted 2015-06; DJIA $10 delisted 2014-12; Russell 2000 CME -> ICE (2008-09) -> CME (2017-08/2018-06), ICE mini $100 -> $50 (2016-12), CME E-mini $100 (2002-08) and $50 (2017); VIX futures re-denominated 2007-03 (same notional, OI continuous); code 099741 is the ECU in 1986 (market key ECU).",
+  "Negative nonreportable positions in 11 legacy futures rows of 1987-1989 (as published).",
+  "Thin/intermittent markets: S&P select-sector E-minis (XAY only 6 reports; XAB, XAR, XAI, XAK > 50% of weeks missing), micro contracts, NZD (20% of weeks missing); a missing row means the market was below the reporting threshold, not zero positions.",
+  "The VIX report dated 2012-10-30 reflects positions of 2012-10-26 (Cboe closed for Hurricane Sandy), per CFTC announcement.",
+  "Market selection is today's hand-picked list for the round-4 tradable universe (equity index, VIX, Treasuries, metals, energy, major FX, crypto); delisted contracts of these markets are included, but markets that never mattered for the universe (e.g. agriculture, SOFR/Eurodollar) are not: survivorship across instruments.",
+  "Combined reports convert options to delta-equivalent futures using exchange deltas; combined and futures-only values differ mostly for Treasuries, gold and crude.",
+  "Trader counts of 1-3 are blank (NaN) in the TFF and disaggregated files (the smallest published count is 4); positions are still published. Legacy counts are complete.",
+  "NYSE calendar after 2026-12-30 is rule-based (no unscheduled closures); early-close list is approximate (affects only avail_close).",
+  "Update mode does not re-check closed years; use --refresh-all to pick up regenerated files.",
+  "CFTC robots.txt content signal ai-train=no: do not use these data to train or fine-tune AI models.",
+  "Requested signals that this data cannot provide: short-volume pressure/reversal (FINRA skipped) and attention shocks (Wikipedia skipped)."
+ ],
+ "skipped": [
+  {
+   "source": "FINRA Reg SHO daily short sale volume files (CNMS from 2018-08-01; older per-venue files from 2009-08)",
+   "reason": "FINRA website Terms of Use (d) no database building, (e) no bulk copying / robots, (m) no use with predictive-analytics or trade-prediction models; non-commercial personal or professional use only",
+   "needed_from_user": "a decision whether to use the FINRA API with the user's own FINRA account (Individual account -> Public credential) under the API Terms of Service and the Equity Data terms (non-commercial personal or professional use); then a fetcher for regShoDaily could be written",
+   "timing_if_obtained": "file for trade date t posted no later than 18:00 ET on t ('in rare instances, FINRA may need to update a file on a subsequent day')"
+  },
+  {
+   "source": "FINRA bi-monthly equity short interest",
+   "reason": "free keyless files exist (cdn.finra.org/equity/otcmarket/biweekly/shrtYYYYMMDD.csv; archives back to 2014 are OTC-only; the grid covers 5 rolling years) but fall under the same FINRA website Terms of Use",
+   "needed_from_user": "same as above (API dataset consolidatedShortInterest)",
+   "timing_if_obtained": "settlement dates: 15th and month-end; firms report by 18:00 ET on settlement + 2 business days; published on the 7th business day after settlement"
+  },
+  {
+   "source": "Wikipedia pageviews (Wikimedia Analytics API, 2015-07 on)",
+   "reason": "HTTP 429 to the generic User-Agent (unidentified tier 10 req/min, used up on the shared IP); compliant access needs a User-Agent with contact details (personal data); dumps are ~2 TB",
+   "needed_from_user": "permission to send a User-Agent with the user's contact URL/e-mail, then run src/fetch_wiki_pageviews.py (about 90 requests)",
+   "timing_if_obtained": "views per UTC day t, available ~1 day later; use from the US session of t+2"
+  },
+  {
+   "source": "web.archive.org (archived CFTC release schedules for validation)",
+   "reason": "connection reset by the egress proxy; not retried"
+  }
+ ],
+ "signals_enabled_round4": [
+  "Positioning extremes in equity index futures (TFF leveraged-fund / asset-manager / dealer net-to-OI, legacy noncommercial net-to-OI since 1986; trailing 1-3 year percentiles or z-scores) for SPY/QQQ/IWM/DIA/MDY and their leveraged ETFs (UPRO/SPXL/SSO/SDS/SPXU, TQQQ/SQQQ/QLD/QID, TNA/TZA/UWM/TWM, UDOW/SDOW/DDM/DXD, MVV/MIDU).",
+  "Weekly/semiweekly positioning changes (flows) of leveraged funds vs asset managers as short-horizon momentum or reversal signals for the same ETFs.",
+  "VIX futures positioning (leveraged-fund / noncommercial net short crowding) for VXX/UVXY/UVIX/SVXY/SVIX/VIXY/VIXM and as a crash-risk filter for leveraged equity ETFs.",
+  "Treasury futures positioning (leveraged-fund shorts = basis-trade crowding, asset-manager duration longs) across 2y/5y/10y/ultra-10y/bond/ultra-bond for TLT/IEF/SHY/TMF/TMV/TBT/UBT.",
+  "Managed-money extremes in gold, silver, copper, WTI and natural gas for GLD/SLV/GDX/GDXJ/NUGT/DUST/JNUG/JDST/UGL/GLL/AGQ/ZSL, USO/UCO/SCO/XLE/XOP/OIH/ERX/ERY/GUSH/DRIP, UNG/BOIL/KOLD, DBC.",
+  "Currency positioning (EUR, JPY, GBP, CHF, CAD, AUD, MXN, NZD, DXY): FXE/FXY/FXB/UUP, JPY-short crowding as a carry-unwind / risk-off indicator.",
+  "Crypto futures positioning (CME BTC from 2018, ETH from 2021, SOL/XRP from 2025; leveraged funds short vs asset managers long = basis trade) for IBIT/FBTC/GBTC/BITO/ETHA, BTC-USD/ETH-USD/SOL-USD, COIN/MSTR/MARA/RIOT/CLSK and their leveraged ETFs.",
+  "Cross-asset risk-appetite composite (equity + VIX + Treasury + JPY positioning) for allocation across SPY/TLT/GLD and leverage timing.",
+  "Crowding measures from trader counts and 4/8-trader concentration ratios (long table).",
+  "Release-event effects: returns around the Friday (Wednesday/Friday from 2026-12-16) 15:30 ET releases, using release_dt_et / avail_close."
+ ],
+ "signals_not_enabled": [
+  "short-volume pressure / reversal (FINRA)",
+  "attention shocks (Wikipedia pageviews)"
+ ],
+ "survivorship": "COT rows exist for every week a market met the reporting threshold, including delisted contracts of the selected markets; the market list itself was chosen in 2027 for the current tradable universe (see known_issues)."
+}

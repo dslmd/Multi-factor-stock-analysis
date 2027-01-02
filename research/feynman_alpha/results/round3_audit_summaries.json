@@ -4,11 +4,11 @@
   "result": {
    "id": "N11A",
    "scripts": [
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N11A_audit.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N11A_leverage.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N11A_parts.py"
+    "experiments/N11A_audit.py",
+    "experiments/N11A_leverage.py",
+    "experiments/N11A_parts.py"
    ],
-   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N11A_audit.json",
+   "results_json": "results/N11A_audit.json",
    "n_variants_tried": 1203,
    "checks": [
     {
@@ -174,9 +174,9 @@
   "result": {
    "id": "N3A",
    "scripts": [
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N3A_audit.py"
+    "experiments/N3A_audit.py"
    ],
-   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N3A_audit.json",
+   "results_json": "results/N3A_audit.json",
    "n_variants_tried": 274,
    "checks": [
     {
@@ -403,10 +403,10 @@
   "result": {
    "id": "N1A",
    "scripts": [
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N1A_audit.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N1A_assemble.py"
+    "experiments/N1A_audit.py",
+    "experiments/N1A_assemble.py"
    ],
-   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N1A_audit.json",
+   "results_json": "results/N1A_audit.json",
    "n_variants_tried": 334,
    "checks": [
     {
@@ -578,10 +578,10 @@
   "result": {
    "id": "N9A",
    "scripts": [
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N9A_audit.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/N9A_audit_data.py"
+    "experiments/N9A_audit.py",
+    "experiments/N9A_audit_data.py"
    ],
-   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/N9A_audit.json",
+   "results_json": "results/N9A_audit.json",
    "n_variants_tried": 177,
    "checks": [
     {
@@ -797,18 +797,18 @@
   "result": {
    "id": "OPENA",
    "scripts": [
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_mask.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n6.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n8.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n15.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n11.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n7.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n13.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n2.py",
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/OPENA_audit_n12.py"
+    "experiments/OPENA_audit.py",
+    "experiments/OPENA_audit_mask.py",
+    "experiments/OPENA_audit_n6.py",
+    "experiments/OPENA_audit_n8.py",
+    "experiments/OPENA_audit_n15.py",
+    "experiments/OPENA_audit_n11.py",
+    "experiments/OPENA_audit_n7.py",
+    "experiments/OPENA_audit_n13.py",
+    "experiments/OPENA_audit_n2.py",
+    "experiments/OPENA_audit_n12.py"
    ],
-   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/OPENA_audit.json",
+   "results_json": "results/OPENA_audit.json",
    "n_variants_tried": 1005,
    "checks": [
     {
@@ -1157,9 +1157,9 @@
   "result": {
    "id": "SCANA",
    "scripts": [
-    "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/SCANA_audit.py"
+    "experiments/SCANA_audit.py"
    ],
-   "results_json": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/SCANA_audit.json",
+   "results_json": "results/SCANA_audit.json",
    "n_variants_tried": 831,
    "checks": [
     {
@@ -1332,7 +1332,7 @@
      "reason": "SCANA makes no change; the N3A re-run decides. N3V's March-2020 'missed targets by 18 and 7 points' is refuted: the misses are -1.8 and +1.6 pp. The March-2020 daily gain comes from same-day prints where both legs fell."
     }
    ],
-   "overall": "One calendar bug and several leverage errors change reported numbers. None of them changes a verdict.\n\n**Calendar.** Only one union-calendar bug reaches a reported number: N16's ^RUT minus ^GSPC long-history Russell table. It dropped 802 of 9,568 trading days, mostly Mondays since 2014-09. After the fix, pre minus post is 167 bp (t 4.62) instead of 129 bp (t 3.59). For 2013-2026 it is 127 bp (t 2.02) instead of 63 bp (t 0.97). N16's tradable IWM-SPY claim is unaffected and stays weak.\n\n**Leverage, by experiment:**\n- **N14:** 4,160 fund-days had the wrong leverage (1.1% of panel rows). A rerun with the true daily leverage moves no statistic by more than 0.05 t, so both LETF findings stay artifact.\n- **N2:** TSLA's Gamma rises 2.7%. The ranks do not change, so the Spearman values are identical; P2 stays weak.\n- **N15:** the opening-print medians change (SD 34 to 26 bp, slope -0.62 to -0.73). The claim that liquid LETFs show no catch-up is wrong: TSLL -0.45 (t -7.9), NVDL -0.78 (t -11.1). The finding stays descriptive.\n- **N13:** negligible change (t -12.37 to -12.47).\n- **N5:** the 2x switch for SVXY_1X is one day early: -9.2% once, about 0.02 Sharpe.\n- **N3V:** the March-2020 claim that NUGT and DUST were far below target is refuted. With the press-release leverage the misses are -1.8 and +1.6 pp.\n\n**Data.** The 20:47 leverage history had wrong 2020 switch dates; they were fixed at 21:22. The file still lacks the one-day 2020-03-31 exposures.\n\n**Listed only.** N1, N3 and N11 issues are listed for the auditors re-running them.\n\n**Other checks.** No timezone, bar-label, split or look-ahead errors beyond those already reported.\n\n**Variants.** 831 in total: 231 specifications plus 600 fixed-effects placebo refits.\n\n**Files** (cache in /home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/cache_SCANA/):\n- /home/user/Multi-factor-stock-analysis/research/feynman_alpha/experiments/SCANA_audit.py\n- /home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/SCANA_audit.json"
+   "overall": "One calendar bug and several leverage errors change reported numbers. None of them changes a verdict.\n\n**Calendar.** Only one union-calendar bug reaches a reported number: N16's ^RUT minus ^GSPC long-history Russell table. It dropped 802 of 9,568 trading days, mostly Mondays since 2014-09. After the fix, pre minus post is 167 bp (t 4.62) instead of 129 bp (t 3.59). For 2013-2026 it is 127 bp (t 2.02) instead of 63 bp (t 0.97). N16's tradable IWM-SPY claim is unaffected and stays weak.\n\n**Leverage, by experiment:**\n- **N14:** 4,160 fund-days had the wrong leverage (1.1% of panel rows). A rerun with the true daily leverage moves no statistic by more than 0.05 t, so both LETF findings stay artifact.\n- **N2:** TSLA's Gamma rises 2.7%. The ranks do not change, so the Spearman values are identical; P2 stays weak.\n- **N15:** the opening-print medians change (SD 34 to 26 bp, slope -0.62 to -0.73). The claim that liquid LETFs show no catch-up is wrong: TSLL -0.45 (t -7.9), NVDL -0.78 (t -11.1). The finding stays descriptive.\n- **N13:** negligible change (t -12.37 to -12.47).\n- **N5:** the 2x switch for SVXY_1X is one day early: -9.2% once, about 0.02 Sharpe.\n- **N3V:** the March-2020 claim that NUGT and DUST were far below target is refuted. With the press-release leverage the misses are -1.8 and +1.6 pp.\n\n**Data.** The 20:47 leverage history had wrong 2020 switch dates; they were fixed at 21:22. The file still lacks the one-day 2020-03-31 exposures.\n\n**Listed only.** N1, N3 and N11 issues are listed for the auditors re-running them.\n\n**Other checks.** No timezone, bar-label, split or look-ahead errors beyond those already reported.\n\n**Variants.** 831 in total: 231 specifications plus 600 fixed-effects placebo refits.\n\n**Files** (cache in data/cache_SCANA/):\n- experiments/SCANA_audit.py\n- results/SCANA_audit.json"
   }
  }
 ]

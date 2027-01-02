@@ -1,0 +1,3544 @@
+{
+ "prefix": "D2V",
+ "generated_utc": "2027-01-01T22:49:44Z",
+ "verifies": "results/D2_data.json (D2: SqueezeMetrics DIX/GEX, Cboe index histories, Cboe put/call)",
+ "script": "experiments/D2V_data_check.py",
+ "seed": 20270101,
+ "independent_sources": {
+  "used": [
+   "Yahoo Finance closes on disk (y3_daily_close / y3_daily_adjclose, stk_ret_d; 2026-12-30 intraday row dropped)",
+   "dated third-party documents (AP market wraps, Investing.com history quoted in a dated listing, a dated 2020 blog post)",
+   "older Cboe copies in data/raw/other (vintage)",
+   "fresh re-downloads from the original sources (byte comparison)"
+  ],
+  "unreachable_or_refused": {
+   "fred.stlouisfed.org": "connection reset / HTTP/2 INTERNAL_ERROR / timeout through the session proxy",
+   "web.archive.org": "connection reset through the session proxy (Wayback captures would have given point-in-time copies of DIX.csv and the Cboe files)",
+   "cdn-api.cboe.com/api/global/delayed_quotes/charts/historical/_SPX.json": "HTTP 403 (Cloudflare) to the generic client; not retried",
+   "www.bloombergquint.com": "not resolvable in this session"
+  },
+  "web_evidence": {
+   "sp500_close": [
+    {
+     "date": "2021-08-11",
+     "quote": "(quote removed from this copy: it states an S&P 500 index level)",
+     "source": "AP market wrap (cheddar.com / newser.com), found via web search 2027-01-01",
+     "urls": [
+      "https://www.cheddar.com/media/stocks-stock-markets-8-10-2021",
+      "https://newser.com/article/cd691fe626b3e43e9bc409ae17bb11c0/sp-500-dow-industrials-mark-records-but-nasdaq-lags-behind"
+     ]
+    },
+    {
+     "date": "2026-12-30",
+     "quote": "(quote removed from this copy: it states an S&P 500 index level)",
+     "source": "AP 'How major US stock indexes fared Wednesday 12/30/2026' (ABC News)",
+     "urls": [
+      "https://abcnews.com/Business/wireStory/major-us-stock-indexes-fared-wednesday-12302026-139269383"
+     ]
+    },
+    {
+     "date": "2026-12-29",
+     "quote": "(quote removed from this copy: it states an S&P 500 index level)",
+     "source": "bbntimes.com headline + AP arithmetic",
+     "urls": [
+      "https://www.bbntimes.com/global-economy/ (article slug removed: it contains the index level)"
+     ]
+    },
+    {
+     "date": "2026-12-28",
+     "quote": "(quote removed from this copy: it states an S&P 500 index level)",
+     "source": "bbntimes.com headline (date inferred from the next session's headline)",
+     "urls": [
+      "https://www.bbntimes.com/global-economy/ (article slug removed: it contains the index level)"
+     ]
+    }
+   ],
+   "vix_close": [
+    {
+     "date": "2026-02-06",
+     "quote": "(quote removed from this copy: it states VIX levels)",
+     "source": "Audible Japan podcast listing about the VIX on 2026-02-09 (title removed: it states a VIX level; as summarised by the web-search tool)",
+     "urls": [
+      "https://www.audible.co.jp/pd/B0GMPRHDQY"
+     ]
+    },
+    {
+     "date": "2026-02-05",
+     "quote": "see above",
+     "source": "same listing",
+     "urls": []
+    },
+    {
+     "date": "2026-02-04",
+     "quote": "see above",
+     "source": "same listing",
+     "urls": []
+    },
+    {
+     "date": "2026-02-09",
+     "quote": "(quote removed from this copy: it states VIX levels)",
+     "source": "same listing (title)",
+     "urls": []
+    }
+   ],
+   "gex_record": {
+    "quote": "Today (Oct 13th), the GEX had its highest reading EVER.",
+    "post_time": "14 Oct 2020 6:11:58 AM (time zone not stated)",
+    "source": "Slope of Hope blog post 'GEX ATH GTFO'",
+    "url": "https://slopeofhope.com/?p=188145",
+    "use": "independent, dated statement: the 2020-10-13 row must be a running maximum of GEX, and it was public before the 2020-10-14 open"
+   }
+  }
+ },
+ "spot_checks": {
+  "gex_dix_price_vs_yahoo_GSPC": {
+   "n_common": 3939,
+   "share_within_1bp": 0.998223,
+   "median_abs_bp": 2e-06,
+   "n_over_5bp": 1,
+   "dates_over_5bp": {
+    "2021-08-11": 11.91
+   },
+   "median_abs_bp_if_yahoo_shifted": {
+    "-1": 48.694809,
+    "1": 48.650965
+   },
+   "random_spot_checks": [
+    {
+     "date": "2011-06-17",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2011-07-11",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2011-09-23",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2012-05-01",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2012-10-12",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2013-05-31",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2013-11-07",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2015-02-19",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2017-01-31",
+     "abs_diff_bp": 0.0005
+    },
+    {
+     "date": "2018-05-03",
+     "abs_diff_bp": 0.0381
+    },
+    {
+     "date": "2019-05-01",
+     "abs_diff_bp": 0.0001
+    },
+    {
+     "date": "2019-05-14",
+     "abs_diff_bp": 0.0003
+    },
+    {
+     "date": "2019-06-06",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2019-09-24",
+     "abs_diff_bp": 0.0334
+    },
+    {
+     "date": "2020-01-31",
+     "abs_diff_bp": 0.0001
+    },
+    {
+     "date": "2021-08-11",
+     "abs_diff_bp": 11.908
+    },
+    {
+     "date": "2022-05-25",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2024-04-03",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2024-04-15",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2024-05-22",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2024-07-17",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2025-02-28",
+     "abs_diff_bp": 0.0
+    },
+    {
+     "date": "2025-06-23",
+     "abs_diff_bp": 0.0001
+    },
+    {
+     "date": "2025-09-23",
+     "abs_diff_bp": 0.0001
+    },
+    {
+     "date": "2026-10-01",
+     "abs_diff_bp": 0.0003
+    }
+   ],
+   "n_spot_within_1bp": 24,
+   "published_closes_in_third_party_documents": [
+    {
+     "date": "2021-08-11",
+     "match": true,
+     "source": "AP market wrap (cheddar.com / newser.com), found via web search 2027-01-01",
+     "urls": [
+      "https://www.cheddar.com/media/stocks-stock-markets-8-10-2021",
+      "https://newser.com/article/cd691fe626b3e43e9bc409ae17bb11c0/sp-500-dow-industrials-mark-records-but-nasdaq-lags-behind"
+     ],
+     "squeezemetrics_minus_published_bp": 0.0,
+     "yahoo_y3_minus_published_bp": -11.89
+    },
+    {
+     "date": "2026-12-30",
+     "match": true,
+     "source": "AP 'How major US stock indexes fared Wednesday 12/30/2026' (ABC News)",
+     "urls": [
+      "https://abcnews.com/Business/wireStory/major-us-stock-indexes-fared-wednesday-12302026-139269383"
+     ],
+     "squeezemetrics_minus_published_bp": 0.0,
+     "yahoo_y3_minus_published_bp": null
+    },
+    {
+     "date": "2026-12-29",
+     "match": true,
+     "source": "bbntimes.com headline + AP arithmetic",
+     "urls": [
+      "https://www.bbntimes.com/global-economy/ (article slug removed: it contains the index level)"
+     ],
+     "squeezemetrics_minus_published_bp": 0.0,
+     "yahoo_y3_minus_published_bp": -0.0
+    },
+    {
+     "date": "2026-12-28",
+     "match": true,
+     "source": "bbntimes.com headline (date inferred from the next session's headline)",
+     "urls": [
+      "https://www.bbntimes.com/global-economy/ (article slug removed: it contains the index level)"
+     ],
+     "squeezemetrics_minus_published_bp": 0.0,
+     "yahoo_y3_minus_published_bp": 0.0
+    }
+   ]
+  },
+  "cboe_closes_vs_yahoo": {
+   "VIX": {
+    "n_common": 9312,
+    "share_within_0.05pct": 0.998282,
+    "n_diff_over_1pct": 4,
+    "yahoo_dates_not_in_cboe": [
+     "1991-03-01",
+     "1997-01-31",
+     "1997-11-26",
+     "1999-12-31",
+     "2026-05-25",
+     "2026-09-07",
+     "2026-11-26"
+    ],
+    "random_spot_checks": [
+     {
+      "date": "1993-10-21",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "1994-05-04",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "1994-05-09",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "1995-07-19",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "1998-09-03",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "1999-05-04",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "1999-07-28",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2000-05-10",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2001-06-26",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2002-05-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2002-11-25",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2004-06-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2006-08-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2010-10-22",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-09-14",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-08-16",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2017-03-23",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-12-24",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2019-02-20",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-12-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2022-05-23",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2023-06-06",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2024-11-18",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2025-05-01",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2026-12-15",
+      "abs_rel_diff_pct": 0.0
+     }
+    ],
+    "n_spot_within_0.05pct": 25,
+    "worst_yahoo_vs_cboe_pct": {
+     "2026-02-06": 14.7,
+     "2014-10-15": -3.73,
+     "2014-12-09": 3.09,
+     "2008-11-28": -1.0,
+     "2026-12-01": 0.94,
+     "2026-12-02": 0.93
+    }
+   },
+   "VIX3M": {
+    "n_common": 4346,
+    "share_within_0.05pct": 0.997239,
+    "n_diff_over_1pct": 3,
+    "yahoo_dates_not_in_cboe": [],
+    "random_spot_checks": [
+     {
+      "date": "2010-01-12",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2010-08-27",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2012-04-27",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2012-05-10",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2012-08-06",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-10-08",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2014-01-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2014-12-22",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2015-02-11",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2015-09-09",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2015-12-10",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-06-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-07-21",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2017-01-26",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2017-10-09",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-03-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2019-04-12",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-01-28",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-07-13",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2022-02-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2022-02-17",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2023-11-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2024-08-14",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2024-10-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2025-06-18",
+      "abs_rel_diff_pct": 0.0
+     }
+    ],
+    "n_spot_within_0.05pct": 25,
+    "worst_yahoo_vs_cboe_pct": {
+     "2014-10-15": -4.41,
+     "2014-12-09": 2.01,
+     "2014-12-05": -1.61,
+     "2021-08-11": 0.73,
+     "2014-12-01": -0.48,
+     "2021-10-01": -0.43
+    }
+   },
+   "VIX9D": {
+    "n_common": 4020,
+    "share_within_0.05pct": 0.987065,
+    "n_diff_over_1pct": 27,
+    "yahoo_dates_not_in_cboe": [],
+    "random_spot_checks": [
+     {
+      "date": "2011-03-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-06-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-08-12",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-09-19",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2014-11-17",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2015-08-19",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2015-12-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-04-11",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-06-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2017-05-10",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-05-07",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-10-12",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-11-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-11-12",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2019-08-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-03-24",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-11-27",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2021-07-22",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2021-10-22",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2022-11-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2023-09-08",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2024-11-04",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2025-04-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2025-05-22",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2025-05-30",
+      "abs_rel_diff_pct": 0.0
+     }
+    ],
+    "n_spot_within_0.05pct": 25,
+    "worst_yahoo_vs_cboe_pct": {
+     "2018-06-14": -4.5,
+     "2018-12-31": -4.27,
+     "2018-12-17": -3.32,
+     "2018-11-30": -2.94,
+     "2019-01-14": 3.11,
+     "2018-12-14": -2.76
+    }
+   },
+   "VVIX": {
+    "n_common": 5019,
+    "share_within_0.05pct": 0.998207,
+    "n_diff_over_1pct": 2,
+    "yahoo_dates_not_in_cboe": [
+     "2013-05-13"
+    ],
+    "random_spot_checks": [
+     {
+      "date": "2007-03-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2007-06-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2008-08-08",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2008-08-20",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2010-09-23",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-02-23",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-07-01",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-11-22",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2012-07-09",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-02-21",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-06-03",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-07-16",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2014-06-26",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-06-22",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-07-05",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2017-03-28",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2017-04-18",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2019-09-17",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2019-09-27",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-02-20",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-10-06",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2023-05-25",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2025-09-10",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2026-04-30",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2026-12-24",
+      "abs_rel_diff_pct": 0.0
+     }
+    ],
+    "n_spot_within_0.05pct": 25,
+    "worst_yahoo_vs_cboe_pct": {
+     "2019-08-12": -4.53,
+     "2019-06-06": 1.5,
+     "2019-10-21": 0.93,
+     "2021-10-01": -0.47,
+     "2020-06-18": 0.4,
+     "2019-09-10": -0.29
+    }
+   },
+   "VXN": {
+    "n_common": 4350,
+    "share_within_0.05pct": 0.995862,
+    "n_diff_over_1pct": 8,
+    "yahoo_dates_not_in_cboe": [],
+    "random_spot_checks": [
+     {
+      "date": "2011-01-07",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-08-05",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2011-09-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2012-05-02",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-03-12",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-10-08",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2013-11-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2014-09-04",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2015-09-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-03-31",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2016-07-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-03-06",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-07-03",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2018-09-27",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2019-01-30",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2019-11-08",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2020-07-10",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2021-01-29",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2021-11-15",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2022-04-06",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2022-09-19",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2022-12-23",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2024-09-06",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2025-06-11",
+      "abs_rel_diff_pct": 0.0
+     },
+     {
+      "date": "2026-10-28",
+      "abs_rel_diff_pct": 0.0
+     }
+    ],
+    "n_spot_within_0.05pct": 25,
+    "worst_yahoo_vs_cboe_pct": {
+     "2010-04-27": 19.6,
+     "2017-02-21": -5.16,
+     "2017-02-14": 5.3,
+     "2017-02-16": -3.38,
+     "2019-03-05": -2.57,
+     "2017-02-17": 1.99
+    }
+   },
+   "VIX_published_values_in_third_party_documents": [
+    {
+     "date": "2026-02-06",
+     "source": "Audible Japan podcast listing about the VIX on 2026-02-09 (title removed: it states a VIX level; as summarised by the web-search tool)",
+     "match_cboe": true,
+     "cboe_minus_published_pct": 0.0,
+     "yahoo_y3_minus_published_pct": 14.696,
+     "cboe_low_high_equal_published": true
+    },
+    {
+     "date": "2026-02-05",
+     "source": "same listing",
+     "match_cboe": true,
+     "cboe_minus_published_pct": 0.0,
+     "yahoo_y3_minus_published_pct": 0.0
+    },
+    {
+     "date": "2026-02-04",
+     "source": "same listing",
+     "match_cboe": true,
+     "cboe_minus_published_pct": 0.0,
+     "yahoo_y3_minus_published_pct": 0.0
+    },
+    {
+     "date": "2026-02-09",
+     "source": "same listing (title)",
+     "match_cboe": true,
+     "cboe_minus_published_pct": 0.0,
+     "yahoo_y3_minus_published_pct": 0.0
+    }
+   ]
+  },
+  "cboe_vintage_2026-12-30_vs_current": {
+   "VIX": {
+    "common_dates": 9347,
+    "changed_closes": 0,
+    "dates_only_in_new": [
+     "2026-12-30",
+     "2026-12-31"
+    ]
+   },
+   "VIX3M": {
+    "common_dates": 4346,
+    "changed_closes": 0,
+    "dates_only_in_new": [
+     "2026-12-30",
+     "2026-12-31"
+    ]
+   },
+   "VIX9D": {
+    "common_dates": 4020,
+    "changed_closes": 0,
+    "dates_only_in_new": [
+     "2026-12-30",
+     "2026-12-31"
+    ]
+   },
+   "VVIX": {
+    "common_dates": 5177,
+    "changed_closes": 0,
+    "dates_only_in_new": [
+     "2026-12-30",
+     "2026-12-31"
+    ]
+   },
+   "SKEW": {
+    "common_dates": 9300,
+    "changed_closes": 0,
+    "dates_only_in_new": [
+     "2026-12-30",
+     "2026-12-31"
+    ]
+   }
+  },
+  "raw_to_clean_identity": {
+   "gex_dix_d": {
+    "price": {
+     "n": 25,
+     "n_equal": 25,
+     "full_column_equal": true
+    },
+    "dix": {
+     "n": 25,
+     "n_equal": 25,
+     "full_column_equal": true
+    },
+    "gex": {
+     "n": 25,
+     "n_equal": 25,
+     "full_column_equal": true
+    }
+   },
+   "cboe_indices": {
+    "per_symbol": {
+     "VIX": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VIX9D": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VIX3M": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VIX6M": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VIX1Y": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VIX1D": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VVIX": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "SKEW": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXN": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "RVX": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXD": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "OVX": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "GVZ": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR1M": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR3M": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR6M": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR9M": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR1Y": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR10D": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR30D": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "COR90D": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "DSPX": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VIXEQ": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXTLT": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXEEM": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXEFA": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXEWZ": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXFXI": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXGDX": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXSLV": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXAPL": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXAZN": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXGOG": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXGS": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXIBM": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "PUT": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "BXM": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     },
+     "VXTH": {
+      "n": 25,
+      "n_equal_as_published": 25,
+      "n_equal_or_flagged_clean": 25,
+      "full_history_mismatches_as_published": 0
+     }
+    },
+    "all_symbols_all_spots_ok": true,
+    "total_full_history_mismatches": 0
+   },
+   "cboe_putcall_d": {
+    "json_era": {
+     "files": 25,
+     "values_checked": 200,
+     "values_equal": 200,
+     "mismatches": []
+    },
+    "csv_era": {
+     "values_checked": 375,
+     "values_equal": 375,
+     "mismatches": []
+    },
+    "ratio_archive_1995_2003": {
+     "values_checked": 25,
+     "values_equal": 25
+    }
+   }
+  },
+  "gex_record_2020-10-13": {
+   "claim": "Today (Oct 13th), the GEX had its highest reading EVER.",
+   "source": "https://slopeofhope.com/?p=188145",
+   "post_time": "14 Oct 2020 6:11:58 AM (time zone not stated)",
+   "previous_max_date": "2020-08-18",
+   "row_2020-10-13_is_new_record": true,
+   "neighbour_rows_are_records": {
+    "2020-10-09": false,
+    "2020-10-12": false,
+    "2020-10-14": false,
+    "2020-10-15": false
+   },
+   "record_vs_previous_max_pct": 13.7
+  }
+ },
+ "date_alignment_vs_independent_prices": {
+  "per_series": {
+   "cboe_indices_d.VIX": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 9310,
+    "corr_same_session": -0.717,
+    "corr_previous_session": 0.077,
+    "corr_next_session": 0.031,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 9310,
+    "corr_same_session": 0.131,
+    "corr_previous_session": -0.059,
+    "corr_next_session": 0.047,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX9D": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 4017,
+    "corr_same_session": -0.667,
+    "corr_previous_session": 0.101,
+    "corr_next_session": 0.039,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX9D (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 4017,
+    "corr_same_session": 0.143,
+    "corr_previous_session": -0.098,
+    "corr_next_session": 0.025,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX3M": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 4344,
+    "corr_same_session": -0.805,
+    "corr_previous_session": 0.095,
+    "corr_next_session": 0.056,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX3M (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 4344,
+    "corr_same_session": 0.171,
+    "corr_previous_session": -0.029,
+    "corr_next_session": 0.066,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX6M": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 4776,
+    "corr_same_session": -0.802,
+    "corr_previous_session": 0.115,
+    "corr_next_session": 0.066,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX6M (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 4776,
+    "corr_same_session": 0.154,
+    "corr_previous_session": -0.002,
+    "corr_next_session": 0.081,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX1Y": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5021,
+    "corr_same_session": -0.751,
+    "corr_previous_session": 0.11,
+    "corr_next_session": 0.071,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX1Y (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5021,
+    "corr_same_session": 0.151,
+    "corr_previous_session": -0.007,
+    "corr_next_session": 0.076,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX1D": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 1159,
+    "corr_same_session": -0.442,
+    "corr_previous_session": 0.044,
+    "corr_next_session": 0.041,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIX1D (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 1159,
+    "corr_same_session": 0.048,
+    "corr_previous_session": -0.131,
+    "corr_next_session": 0.125,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VVIX": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5170,
+    "corr_same_session": -0.527,
+    "corr_previous_session": 0.071,
+    "corr_next_session": 0.03,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VVIX (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5170,
+    "corr_same_session": 0.113,
+    "corr_previous_session": -0.08,
+    "corr_next_session": 0.023,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.SKEW": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 9298,
+    "corr_same_session": 0.183,
+    "corr_previous_session": -0.052,
+    "corr_next_session": -0.015,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXN": {
+    "underlying": "^NDX",
+    "test": "dX vs r",
+    "n": 4348,
+    "corr_same_session": -0.751,
+    "corr_previous_session": 0.087,
+    "corr_next_session": 0.041,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXN (vs |r|)": {
+    "underlying": "^NDX",
+    "test": "dX vs |r|",
+    "n": 4348,
+    "corr_same_session": 0.157,
+    "corr_previous_session": -0.035,
+    "corr_next_session": 0.039,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.RVX": {
+    "underlying": "^RUT",
+    "test": "dX vs r",
+    "n": 4341,
+    "corr_same_session": -0.723,
+    "corr_previous_session": 0.078,
+    "corr_next_session": 0.058,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.RVX (vs |r|)": {
+    "underlying": "^RUT",
+    "test": "dX vs |r|",
+    "n": 4341,
+    "corr_same_session": 0.187,
+    "corr_previous_session": -0.038,
+    "corr_next_session": 0.044,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXD": {
+    "underlying": "^DJI",
+    "test": "dX vs r",
+    "n": 4324,
+    "corr_same_session": -0.631,
+    "corr_previous_session": 0.065,
+    "corr_next_session": 0.039,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXD (vs |r|)": {
+    "underlying": "^DJI",
+    "test": "dX vs |r|",
+    "n": 4324,
+    "corr_same_session": 0.141,
+    "corr_previous_session": -0.03,
+    "corr_next_session": 0.047,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.OVX": {
+    "underlying": "USO",
+    "test": "dX vs r",
+    "n": 4339,
+    "corr_same_session": -0.332,
+    "corr_previous_session": -0.003,
+    "corr_next_session": -0.022,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.OVX (vs |r|)": {
+    "underlying": "USO",
+    "test": "dX vs |r|",
+    "n": 4339,
+    "corr_same_session": 0.303,
+    "corr_previous_session": -0.045,
+    "corr_next_session": 0.106,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.GVZ": {
+    "underlying": "GLD",
+    "test": "dX vs r",
+    "n": 4340,
+    "corr_same_session": -0.005,
+    "corr_previous_session": 0.042,
+    "corr_next_session": -0.023,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.GVZ (vs |r|)": {
+    "underlying": "GLD",
+    "test": "dX vs |r|",
+    "n": 4340,
+    "corr_same_session": 0.354,
+    "corr_previous_session": -0.087,
+    "corr_next_session": 0.02,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR1M": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5277,
+    "corr_same_session": -0.575,
+    "corr_previous_session": 0.098,
+    "corr_next_session": 0.075,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR3M": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5263,
+    "corr_same_session": -0.603,
+    "corr_previous_session": 0.12,
+    "corr_next_session": 0.064,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR6M": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5278,
+    "corr_same_session": -0.562,
+    "corr_previous_session": 0.151,
+    "corr_next_session": 0.069,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR9M": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5278,
+    "corr_same_session": -0.519,
+    "corr_previous_session": 0.151,
+    "corr_next_session": 0.066,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR1Y": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5278,
+    "corr_same_session": -0.469,
+    "corr_previous_session": 0.141,
+    "corr_next_session": 0.054,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR10D": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5275,
+    "corr_same_session": -0.387,
+    "corr_previous_session": 0.046,
+    "corr_next_session": 0.072,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR30D": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5278,
+    "corr_same_session": -0.571,
+    "corr_previous_session": 0.106,
+    "corr_next_session": 0.083,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.COR90D": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5278,
+    "corr_same_session": -0.434,
+    "corr_previous_session": 0.104,
+    "corr_next_session": 0.053,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.DSPX": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 3148,
+    "corr_same_session": -0.171,
+    "corr_previous_session": 0.012,
+    "corr_next_session": -0.036,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.DSPX (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 3148,
+    "corr_same_session": -0.028,
+    "corr_previous_session": 0.09,
+    "corr_next_session": 0.037,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIXEQ": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 3149,
+    "corr_same_session": -0.708,
+    "corr_previous_session": 0.11,
+    "corr_next_session": 0.066,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VIXEQ (vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 3149,
+    "corr_same_session": 0.128,
+    "corr_previous_session": 0.005,
+    "corr_next_session": 0.047,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXTLT": {
+    "underlying": "TLT",
+    "test": "dX vs r",
+    "n": 5770,
+    "corr_same_session": 0.022,
+    "corr_previous_session": 0.024,
+    "corr_next_session": -0.06,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXTLT (vs |r|)": {
+    "underlying": "TLT",
+    "test": "dX vs |r|",
+    "n": 5770,
+    "corr_same_session": 0.168,
+    "corr_previous_session": 0.032,
+    "corr_next_session": 0.03,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXEEM": {
+    "underlying": "EEM",
+    "test": "dX vs r",
+    "n": 3961,
+    "corr_same_session": -0.6,
+    "corr_previous_session": 0.046,
+    "corr_next_session": 0.061,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXEEM (vs |r|)": {
+    "underlying": "EEM",
+    "test": "dX vs |r|",
+    "n": 3961,
+    "corr_same_session": 0.197,
+    "corr_previous_session": -0.009,
+    "corr_next_session": 0.033,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXEFA": {
+    "underlying": "EFA",
+    "test": "dX vs r",
+    "n": 4759,
+    "corr_same_session": -0.498,
+    "corr_previous_session": 0.029,
+    "corr_next_session": 0.046,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXEFA (vs |r|)": {
+    "underlying": "EFA",
+    "test": "dX vs |r|",
+    "n": 4759,
+    "corr_same_session": 0.085,
+    "corr_previous_session": 0.003,
+    "corr_next_session": 0.048,
+    "same_session_peak": true,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXEWZ": {
+    "underlying": "EWZ",
+    "test": "dX vs r",
+    "n": 3965,
+    "corr_same_session": -0.527,
+    "corr_previous_session": 0.059,
+    "corr_next_session": 0.048,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXEWZ (vs |r|)": {
+    "underlying": "EWZ",
+    "test": "dX vs |r|",
+    "n": 3965,
+    "corr_same_session": 0.199,
+    "corr_previous_session": -0.023,
+    "corr_next_session": 0.046,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXFXI": {
+    "underlying": "FXI",
+    "test": "dX vs r",
+    "n": 3066,
+    "corr_same_session": -0.483,
+    "corr_previous_session": 0.037,
+    "corr_next_session": 0.058,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXFXI (vs |r|)": {
+    "underlying": "FXI",
+    "test": "dX vs |r|",
+    "n": 3066,
+    "corr_same_session": 0.255,
+    "corr_previous_session": -0.028,
+    "corr_next_session": 0.035,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXGDX": {
+    "underlying": "GDX",
+    "test": "dX vs r",
+    "n": 3063,
+    "corr_same_session": -0.183,
+    "corr_previous_session": -0.029,
+    "corr_next_session": 0.037,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXGDX (vs |r|)": {
+    "underlying": "GDX",
+    "test": "dX vs |r|",
+    "n": 3063,
+    "corr_same_session": 0.269,
+    "corr_previous_session": 0.022,
+    "corr_next_session": 0.023,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXSLV": {
+    "underlying": "SLV",
+    "test": "dX vs r",
+    "n": 3091,
+    "corr_same_session": -0.039,
+    "corr_previous_session": 0.014,
+    "corr_next_session": -0.012,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXSLV (vs |r|)": {
+    "underlying": "SLV",
+    "test": "dX vs |r|",
+    "n": 3091,
+    "corr_same_session": 0.344,
+    "corr_previous_session": -0.051,
+    "corr_next_session": 0.053,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXAPL": {
+    "underlying": "AAPL",
+    "test": "dX vs r",
+    "n": 4011,
+    "corr_same_session": -0.525,
+    "corr_previous_session": 0.131,
+    "corr_next_session": 0.032,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXAPL (vs |r|)": {
+    "underlying": "AAPL",
+    "test": "dX vs |r|",
+    "n": 4011,
+    "corr_same_session": 0.031,
+    "corr_previous_session": -0.015,
+    "corr_next_session": 0.034,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXAZN": {
+    "underlying": "AMZN",
+    "test": "dX vs r",
+    "n": 4009,
+    "corr_same_session": -0.39,
+    "corr_previous_session": 0.047,
+    "corr_next_session": 0.017,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXAZN (vs |r|)": {
+    "underlying": "AMZN",
+    "test": "dX vs |r|",
+    "n": 4009,
+    "corr_same_session": -0.107,
+    "corr_previous_session": -0.072,
+    "corr_next_session": 0.01,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXGOG": {
+    "underlying": "stk_GOOG",
+    "test": "dX vs r",
+    "n": 4009,
+    "corr_same_session": -0.413,
+    "corr_previous_session": 0.045,
+    "corr_next_session": 0.042,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXGOG (vs |r|)": {
+    "underlying": "stk_GOOG",
+    "test": "dX vs |r|",
+    "n": 4009,
+    "corr_same_session": -0.044,
+    "corr_previous_session": -0.036,
+    "corr_next_session": -0.017,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXGS": {
+    "underlying": "stk_GS",
+    "test": "dX vs r",
+    "n": 4011,
+    "corr_same_session": -0.575,
+    "corr_previous_session": 0.046,
+    "corr_next_session": 0.017,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXGS (vs |r|)": {
+    "underlying": "stk_GS",
+    "test": "dX vs |r|",
+    "n": 4011,
+    "corr_same_session": 0.142,
+    "corr_previous_session": -0.011,
+    "corr_next_session": 0.018,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXIBM": {
+    "underlying": "stk_IBM",
+    "test": "dX vs r",
+    "n": 3986,
+    "corr_same_session": -0.247,
+    "corr_previous_session": 0.043,
+    "corr_next_session": 0.023,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXIBM (vs |r|)": {
+    "underlying": "stk_IBM",
+    "test": "dX vs |r|",
+    "n": 3986,
+    "corr_same_session": -0.057,
+    "corr_previous_session": -0.043,
+    "corr_next_session": 0.031,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.PUT": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5034,
+    "corr_same_session": 0.534,
+    "corr_previous_session": -0.07,
+    "corr_next_session": -0.075,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.BXM": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 6228,
+    "corr_same_session": 0.914,
+    "corr_previous_session": -0.128,
+    "corr_next_session": -0.123,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_indices_d.VXTH": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5214,
+    "corr_same_session": 0.779,
+    "corr_previous_session": -0.055,
+    "corr_next_session": -0.013,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "gex_dix_d.price": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 3937,
+    "corr_same_session": 1.0,
+    "corr_previous_session": -0.115,
+    "corr_next_session": -0.115,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "gex_dix_d.gex": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 3937,
+    "corr_same_session": 0.423,
+    "corr_previous_session": -0.052,
+    "corr_next_session": -0.003,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "gex_dix_d.dix": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 3937,
+    "corr_same_session": -0.155,
+    "corr_previous_session": 0.291,
+    "corr_next_session": 0.017,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.total_pc": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 7858,
+    "corr_same_session": -0.334,
+    "corr_previous_session": 0.082,
+    "corr_next_session": -0.015,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.total_total_vol (detrended log volume vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5825,
+    "corr_same_session": 0.225,
+    "corr_previous_session": 0.06,
+    "corr_next_session": 0.012,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.equity_pc": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5833,
+    "corr_same_session": -0.341,
+    "corr_previous_session": 0.129,
+    "corr_next_session": -0.013,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.equity_total_vol (detrended log volume vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5825,
+    "corr_same_session": 0.109,
+    "corr_previous_session": 0.002,
+    "corr_next_session": -0.041,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.index_etp_pc": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5834,
+    "corr_same_session": -0.177,
+    "corr_previous_session": 0.058,
+    "corr_next_session": -0.005,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.index_etp_total_vol (detrended log volume vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5826,
+    "corr_same_session": 0.245,
+    "corr_previous_session": 0.077,
+    "corr_next_session": 0.03,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.index_pc": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5068,
+    "corr_same_session": -0.098,
+    "corr_previous_session": 0.012,
+    "corr_next_session": -0.016,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.index_total_vol (detrended log volume vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5060,
+    "corr_same_session": 0.231,
+    "corr_previous_session": 0.075,
+    "corr_next_session": 0.025,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.etp_pc": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5068,
+    "corr_same_session": -0.174,
+    "corr_previous_session": 0.051,
+    "corr_next_session": 0.009,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.etp_total_vol (detrended log volume vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5060,
+    "corr_same_session": 0.259,
+    "corr_previous_session": 0.074,
+    "corr_next_session": 0.05,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.vix_pc": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 5242,
+    "corr_same_session": 0.043,
+    "corr_previous_session": -0.031,
+    "corr_next_session": -0.001,
+    "same_session_peak": false,
+    "clear": false,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.vix_total_vol (detrended log volume vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 5234,
+    "corr_same_session": 0.148,
+    "corr_previous_session": 0.034,
+    "corr_next_session": 0.019,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.spx_pc": {
+    "underlying": "^GSPC",
+    "test": "dX vs r",
+    "n": 4145,
+    "corr_same_session": -0.186,
+    "corr_previous_session": 0.071,
+    "corr_next_session": -0.028,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   },
+   "cboe_putcall_d.spx_total_vol (detrended log volume vs |r|)": {
+    "underlying": "^GSPC",
+    "test": "dX vs |r|",
+    "n": 4137,
+    "corr_same_session": 0.275,
+    "corr_previous_session": 0.088,
+    "corr_next_session": 0.038,
+    "same_session_peak": true,
+    "clear": true,
+    "next_session_abs_corr_over_0.15": false
+   }
+  },
+  "n_tests": 81,
+  "n_same_session_peak": 69,
+  "n_clear": 68,
+  "no_same_session_peak": [
+   "cboe_indices_d.VIX1D (vs |r|)",
+   "cboe_indices_d.GVZ",
+   "cboe_indices_d.DSPX (vs |r|)",
+   "cboe_indices_d.VXTLT",
+   "cboe_indices_d.VXSLV",
+   "cboe_indices_d.VXAPL (vs |r|)",
+   "cboe_indices_d.VXAZN (vs |r|)",
+   "cboe_indices_d.VXGOG (vs |r|)",
+   "cboe_indices_d.VXIBM (vs |r|)",
+   "gex_dix_d.dix",
+   "cboe_putcall_d.index_pc",
+   "cboe_putcall_d.vix_pc"
+  ],
+  "any_next_session_abs_corr_over_0.15": [],
+  "dix_detail": {
+   "corr_dix_deviation_t_with_r_t+k": {
+    "-3": 0.034,
+    "-2": 0.044,
+    "-1": 0.151,
+    "0": -0.134,
+    "1": 0.015,
+    "2": -0.001,
+    "3": -0.006
+   },
+   "corr_dDIX_t_with_r_t+k_by_period": {
+    "2011-2015": {
+     "-2": -0.088,
+     "-1": 0.338,
+     "0": -0.318,
+     "1": 0.041,
+     "2": -0.019
+    },
+    "2016-2020": {
+     "-2": -0.126,
+     "-1": 0.243,
+     "0": -0.168,
+     "1": -0.013,
+     "2": 0.056
+    },
+    "2021-2026": {
+     "-2": -0.098,
+     "-1": 0.306,
+     "0": -0.04,
+     "1": 0.027,
+     "2": -0.023
+    }
+   },
+   "event_signatures_weekday_adjusted": {
+    "weekday_mean_deviation_pp": {
+     "Mon": -0.408,
+     "Tue": -0.255,
+     "Wed": 0.144,
+     "Thu": 0.099,
+     "Fri": 0.39
+    },
+    "quad_witching_friday": {
+     "n": 63,
+     "row_t-1": {
+      "mean_pp": 0.434,
+      "t": 1.5
+     },
+     "row_t": {
+      "mean_pp": 1.165,
+      "t": 3.9
+     },
+     "row_t+1": {
+      "mean_pp": -0.412,
+      "t": -1.7
+     }
+    },
+    "monthly_opex_friday": {
+     "n": 125,
+     "row_t-1": {
+      "mean_pp": 0.286,
+      "t": 1.9
+     },
+     "row_t": {
+      "mean_pp": 0.229,
+      "t": 1.3
+     },
+     "row_t+1": {
+      "mean_pp": -0.631,
+      "t": -3.6
+     }
+    }
+   },
+   "reading": "dDIX_t moves most with the PREVIOUS session's return (+0.29) and against the same session's (-0.16), in every sub-period; nothing at t+1 (no look-ahead sign). Either DIX(t) is session t's FINRA print with a lagged reaction to r(t-1), or it is session t-1's print (one session older than labelled). FINRA files were not accessed (terms), so the two cannot be told apart here; the 18:10-18:40 ET publication window and the quad-witching spike on the expiry-Friday row favour the first. Either way using DIX(t) from the next session is look-ahead free; the same-day -0.16 is not a forecast."
+  }
+ },
+ "timing": {
+  "squeezemetrics_last_modified": {
+   "http": "Thu, 31 Dec 2026 23:24:39 GMT",
+   "et": "2026-12-31T18:24:39-05:00",
+   "newest_row": "2026-12-31",
+   "note": "Last-Modified is the time of the LATEST change of the file: the 2026-12-31 row was online by 18:24 ET at the latest (an upper bound on its first availability for that day, not a lower bound)"
+  },
+  "squeezemetrics_docs_quotes_relevant_to_timing": [
+   "DATE names the market session, not a guarantee that every field was available at that session's close.",
+   "Publication can be delayed; an unchanged response is not the end of that day's attempts.",
+   "If no new row appears that evening, retain the last good file and try again the next market day.",
+   "A completed historical file is not automatically a record of what was knowable at every earlier decision time.",
+   "choose a first check between 6:10 and 6:40 p.m. Eastern Time"
+  ],
+  "gex_record_blog_timing": "a blog post time-stamped 2020-10-14 06:11 AM discussed the 2020-10-13 GEX row, so that row was public before the 2020-10-14 open (consistent with evening-of-t publication)",
+  "cboe_index_last_modified_et": {
+   "values": {
+    "VIX": "2026-12-31 21:31 ET",
+    "VIX9D": "2026-12-31 17:31 ET",
+    "VIX3M": "2026-12-31 17:31 ET",
+    "VIX6M": "2026-12-31 17:31 ET",
+    "VIX1Y": "2026-12-31 17:31 ET",
+    "VIX1D": "2026-12-31 17:31 ET",
+    "VVIX": "2026-12-31 17:31 ET",
+    "SKEW": "2026-12-31 21:11 ET",
+    "VXN": "2026-12-31 17:31 ET",
+    "RVX": "2026-12-31 17:31 ET",
+    "VXD": "2026-12-31 17:31 ET",
+    "OVX": "2026-12-31 17:31 ET",
+    "GVZ": "2026-12-31 17:31 ET",
+    "COR1M": "2026-12-31 17:31 ET",
+    "COR3M": "2026-12-31 17:31 ET",
+    "COR6M": "2026-12-31 17:31 ET",
+    "COR9M": "2026-12-31 17:31 ET",
+    "COR1Y": "2026-12-31 17:31 ET",
+    "COR10D": "2026-12-31 17:31 ET",
+    "COR30D": "2026-12-31 17:31 ET",
+    "COR90D": "2026-12-31 17:31 ET",
+    "DSPX": "2026-12-31 21:11 ET",
+    "VIXEQ": "2026-12-31 21:11 ET",
+    "VXTLT": "2026-12-31 17:31 ET",
+    "VXEEM": "2026-12-31 17:31 ET",
+    "VXEFA": "2026-12-31 17:31 ET",
+    "VXEWZ": "2026-12-31 17:31 ET",
+    "VXFXI": "2026-12-31 17:31 ET",
+    "VXGDX": "2026-12-31 17:31 ET",
+    "VXSLV": "2026-12-31 17:31 ET",
+    "VXAPL": "2026-12-31 17:31 ET",
+    "VXAZN": "2026-12-31 17:31 ET",
+    "VXGOG": "2026-12-31 17:31 ET",
+    "VXGS": "2026-12-31 17:31 ET",
+    "VXIBM": "2026-12-31 17:31 ET",
+    "PUT": "2026-12-31 17:31 ET",
+    "BXM": "2026-12-31 17:31 ET",
+    "VXTH": "2026-12-31 21:11 ET"
+   },
+   "distinct": [
+    "2026-12-31 17:31 ET",
+    "2026-12-31 21:11 ET",
+    "2026-12-31 21:31 ET"
+   ],
+   "note": "all for the 2026-12-31 row (EST, UTC-5). Upper bounds on first availability; the official close is also disseminated live at 16:15 ET by market-data feeds"
+  },
+  "putcall_json_last_modified": {
+   "files": 1820,
+   "regenerated_in_aug_2024": 1190,
+   "live_files": 603,
+   "first_live": "2024-07-24",
+   "share_last_modified_same_evening": 0.9768,
+   "hour_et_quantiles_same_evening": {
+    "0.0": 21.115,
+    "0.05": 21.151,
+    "0.5": 21.46,
+    "0.95": 22.935,
+    "1.0": 23.767
+   },
+   "median_hour_by_month (DST check)": {
+    "1": 21.3,
+    "2": 21.31,
+    "3": 21.49,
+    "4": 21.48,
+    "5": 21.48,
+    "6": 21.5,
+    "7": 21.48,
+    "8": 21.61,
+    "9": 21.46,
+    "10": 21.31,
+    "11": 21.47,
+    "12": 21.47
+   },
+   "files_last_written_after_0930_et_next_day": {
+    "2024-07-24": "2024-07-26 10:08:48",
+    "2024-07-25": "2024-07-26 10:06:53",
+    "2026-06-15": "2026-06-16 13:58:15"
+   },
+   "earliest_hour_et": 21.115
+  },
+  "oi_lag_tests": {
+   "logic": "expiring contracts leave open interest after expiry. If OI stored at t is as of the close of t-1, the drop appears in the row AFTER the expiration session; if as of the close of t, in the expiration row itself",
+   "vix_monthly_wednesday_expirations": {
+    "n_expirations": 87,
+    "median_dlogOI_on_expiration_row": 0.0237,
+    "median_dlogOI_on_next_session_row": -0.3797,
+    "share_drop_larger_on_next_row": 1.0
+   },
+   "spx_monthly_third_friday": {
+    "n_expirations": 87,
+    "median_dlogOI_on_expiration_row": 0.0194,
+    "median_dlogOI_on_next_session_row": -0.1317,
+    "share_drop_larger_on_next_row": 1.0
+   },
+   "equity_monthly_third_friday": {
+    "n_expirations": 87,
+    "median_dlogOI_on_expiration_row": 0.0145,
+    "median_dlogOI_on_next_session_row": -0.1915,
+    "share_drop_larger_on_next_row": 1.0
+   },
+   "rows_around_2025-01-09_closure": {
+    "2025-01-07 00:00:00": {
+     "total_total_vol_rel_to_2025-01-07": 1.0,
+     "total_total_oi_rel_to_2025-01-07": 1.0,
+     "spx_total_oi_rel_to_2025-01-07": 1.0
+    },
+    "2025-01-08 00:00:00": {
+     "total_total_vol_rel_to_2025-01-07": 0.7801,
+     "total_total_oi_rel_to_2025-01-07": 1.0175,
+     "spx_total_oi_rel_to_2025-01-07": 1.0352
+    },
+    "2025-01-09 00:00:00": {
+     "total_total_vol_rel_to_2025-01-07": 0.0029,
+     "total_total_oi_rel_to_2025-01-07": 1.0349,
+     "spx_total_oi_rel_to_2025-01-07": 1.0377
+    },
+    "2025-01-10 00:00:00": {
+     "total_total_vol_rel_to_2025-01-07": 1.1017,
+     "total_total_oi_rel_to_2025-01-07": 1.0344,
+     "spx_total_oi_rel_to_2025-01-07": 1.0333
+    },
+    "2025-01-13 00:00:00": {
+     "total_total_vol_rel_to_2025-01-07": 0.808,
+     "total_total_oi_rel_to_2025-01-07": 1.0192,
+     "spx_total_oi_rel_to_2025-01-07": 1.0384
+    }
+   }
+  },
+  "gex_oi_snapshot_regression": {
+   "n": 1817,
+   "coef": {
+    "const": -0.156,
+    "dC_stored_t": 1.272,
+    "dP_stored_t": -0.835,
+    "dC_stored_t+1": -2.939,
+    "dP_stored_t+1": 2.382,
+    "ret": 78.766,
+    "absret": 14.59
+   },
+   "t": {
+    "const": -2.25,
+    "dC_stored_t": 2.19,
+    "dP_stored_t": -2.4,
+    "dC_stored_t+1": -3.84,
+    "dP_stored_t+1": 4.97,
+    "ret": 6.6,
+    "absret": 1.75
+   },
+   "reading": "model sign pattern (calls +, puts -) appears on the OI change that ends at the close of t-1 (stored t); the change over day t (stored t+1) has the opposite signs. Weakly consistent with D2's inference that GEX(t) uses OI through the close of t-1; confounded by the expiration cycle (inconclusive on Tue-Thu rows)."
+  },
+  "y3_2026-12-30_row": {
+   "y3_GSPC_minus_official_bp": -19.5,
+   "squeezemetrics_minus_official_bp": 0.0,
+   "official_close_source": "AP"
+  }
+ },
+ "quality": {
+  "gex_dix_d_calendar": {
+   "rows": 3941,
+   "duplicate_dates": 0,
+   "weekend_rows": 0,
+   "rows_not_nyse_sessions": [],
+   "sessions_missing_as_rows": 0
+  },
+  "cboe_indices_d_calendar": {
+   "rows": 9318,
+   "duplicate_dates": 0,
+   "weekend_rows": 0,
+   "rows_not_nyse_sessions": [],
+   "sessions_missing_as_rows": 0
+  },
+  "cboe_indices_ohlc_d_calendar": {
+   "rows": 9318,
+   "duplicate_dates": 0,
+   "weekend_rows": 0,
+   "rows_not_nyse_sessions": [],
+   "sessions_missing_as_rows": 0
+  },
+  "cboe_putcall_d_calendar": {
+   "rows": 7864,
+   "duplicate_dates": 0,
+   "weekend_rows": 0,
+   "rows_not_nyse_sessions": [
+    "2025-01-09"
+   ],
+   "sessions_missing_as_rows": 4
+  },
+  "gex_dix_d_repeated_values": {
+   "price": [
+    [
+     "2017-01-09",
+     2
+    ]
+   ],
+   "dix": [],
+   "gex": []
+  },
+  "cboe_indices_d_runs_of_3plus_identical_closes_after_cleaning": {
+   "VIX": [
+    [
+     "1995-07-26",
+     3
+    ],
+    [
+     "2005-08-18",
+     3
+    ]
+   ],
+   "VVIX": [
+    [
+     "2013-11-08",
+     3
+    ],
+    [
+     "2013-12-06",
+     3
+    ],
+    [
+     "2014-05-09",
+     3
+    ]
+   ],
+   "VXD": [
+    [
+     "2013-11-01",
+     3
+    ]
+   ],
+   "OVX": [
+    [
+     "2017-12-05",
+     3
+    ],
+    [
+     "2018-01-10",
+     3
+    ]
+   ],
+   "GVZ": [
+    [
+     "2019-05-16",
+     3
+    ]
+   ],
+   "VXSLV": [
+    [
+     "2017-10-11",
+     3
+    ],
+    [
+     "2018-05-09",
+     3
+    ],
+    [
+     "2018-06-28",
+     3
+    ],
+    [
+     "2018-07-11",
+     3
+    ],
+    [
+     "2018-08-08",
+     3
+    ],
+    [
+     "2019-04-30",
+     3
+    ],
+    [
+     "n_runs",
+     8
+    ]
+   ],
+   "VXGS": [
+    [
+     "2014-08-20",
+     3
+    ]
+   ],
+   "VXTH": [
+    [
+     "2011-11-10",
+     3
+    ],
+    [
+     "2019-02-07",
+     3
+    ]
+   ]
+  },
+  "cboe_indices_d_single_day_flat_repeats": {
+   "n_rows": 21,
+   "by_symbol": {
+    "VXN": 1,
+    "VXD": 3,
+    "VXEEM": 1,
+    "VXEFA": 1,
+    "VXSLV": 14,
+    "VXGOG": 1
+   },
+   "rows": [
+    {
+     "symbol": "VXN",
+     "date": "2010-04-27",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 19.43,
+     "next_close_vs_value_pct": 15.16,
+     "yahoo_vs_value_pct": 19.6
+    },
+    {
+     "symbol": "VXD",
+     "date": "2010-04-27",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 29.03,
+     "next_close_vs_value_pct": 19.77
+    },
+    {
+     "symbol": "VXD",
+     "date": "2021-11-05",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 0.0,
+     "next_close_vs_value_pct": 7.58
+    },
+    {
+     "symbol": "VXD",
+     "date": "2023-12-07",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 0.0,
+     "next_close_vs_value_pct": 28.1
+    },
+    {
+     "symbol": "VXEEM",
+     "date": "2019-12-17",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 0.0,
+     "next_close_vs_value_pct": -2.59
+    },
+    {
+     "symbol": "VXEFA",
+     "date": "2019-05-02",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 25.19,
+     "next_close_vs_value_pct": 21.98
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2017-06-09",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": -4.35,
+     "next_close_vs_value_pct": -1.09
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2018-07-09",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 4.99,
+     "next_close_vs_value_pct": 3.8
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2018-09-10",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 0.0,
+     "next_close_vs_value_pct": 3.23
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2018-10-12",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": -6.28,
+     "next_close_vs_value_pct": -7.78
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2018-11-07",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": -0.88,
+     "next_close_vs_value_pct": -3.18
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2018-11-09",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 8.24,
+     "next_close_vs_value_pct": 6.19
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2019-01-24",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": -1.01,
+     "next_close_vs_value_pct": 1.24
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2019-01-29",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 0.0,
+     "next_close_vs_value_pct": 2.3
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2019-06-04",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 8.04,
+     "next_close_vs_value_pct": 5.55
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2019-06-14",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": -0.38,
+     "next_close_vs_value_pct": -0.6
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2019-08-06",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 12.99,
+     "next_close_vs_value_pct": 14.82
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2019-12-13",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": -4.34,
+     "next_close_vs_value_pct": -4.05
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2020-02-12",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 0.0,
+     "next_close_vs_value_pct": -1.33
+    },
+    {
+     "symbol": "VXSLV",
+     "date": "2020-02-14",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 0.0,
+     "next_close_vs_value_pct": 16.58
+    },
+    {
+     "symbol": "VXGOG",
+     "date": "2015-04-27",
+     "equals_previous_close": true,
+     "next_open_vs_value_pct": 2.79,
+     "next_close_vs_value_pct": 0.46
+    }
+   ],
+   "note": "single stale prints left in cboe_indices_d; e.g. VXN 2010-04-27 equals the previous close while Yahoo's value is 19.6% higher and close to the next open. D2's filter only removes runs of >= 4."
+  },
+  "cboe_putcall_d_runs_of_3plus_identical_values": {
+   "total_pc": [
+    [
+     "1996-02-23",
+     3
+    ],
+    [
+     "1996-07-29",
+     3
+    ],
+    [
+     "1998-07-02",
+     3
+    ],
+    [
+     "2002-12-03",
+     3
+    ],
+    [
+     "n_runs",
+     5
+    ]
+   ]
+  },
+  "outliers_robust_z_gt_10": {
+   "gex_dix_d.dix (level change)": [],
+   "gex_dix_d.gex (level change)": [
+    [
+     "2021-11-19",
+     -20.9
+    ],
+    [
+     "2021-06-18",
+     -20.0
+    ],
+    [
+     "2021-01-12",
+     -19.6
+    ],
+    [
+     "2026-05-11",
+     -16.4
+    ],
+    [
+     "2026-05-08",
+     15.4
+    ],
+    [
+     "2026-05-18",
+     -15.1
+    ],
+    [
+     "2021-01-20",
+     13.2
+    ],
+    [
+     "2021-01-22",
+     -12.6
+    ],
+    [
+     "n_total",
+     22
+    ]
+   ],
+   "cboe_indices_d.VIX (dlog)": [
+    [
+     "2018-02-05",
+     14.7
+    ],
+    [
+     "2024-12-18",
+     10.6
+    ],
+    [
+     "2026-11-05",
+     10.1
+    ],
+    [
+     "n_total",
+     3
+    ]
+   ],
+   "cboe_indices_d.VIX9D (dlog)": [
+    [
+     "2018-02-05",
+     11.5
+    ],
+    [
+     "n_total",
+     1
+    ]
+   ],
+   "cboe_indices_d.VIX1D (dlog)": [],
+   "cboe_indices_d.VVIX (dlog)": [
+    [
+     "2007-02-27",
+     11.5
+    ],
+    [
+     "2026-11-05",
+     10.2
+    ],
+    [
+     "n_total",
+     2
+    ]
+   ],
+   "cboe_indices_d.SKEW (dlog)": [
+    [
+     "1990-06-25",
+     -15.9
+    ],
+    [
+     "1991-03-14",
+     -15.3
+    ],
+    [
+     "1990-07-20",
+     -13.5
+    ],
+    [
+     "1990-07-18",
+     12.8
+    ],
+    [
+     "1998-10-19",
+     -11.5
+    ],
+    [
+     "2015-09-14",
+     11.2
+    ],
+    [
+     "2015-09-30",
+     -10.8
+    ],
+    [
+     "2006-03-16",
+     10.4
+    ],
+    [
+     "n_total",
+     9
+    ]
+   ],
+   "cboe_indices_d.COR1M (dlog)": [
+    [
+     "2024-12-18",
+     11.8
+    ],
+    [
+     "2018-02-05",
+     10.6
+    ],
+    [
+     "n_total",
+     2
+    ]
+   ],
+   "cboe_indices_d.DSPX (dlog)": [
+    [
+     "2018-02-05",
+     -33.6
+    ],
+    [
+     "2020-03-13",
+     14.3
+    ],
+    [
+     "2018-02-07",
+     11.9
+    ],
+    [
+     "2020-03-18",
+     10.0
+    ],
+    [
+     "n_total",
+     4
+    ]
+   ],
+   "cboe_indices_d.VXD (dlog)": [
+    [
+     "2025-10-17",
+     -12.8
+    ],
+    [
+     "2025-10-16",
+     12.4
+    ],
+    [
+     "n_total",
+     2
+    ]
+   ],
+   "cboe_indices_d.VXEFA (dlog)": [
+    [
+     "2019-08-14",
+     -15.9
+    ],
+    [
+     "2020-03-09",
+     12.1
+    ],
+    [
+     "2024-12-23",
+     -10.7
+    ],
+    [
+     "2017-04-24",
+     -10.6
+    ],
+    [
+     "n_total",
+     4
+    ]
+   ],
+   "cboe_indices_d.VXSLV (dlog)": [
+    [
+     "2013-04-15",
+     14.9
+    ],
+    [
+     "2021-01-28",
+     12.7
+    ],
+    [
+     "2020-03-13",
+     11.1
+    ],
+    [
+     "n_total",
+     3
+    ]
+   ],
+   "cboe_indices_d.OVX (dlog)": [
+    [
+     "2020-04-20",
+     21.4
+    ],
+    [
+     "2021-11-26",
+     15.9
+    ],
+    [
+     "2020-04-30",
+     -15.3
+    ],
+    [
+     "2020-03-09",
+     14.4
+    ],
+    [
+     "n_total",
+     4
+    ]
+   ],
+   "cboe_putcall_d.total_pc (dlog)": [],
+   "cboe_putcall_d.equity_pc (dlog)": [],
+   "cboe_putcall_d.spx_pc (dlog)": [],
+   "cboe_putcall_d.vix_pc (dlog)": [],
+   "cboe_putcall_d.total_total_vol (dlog)": [
+    [
+     "2025-01-10",
+     30.0
+    ],
+    [
+     "2025-01-09",
+     -28.3
+    ],
+    [
+     "n_total",
+     2
+    ]
+   ],
+   "cboe_putcall_d.total_total_oi (dlog)": [
+    [
+     "2020-01-21",
+     -70.8
+    ],
+    [
+     "2023-01-23",
+     -69.0
+    ],
+    [
+     "2021-01-19",
+     -67.9
+    ],
+    [
+     "2022-01-24",
+     -66.7
+    ],
+    [
+     "2024-01-22",
+     -64.6
+    ],
+    [
+     "2025-01-21",
+     -61.4
+    ],
+    [
+     "2026-01-20",
+     -55.1
+    ],
+    [
+     "2020-06-22",
+     -46.9
+    ],
+    [
+     "n_total",
+     89
+    ]
+   ],
+   "cboe_putcall_d.spx_total_oi (dlog)": [
+    [
+     "2020-12-21",
+     -44.6
+    ],
+    [
+     "2020-06-22",
+     -37.5
+    ],
+    [
+     "2021-12-20",
+     -37.4
+    ],
+    [
+     "2019-12-23",
+     -36.9
+    ],
+    [
+     "2022-12-19",
+     -35.5
+    ],
+    [
+     "2025-12-22",
+     -34.8
+    ],
+    [
+     "2023-12-18",
+     -34.1
+    ],
+    [
+     "2020-03-23",
+     -32.7
+    ],
+    [
+     "n_total",
+     85
+    ]
+   ]
+  },
+  "ranges": {
+   "cboe_nonpositive_after_cleaning": 0,
+   "putcall_negative_values": 0,
+   "putcall_zero_call_volume_rows": {
+    "total": 0,
+    "equity": 1,
+    "index": 0,
+    "etp": 1,
+    "vix": 0,
+    "spx": 0
+   },
+   "putcall_pc_max_date": {
+    "total": "2022-12-28",
+    "equity": "2022-12-28",
+    "index": "2006-11-21",
+    "etp": "2007-02-23",
+    "vix": "2006-03-03",
+    "spx": "2015-08-24"
+   }
+  },
+  "research_filter_lookahead": {
+   "spike_filter_uses_t_plus_1": 42,
+   "stale_run_filter_uses_future_run_length": 94,
+   "note": "both filters decide whether value t is bad using later values (t+1 for spikes, the length of the run that continues after t for stale runs); D2 discloses this only for the spike filter. Real-time backtests should use cboe_indices_ohlc_d['CLOSE'] (or apply the filters causally)."
+  },
+  "putcall_row_2025-01-09": {
+   "median_total_vol_2024_2025": 9439493.0,
+   "note": "NYSE closed (national day of mourning); only GTH index trading. Kept in cboe_putcall_d (dropped in the Cboe index panels).",
+   "total_vol_vs_median_2024_2025": 0.0035
+  },
+  "putcall_identity_total_eq_index_plus_etp_plus_equity": {
+   "2006": {
+    "share_days_nonzero": 0.829,
+    "median_abs_residual_when_nonzero": 25.0
+   },
+   "2007": {
+    "share_days_nonzero": 0.657,
+    "median_abs_residual_when_nonzero": 19.0
+   },
+   "2008": {
+    "share_days_nonzero": 0.482,
+    "median_abs_residual_when_nonzero": 10.0
+   },
+   "2009": {
+    "share_days_nonzero": 0.548,
+    "median_abs_residual_when_nonzero": 11.0
+   },
+   "2010": {
+    "share_days_nonzero": 0.23,
+    "median_abs_residual_when_nonzero": 7.0
+   },
+   "2011": {
+    "share_days_nonzero": 0.06,
+    "median_abs_residual_when_nonzero": 3.0
+   },
+   "2012": {
+    "share_days_nonzero": 0.004,
+    "median_abs_residual_when_nonzero": 16.0
+   },
+   "2013": {
+    "share_days_nonzero": 0.0,
+    "median_abs_residual_when_nonzero": 0.0
+   },
+   "share_days_nonzero_2013_onward": 0.0,
+   "note": "residuals are a few contracts and vanish after 2012"
+  },
+  "gex_one_day_spike_and_revert": {
+   "n_events": 41,
+   "by_year": {
+    "2011": 2,
+    "2012": 5,
+    "2013": 5,
+    "2014": 4,
+    "2015": 2,
+    "2016": 1,
+    "2017": 1,
+    "2019": 2,
+    "2020": 6,
+    "2021": 4,
+    "2022": 1,
+    "2026": 8
+   },
+   "on_monthly_expiration_friday": 17,
+   "example_dates": [
+    "2026-03-27",
+    "2026-05-08",
+    "2026-05-15",
+    "2026-06-26",
+    "2026-08-14",
+    "2026-10-09"
+   ],
+   "note": "GEX is a model output, so these may be genuine (expiring open interest) or vendor artefacts; either way they are one-session noise for threshold signals (GEX values removed from this copy)"
+  },
+  "splice_2012-05-31_cleared_to_preliminary": {
+   "mean_total_vol_3m_before": 4572983.890625,
+   "mean_total_vol_3m_after": 3934735.292308,
+   "mean_total_pc_before": 0.982273,
+   "mean_total_pc_after": 0.949819,
+   "note": "not tested in D2; no visible level break in the P/C ratio, volume change is within normal seasonal variation"
+  },
+  "putcall_archive_overlap_by_month": {
+   "2009-10..2010-04": {
+    "2009-10": 1.0015,
+    "2009-11": 1.0125,
+    "2009-12": 1.0289,
+    "2010-01": 0.9922,
+    "2010-02": 0.9923,
+    "2010-03": 1.0528,
+    "2010-04": 1.0494
+   },
+   "median_before_2010-03": 0.9964,
+   "median_from_2010-03": 1.0464,
+   "reading": "the ~+5% gap between the two Cboe files starts abruptly in March 2010 (not at the C2 launch in Oct 2010, and it continues through the 2012-06 overlap where both files are preliminary volume), so it is a scope difference, not only cleared-vs-preliminary counting"
+  }
+ },
+ "update_mode_tests": {
+  "started_utc": "2027-01-01T22:42:53.781369+00:00",
+  "squeezemetrics": {
+   "update_run": {
+    "checked": true,
+    "status": 304
+   },
+   "immediate_second_run": {
+    "checked": false
+   },
+   "requests_logged": [
+    {
+     "t_utc": "2027-01-01T22:42:54Z",
+     "url": "https://squeezemetrics.com/monitor/static/DIX.csv",
+     "status": 304,
+     "bytes": 0,
+     "elapsed_s": 0.218,
+     "etag": "\"6b36e437-37359\"",
+     "last-modified": "Thu, 31 Dec 2026 23:24:39 GMT"
+    }
+   ],
+   "raw_file_unchanged_after_update": true,
+   "rebuilt_panel_vs_main": {
+    "equal": true
+   },
+   "note": "a 304 to If-None-Match with the stored nginx ETag (hex mtime-size) means the served file is the same version as data/raw/squeezemetrics/DIX.csv"
+  },
+  "cboe_indices_update": {
+   "symbols": [
+    "VIX",
+    "VIX9D",
+    "SKEW",
+    "DSPX",
+    "COR1M"
+   ],
+   "fetch_summary": {
+    "VIX": "304",
+    "VIX9D": "304",
+    "SKEW": "304",
+    "DSPX": "304",
+    "COR1M": "304"
+   },
+   "clean_vs_main": {
+    "equal": true
+   },
+   "ohlc_vs_main": {
+    "equal": true
+   },
+   "flags_rows_new_vs_main": [
+    236,
+    236
+   ],
+   "start_end_build_writes_truncated_panel": {
+    "rows": 22,
+    "first": "2026-12-01",
+    "last": "2026-12-31",
+    "note": "--start/--end restrict the PANEL that is written (to data/clean in a normal run), they are not a download window: a 'short recent window' run overwrites the full-history panel until the next full rebuild (raw files stay complete, so --build-only restores it)"
+   }
+  },
+  "cboe_indices_fresh": {
+   "fetch_summary": {
+    "VIX": "200 rows=9349 last=2026-12-31 revised_cells=0",
+    "VVIX": "200 rows=5179 last=2026-12-31 revised_cells=0"
+   },
+   "bytes_identical_to_main_raw": {
+    "VIX": true,
+    "VVIX": true
+   }
+  },
+  "cboe_putcall_update": {
+   "window": [
+    "2026-12-14",
+    "2026-12-31"
+   ],
+   "requests": 16,
+   "status_counts": {
+    "304": 15,
+    "403": 1
+   },
+   "requested_urls": [
+    "pcratioarchive.csv",
+    "totalpcarchive.csv",
+    "equitypcarchive.csv",
+    "indexpcarchive.csv",
+    "totalpc.csv",
+    "equitypc.csv",
+    "indexpc.csv",
+    "etppc.csv",
+    "spxpc.csv",
+    "vixpc.csv",
+    "2026-12-24_daily_options",
+    "2026-12-25_daily_options",
+    "2026-12-28_daily_options",
+    "2026-12-29_daily_options",
+    "2026-12-30_daily_options",
+    "2026-12-31_daily_options"
+   ],
+   "panel_vs_main": {
+    "equal": true
+   }
+  },
+  "cboe_putcall_fresh_daily_files_bytes_identical": {
+   "2021-03-15": true,
+   "2021-03-16": true,
+   "2021-03-17": true,
+   "2026-12-29": true,
+   "2026-12-30": true,
+   "2026-12-31": true
+  },
+  "main_files_unchanged": true,
+  "main_files_changed": [],
+  "finished_utc": "2027-01-01T22:43:23.137973+00:00"
+ },
+ "terms": {
+  "fetch": {
+   "squeezemetrics_terms": {
+    "status": 200,
+    "bytes": 18917,
+    "server": "nginx",
+    "cf_challenge": false
+   },
+   "squeezemetrics_docs": {
+    "status": 200,
+    "bytes": 29485,
+    "server": "nginx",
+    "cf_challenge": false
+   },
+   "squeezemetrics_robots": {
+    "status": 404,
+    "bytes": 146,
+    "server": "nginx",
+    "cf_challenge": false
+   },
+   "cboe_terms": {
+    "status": 200,
+    "bytes": 406126,
+    "server": "cloudflare",
+    "cf_challenge": false
+   },
+   "cboe_robots": {
+    "status": 200,
+    "bytes": 78,
+    "server": "cloudflare",
+    "cf_challenge": false
+   },
+   "occ_robots": {
+    "status": 403,
+    "bytes": 5082,
+    "server": "cloudflare",
+    "cf_challenge": true
+   },
+   "occ_terms": {
+    "status": 403,
+    "bytes": 5212,
+    "server": "cloudflare",
+    "cf_challenge": true
+   }
+  },
+  "d2_quotes_rechecked": [
+   {
+    "source": "SqueezeMetrics public DIX/GEX CSV",
+    "quote": "We give you written permission, without any need to contact us, to download and retain the public DIX.csv, including through automated requests, and to use its data in yo",
+    "found_verbatim": false,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "SqueezeMetrics public DIX/GEX CSV",
+    "quote": "You may not republish, mirror, sell, or offer the complete or substantially complete file as a download, API, or substitute data feed.",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "SqueezeMetrics public DIX/GEX CSV",
+    "quote": "Automated clients should retain and reuse the file, check for updates at reasonable intervals, and use conditional requests where possible.",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "SqueezeMetrics public DIX/GEX CSV",
+    "quote": "On a U.S. stock-market session, choose a first check between 6:10 and 6:40 p.m. Eastern Time.",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "SqueezeMetrics public DIX/GEX CSV",
+    "quote": "If the newest date is still from an earlier session, wait at least 15 minutes before checking again. After 7:00 p.m. Eastern, check no more than once an hour until the ne",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "SqueezeMetrics public DIX/GEX CSV",
+    "quote": "historical rows can be corrected.",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "Cboe index daily history CSVs",
+    "quote": "You may view, print and download one copy of the Materials for your personal non-commercial use in connection with products and services offered by Cboe, provided that yo",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "Cboe index daily history CSVs",
+    "quote": "You may not otherwise copy, reproduce, alter, store either in hard copy or in an electronic retrieval system, license, transmit, display, broadcast, create a derivative w",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "Cboe index daily history CSVs",
+    "quote": "the Materials are provided for general informational and educational purposes only and are not intended for trading purposes",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "Cboe index daily history CSVs",
+    "quote": "[you agree] not to damage, disable, overburden, interfere with or disrupt the Website",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "Cboe put/call ratio archive CSVs",
+    "quote": "Volume and Put/Call Ratio data is compiled for the convenience of site visitors and is furnished without responsibility for accuracy and is accepted by the site visitor o",
+    "found_verbatim": false,
+    "found_ignoring_punctuation": true
+   },
+   {
+    "source": "Cboe put/call ratio archive CSVs",
+    "quote": "Cboe Volume and Put/Call Ratio data is provided for informational purposes only. The volume data reflected below may be based upon preliminary reporte[d ...] (header of t",
+    "found_verbatim": true,
+    "found_ignoring_punctuation": true
+   }
+  ],
+  "cboe_terms_last_updated": "November 16, 2022",
+  "cboe_terms_mentions_robots_or_automated": false,
+  "cboe_terms_key_restriction": "You may not otherwise copy, reproduce, alter, store either in hard copy or in an electronic retrieval system, ... create a derivative work ... use to verify or correct other data or information, publish ... without Cboe's prior written consent",
+  "cboe_robots_txt": "User-Agent: *\nDisallow: /book/\nDisallow: /*market_statistics/volume_reports/",
+  "squeezemetrics_extra_terms_not_quoted_by_D2": [
+   "You may publish charts, commentary, and limited excerpts based on it if you credit SqueezeMetrics and link to the source file.",
+   "This permission covers only that public CSV, not subscriber data, other Platform content, our software, or our trademarks.",
+   "We may limit traffic that burdens the Platform."
+  ]
+ },
+ "main_files_unchanged_during_this_run": true,
+ "checks": [
+  {
+   "id": "1a_spot_sqz_price",
+   "what": "Spot check: DIX.csv S&P 500 price vs Yahoo ^GSPC and dated third-party closes",
+   "verdict": "pass",
+   "detail": "3939 common dates, 99.82% within 1 bp (median 0). 24 of 25 random dates within 1 bp. The exception, 2021-08-11 (11.9 bp), is a Yahoo error: AP gives the same value as DIX.csv. Shifting Yahoo by one day either way raises the median error to ~48.7 bp, so the date labels are right. AP confirms the 2026-12-30 value in DIX.csv (the y3 row, 19.5 bp lower, is an intraday snapshot), and bbntimes confirms 2026-12-28 and 2026-12-29. The repeated close on 2017-01-09/10 is a real unchanged close; Yahoo has it too."
+  },
+  {
+   "id": "1b_spot_sqz_dix_gex",
+   "what": "Spot check: DIX and GEX values",
+   "verdict": "minor_issue",
+   "detail": "No independent copy of DIX or GEX exists: FINRA was skipped because of its terms, and web.archive.org was unreachable. What was checked: an independent re-parse of the raw DIX.csv matches the panel (25/25 random values and full columns). The 2020-10-13 GEX row is a new all-time record (14% above the previous maximum), as a blog post stamped 2020-10-14 06:11 AM says, and no neighbouring row is a record. Date alignment: dGEX peaks with the same-session return (+0.42 vs -0.05 / 0.00). dDIX(t) has corr +0.29 with r(t-1), -0.16 with r(t) and +0.02 with r(t+1), in every sub-period. This is no look-ahead sign, but it does not confirm which FINRA session a DIX row uses (see 2c)."
+  },
+  {
+   "id": "1c_spot_cboe_indices",
+   "what": "Spot check: Cboe index closes vs Yahoo (VIX, VIX3M, VIX9D, VVIX, VXN), an older on-disk copy, third-party documents and a fresh re-download",
+   "verdict": "minor_issue",
+   "detail": "25/25 random dates within 0.05% for each of the 5 symbols. Full overlap within 0.05%: VIX 99.83%, VIX3M 99.72%, VIX9D 98.71%, VVIX 99.82%, VXN 99.59%. Days off by more than 1%: VIX 4, VIX3M 3, VIX9D 27 (2018-19, unresolved), VVIX 2 (2019-08-12: Cboe 4.7% above Yahoo, unresolved), VXN 8. For VIX 2026-02-06, Cboe's close, high and low match a published Investing.com history; Yahoo's close (14.7% higher) is wrong. VXN Feb-2017: Yahoo repeats one stale value. VXN 2010-04-27 is a Cboe stale print: it equals the previous close, while Yahoo's value is 19.6% higher and close to the next open (see 4b). Against a 2026-12-30 copy in data/raw/other, VIX, VIX3M, VIX9D, VVIX and SKEW have 0 changed closes. Raw vs clean: 0 mismatches in all 38 symbols (950/950 spots). Every index shows a same-session peak against r or |r|, and no next-session correlation is above 0.15."
+  },
+  {
+   "id": "1d_spot_putcall",
+   "what": "Spot check: Cboe put/call volumes, ratios and open interest",
+   "verdict": "minor_issue",
+   "detail": "No independent source could be reached: OCC answers with a Cloudflare 403. Checked against the source only: JSON era 200/200 values, CSV era 375/375, 1995-2003 ratio archive 25/25. Six freshly downloaded daily files (3 from 2021, 3 from 2026-12) are byte-identical to the stored ones. P/C ratios move with the same-session S&P return (total_pc -0.33 vs +0.08 / -0.02), and detrended volume moves with the same-session |r|. index_pc and vix_pc are too weak to test."
+  },
+  {
+   "id": "2a_timing_price_cboe",
+   "what": "Timing: S&P price and Cboe index closes",
+   "verdict": "minor_issue",
+   "detail": "The price is the 16:00 ET close of t. Cboe closes are 16:15 ET values. For the 2026-12-31 update, the Last-Modified times were 17:31 ET for 33 files, 21:11 ET for SKEW, DSPX, VIXEQ and VXTH, and 21:31 ET for VIX, converted with DST handled. D2 calls these times 'a lower bound' on availability. They are an UPPER bound: the file was online by then at the latest. Only one day is observed, so normal posting times are not established. D2's warning that the 16:15 close is 15 minutes after the 16:00 equity close is correct. Cboe's global-trading-hours holiday rows are dropped."
+  },
+  {
+   "id": "2b_timing_dix_gex_publication",
+   "what": "Timing: when DIX(t) and GEX(t) become public",
+   "verdict": "minor_issue",
+   "detail": "DIX.csv was last modified at 18:24:39 ET with the 2026-12-31 row, which fits D2's '~18:10-19:00 ET on t'. The vendor's docs (re-opened) add: 'Publication can be delayed; an unchanged response is not the end of that day's attempts', 'If no new row appears that evening, retain the last good file and try again the next market day', and 'DATE names the market session, not a guarantee that every field was available at that session's close'. So DIX(t) is usually public on the evening of t, but not always by the next open; only one publication time has been observed. GEX's OI snapshot, inferred by D2 as the close of t-1, is weakly supported by a HAC regression (model signs on the OI change stored at t, opposite signs at t+1) and is inconclusive on Tue-Thu rows. No vintages exist before 2027-01-01, and the 2011-2016 history predates the vendor's papers (2016-2018), so it is probably back-calculated."
+  },
+  {
+   "id": "2c_timing_dix_session_alignment",
+   "what": "Timing: is the DIX value dated t built from FINRA session t?",
+   "verdict": "minor_issue",
+   "detail": "Unresolved. The correlogram is the same as in 1b. Two readings fit it. Either DIX(t) is session t's FINRA print and reacts with a lag to r(t-1), or it is session t-1's print and is one session older than its label. FINRA files were not accessed (terms), so the two cannot be told apart. Two things favour the first reading: the vendor's 18:10-18:40 ET check window right after FINRA's evening file, and the quad-witching spike falling on the expiry-Friday row (+1.17 pp net of the weekday effect, t=3.9). Against that, the monthly-opex footprint falls on the following Monday row (-0.63 pp, t=-3.6). In neither reading does DIX(t) carry information about session t+1, so using it from t+1 is look-ahead free. The same-day -0.16 must not be read as a forecast."
+  },
+  {
+   "id": "2d_timing_putcall",
+   "what": "Timing: put/call volume JSON and open interest",
+   "verdict": "minor_issue",
+   "detail": "Of 603 live daily JSON files (2024-07-24 onward), 97.7% were last written the same evening, between 21:07 and 23:46 ET, median 21:28. The monthly medians are stable, so DST is handled. 14 files were last written the next day, 3 of them after 09:30 ET on t+1 (2024-07-24, 2024-07-25, and 2026-06-15 at 13:58 ET). The 1190 older files were regenerated in Aug 2024, so they are not a point-in-time record. OI dated t is the close of t-1: the expiry drop lands on the next row in 100% of 87 monthly expirations each for VIX (Wednesday), SPX and equity options, as D2 says. According to the CSV headers, volumes for 2006-11-01..2012-05-31 are OCC cleared counts, which are next-day numbers, not what Cboe showed that evening. The 2025-01-09 row (NYSE closed) is kept, with total volume below 0.4% of the 2024-2025 median and equity_pc = etp_pc = 0.0 from 0/0."
+  },
+  {
+   "id": "2e_timing_cleaning_filters",
+   "what": "Timing: look-ahead inside D2's cleaning",
+   "verdict": "minor_issue",
+   "detail": "In cboe_indices_d the spike filter uses t+1 (42 rows), which D2 discloses. The stale-run filter decides whether value t is bad from the length of the run that continues after t (94 rows), which D2 does not disclose. Real-time tests should use cboe_indices_ohlc_d['CLOSE'] or causal filters."
+  },
+  {
+   "id": "3_survivorship_universe",
+   "what": "Survivorship and universe choice",
+   "verdict": "minor_issue",
+   "detail": "No stock universe is chosen. D2's claim that 'DIX/GEX cover the S&P 500 as it was each day' is not in SqueezeMetrics' docs, which only say 'an S&P 500 aggregate', so point-in-time membership is unverified. The 38 Cboe indices are today's list of indices the API still serves; VXO, the old ICJ/JCJ/KCJ and TYVIX are not available, so any cross-section of indices is made only of survivors. The 5 single-stock VIX names are a fixed 2011 choice. D2 discloses the back-calculated values before each index's launch. The put/call data are market aggregates (C1 volume only), so survivorship does not apply."
+  },
+  {
+   "id": "4a_quality_calendar_duplicates_gaps",
+   "what": "Duplicates, calendar, gaps",
+   "verdict": "minor_issue",
+   "detail": "No duplicate dates and no weekend rows in any panel. gex_dix_d and the Cboe panels contain exactly the NYSE sessions (no rows on the closures 2012-10-29/30, 2018-12-05, 2025-01-09). cboe_putcall_d has 1 non-session row (2025-01-09). total_pc is missing 4 sessions as rows (1996-12-16, 1998-06-11, 2000-10-18, 2002-03-28) and is NaN on 2003-10-20. The gaps D2 lists are confirmed: no VXFXI or VXGDX values 2022-02-14..2025-09-15, no VXSLV values 2022-02-14..2025-05-14, and no SKEW values 2000-09-20..29. For VVIX, 61 sessions are missing in 2006 after its first value on 2006-03-06; D2 says 66."
+  },
+  {
+   "id": "4b_quality_stale_values",
+   "what": "Stale / carry-forward values",
+   "verdict": "fail",
+   "detail": "21 single-day stale prints remain in cboe_indices_d. In each, the raw bar is flat (O=H=L=C) at the previous close, with real bars on both sides, so D2's filter (runs of 4 or more) cannot see it: VXN 2010-04-27 (about 16% below the true value), VXD 2010-04-27, 2021-11-05 and 2023-12-07, VXEEM 2019-12-17, VXEFA 2019-05-02, VXGOG 2015-04-27, and VXSLV 14 rows 2017-2020. Also present: 3-day repeats in VIX (1995, 2005), VVIX (2013-14), OVX, GVZ, VXSLV (8 runs) and VXTH, and 5 three-day repeats in early total_pc (1996-2002). No repeated DIX or GEX values."
+  },
+  {
+   "id": "4c_quality_outliers_ranges_splits",
+   "what": "Outliers, impossible values, splits",
+   "verdict": "minor_issue",
+   "detail": "Splits do not apply (index levels and aggregates). Moves with robust z above 10 are reported, not removed: VIX 2018-02-05 and 2024-12-18, VIX and VVIX together on 2026-11-05, SKEW in thin 1990-91 data (all look genuine), and 22 GEX jumps, 16 of them in Dec 2020 - Dec 2021 when GEX levels were high. GEX also has 41 one-session spike-and-revert events (in and out moves more than 4x the rolling median change). Only 17 fall on monthly-expiration Fridays, and they occur across 2011-2026, including 8 in 2026, all on Fridays (e.g. 2026-05-08, when GEX rose about 2.5-fold for one session and fell back). D2 notes such spikes only for monthly-expiration Fridays in 2011-2014. No DIX outliers; DIX stays in a plausible range. No non-positive Cboe values after cleaning and no negative put/call values. The largest P/C ratios are plausible (the total ratio peaks on 2022-12-28)."
+  },
+  {
+   "id": "4d_quality_putcall_splices",
+   "what": "Put/call splices and regime changes",
+   "verdict": "minor_issue",
+   "detail": "In the overlap months, the ratio of total volume in the newer file to the 2003-2012 archive is 0.996 (median) before 2010-03 and jumps to 1.046 from 2010-03. The jump lasts through the 2012-06 overlap, where both files are preliminary counts, so it is a change of scope, not only cleared vs preliminary counting. D2 calls the cause 'not documented', but the CSV headers document OCC cleared volume for 2006-11-01..2012-05-31 with preliminary counts after, and, from 2012-06-11, ETP as its own category with index and equity redefined. The identity total = index + etp + equity fails on 83% of days in 2006, falling to 6% in 2011 and 0.4% in 2012, with residuals of 3-25 contracts (median of the non-zero ones). It holds exactly from 2013 on. There is no visible level break at 2012-05-31 (mean total_pc 0.98 before vs 0.95 after)."
+  },
+  {
+   "id": "5a_update_squeezemetrics",
+   "what": "Update-mode re-run of fetch_squeezemetrics.py into a temp folder",
+   "verdict": "pass",
+   "detail": "On a copy of the raw folder, 1 conditional GET (If-None-Match with the stored ETag) returned 304 with no body. An immediate second run was refused by the 15-minute guard. The raw file was unchanged, the rebuilt panel equals the main one, and main files were byte-identical before and after. This one check was made 61 minutes after D2's last check, on a holiday. Minor: the fetcher enforces only 15 minutes, while the vendor asks for at most one check an hour after 19:00 ET and no checks once the session's row has appeared."
+  },
+  {
+   "id": "5b_update_cboe_indices",
+   "what": "Update-mode re-run of fetch_cboe_indices.py into a temp folder",
+   "verdict": "minor_issue",
+   "detail": "5 conditional GETs (VIX, VIX9D, SKEW, DSPX, COR1M) all returned 304. The rebuilt clean panel, OHLC panel and flags (236 rows) equal the main ones. A fresh download of VIX and VVIX into an empty folder is byte-identical to the stored files (the temp copies were deleted). Bug: '--build-only --start 2026-12-01 --end 2026-12-31' writes a 22-row panel, so --start/--end truncate the panel written to data/clean; they are not a download window. The how_to_update text suggests using them."
+  },
+  {
+   "id": "5c_update_putcall",
+   "what": "Update-mode re-run of fetch_cboe_putcall.py into a temp folder",
+   "verdict": "pass",
+   "detail": "For the window 2026-12-14..31: 16 requests, 15 returning 304 (all 10 archives and 5 recent daily files) and one CDN 403 for 2026-12-25, a holiday with no file, which was recorded as absent. The rebuilt panel equals the main one. 6 fresh daily files are byte-identical. Main files unchanged. Minor: NYSE holidays are re-requested for 10 days; the fetcher could skip them."
+  },
+  {
+   "id": "6a_terms_squeezemetrics",
+   "what": "Terms notes: SqueezeMetrics (terms and docs re-opened)",
+   "verdict": "pass",
+   "detail": "D2's quotes are all present. The permission quote differs only by the line break around the DIX.csv link; the others are verbatim. robots.txt is 404. Terms text relevant here that D2 did not quote: 'We may limit traffic that burdens the Platform.', the attribution rule for published charts and excerpts, and the docs lines on delays and on knowability (see 2b)."
+  },
+  {
+   "id": "6b_terms_cboe",
+   "what": "Terms notes: Cboe (terms, robots, CSV headers re-opened)",
+   "verdict": "minor_issue",
+   "detail": "The terms still say 'Last Updated: November 16, 2022' and the quotes are verbatim. robots.txt disallows only /book/ and /*market_statistics/volume_reports/, and D2's paths are not disallowed. The terms say nothing about robots or automated access. D2's summary ('one copy for personal non-commercial use; no redistribution') understates the terms. Without written consent they also forbid 'alter, store ... in an electronic retrieval system', creating 'a derivative work', and 'use to verify or correct other data or information', and they call the Materials 'not intended for trading purposes'. The versions archive, the altered panels, trading research and cross-checks like this one are therefore a gray area for the user or Cboe consent. CSV headers: D2 adds a comma ('claim, demand'; the file reads 'claim demand'). D2 says the 2003-2012 archive header is 'truncated in the file', but it is complete."
+  },
+  {
+   "id": "6c_terms_occ",
+   "what": "Terms notes: OCC (skipped source)",
+   "verdict": "pass",
+   "detail": "Re-opened: robots.txt and the terms page both still answer automated clients with a Cloudflare challenge (HTTP 403). It was not retried. D2's skip decision and wording stand."
+  }
+ ],
+ "timing_verdict": "Mostly right: nothing D2 dates t was found to contain later information, provided every value dated t is used only from session t+1 on, never at or before the 16:00 ET close of t, as D2 itself advises. Confirmed: the S&P price is the 16:00 ET close of t (a one-day shift gives 49 bp errors). Cboe closes are 16:15 ET values, and the history files were last modified by 17:31 ET, or 21:11-21:31 ET for VIX, SKEW, DSPX, VIXEQ and VXTH. Put/call OI dated t is the close of t-1 (100% of 3x87 expirations). 97.7% of live put/call JSON files were written the same evening (21:07-23:46 ET). Corrections and caveats: (1) HTTP Last-Modified is an UPPER bound on first availability; D2 calls it a lower bound. (2) DIX/GEX: the 18:24 ET Last-Modified matches D2's 18:10-19:00 ET, but the vendor says publication can slip to the next market day and only one publication time has been seen. Backtests should trade DIX(t)/GEX(t) at the close of t+1, or at the open of t+1 with a last-available fallback. (3) dDIX(t) co-moves most with r(t-1) (+0.29), against r(t) (-0.16) and not with r(t+1) (+0.02). This is no look-ahead sign, but whether row t uses FINRA session t or t-1 is unverified, and the same-day relation is not a forecast. (4) 3 of 603 put/call files were last written after 09:30 ET on t+1. Files before 2024-07 were regenerated in Aug 2024, and the 2006-11..2012-05 volumes are next-day OCC cleared counts. (5) Both cleaning filters in cboe_indices_d use future data: the spike filter (disclosed) and the stale-run filter (not disclosed). Use cboe_indices_ohlc_d CLOSE for real-time tests. (6) Drop the 2025-01-09 put/call row (NYSE closed). (7) No point-in-time vintages exist before 2027-01-01. Values before launch (Cboe) and the early DIX/GEX history are back-calculations.",
+ "fixes_needed": [
+  "cboe_indices_d: set to NaN or flag the 21 single-day stale prints (raw bar O=H=L=C at the previous close, real bars on both sides): VXN 2010-04-27 (about 16% below the true value), VXD 2010-04-27 / 2021-11-05 / 2023-12-07, VXEEM 2019-12-17, VXEFA 2019-05-02, VXGOG 2015-04-27, VXSLV 14 rows 2017-2020. Extend the stale filter to flat bars that repeat the previous close (runs of 1-3).",
+  "Disclose that the stale-run filter (94 rows) also uses future data (the length of the run after t), not only the spike filter. Recommend cboe_indices_ohlc_d['CLOSE'] for real-time backtests, or make both filters causal.",
+  "cboe_putcall_d: drop or flag the 2025-01-09 row (NYSE closed; only a small volume of global-trading-hours index trading) and store 0/0 ratios as NaN (equity_pc and etp_pc are 0.0 there).",
+  "fetch_cboe_indices.py: --start/--end truncate the panel written to data/clean (a Dec-2026 window wrote a 22-row panel). Make them a fetch/report window, or write to a separate file, and correct how_to_update.",
+  "D2_data.json: HTTP Last-Modified is an upper bound on when a value became downloadable, not 'a lower bound'.",
+  "D2_data.json timing: add SqueezeMetrics' own caveats ('Publication can be delayed', 'try again the next market day', 'DATE names the market session, not a guarantee that every field was available at that session's close', 'A completed historical file is not automatically a record of what was knowable'). Specify DIX(t)/GEX(t) execution at the close of t+1 (or the open of t+1 with a last-available fallback), plus a robustness run with one more session of lag.",
+  "D2_data.json: add the DIX alignment caveat. dDIX(t) vs r(t-1) +0.29, r(t) -0.16, r(t+1) +0.02. The FINRA session behind row t is unverified, and the same-day relation must not be treated as predictive.",
+  "D2_data.json put/call notes: the archive difference is partly documented in the CSV headers (OCC cleared volume 2006-11-01..2012-05-31, preliminary after; ETP its own category from 2012-06-11, with equity/index redefined). Replace 'cause not documented' and add that the ~+5% gap starts abruptly in 2010-03 and lasts through the 2012-06 overlap. The 2003-2012 archive header is complete, not 'truncated in the file'. The totalpc.csv quote reads 'claim demand' (no comma).",
+  "D2_data.json survivorship: 'DIX/GEX cover the S&P 500 as it was each day' is not stated by SqueezeMetrics (their docs say only 'an S&P 500 aggregate'), so mark it unverified. Note that the 2011-2016 DIX/GEX history predates the vendor's papers and is probably back-calculated, and that the 38 Cboe indices are today's still-served list (VXO, old ICJ/JCJ/KCJ and TYVIX are unavailable).",
+  "D2_data.json Cboe terms: the summary omits that the terms also forbid, without written consent, storing in an electronic retrieval system, altering, derivative works and 'use to verify or correct other data', and that the Materials are 'not intended for trading purposes'. The kept versions, cleaned panels and trading research need the user's decision or a Cboe 'Request to Use Cboe Content'.",
+  "D2_data.json GEX note: one-session spike-and-revert events are not limited to monthly-expiration Fridays in 2011-2014. There are 41 across 2011-2026 (17 on monthly-expiration Fridays, 8 on Fridays in 2026, e.g. 2026-05-08, about 2.5-fold up for one session and back). Signals built on GEX levels should be tested with those sessions excluded or winsorised.",
+  "fetch_squeezemetrics.py: enforce the vendor's schedule, not only the 15-minute guard: at most one check an hour after 19:00 ET, and no checks once the latest session's row is present or on non-session days.",
+  "fetch_cboe_putcall.py: do not re-request NYSE holidays as 'absent' dates (2026-12-25 was requested again and got a 403).",
+  "Open items, not fixable here: VIX9D differs from Yahoo by more than 1% on 27 days in 2018-19, and VVIX on 2019-08-12 (Cboe 4.7% above Yahoo). Neither source is confirmed; an independent Cboe copy (e.g. a Wayback capture, unreachable here) would settle it."
+ ],
+ "summary": "D2 data verified against independent prices (Yahoo, AP and other dated documents), an older on-disk Cboe copy, fresh re-downloads and update-mode re-runs in a temp folder (main files unchanged). Values are faithful to their sources: 0 raw-vs-clean mismatches, and S&P and VIX closes confirmed (Yahoo is wrong on the disputed days checked). Dates are aligned for every series except DIX, whose session alignment is unverified but shows no look-ahead. Problems found: 21 single-day stale Cboe prints left in the clean panel, an undisclosed look-ahead in the stale-run filter, the 2025-01-09 put/call row, a --start/--end truncation bug, 'lower bound' wording, an understated Cboe terms summary, and several put/call header facts D2 missed.",
+ "data_terms_redaction": {
+  "date": "2027-01-02",
+  "reason": "Single observations of third-party market data (prices, closes, NAVs, AUM, shares outstanding, index levels, GEX/DIX values, Cboe volumes and ratios) were removed from the public copy because the sources' terms do not allow republishing them (Yahoo Finance, Cboe, SqueezeMetrics, ETF issuers, news quotes of index levels).",
+  "removed": [
+   "independent_sources.web_evidence.sp500_close: value (index level) (4 fields)",
+   "independent_sources.web_evidence.vix_close: close, low, high (6 fields)",
+   "spot_checks.gex_dix_price_vs_yahoo_GSPC.random_spot_checks: squeezemetrics, yahoo_GSPC (S&P 500 closes) (50 fields)",
+   "spot_checks.gex_dix_price_vs_yahoo_GSPC.published_closes_in_third_party_documents: published_close, squeezemetrics, yahoo_y3 (12 fields)",
+   "spot_checks.cboe_closes_vs_yahoo.*.worst: [cboe, yahoo] closes (replaced by worst_yahoo_vs_cboe_pct) (60 fields)",
+   "spot_checks.cboe_closes_vs_yahoo.*.random_spot_checks: cboe, yahoo (index closes) (250 fields)",
+   "spot_checks.cboe_closes_vs_yahoo.VIX_published_values_in_third_party_documents: published/Cboe/Yahoo closes, low/high (14 fields)",
+   "spot_checks.gex_record_2020-10-13: GEX values (2 fields)",
+   "timing.oi_lag_tests.rows_around_2025-01-09_closure: Cboe volume / OI values (replaced by ratios to the first row) (15 fields)",
+   "timing.y3_2026-12-30_row: y3_GSPC, official_close_AP, squeezemetrics (replaced by bp differences) (3 fields)",
+   "quality.gex_dix_d_repeated_values: repeated values (date and run length kept) (1 fields)",
+   "quality.cboe_indices_d_runs_of_3plus_identical_closes_after_cleaning: repeated closes (date and run length kept) (18 fields)",
+   "quality.cboe_indices_d_single_day_flat_repeats.rows: value, previous_close, next_open, next_close, yahoo_close (85 fields)",
+   "quality.cboe_putcall_d_runs_of_3plus_identical_values: put/call ratio values (date and run length kept) (4 fields)",
+   "quality.ranges: dix_min_max and the putcall_pc_max ratio values (dates kept as putcall_pc_max_date) (8 fields)",
+   "quality.putcall_row_2025-01-09: total_total_vol, total_pc, spx_total_vol (3 fields)",
+   "quality.gex_one_day_spike_and_revert.examples_bn: GEX values (dates kept as example_dates) (18 fields)",
+   "independent_sources.web_evidence: quotes and headline text stating S&P 500 / VIX levels, and the two bbntimes article slugs that contain index levels",
+   "text: S&P 500, VIX, VVIX, VXN levels, GEX values, the DIX range, a put/call ratio and a Cboe volume in checks 0, 1, 2, 7, 11, 12 and fixes_needed 0, 2, 10, 13 (replaced by percent / bp differences)"
+  ],
+  "kept": "counts, date ranges, file names, URLs, pass/fail flags, percent / bp / relative differences, correlations, aggregates over many observations, terms quotes; CFTC COT values (public domain) stay",
+  "full_copy": "data/private_results/D2V_data_check.json (git-ignored; private use only)",
+  "note": "Added percent / bp differences (worst_yahoo_vs_cboe_pct, *_minus_published_bp/pct, y3_GSPC_minus_official_bp, *_vs_value_pct, record_vs_previous_max_pct, total_vol_vs_median_2024_2025, ratios to the first row) computed from the removed values before removal.",
+  "yahoo_provisional": "The Yahoo cross-checks (spot_checks.gex_dix_price_vs_yahoo_GSPC, spot_checks.cboe_closes_vs_yahoo, date_alignment_vs_independent_prices.per_series, timing.y3_2026-12-30_row and the Yahoo column of quality.cboe_indices_d_single_day_flat_repeats) used the frozen Yahoo files data/clean/y3_daily_close.parquet and y3_daily_adjclose.parquet (round 3) and stk_ret_d.parquet (round 1). Yahoo data are frozen and not used for new analysis, so these results are provisional. Note added by hand on 2027-01-02; the current script skips these parts unless it is run with --use-frozen-yahoo, and writes its full output to data/private_results/."
+ }
+}

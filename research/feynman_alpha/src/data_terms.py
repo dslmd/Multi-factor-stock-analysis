@@ -11,7 +11,12 @@ of contacting the server; code that only reads files already on disk is not affe
   coinbase_blocked(what)   Coinbase Exchange candles: the Coinbase Market Data Terms forbid derived works (such as the
                            BTC16 / BTCUTC fixings) and algorithm or AI use without written consent.
   check_fetch_allowed(url) refuses URLs on the do-not-fetch list below, which also holds nasdaq.com and
-                           wsj.com / dowjones.com (their terms forbid automated collection).
+                           wsj.com / dowjones.com (their terms forbid automated collection), FINRA, the ETF issuer
+                           sites whose terms forbid automated access, sites that answer scripts with a bot check
+                           (Grayscale, theocc.com) and the KraneShares /product-json/ path (robots.txt)
+  guard_session(session)   makes a requests.Session check every redirect target with check_fetch_allowed()
+                           before it follows the redirect
+  get_checked(session, url) one request with redirects followed by hand; every hop is checked first
 
 Sources that stay allowed are fetched with an honest identity and paced:
   DEFAULT_UA               'research-script/1.0', a generic User-Agent that does not imitate a browser
@@ -44,7 +49,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import NoReturn
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_RESULTS = ROOT / "data" / "private_results"
@@ -57,8 +62,15 @@ DUKASCOPY_MSG = ("Dukascopy datafeed: the Dukascopy Terms of Use require written
 COINBASE_MSG = "Coinbase Market Data Terms forbid derived works and algorithm or AI use without written consent."
 NASDAQ_MSG = "nasdaq.com: the Nasdaq website terms forbid automated collection. Not fetched."
 DOWJONES_MSG = "wsj.com / dowjones.com: the Dow Jones terms forbid automated access and collection. Not fetched."
+FINRA_MSG = ("finra.org: the FINRA website terms forbid building databases, bulk copying and use with predictive "
+             "analytics. Not fetched (the FINRA API would need the user's own account).")
+ISSUER_MSG = ("ETF issuer site whose terms forbid automated access (skipped sources in results/D1_data.json). "
+              "Not fetched.")
+BOT_CHECK_MSG = "This site answers scripts with a bot check. Never try to get past a bot check. Not fetched."
+KRANESHARES_MSG = "kraneshares.com /product-json/: disallowed in robots.txt. Not fetched."
 
 # Do-not-fetch list: host suffix -> reason. A host matches if it equals the suffix or ends with "." + suffix.
+# It follows the do-not-fetch table in DATA_LICENSES.md.
 DO_NOT_FETCH = {
     "finance.yahoo.com": YAHOO_MSG,          # also query1/query2.finance.yahoo.com
     "fc.yahoo.com": YAHOO_MSG,
@@ -67,7 +79,23 @@ DO_NOT_FETCH = {
     "nasdaq.com": NASDAQ_MSG,                # also api.nasdaq.com
     "wsj.com": DOWJONES_MSG,
     "dowjones.com": DOWJONES_MSG,
+    "finra.org": FINRA_MSG,                  # also cdn.finra.org and developer.finra.org
+    "blackrock.com": ISSUER_MSG,             # iShares / BlackRock
+    "ishares.com": ISSUER_MSG,
+    "invesco.com": ISSUER_MSG,
+    "spdrgoldshares.com": ISSUER_MSG,        # also api.spdrgoldshares.com (robots.txt disallows every path)
+    "graniteshares.com": ISSUER_MSG,
+    "rexshares.com": ISSUER_MSG,
+    "tradretfs.com": ISSUER_MSG,
+    "uscfinvestments.com": ISSUER_MSG,
+    "grayscale.com": BOT_CHECK_MSG,
+    "theocc.com": BOT_CHECK_MSG,             # also marketdata.theocc.com
 }
+# Path rules: host suffix -> (path prefixes, reason). Only these paths are refused; the rest of the host stays open.
+DO_NOT_FETCH_PATHS = {
+    "kraneshares.com": (("/product-json",), KRANESHARES_MSG),
+}
+REDIRECT_CODES = (301, 302, 303, 307, 308)
 
 
 class DataTermsBlocked(RuntimeError):
@@ -93,13 +121,75 @@ def coinbase_blocked(what: str = "") -> NoReturn:
     _blocked(COINBASE_MSG, what)
 
 
+def _host_is(host: str, suffix: str) -> bool:
+    return host == suffix or host.endswith("." + suffix)
+
+
 def check_fetch_allowed(url: str) -> str:
-    """Raise DataTermsBlocked if the URL's host is on the do-not-fetch list; return the URL otherwise."""
-    host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    """Raise DataTermsBlocked if the URL's host (or host and path) is on the do-not-fetch list; return the URL
+    otherwise."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower().rstrip(".")
     for suffix, msg in DO_NOT_FETCH.items():
-        if host == suffix or host.endswith("." + suffix):
+        if _host_is(host, suffix):
+            _blocked(msg, url)
+    segs = [s for s in unquote(parts.path or "").split("/") if s]
+    dotless = []                                          # RFC 3986 5.2.4: drop '.' and resolve '..'
+    for s in segs:
+        if s == ".":
+            continue
+        if s == "..":
+            if dotless:
+                dotless.pop()
+            continue
+        dotless.append(s)
+    # check both forms ('//a//b/' -> '/a/b'; '/a/../b' -> '/b'): refused if either matches
+    paths = ("/" + "/".join(segs), "/" + "/".join(dotless))
+    for suffix, (prefixes, msg) in DO_NOT_FETCH_PATHS.items():
+        if _host_is(host, suffix) and any(q.lower().startswith(p) for q in paths for p in prefixes):
             _blocked(msg, url)
     return url
+
+
+def redirect_target(resp) -> str | None:
+    """Absolute URL that a redirect response points to; None if the response is not a redirect."""
+    loc = resp.headers.get("Location") if resp.status_code in REDIRECT_CODES else None
+    return urljoin(resp.url, loc) if loc else None
+
+
+def _check_redirect(resp, *args, **kwargs):
+    """requests response hook: refuse a redirect to a do-not-fetch URL before requests follows it."""
+    nxt = redirect_target(resp)
+    if nxt:
+        check_fetch_allowed(nxt)
+    return resp
+
+
+def guard_session(session):
+    """Add a response hook to a requests.Session: every redirect target passes check_fetch_allowed() before the
+    session follows it (DataTermsBlocked is raised instead). The first URL of each request must still be checked by
+    the caller (or use get_checked). Returns the session."""
+    hooks = session.hooks.setdefault("response", [])
+    if _check_redirect not in hooks:
+        hooks.append(_check_redirect)
+    return session
+
+
+def get_checked(session, url: str, method: str = "GET", max_hops: int = 5, **kwargs):
+    """One request with redirects followed by hand: every hop, the first URL included, passes check_fetch_allowed()
+    before it is sent. Returns the last response (its .url is the final URL)."""
+    kwargs.pop("allow_redirects", None)
+    for _ in range(max_hops + 1):
+        check_fetch_allowed(url)
+        r = session.request(method, url, allow_redirects=False, **kwargs)
+        nxt = redirect_target(r)
+        if nxt is None:
+            return r
+        r.close()
+        if r.status_code == 303 and method != "HEAD":
+            method = "GET"
+        url = nxt
+    raise RuntimeError(f"more than {max_hops} redirects: {url}")
 
 
 # ----------------------------------------------------------------------------- pacing
@@ -188,7 +278,7 @@ def wiki_get(url: str, ua: str, timeout: float = 30, max_tries: int = 5, max_wai
     global _WIKI_SESSION
     check_fetch_allowed(url)
     if _WIKI_SESSION is None:
-        _WIKI_SESSION = requests.Session()
+        _WIKI_SESSION = guard_session(requests.Session())     # redirect targets are checked too
     for attempt in range(max_tries):
         _WIKI_LIMIT.wait()
         r = _WIKI_SESSION.get(url, headers={"User-Agent": ua}, timeout=timeout)

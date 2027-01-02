@@ -60,7 +60,9 @@ It follows a terms-of-use audit finished on 2027-01-02. It records our reading o
 * Round 3: daily bars back to 1928, hourly bars for the last 730 days and 5-minute bars for the last 60 days, for 237
   instruments (`src/build_round3.py`). Also fund total assets, shares, splits and BTC-USD closes.
 * Earnings dates scraped from finance.yahoo.com calendar pages (N9, N11A).
-* Reference closes in the round-4 data checks (D1, D1V, D2, D2V, D5).
+* Reference closes, session dates and cross-checks in the round-4 data sets and their checks of 2027-01-01 (D1,
+  D1V, D2, D2V, D3, D3V, D5, D5V), and reference reads in `src/fetch_binance.py` (D4, still being built; see rule 8
+  under [Rules for scripts](#rules-for-scripts)).
 
 **Terms.** The Yahoo Terms of Service (last updated 11 December 2026), section 2(d), forbid collecting data "from our
 Services using any automated means ... for any purpose without our express, prior permission". Section 2(h) forbids
@@ -75,6 +77,11 @@ pacing would not change this.
 * The local panels stay where they are. No new analysis runs on them. Unless Yahoo gives written permission, they are
   deleted once licensed replacements exist and the headline results have been re-run.
 * Aggregate results built on them stay published and are labelled provisional.
+* Since 2027-01-02 round-4 code does not read the Yahoo panels (rule 8 below). The D1 and D3 builders take NYSE
+  sessions from the rules-based calendar `nyse_sessions()` in `src/fetch_cboe_indices.py`, D1 checks premiums only
+  against closes in the issuers' own files, D2 uses Cboe's own index files as the reference, and D5 skips the checks
+  that need a reference close. The round-4 results files of 2027-01-01 still hold their Yahoo-based checks and stay
+  labelled provisional until they are regenerated (`results/data_provenance.json`).
 * Near-raw series left the public tree: the N3 and N5 daily return files, the N9 event file, the `etf_*` columns of
   the R5 event file, the E7 `series_skip1` series, the N4V yearly return series, raw values in the D1V and D2V checks,
   and single-instrument figures. No Yahoo data are redistributed.
@@ -189,8 +196,22 @@ them, except as fair use. The materials are "not intended for trading purposes".
 * Only summary statistics are published.
 * Daily derived series (the N3 and N5 daily return files, the E5 rolling VIX means) and figures that trace index paths
   were moved to `data/private_results/`.
-* Duplicate copies in `data/raw/other/`, `data/cache_N3/cboe/` and `data/raw/cboe_indices/` (the round-4 index
-  history files overlap the round 1-3 copies) still need to be merged into one copy.
+* The code reads Cboe index history files only from `data/raw/cboe_indices/`: the round-4 fetcher
+  `src/fetch_cboe_indices.py`, and `core.cboe_csv()` and `core.vix()` in `src/core.py` for rounds 1-3. The two core
+  functions stop at 2026-12-29 by default (`core.CBOE_ROUND3_END`, the last date of the old copies), so round 1-3
+  inputs are unchanged as long as Cboe does not revise older rows. Caveat: `src/fetch_cboe_indices.py` overwrites
+  these files in place on every update, so a revision of an older row by Cboe would change round 1-3 inputs too; the
+  old copies listed below are byte-for-byte prefixes of the current files (checked 2027-01-02), and `core.cboe_csv()`
+  warns when a file no longer starts with the bytes of its round 1-3 copy (`core.CBOE_ROUND3_PREFIX`). BFLY and CNDR
+  were moved there from `data/cache_N3/cboe/` on 2027-01-02.
+* The only exceptions are two round-4 vintage checks, `check_cboe_indices()` in `src/report_d2_data.py` and
+  `vintage_check()` in `experiments/D2V_data_check.py`. They compare the old copies in `data/raw/other/` with these
+  files and skip a file once its old copy is gone.
+* The remaining duplicates wait for the owner's OK before deletion. Each is a byte-for-byte prefix of the file of
+  the same name in `data/raw/cboe_indices/`, which adds 2026-12-30 and 2026-12-31:
+  * `data/raw/other/`: `VIX_History.csv` (476,440 bytes), `VIX3M_History.csv` (221,671), `VIX9D_History.csv`
+    (204,212), `VVIX_History.csv` (110,186) and `SKEW_History.csv` (204,610);
+  * `data/cache_N3/cboe/`: `BXM_History.csv` (140,347) and `PUT_History.csv` (114,963). No code reads them.
 * Any commercial use needs licensed data.
 
 **Attribution.** "Source: Cboe. VIX® is a registered trademark of Cboe Exchange, Inc."
@@ -240,7 +261,10 @@ forbid automated access. KraneShares: the data path is disallowed in robots.txt.
 Volatility Shares, ARK and a few others offered no usable history file. Details are in `results/D1_data.json`.
 
 **Status.** Attribution. Private, non-commercial research; aggregates only, with the issuer named; honest
-User-Agent. Single observations (NAVs, closes, share counts) were removed from the public D1 and D1V reports.
+User-Agent. Single observations (NAVs, closes, share counts) were removed from the public D1 and D1V reports. Since
+2027-01-02 `src/build_etf_flows.py` writes its full report to `data/private_results/D1_data.json` and the public copy
+through `public_report()`, which drops such values on every run. Its premium and NAV-versus-price checks use only
+closes printed in the issuers' own files (VanEck today) and are skipped for the other funds.
 
 **Attribution.** "Daily NAV, shares outstanding and AUM from the issuers' public fund files (State Street SPDR,
 VanEck, ProShares, Direxion), used for non-commercial research and not redistributed."
@@ -254,7 +278,9 @@ through automated requests, and to use its data in your own research". They forb
 or offering "the complete or substantially complete file as a download, API, or substitute data feed".
 
 **Status.** Attribution; statistics only. The series is not republished. Single GEX values were removed from the
-public D2 reports.
+public D2 reports. Since 2027-01-02 `src/report_d2_data.py` writes its full report to
+`data/private_results/D2_data.json` and the public copy through `public_report()`, which drops single values on
+every run.
 
 **Attribution.** "DIX and GEX: SqueezeMetrics public DIX.csv (squeezemetrics.com), used for research and not
 redistributed."
@@ -264,7 +290,15 @@ redistributed."
 **Used.** 66 Commitments of Traders history zip files, 1986-2026 (D3).
 
 **Terms.** Information on the CFTC website is in the public domain. The CFTC asks to be credited. Its robots.txt sets
-the content signal `ai-train=no`, so the data must not be used to train or fine-tune AI models.
+the content signal `ai-train=no`, so the data must not be used to train or fine-tune AI models. The CFTC robots.txt
+also disallows named AI training crawlers site-wide. Our fetcher (`src/fetch_cftc_cot.py`) is a research script, run
+in this project's sessions on the user's instruction (the 2027-01-01 download was made during the D3 workflow step).
+It sends the generic User-Agent `research-script/1.0` and downloads only the 66 published history zip files under
+`www.cftc.gov/files/dea/history/`, which robots.txt allows for generic agents (`User-agent: *`, `Allow: /`). The data
+are not used to train models. The same robots.txt also sets `use=reference` ("how AI systems may consume the
+content"), leaves `ai-input` unset (for an unset signal the site "neither grants nor restricts permission"), and says
+that restrictions expressed through content signals are express reservations of rights under Article 4 of EU
+Directive 2019/790.
 
 **Status.** Attribution.
 
@@ -420,6 +454,9 @@ never to send a browser User-Agent.
   `WIKI_USER_AGENT`.
 * The pageviews fetcher `src/fetch_wiki_pageviews.py` has not been run. It reads its contact from `WIKI_USER_AGENT`
   through `wiki_user_agent()` and has no command-line override.
+* `experiments/D3V_data_check.py` requests Wikimedia policy pages only with `WIKI_USER_AGENT` and skips them without
+  it. Its run of 2027-01-01 opened them with the generic User-Agent, which the Wikimedia policy does not allow (noted
+  in `results/D3V_data_check.json`).
 
 **Attribution.** "S&P 1500 constituent lists, GICS sectors and S&P 500 "Date added" from Wikipedia (CC BY-SA 4.0),
 retrieved 2026-12-30; GICS is a proprietary classification of MSCI and S&P Dow Jones Indices."
@@ -446,7 +483,7 @@ The checked rules and their sources are in `results/wrds_access_check.json`.
 ## Do-not-fetch list
 
 No script may contact these hosts. The column "In code" shows which ones `check_fetch_allowed()` in
-`src/data_terms.py` refuses today.
+`src/data_terms.py` refuses (`DO_NOT_FETCH`, and `DO_NOT_FETCH_PATHS` for the KraneShares path).
 
 | Host | Why | In code |
 |---|---|---|
@@ -455,11 +492,23 @@ No script may contact these hosts. The column "In code" shows which ones `check_
 | api.exchange.coinbase.com | The Market Data Terms forbid derived works, fixings and algorithm or AI use without written consent. | yes |
 | nasdaq.com, including api.nasdaq.com | The site terms forbid any process to capture data. | yes |
 | wsj.com and dowjones.com | The Dow Jones terms forbid automated access. wsj.com robots.txt disallows every path. | yes |
-| FINRA short-volume and short-interest files (finra.org, cdn.finra.org) | The website terms forbid building databases, bulk copying and use with predictive analytics. The FINRA API would need the user's own account. | no |
-| iShares/BlackRock, Invesco, SPDR Gold Shares and GraniteShares sites | Their terms forbid automated access (`results/D1_data.json`). | no |
-| REX Shares, Tradr and USCF sites | Same reason (`results/D1_data.json`). | no |
-| KraneShares `/product-json/` | Disallowed in robots.txt. | no |
-| Grayscale, theocc.com | They answer scripts with a bot check. Never try to get past a bot check. | no |
+| FINRA short-volume and short-interest files (finra.org, cdn.finra.org) | The website terms forbid building databases, bulk copying and use with predictive analytics. The FINRA API would need the user's own account. | yes |
+| iShares/BlackRock, Invesco, SPDR Gold Shares and GraniteShares sites | Their terms forbid automated access (`results/D1_data.json`). | yes |
+| REX Shares, Tradr and USCF sites | Same reason (`results/D1_data.json`). | yes |
+| KraneShares `/product-json/` | Disallowed in robots.txt. | yes |
+| Grayscale, theocc.com | They answer scripts with a bot check. Never try to get past a bot check. | yes |
+
+Since 2027-01-02 `DO_NOT_FETCH` lists every host above, subdomains included; the hosts added then are finra.org,
+blackrock.com, ishares.com, invesco.com, spdrgoldshares.com, graniteshares.com, rexshares.com, tradretfs.com,
+uscfinvestments.com, grayscale.com and theocc.com, and a path rule refuses KraneShares `/product-json/`. Redirects
+are checked hop by hop: `get_checked()` (used by the CFTC fetcher and the D2V check) and `guard_session()` in
+`src/data_terms.py`, and the hand-written redirect loops in the D1V check and the ETF issuer fetcher, call
+`check_fetch_allowed()` before every hop. The path rule also resolves `.` and `..` segments. Section N
+of `experiments/D1V_data_check.py` never requests a page on these hosts, with or without `--refresh`: it reads a copy
+saved earlier in `data/cache_D1V/tou/` if there is one and otherwise marks the page not_checked. Its other pages are
+read from the cache, and requested when no cached copy exists or with `--refresh`. `experiments/D2V_data_check.py` requests pages
+only with `--network`, and then skips theocc.com. `experiments/D3V_data_check.py` refuses finra.org through the same
+list.
 
 ## Rules for scripts
 
@@ -492,3 +541,20 @@ No script may contact these hosts. The column "In code" shows which ones `check_
    * Nothing in `data/quarantine/` may be read.
 7. **WRDS.** WRDS data never go into AI tools. The account holder processes them on WRDS systems and exports only
    aggregates.
+8. **Yahoo panels.** Round-4 code does not read the frozen Yahoo panels (`stk_*`, `etf_ret_d`, `etf_dollarvol_d`,
+   `yahoo_*` and `y3_*` in `data/clean/`, and the Yahoo caches in `data/cache_D1V/`).
+   * The one opt-in: `experiments/D1V_data_check.py` and `experiments/D2V_data_check.py` re-run their old Yahoo
+     cross-checks only with `--use-frozen-yahoo`, print a warning and mark the output provisional. Without the flag
+     these parts are skipped with a note.
+   * `src/fetch_dukascopy.py build` ignores reference files with these names and skips the checks that need one.
+   * Pending: `src/fetch_binance.py` (D4) is still being built and still reads Yahoo panels as references:
+     `y3_meta.csv`, `y3_daily_ret.parquet` and `stk_ret_d.parquet` in `_us_reference_returns()`,
+     `y3_daily_close.parquet` and `stk_close_d.parquet` in `_us_reference_prices()`, and `y3_daily_close.parquet` and
+     `y3_hourly_close.parquet` in `consistency_checks()`. These reads must be removed, or made opt-in and
+     provisional like the D1V and D2V cross-checks, before D4 is final.
+9. **Verification scripts.** Verification scripts write their full output to `data/private_results/` by default
+   (`private_path()`), refuse any output path under `results/` or `report/`, and check this again right before the
+   write. They never overwrite the redacted public snapshots in `results/`, which are edited by hand.
+   `experiments/D1V_data_check.py`, `D2V_data_check.py`, `D3V_data_check.py` and `D5V_data_check.py` do so today.
+   The D1 and D2 report writers (`src/build_etf_flows.py`, `src/report_d2_data.py`) write the full report to
+   `data/private_results/` and the public copy through `public_report()`.

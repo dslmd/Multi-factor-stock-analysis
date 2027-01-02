@@ -270,9 +270,9 @@
    "2026": 2982
   },
   "files": {
-   "net_daily": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/clean/p2_library_net_d.parquet",
-   "gross_daily": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/clean/p2_library_gross_d.parquet",
-   "meta": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/data/clean/p2_library_meta.csv"
+   "net_daily": "data/clean/p2_library_net_d.parquet",
+   "gross_daily": "data/clean/p2_library_gross_d.parquet",
+   "meta": "data/clean/p2_library_meta.csv"
   }
  },
  "n_variants": {
@@ -13370,7 +13370,7 @@
     }
    }
   },
-  "full_curves": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/P2_persistence.json"
+  "full_curves": "results/P2_persistence.json"
  },
  "discovery_event_time": {
   "definition": "event = first month-end at which a candidate's trailing-W t-stat exceeds 2 after having been below 1; post-event monthly net returns pooled over events, SE clustered by calendar month",
@@ -20129,9 +20129,9 @@
   "The flat rank IC across horizons reflects permanent cross-sectional differences (costs, risk premia), not local alpha; it cannot be harvested as a stand-alone return because the best-ranked candidates only break even after costs."
  ],
  "sources": {
-  "P2_library": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/P2_library.json",
-  "P2_meta": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/P2_meta.json",
-  "P2_persistence": "/home/user/Multi-factor-stock-analysis/research/feynman_alpha/results/P2_persistence.json"
+  "P2_library": "results/P2_library.json",
+  "P2_meta": "results/P2_meta.json",
+  "P2_persistence": "results/P2_persistence.json"
  },
  "runtime_s": 0.49279165267944336
 }

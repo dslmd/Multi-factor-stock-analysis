@@ -260,7 +260,7 @@ def build_fomc_dates(cal: pd.DatetimeIndex, refresh: bool = False):
             "statement_link_mismatch": [f"{r.label}: end {r.end.date()} vs statement {r.statement_date.date()}"
                                         for r in mism.itertuples()],
             "n_with_statement_link": int(out["statement_date"].notna().sum()),
-            "csv": str(FOMC_CSV), "raw_html": str(RAW_FOMC),
+            "csv": rel(FOMC_CSV), "raw_html": rel(RAW_FOMC),
             "rule": "announcement = last day of each scheduled meeting (heading contains 'Meeting', no "
                     "'(unscheduled)'/'(cancelled)'/'(notation vote)'/'Conference Call'); 2021-2026 from fomccalendars.htm, "
                     "1994-2020 from fomchistorical{YEAR}.htm"}
@@ -1066,9 +1066,9 @@ def main():
     f_ev = private_path(f"{NAME}_events.csv")       # per-event returns: private copy only, not published
     evcsv.to_csv(f_ev, float_format="%.6g")
     public_event_calendar(evcsv.index).to_csv(core.RESULTS / f"{NAME}_events.csv")   # meeting calendar only
-    res["files"] = {"fomc_dates": str(FOMC_CSV), "events_csv": f"{rel(f_ev)} (private, not published)",
-                    "events_calendar_csv": str(core.RESULTS / f"{NAME}_events.csv"),
-                    "figures": [str(core.RESULTS / f"fig_R5_{x}.png") for x in ("kernel", "placebo", "fdt", "cum")]}
+    res["files"] = {"fomc_dates": rel(FOMC_CSV), "events_csv": f"{rel(f_ev)} (private, not published)",
+                    "events_calendar_csv": rel(core.RESULTS / f"{NAME}_events.csv"),
+                    "figures": [rel(core.RESULTS / f"fig_R5_{x}.png") for x in ("kernel", "placebo", "fdt", "cum")]}
     p = core.save_json(res, NAME)
     log("saved", p)
     for k, v in head.items():

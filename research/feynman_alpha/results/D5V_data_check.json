@@ -1,0 +1,1052 @@
+{
+ "prefix": "D5V",
+ "generated_utc": "2027-01-01T22:35:34+00:00",
+ "verifies": [
+  "src/fetch_dukascopy.py",
+  "results/D5_data.json",
+  "data/raw/dukascopy/tou/*"
+ ],
+ "network_requests_this_check": [
+  {
+   "utc": "2027-01-01T22:08:58+00:00",
+   "key": "robots_www",
+   "url": "https://www.dukascopy.com/robots.txt",
+   "status": 200,
+   "final_url": "https://www.dukascopy.com/robots.txt",
+   "bytes": 752,
+   "sha256": "4356d359af88bcdff415a2523b1e5d04d63bab36d3f6e2ca36d5431b288df9e3"
+  },
+  {
+   "utc": "2027-01-01T22:09:15+00:00",
+   "key": "llms",
+   "url": "https://www.dukascopy.com/llms.txt",
+   "status": 200,
+   "final_url": "https://www.dukascopy.com/llms.txt",
+   "bytes": 2430,
+   "sha256": "2c72aa1fa646b821cd3fdcd52771a718146c44722185a71f1da74574f971445e"
+  },
+  {
+   "utc": "2027-01-01T22:09:31+00:00",
+   "key": "terms",
+   "url": "https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/",
+   "status": 200,
+   "final_url": "https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/",
+   "bytes": 64175,
+   "sha256": "f90c9fd4852a609dd0f58bc4ec9810d10d4f963be3205a932aa2ecea3e06f83d"
+  },
+  {
+   "utc": "2027-01-01T22:09:47+00:00",
+   "key": "robots_datafeed",
+   "url": "https://datafeed.dukascopy.com/robots.txt",
+   "status": 404,
+   "final_url": "https://datafeed.dukascopy.com/robots.txt",
+   "bytes": 162,
+   "sha256": "f33c27745f2bd87344be790465ef984a972fd539dc83bd4f61d4242c607ef1ee"
+  },
+  {
+   "utc": "2027-01-01T22:10:21+00:00",
+   "key": "extra_00_support.tickstory.com_robots.txt",
+   "url": "https://support.tickstory.com/robots.txt",
+   "status": 200,
+   "final_url": "https://support.tickstory.com/robots.txt",
+   "bytes": 1248,
+   "sha256": "8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b"
+  },
+  {
+   "utc": "2027-01-01T22:10:26+00:00",
+   "key": "extra_01_raw.githubusercontent.com_robots.txt",
+   "url": "https://raw.githubusercontent.com/robots.txt",
+   "status": 404,
+   "final_url": "https://raw.githubusercontent.com/robots.txt",
+   "bytes": 14,
+   "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed"
+  },
+  {
+   "utc": "2027-01-01T22:10:31+00:00",
+   "key": "dn_readme",
+   "url": "https://raw.githubusercontent.com/Leo4815162342/dukascopy-node/master/README.md",
+   "status": 200,
+   "final_url": "https://raw.githubusercontent.com/Leo4815162342/dukascopy-node/master/README.md",
+   "bytes": 160987,
+   "sha256": "141ba13638fb8885f8a1bdc4b94fd7e5b349eb9060d934f0b4d69e969b82647f"
+  },
+  {
+   "utc": "2027-01-01T22:10:35+00:00",
+   "key": "dn_license",
+   "url": "https://raw.githubusercontent.com/Leo4815162342/dukascopy-node/master/LICENSE",
+   "status": 200,
+   "final_url": "https://raw.githubusercontent.com/Leo4815162342/dukascopy-node/master/LICENSE",
+   "bytes": 3771,
+   "sha256": "e21da36066ad3e171f2b9d99c08721d803d5d50099d7a61372794d669c97b6d6"
+  },
+  {
+   "utc": "2027-01-01T22:10:39+00:00",
+   "key": "dn_meta",
+   "url": "https://raw.githubusercontent.com/Leo4815162342/dukascopy-node/master/src/utils/instrument-meta-data/generated/instrument-meta-data.json",
+   "status": 200,
+   "final_url": "https://raw.githubusercontent.com/Leo4815162342/dukascopy-node/master/src/utils/instrument-meta-data/generated/instrument-meta-data.json",
+   "bytes": 525109,
+   "sha256": "76b2ebc72624db19a3a2c4dbbe2ac1ac11a2d81db48f378fb2568dc3d0f26b36"
+  },
+  {
+   "utc": "2027-01-01T22:11:13+00:00",
+   "key": "extra_npm_registry_metadata",
+   "url": "https://registry.npmjs.org/dukascopy-node",
+   "status": 200,
+   "final_url": "https://registry.npmjs.org/dukascopy-node",
+   "bytes": 515556,
+   "sha256": "ce16dba6d18a486e8558b73647ddc6dfecb7528cb0163682ed3f01daba062f55",
+   "note": "time = file write time"
+  },
+  {
+   "utc": "2027-01-01T22:11:18+00:00",
+   "key": "dn_npm_1_51_1",
+   "url": "https://registry.npmjs.org/dukascopy-node/-/dukascopy-node-1.51.1.tgz",
+   "status": 200,
+   "final_url": "https://registry.npmjs.org/dukascopy-node/-/dukascopy-node-1.51.1.tgz",
+   "bytes": 298624,
+   "sha256": "1ba4158db71ee51395c314e4a1af35602a2abd25ddbcfd174233131f597a7e04",
+   "note": "time = file write time (fetched with curl, not logged separately)"
+  },
+  {
+   "utc": "2027-01-01T22:11:47+00:00",
+   "key": "wiki_data_export",
+   "url": "https://www.dukascopy.com/wiki/en/development/data-export/",
+   "status": 200,
+   "final_url": "https://wiki.dukascopy.com/en/development/data-export/",
+   "bytes": 240922,
+   "sha256": "55c4c53b5f87a7a35300ecde975609bcf84daa9a16cd12fddf37ead57c7b8f53"
+  },
+  {
+   "utc": "2027-01-01T22:12:44+00:00",
+   "key": "dn_npm_1_40_0",
+   "url": "https://registry.npmjs.org/dukascopy-node/-/dukascopy-node-1.40.0.tgz",
+   "status": 200,
+   "final_url": "https://registry.npmjs.org/dukascopy-node/-/dukascopy-node-1.40.0.tgz",
+   "bytes": 253851,
+   "sha256": "9c3cef20db5daad4760235bfa783c8155cf541648e2b3a400233e25d43e6fc7c",
+   "note": "time = file write time (fetched with curl, not logged separately)"
+  },
+  {
+   "utc": "2027-01-01T22:17:03+00:00",
+   "key": "tickstory",
+   "url": "https://support.tickstory.com/viewtopic.php?p=8373",
+   "status": 200,
+   "final_url": "https://support.tickstory.com/viewtopic.php?p=8373",
+   "bytes": 36658,
+   "sha256": "72348990681f9ceca9a799eac1818b98054a6381c896888fd3249990e417c38c"
+  }
+ ],
+ "terms": {
+  "terms_body_identical_to_D5_archive": true,
+  "quotes_missing_live": [],
+  "quotes_missing_archive": [],
+  "json_quotes_missing_live": [],
+  "live_sha256": "f90c9fd4852a609dd0f58bc4ec9810d10d4f963be3205a932aa2ecea3e06f83d",
+  "live_status": 200,
+  "extra_clauses_present": {
+   "not_public": true,
+   "personal_download": true,
+   "website_definition": true
+  },
+  "mentions_datafeed_or_jforex": {
+   "datafeed": false,
+   "JForex": false,
+   "historical": false
+  },
+  "robots_www_identical": true,
+  "llms_identical": true,
+  "wiki_data_export": {
+   "final_url": "https://wiki.dukascopy.com/en/development/data-export/",
+   "quotes_found": {
+    "This guide enables you to access Historical Price Data files": true,
+    "Dukascopy's .bi5 files are LZMA-compressed binary tick files": true,
+    "Before downloading, list all currency pairs (instruments) av": true
+   },
+   "licence_words_in_article": []
+  }
+ },
+ "instruments": {
+  "instrument_rows": [
+   {
+    "code": "USA500IDXUSD",
+    "d5": {
+     "name": "USA500.IDX/USD",
+     "minute": "2011-09-18",
+     "tick": "2012-01-16"
+    },
+    "metadata": {
+     "name": "USA500.IDX/USD",
+     "minute": "2011-09-18",
+     "tick": "2012-01-16"
+    }
+   },
+   {
+    "code": "USATECHIDXUSD",
+    "d5": {
+     "name": "USATECH.IDX/USD",
+     "minute": "2011-09-18",
+     "tick": "2013-01-01"
+    },
+    "metadata": {
+     "name": "USATECH.IDX/USD",
+     "minute": "2011-09-18",
+     "tick": "2013-01-01"
+    }
+   },
+   {
+    "code": "USA30IDXUSD",
+    "d5": {
+     "name": "USA30.IDX/USD",
+     "minute": "2013-09-30",
+     "tick": "2013-01-01"
+    },
+    "metadata": {
+     "name": "USA30.IDX/USD",
+     "minute": "2013-09-30",
+     "tick": "2013-01-01"
+    }
+   },
+   {
+    "code": "USSC2000IDXUSD",
+    "d5": {
+     "name": "USSC2000.IDX/USD",
+     "minute": "2018-08-08",
+     "tick": null
+    },
+    "metadata": {
+     "name": "USSC2000.IDX/USD",
+     "minute": "2018-08-08",
+     "tick": null
+    }
+   },
+   {
+    "code": "TSLAUSUSD",
+    "d5": {
+     "name": "TSLA.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "TSLA.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "NVDAUSUSD",
+    "d5": {
+     "name": "NVDA.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "NVDA.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "AAPLUSUSD",
+    "d5": {
+     "name": "AAPL.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "AAPL.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "MSFTUSUSD",
+    "d5": {
+     "name": "MSFT.US/USD",
+     "minute": "2015-08-26",
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "MSFT.US/USD",
+     "minute": "2015-08-26",
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "AMZNUSUSD",
+    "d5": {
+     "name": "AMZN.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "AMZN.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "FBUSUSD",
+    "d5": {
+     "name": "FB.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "FB.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "GOOGLUSUSD",
+    "d5": {
+     "name": "GOOGL.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "GOOGL.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "XAUUSD",
+    "d5": {
+     "name": "XAU/USD",
+     "minute": "2003-05-05",
+     "tick": "2003-05-05"
+    },
+    "metadata": {
+     "name": "XAU/USD",
+     "minute": "2003-05-05",
+     "tick": "2003-05-05"
+    }
+   },
+   {
+    "code": "LIGHTCMDUSD",
+    "d5": {
+     "name": "LIGHT.CMD/USD",
+     "minute": "2011-09-23",
+     "tick": "2013-01-01"
+    },
+    "metadata": {
+     "name": "LIGHT.CMD/USD",
+     "minute": "2011-09-23",
+     "tick": "2013-01-01"
+    }
+   },
+   {
+    "code": "BRENTCMDUSD",
+    "d5": {
+     "name": "BRENT.CMD/USD",
+     "minute": "2010-12-02",
+     "tick": "2010-12-02"
+    },
+    "metadata": {
+     "name": "BRENT.CMD/USD",
+     "minute": "2010-12-02",
+     "tick": "2010-12-02"
+    }
+   },
+   {
+    "code": "EURUSD",
+    "d5": {
+     "name": "EUR/USD",
+     "minute": "2003-05-04",
+     "tick": "2003-05-04"
+    },
+    "metadata": {
+     "name": "EUR/USD",
+     "minute": "2003-05-04",
+     "tick": "2003-05-04"
+    }
+   },
+   {
+    "code": "USDJPY",
+    "d5": {
+     "name": "USD/JPY",
+     "minute": "2003-05-04",
+     "tick": "2003-05-04"
+    },
+    "metadata": {
+     "name": "USD/JPY",
+     "minute": "2003-05-04",
+     "tick": "2003-05-04"
+    }
+   },
+   {
+    "code": "VOLIDXUSD",
+    "d5": {
+     "name": "VOL.IDX/USD",
+     "minute": "2022-10-05",
+     "tick": null
+    },
+    "metadata": {
+     "name": "VOL.IDX/USD",
+     "minute": "2022-10-05",
+     "tick": null
+    }
+   },
+   {
+    "code": "SPYUSUSD",
+    "d5": {
+     "name": "SPY.US/USD",
+     "minute": null,
+     "tick": "2017-02-16"
+    },
+    "metadata": {
+     "name": "SPY.US/USD",
+     "minute": null,
+     "tick": "2017-02-16"
+    }
+   },
+   {
+    "code": "QQQUSUSD",
+    "d5": {
+     "name": "QQQ.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "QQQ.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "IWMUSUSD",
+    "d5": {
+     "name": "IWM.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    },
+    "metadata": {
+     "name": "IWM.US/USD",
+     "minute": null,
+     "tick": "2017-01-26"
+    }
+   },
+   {
+    "code": "DOLLARIDXUSD",
+    "d5": {
+     "name": "DOLLAR.IDX/USD",
+     "minute": null,
+     "tick": "2017-12-01"
+    },
+    "metadata": {
+     "name": "DOLLAR.IDX/USD",
+     "minute": null,
+     "tick": "2017-12-01"
+    }
+   }
+  ],
+  "decimals_1_40_0": {
+   "USA500IDXUSD": 3,
+   "USATECHIDXUSD": 3,
+   "USA30IDXUSD": 3,
+   "USSC2000IDXUSD": 3,
+   "TSLAUSUSD": 3,
+   "NVDAUSUSD": 3,
+   "AAPLUSUSD": 3,
+   "MSFTUSUSD": 3,
+   "AMZNUSUSD": 3,
+   "FBUSUSD": 3,
+   "GOOGLUSUSD": 3,
+   "XAUUSD": 3,
+   "LIGHTCMDUSD": 3,
+   "BRENTCMDUSD": 3,
+   "EURUSD": 5,
+   "USDJPY": 3,
+   "VOLIDXUSD": 2,
+   "SPYUSUSD": 3,
+   "QQQUSUSD": 3,
+   "IWMUSUSD": 3,
+   "DOLLARIDXUSD": 3
+  },
+  "minute_start_1_40_0": {
+   "USA500IDXUSD": "2011-09-19",
+   "USATECHIDXUSD": "2011-09-19",
+   "USA30IDXUSD": "2013-09-30",
+   "USSC2000IDXUSD": "2018-08-08",
+   "TSLAUSUSD": "2017-01-26",
+   "NVDAUSUSD": "2017-01-26",
+   "AAPLUSUSD": "2017-01-26",
+   "MSFTUSUSD": "2017-01-26",
+   "AMZNUSUSD": "2017-01-26",
+   "FBUSUSD": "2017-01-26",
+   "GOOGLUSUSD": "2017-01-26",
+   "XAUUSD": "2003-05-05",
+   "LIGHTCMDUSD": "2011-09-23",
+   "BRENTCMDUSD": "2010-12-02",
+   "EURUSD": "2003-05-04",
+   "USDJPY": "2003-05-04",
+   "VOLIDXUSD": "2022-10-05",
+   "SPYUSUSD": "2017-02-16",
+   "QQQUSUSD": "2017-01-26",
+   "IWMUSUSD": "2017-01-26",
+   "DOLLARIDXUSD": "2017-12-01"
+  },
+  "dukascopy_node_1_51_1": {
+   "data_api_host": "jetta.dukascopy.com",
+   "referer": "https://widgets.dukascopy.com/en/historical-data-export",
+   "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 1",
+   "uses_datafeed_host": false
+  }
+ },
+ "calendar": {
+  "xc_version": "4.13.5",
+  "sessions_xc": 7041,
+  "sessions_d5": 7041,
+  "sessions_only_xc": [],
+  "sessions_only_d5": [],
+  "early_xc": 61,
+  "early_d5": 60,
+  "early_only_xc": [
+   "2002-07-05",
+   "2003-12-26"
+  ],
+  "early_only_d5": [
+   "2002-07-03"
+  ],
+  "xc_early_close_not_13h": {},
+  "dst_transitions_wrong_in_d5": [
+   [
+    "end",
+    "2003-11-02"
+   ],
+   [
+    "end",
+    "2004-11-07"
+   ],
+   [
+    "end",
+    "2005-11-06"
+   ],
+   [
+    "end",
+    "2006-11-05"
+   ],
+   [
+    "start",
+    "2003-03-09"
+   ],
+   [
+    "start",
+    "2004-03-14"
+   ],
+   [
+    "start",
+    "2005-03-13"
+   ],
+   [
+    "start",
+    "2006-03-12"
+   ]
+  ]
+ },
+ "builder": {
+  "rth_minutes": {
+   "2025-12-30": 390,
+   "2025-12-31": 390,
+   "2026-01-01": 0,
+   "2026-01-02": 390,
+   "2026-03-06": 390,
+   "2026-03-09": 390,
+   "2026-10-30": 390,
+   "2026-11-02": 390,
+   "2026-11-27": 210,
+   "2026-12-24": 210
+  },
+  "first_rth_minute_utc": {
+   "2026-03-06": "2026-03-06 14:30:00+00:00",
+   "2026-03-09": "2026-03-09 13:30:00+00:00",
+   "2026-10-30": "2026-10-30 13:30:00+00:00",
+   "2026-11-02": "2026-11-02 14:30:00+00:00"
+  },
+  "sunday_reopen": {
+   "2026-03-08": "2026-03-08 18:00:00-04:00",
+   "2026-11-01": "2026-11-01 18:00:00-05:00"
+  },
+  "bar_1555_close_utc": {
+   "2026-03-06": "2026-03-06 20:59:00+00:00",
+   "2026-03-09": "2026-03-09 19:59:00+00:00"
+  },
+  "field_max_abs_err_units": {
+   "o": 0.0,
+   "h": 0.0,
+   "l": 0.0
+  },
+  "rows_1m": 13680,
+  "active_input_minutes": 13680,
+  "scale": 3
+ },
+ "hygiene": {
+  "rows": 1380,
+  "active_input": 1380,
+  "kept_price_units": 6001900,
+  "first_price_units": 6001900,
+  "inputs_by_year": {
+   "BID": {
+    "files": 3,
+    "empty": 1,
+    "corrupt": 1,
+    "csv_rows": 0
+   },
+   "ASK": {
+    "files": 3,
+    "empty": 1,
+    "corrupt": 1,
+    "csv_rows": 0
+   }
+  },
+  "outliers": {
+   "n_min_returns": 1378,
+   "median_abs_ret_bp": 0.0016661954038710292,
+   "n_big": 2,
+   "n_spike_reversal": 1,
+   "top": [
+    [
+     "2026-03-10 12:40:00-04:00",
+     487.9025144179394
+    ],
+    [
+     "2026-03-10 12:41:00-04:00",
+     -487.89918220089487
+    ],
+    [
+     "2026-03-10 18:00:00-04:00",
+     0.1016277178500502
+    ],
+    [
+     "2026-03-09 20:01:00-04:00",
+     0.0016663860336052494
+    ],
+    [
+     "2026-03-09 20:02:00-04:00",
+     0.0016663857316245867
+    ]
+   ]
+  },
+  "split_logic": {
+   "raw": {
+    "verdict": "unadjusted",
+    "adj_before_after": [
+     0.1,
+     1.0
+    ],
+    "overnight_flags": 2
+   },
+   "adjusted": {
+    "verdict": "adjusted",
+    "adj_before_after": [
+     1.0,
+     1.0
+    ],
+    "overnight_flags": 0
+   },
+   "unclear": {
+    "verdict": "unclear",
+    "adj_before_after": [
+     0.1,
+     1.0
+    ],
+    "overnight_flags": 1
+   }
+  },
+  "trade_date_examples": {
+   "2026-01-18 18:05:00-05:00": "2026-01-19",
+   "2026-01-19 10:00:00-05:00": "2026-01-19",
+   "2026-11-25 18:05:00-05:00": "2026-11-26",
+   "2026-03-09 16:55:00-04:00": "2026-03-09"
+  }
+ },
+ "update": {
+  "cli_runs": {
+   "download": {
+    "rc": 2,
+    "wrote_anything": false,
+    "refusal_text": true
+   },
+   "download_with_consent_string": {
+    "rc": 2,
+    "wrote_anything": false,
+    "refusal_text": true
+   },
+   "update": {
+    "rc": 2,
+    "wrote_anything": false,
+    "refusal_text": true
+   }
+  },
+  "download_raised_DataTermsBlocked": true,
+  "other_exception": null,
+  "fake_network_calls": 0,
+  "sleeps": 0,
+  "raw_folder_created": false,
+  "datafeed_url_refused_by_check_fetch_allowed": true,
+  "message_head": "Dukascopy datafeed: the Dukascopy Terms of Use require written consent for automated download. None has been granted. Blocked call: src/fetch_dukascopy.py downl"
+ },
+ "selftest": {
+  "selftest_stdout_tail": "ears 2023 - 2023 scale 5 price-range rule\nPASS FX: price-range rule picks 5 decimals 1.0885\nPASS FX: spread-profile DST test clean on correct data, flags the DST error (0, 2)\nPASS download disabled: CLI exits 2 with the data-terms message, download() raises DataTermsBlocked even with a consent string, check_fetch_allowed() refuses datafeed URLs; nothing written (2, True, True)\nSELFTEST OK (26/26)\n",
+  "peak_rss_mb": 314.2
+ },
+ "legacy": {
+  "other_caches": {
+   "data/cache_N12V/duka_raw": {
+    "files": 179,
+    "bytes": 1198723,
+    "instruments": [
+     "USA500IDXUSD"
+    ],
+    "first": "USA500IDXUSD_2012_00.bi5",
+    "last": "USA500IDXUSD_2026_10.bi5"
+   },
+   "data/cache_N7V/duka_raw": {
+    "files": 300,
+    "bytes": 1984780,
+    "instruments": [
+     "USA500IDXUSD",
+     "USATECHIDXUSD"
+    ],
+    "first": "USA500IDXUSD_2012_01.bi5",
+    "last": "USATECHIDXUSD_2022_01.bi5"
+   }
+  },
+  "other_derived": [
+   "data/cache_N12V/duka_USA500IDXUSD_h1.parquet",
+   "data/cache_N7V/duka_USA500IDXUSD.parquet",
+   "data/cache_N7V/duka_USATECHIDXUSD.parquet"
+  ],
+  "other_downloaders": {
+   "experiments/N7V_verify.py": {
+    "hourly_candles_by_month": true,
+    "user_agent": "requests default (python-requests/x)"
+   },
+   "experiments/N12V_verify.py": {
+    "hourly_candles_by_month": true,
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64)"
+   }
+  }
+ },
+ "round3": {
+  "best_alignment": {
+   "USA500IDXUSD": "c16:00",
+   "USATECHIDXUSD": "c16:00"
+  }
+ },
+ "drift": {
+  "recomputed": {
+   "^GSPC/SPY": {
+    "trend_bp_per_year_tradingdays": 2.92,
+    "trend_bp_per_year_calendar": 2.91,
+    "ratio_2014": 10.00024,
+    "ratio_2026": 10.03015,
+    "mad_non_exdiv": 2.57,
+    "exdiv_days": 52,
+    "median_exdiv_step": 45.0
+   },
+   "^NDX/QQQ": {
+    "trend_bp_per_year_tradingdays": 2.14,
+    "trend_bp_per_year_calendar": 2.14,
+    "ratio_2014": 40.94154,
+    "ratio_2026": 41.10037,
+    "mad_non_exdiv": 2.82,
+    "exdiv_days": 53,
+    "median_exdiv_step": 18.9
+   },
+   "^DJI/DIA": {
+    "trend_bp_per_year_tradingdays": -1.08,
+    "trend_bp_per_year_calendar": -1.07,
+    "ratio_2014": 100.15053,
+    "ratio_2026": 100.02473,
+    "mad_non_exdiv": 2.43,
+    "exdiv_days": 155,
+    "median_exdiv_step": 17.2
+   },
+   "^RUT/IWM": {
+    "trend_bp_per_year_tradingdays": 1.45,
+    "trend_bp_per_year_calendar": 1.45,
+    "ratio_2014": 10.06656,
+    "ratio_2026": 10.06472,
+    "mad_non_exdiv": 4.52,
+    "exdiv_days": 52,
+    "median_exdiv_step": 30.6
+   }
+  },
+  "spot_checks": {
+   "SPY": {
+    "n": 20,
+    "max_abs_premium_bp": 5.0,
+    "all_dates_median_abs_premium_bp": 1.74
+   },
+   "DIA": {
+    "n": 20,
+    "max_abs_premium_bp": 8.2,
+    "all_dates_median_abs_premium_bp": 1.56
+   },
+   "^VIX": {
+    "n": 20,
+    "max_abs_diff": 0.0,
+    "all_dates_share_equal_2dp": 0.9957
+   },
+   "^GSPC_vs_SPY_NAV": {
+    "n": 20,
+    "all_days_median_abs_bp": 0.4,
+    "all_days_share_gt_5bp": 0.0028
+   },
+   "SPX_over_SPY_NAV": {
+    "ratio_2014": 10.00097,
+    "ratio_2026": 10.0318,
+    "trend_bp_per_year": 2.98
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "T1",
+   "what": "Terms of Use: all 6 D5 quotes verbatim on the re-opened page; page body unchanged vs D5 archive",
+   "verdict": "pass",
+   "detail": "re-opened https://www.dukascopy.com/swiss/english/legal-pages/terms-of-use/ (HTTP 200); body identical to D5's extracted copy: True; quotes missing live: []; missing in archive: []"
+  },
+  {
+   "id": "T2",
+   "what": "Terms of Use: relevant clauses D5 did not quote; scope of 'WEBSITE'",
+   "verdict": "minor_issue",
+   "detail": "Also in the Terms (verbatim, live): 'You may neither obtain nor attempt to obtain through any means any materials or information on the WEBSITE that have not been intentionally made publicly available either by public display on the WEBSITE or through accessibility by a visible link on the WEBSITE.' (directly relevant to an undocumented datafeed URL pattern; not quoted by D5: True). The Terms define WEBSITE only as 'DUKASCOPY's website' and never mention the datafeed, JForex or historical data, so applying them to datafeed.dukascopy.com is an interpretation (reasonable, conservative), not the plain text. D5's note that the 'forge headers' clause concerns the round-3 'Mozilla/5.0' user agent is also an interpretation: the sentence is about disguising 'the origin of any other content'."
+  },
+  {
+   "id": "T3",
+   "what": "www.dukascopy.com/robots.txt: 'User-agent: *' with empty Disallow; two named AI crawlers get Crawl-delay 10",
+   "verdict": "pass",
+   "detail": "byte-identical to D5 archive: True; empty Disallow for *: True; Crawl-delay 10: True"
+  },
+  {
+   "id": "T4",
+   "what": "llms.txt quotes verbatim; completeness",
+   "verdict": "minor_issue",
+   "detail": "byte-identical to D5 archive: True; D5 quotes missing: []. Not recorded by D5: llms.txt also says 'Use your real name in User-Agent. We can only make room for a crawler we recognise.' D5's 17 page/feed requests used the generic 'research-script/1.0' (required by this project's rules), so the note should record this conflict. llms.txt covers page reading only and is not a data licence (D5 says so)."
+  },
+  {
+   "id": "T5",
+   "what": "datafeed.dukascopy.com/robots.txt does not exist",
+   "verdict": "pass",
+   "detail": "re-opened: HTTP 404"
+  },
+  {
+   "id": "T6",
+   "what": "D5: 'Searched for any Dukascopy permission for automated datafeed use: none found'",
+   "verdict": "fail",
+   "detail": "Dukascopy's own wiki (https://www.dukascopy.com/wiki/en/development/data-export/ -> wiki.dukascopy.com, page 'Historical Price Data') documents an official AUTOMATED bulk route: 'This guide enables you to access Historical Price Data files from the cfg-public-proper-wallaby S3 bucket (eu-west-1) configured with Requester Pays policy, ensuring optimal download performance and system stability.' It gives aws-cli/boto3 scripts with 20 parallel connections, daily tick files SYMBOL/YEAR/MONTH(00-11)/DD_ticks.bi5, ~400 GB / ~20 M files, about $16 for everything (~$0.06 for EURUSD). The current dukascopy-node release (1.51.1, the library whose metadata D5 used) points there in its rate-limit message ('For bulk exports, see https://www.dukascopy.com/wiki/en/development/data-export/'). D5 does not mention it. It needs the user's AWS credentials and pays per request (user decision); the page states no licence terms (licence words in the article: none); the listed examples are FX pairs, so coverage of the index/stock CFDs must be listed first (one LIST call). It is ticks, not minute candles: the builder would need a tick->1-minute step."
+  },
+  {
+   "id": "T7",
+   "what": "D5: Tickstory forum 'reports the JForex download prompt reads PERSONAL USE'",
+   "verdict": "minor_issue",
+   "detail": "Thread found. The 'PERSONAL USE' message is shown when installing TICKSTORY (user: 'I bought tick story professional version ... when installing,\"This software is intended for PERSONAL USE only\" is displayed' [True]), not by JForex (JForex mentioned in thread: True); Tickstory replied it would update its EULA to allow commercial use of its app. The part D5 relies on is accurate: 'Please note, however, that you are also bound by Dukascopy's license terms so please ensure that you are adhering to any additional restrictions they have with use of their data' [True]. Fix the wording."
+  },
+  {
+   "id": "T9",
+   "what": "D5 'Option B (manual, personal use)': export CSVs with Dukascopy's tools, then build parquet panels",
+   "verdict": "minor_issue",
+   "detail": "D5 quotes the Terms forbidding use of the information 'to construct a database of any kind' (True) and licensing downloads only for 'personal, non-commercial use', yet presents Option B (manual exports turned into data/clean parquet panels for a research project) without noting that it may run into the same clauses (Option B mentions 'database': False). Manual export changes the automated-access question, not the database / non-commercial question; say so and leave it to the user."
+  },
+  {
+   "id": "T8",
+   "what": "dukascopy-node README disclaimer quote and revenue-share licence",
+   "verdict": "pass",
+   "detail": "README sentence present: True; LICENSE is the 'Commercial Use Revenue Share License' (30% of revenue attributable to commercial use; applies to v1.52.0+, earlier releases MIT): True."
+  },
+  {
+   "id": "F1",
+   "what": "instrument codes, names, minute/tick history starts vs dukascopy-node master metadata (63 values)",
+   "verdict": "pass",
+   "detail": "63/63 values agree; mismatches: []. FBUSUSD is described as 'FACEBOOK INC-A / Meta' (no METAUSUSD): True. Note: same source D5 used, so this checks transcription; an older release (below) is a second opinion."
+  },
+  {
+   "id": "F2",
+   "what": "default price decimals vs dukascopy-node 1.40.0 decimalFactor (21 instruments)",
+   "verdict": "minor_issue",
+   "detail": "20/21 agree; differences: ['VOLIDXUSD: D5 default 3 vs decimalFactor 1e2']. VOLIDXUSD uses 2 decimals there, D5 assumes 3. Harmless as long as the build finds ^VIX in y3_daily_close (it does: scale comes from the reference ratio), but the price-range fallback would choose 1 decimal when the sample median VIX is below 20 (candidates 1 and 2 both fall in (5, 200) and the rule takes the first), i.e. prices 10x too high; set the default to 2."
+  },
+  {
+   "id": "F3",
+   "what": "MSFT minute history start (D5 effective start 2015-08-26)",
+   "verdict": "pass",
+   "detail": "master metadata: minute candles from 2015-08-26; dukascopy-node 1.40.0 (Aug 2024): 2017-01-26; ticks from 2017-01-26 in both. D5 follows the newer metadata and says so in its known issues. If the 2015-2017 files turn out empty, the cost is ~370 weekdays x 2 sides of quick 404s (marked empty, never re-requested), ~25 min at 0.5 req/s."
+  },
+  {
+   "id": "F4",
+   "what": "bi5 candle record layout, time base and URL pattern vs an independent decoder (dukascopy-node 1.40.0)",
+   "verdict": "pass",
+   "detail": "struct '>5i1f' for candles: True; field order [sec, open, close, low, high, volume]: True; timestamp = seconds since the file's UTC start (candle START): True; URL .../YYYY/MM(getUTCMonth, 0-based)/DD/<BID|ASK>_candles_min_1.bi5 on datafeed.dukascopy.com: True; D5 REC dtype ['t', 'o', 'c', 'l', 'h', 'v'] big-endian int32x5+float32: True; D5 URL example https://datafeed.dukascopy.com/datafeed/USA500IDXUSD/2024/00/02/BID_candles_min_1.bi5: True."
+  },
+  {
+   "id": "F5",
+   "what": "D5: datafeed.dukascopy.com 'is the back end of the website's historical-data tool'",
+   "verdict": "minor_issue",
+   "detail": "Not confirmed. The current dukascopy-node (1.51.1) no longer uses datafeed.dukascopy.com (False); it calls https://jetta.dukascopy.com/v1 with Referer https://widgets.dukascopy.com/en/historical-data-export and a browser User-Agent, i.e. the website's export widget now seems to use another API, and that library spoofs browser headers (the project must not copy this). The datafeed is certainly JForex's history back end. The no-download decision stands (no licence grants automated use; the 'not intentionally made publicly available' clause covers an undocumented endpoint), but the sentence should be reworded."
+  },
+  {
+   "id": "K1",
+   "what": "rule-based NYSE trading days 2000-2027 vs exchange_calendars XNYS (independent of the SPY-days check)",
+   "verdict": "pass",
+   "detail": "XNYS 7041 sessions, D5 7041; only in XNYS: []; only in D5: [] (exchange_calendars 4.13.5)"
+  },
+  {
+   "id": "K2",
+   "what": "13:00 early closes 2000-2027 vs exchange_calendars XNYS (D5 only compared trading days with SPY)",
+   "verdict": "minor_issue",
+   "detail": "XNYS 61 early closes, D5 60; only in XNYS: ['2002-07-05', '2003-12-26']; only in D5: ['2002-07-03']; XNYS early closes not at 13:00: {}. D5's rule 'July 3 Mon-Thu' is the post-2013 rule; before 2013 a Wednesday July 3 was a full day and the Friday after a Thursday July 4 closed early (exchange_calendars rules MonTuesThursBeforeIndependenceDay, FridayAfterIndependenceDayPre2013, WednesdayBeforeIndependenceDayPost2013), and 2003-12-26 was an ad hoc 13:00 close. Only 2002-2003 are affected (rth flags of 3 days); default builds start in 2014."
+  },
+  {
+   "id": "K3",
+   "what": "D5 claim: rule calendar = SPY trading days 2000-01-03..2026-12-30 (6,789 days)",
+   "verdict": "pass",
+   "detail": "rule days 6789, SPY days 6789, symmetric difference 0"
+  },
+  {
+   "id": "K4",
+   "what": "dst_check's US DST dates vs the IANA tz database 2003-2027",
+   "verdict": "minor_issue",
+   "detail": "42/50 agree; wrong: [('end', '2003-11-02'), ('end', '2004-11-07'), ('end', '2005-11-06'), ('end', '2006-11-05'), ('start', '2003-03-09'), ('start', '2004-03-14'), ('start', '2005-03-13'), ('start', '2006-03-12')]. Only the DST *diagnostic* uses these dates (the UTC->ET conversion itself uses IANA and is right). They are wrong before 2007 (old rule: first Sunday of April / last Sunday of October), so a build started before 2007 (XAUUSD, EURUSD, USDJPY have data from 2003) would test the wrong weeks. Default builds start in 2014."
+  },
+  {
+   "id": "B1",
+   "what": "builder timestamps on independent synthetic bi5 files (own encoder): UTC->ET incl. both 2026 DST switches, RTH/early closes/holiday, ET-year boundary, 5-min labels, 16:00 snapshot, trade_date, re-run",
+   "verdict": "pass",
+   "detail": "every 1-min row maps to its true UTC minute: True; O/H/L/C fields exact: {'o': 0.0, 'h': 0.0, 'l': 0.0}, ask-bid exact: True; closed (flat, zero-volume) minutes dropped and each active minute kept once: True (13680 rows); RTH minutes by ET date {'2025-12-30': 390, '2025-12-31': 390, '2026-01-01': 0, '2026-01-02': 390, '2026-03-06': 390, '2026-03-09': 390, '2026-10-30': 390, '2026-11-02': 390, '2026-11-27': 210, '2026-12-24': 210} (expected 390 / 210 on 2026-11-27 and 2026-12-24 / 0 on 2026-01-01): True; first RTH minute in UTC {'2026-03-06': '2026-03-06 14:30:00+00:00', '2026-03-09': '2026-03-09 13:30:00+00:00', '2026-10-30': '2026-10-30 13:30:00+00:00', '2026-11-02': '2026-11-02 14:30:00+00:00'}; ET 2025-12-31 19:00-23:59 from the UTC 2026-01-01 file lands in the 2025 file and years do not mix: True; Sunday 18:00 ET reopen after both DST switches: {'2026-03-08': '2026-03-08 18:00:00-04:00', '2026-11-01': '2026-11-01 18:00:00-05:00'}; 5-min rows labelled by bar start with mid_c = last minute's mid and mid_o = first: True; 15:55 bar's close is the 15:59-candle close (= price at 16:00:00) {'2026-03-06': '2026-03-06 20:59:00+00:00', '2026-03-09': '2026-03-09 19:59:00+00:00'}: True; bars >= 18:00 ET carry the next trade_date: True; daily_snapshot[16:00] = close of the 15:59 candle on 7 full days: True; adding one UTC day rebuilds 2026 only (2025 file untouched, +1380 rows): True."
+  },
+  {
+   "id": "Q1",
+   "what": "duplicates, unsorted records, corrupt and empty files, spike outliers (synthetic bi5, D5 builder)",
+   "verdict": "pass",
+   "detail": "shuffled file with one duplicated minute -> 1380 sorted unique rows for 1380 active minutes: True; duplicate resolved by keeping the first record in the file (kept 6001900 vs first 6001900): True -- D5 keeps the first occurrence silently (no duplicate count in the report); corrupt file counted, not fatal: True; empty marker counted as empty: True; a one-minute +5 % spike that reverts is reported as a spike-reversal outlier (reported, not removed): True (1). Corrupt files stay on disk and the resume logic skips them, so they are never re-downloaded."
+  },
+  {
+   "id": "SP1",
+   "what": "split detection and adjustment logic (synthetic 10:1 split: raw, already adjusted, unclear) and the split table",
+   "verdict": "pass",
+   "detail": "{\"raw\": {\"verdict\": \"unadjusted\", \"adj_before_after\": [0.1, 1.0], \"overnight_flags\": 2}, \"adjusted\": {\"verdict\": \"adjusted\", \"adj_before_after\": [1.0, 1.0], \"overnight_flags\": 0}, \"unclear\": {\"verdict\": \"unclear\", \"adj_before_after\": [0.1, 1.0], \"overnight_flags\": 1}}. Raw history -> 'unadjusted', adj 0.1 before / 1 after; adjusted history -> adj 1; an unclear jump is flagged (and then treated as raw, as documented); unrecorded >50 % overnight moves are listed. The split table (TSLA 2020-08-31 5:1, 2022-08-25 3:1; NVDA 2021-07-20 4:1, 2024-06-10 10:1; AAPL 2020-08-31 4:1; AMZN 2022-06-06 20:1; GOOGL 2022-07-18 20:1; none for MSFT/META since 2017) matches the public corporate-action record as far as known, but could not be confirmed from project data: y3_daily_close and stk_close_d are already split-adjusted (no jumps found on these dates). Real Dukascopy behaviour around splits is unknown until data exist; if Dukascopy back-adjusts old files after a split, files downloaded before and after it would mix share bases -- the per-split verdicts would show 'mixed'."
+  },
+  {
+   "id": "K5",
+   "what": "trade_date labels of the 5-minute panel",
+   "verdict": "minor_issue",
+   "detail": "examples {'2026-01-18 18:05:00-05:00': '2026-01-19', '2026-01-19 10:00:00-05:00': '2026-01-19', '2026-11-25 18:05:00-05:00': '2026-11-26', '2026-03-09 16:55:00-04:00': '2026-03-09'}; trade_dates that are not NYSE sessions: ['2026-01-19', '2026-01-19', '2026-11-26']. trade_date is the calendar date + 1 after 18:00 ET, not the next NYSE session, so Sunday-evening and holiday bars (MLK Day, Thanksgiving, ...) get a non-session date; and for the 23-hour index CFDs a trade_date's last bar starts 16:55 ET, i.e. the 'last bar of trade_date T' is the ~17:00 price, one hour after the 16:00 cash close. Not look-ahead by itself, but a daily series built as 'last mid_c per trade_date' must not be aligned with a 16:00 ET decision on the same date; use ts_et + 5 min <= decision time. Document both points."
+  },
+  {
+   "id": "U1",
+   "what": "download/update disabled: exit 2, nothing written",
+   "verdict": "pass",
+   "detail": "{\"download\": {\"rc\": 2, \"wrote_anything\": false, \"refusal_text\": true}, \"download_with_consent_string\": {\"rc\": 2, \"wrote_anything\": false, \"refusal_text\": true}, \"update\": {\"rc\": 2, \"wrote_anything\": false, \"refusal_text\": true}}"
+  },
+  {
+   "id": "U2",
+   "what": "status and build on empty input folders run cleanly (temp folders; main files untouched)",
+   "verdict": "pass",
+   "detail": "status rc 0; build rc 0, statuses all 'no local files': True; created only ['e_clean/duka_1m'] plus the temp report"
+  },
+  {
+   "id": "U3",
+   "what": "download() raises DataTermsBlocked before any request and writes nothing (in-process, fake network)",
+   "verdict": "pass",
+   "detail": "download() with a consent string raised DataTermsBlocked: True (other exception: None); requests that reached the fake server: 0; sleeps: 0; raw folder created: False; check_fetch_allowed() refuses a datafeed URL: True. The old resume / update logic cannot run any more, so it is not tested; no request to datafeed.dukascopy.com was sent."
+  },
+  {
+   "id": "S1",
+   "what": "D5 selftest re-run (network disabled): 26/26, temp folder cleaned, peak memory",
+   "verdict": "pass",
+   "detail": "rc 0, SELFTEST OK (26/26), wall 11 s, peak RSS of child processes 314 MB (before 197 MB); temp leftovers []. D5_data.json says 'about 0.25 GB', the D5 summary says 0.31 GB: the latter matches."
+  },
+  {
+   "id": "L1",
+   "what": "legacy N2/N2V cache inventory (names/sizes only; files not opened)",
+   "verdict": "pass",
+   "detail": "recount equals D5_data.json: True; distinct UTC days USA500IDXUSD 2670 (N2/N2V overlap 0), USATECHIDXUSD 2121"
+  },
+  {
+   "id": "L2",
+   "what": "legacy inventory complete?",
+   "verdict": "fail",
+   "detail": "D5 lists only data/cache_N2 and cache_N2V. Also present (round-3 automated Dukascopy downloads, hourly BID candles by month): {\"data/cache_N12V/duka_raw\": {\"files\": 179, \"bytes\": 1198723, \"instruments\": [\"USA500IDXUSD\"], \"first\": \"USA500IDXUSD_2012_00.bi5\", \"last\": \"USA500IDXUSD_2026_10.bi5\"}, \"data/cache_N7V/duka_raw\": {\"files\": 300, \"bytes\": 1984780, \"instruments\": [\"USA500IDXUSD\", \"USATECHIDXUSD\"], \"first\": \"USA500IDXUSD_2012_01.bi5\", \"last\": \"USATECHIDXUSD_2022_01.bi5\"}}; derived parquet ['data/cache_N12V/duka_USA500IDXUSD_h1.parquet', 'data/cache_N7V/duka_USA500IDXUSD.parquet', 'data/cache_N7V/duka_USATECHIDXUSD.parquet']; downloaders {\"experiments/N7V_verify.py\": {\"hourly_candles_by_month\": true, \"user_agent\": \"requests default (python-requests/x)\"}, \"experiments/N12V_verify.py\": {\"hourly_candles_by_month\": true, \"user_agent\": \"Mozilla/5.0 (X11; Linux x86_64)\"}}. The round-3 results built on them (N7V 'dukascopy_independent_sample', N12V's USA500 hourly series) carry the same terms caveat and are not mentioned in D5_data.json."
+  },
+  {
+   "id": "L3",
+   "what": "legacy Dukascopy files left untouched by D5",
+   "verdict": "pass",
+   "detail": "newest mtime of any data/cache_*/*duka* file: 2026-12-30 21:12:49.811204+00:00"
+  },
+  {
+   "id": "R1",
+   "what": "round-3 numbers quoted by D5 (1.8 / 2.0 bp, best at the 15:59-candle close) vs the round-3 result files",
+   "verdict": "pass",
+   "detail": "N2 values identical: True; N2V values identical: True; best alignment column {'USA500IDXUSD': 'c16:00', 'USATECHIDXUSD': 'c16:00'}; c16:00 medians {'USA500IDXUSD': 1.82, 'USATECHIDXUSD': 1.97} bp. N2V computed the same numbers for several minutes; 'c16:00' = close of the candle starting 15:59 ET, i.e. bar START labels, consistent with the independent decoder."
+  },
+  {
+   "id": "P0",
+   "what": "spot-check of >= 20 Dukascopy values per series against an independent source",
+   "verdict": "not_checked",
+   "detail": "D5 delivered no Dukascopy price series (status NOT_DOWNLOADED; automated download refused on terms-of-use grounds, which this check confirms), and this verification also downloads none. The round-3 legacy bi5 files were deliberately not opened (same terms question). What could be checked instead: the file format against an independent decoder (F4), the builder on synthetic files (B1, Q1), the round-3 real-data alignment numbers D5 quotes (R1), and 20 random values of each reference series the build checks against (D2)."
+  },
+  {
+   "id": "D1",
+   "what": "index/ETF close-ratio drift numbers (own recomputation from y3 closes)",
+   "verdict": "pass",
+   "detail": "all trend / MAD / ex-div statistics reproduced: True []; S&P 500/SPY 10.00024 (2014) -> 10.03015 (2026), 2.92 bp/yr per 252 trading days (2.91 per calendar year)."
+  },
+  {
+   "id": "D2",
+   "what": "spot checks of the reference closes D5 uses (20 random dates each) against independent sources",
+   "verdict": "pass",
+   "detail": "SPY close vs SSGA NAV: max |premium| 5.0 bp on 20 dates (median over all days 1.74 bp); DIA vs SSGA NAV: max 8.2 bp; ^VIX vs Cboe's VIX file: max |diff| 0.0 (share equal to 2 dp over all days 0.9957); ^GSPC vs SPY NAV: |daily change of log(SPX/NAV)| off ex-dates max 2.92 bp on 20 dates (median 0.4 bp). NAV-based SPX/SPY drift 2.98 bp/yr (10.00097 -> 10.0318), consistent with D5's close-based +2.9 bp/yr. FRED (independent S&P 500 / Nasdaq-100 closes) was not reachable through this session's proxy."
+  },
+  {
+   "id": "M1",
+   "what": "D5 request count ('17 requests') vs its own itemisation",
+   "verdict": "minor_issue",
+   "detail": "'D5 sent 17 requests to Dukascopy hosts on 2027-01-01, one at a time with a generic 'research-script/1.0' user agent: robots.txt x3 on www, 2 on datafeed, 1 on freeserv; llms.txt x2; the Terms of Use, the disclaimer, the historical-data page x3, the widget page x2, one forum thread (HTTP 410); and 2 datafeed candle files.' -- the listed items add up to 18 under the natural reading (3+2+1 robots, 2 llms, terms, disclaimer, 3 historical-data page, 2 widget page, forum thread, 2 candle files). Either the total or one item count is off by one; only D5's own log could settle it."
+  },
+  {
+   "id": "M2",
+   "what": "download-size estimate (~110k files; 61 h at 0.5 req/s, 15 h at 2 req/s)",
+   "verdict": "pass",
+   "detail": "recomputed 110,052 files 2014..2026-12-31 for the 17 default instruments = 61 h at 0.5 req/s, 15.3 h at 2 req/s"
+  },
+  {
+   "id": "M3",
+   "what": "no personal data / generic User-Agent in D5's script and report",
+   "verdict": "pass",
+   "detail": "e-mail addresses found: []; UA constants: ['research-script/1.0']"
+  },
+  {
+   "id": "V1",
+   "what": "universe choice / survivorship",
+   "verdict": "pass",
+   "detail": "The single-stock CFD list (TSLA, NVDA, AAPL, MSFT, AMZN, META, GOOGL) is today's mega caps; D5's known issues say so explicitly ('chosen with hindsight: a survivorship and selection bias for any cross-sectional use', 'Dukascopy's US stock CFD list is itself a current list'): True. No point-in-time alternative exists at Dukascopy (no delisted stock CFDs). Index, commodity, FX and VIX CFDs carry no membership choice. Fine for time-series / intraday studies of these instruments; not usable for cross-sectional stock selection."
+  },
+  {
+   "id": "M4",
+   "what": "no Dukascopy price data downloaded or stored by D5 (main tree)",
+   "verdict": "pass",
+   "detail": "files under data/raw/dukascopy: ['data/raw/dukascopy/tou/llms_www.dukascopy.com_2027-01-01.txt', 'data/raw/dukascopy/tou/robots_www.dukascopy.com_2027-01-01.txt', 'data/raw/dukascopy/tou/terms_of_use_extracted_2027-01-01.txt']; data/clean/duka*: []; D5 discloses 2 candle-file probes ([503, 200]), one sent before the Terms were read, bodies not stored (True)."
+  }
+ ],
+ "peak_rss_mb_self": 437.6,
+ "data_terms_status": {
+  "date": "2027-01-02",
+  "status": "provisional",
+  "label": "[CFD]",
+  "cfd_sections": [
+   "round3",
+   "legacy",
+   "checks (items that quote round-3 CFD numbers)"
+  ],
+  "reason": "These numbers were computed in round 3 from Dukascopy CFD caches downloaded without the written consent that Dukascopy's Terms of Use require. They are kept only as provisional, labelled [CFD] numbers; no new work may use the caches.",
+  "quarantine": "The round-3 Dukascopy caches (data/cache_N2*/duka_raw, cfd_*.parquet, data/cache_N7V, data/cache_N12V duka files) were moved to data/quarantine/dukascopy/ (same relative paths, git-ignored) on 2027-01-02; paths in this file refer to their old locations.",
+  "note": "No raw Dukascopy prices are stored in this file; the builder tests use synthetic bi5 files.",
+  "hand_edits": "Edited by hand on 2027-01-02 to match the current scripts: check T3 (crawler names paraphrased); checks U1, U3 and S1, the 'update' block and the 'selftest' block, all replaced by an offline run of the new update_checks and selftest_check on 2027-01-02 (fake in-process network, scratch folders): download and update are disabled, raise DataTermsBlocked before any request and write nothing; U4 removed, because the resume / update logic it tested cannot run any more. D5V itself was not re-run; generated_utc and all other entries are from the 2027-01-01 run. Second edit on 2027-01-02: the per-date lists in drift.spot_checks (dates, premium_bp, abs_daily_change_bp; 20 dates per series) were removed; n and the summary statistics stay. The current script no longer computes the drift block.",
+  "yahoo_checks": "K3, D1, D2 and the 'drift' block were computed from the frozen round-3 Yahoo files. They are provisional. The current script skips them (Yahoo data are frozen and not used for new analysis). The VOLIDXUSD point in F2 was fixed in the fetcher on 2027-01-02 (default 2 decimals)."
+ }
+}

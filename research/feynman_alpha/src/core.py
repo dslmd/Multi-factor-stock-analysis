@@ -13,7 +13,9 @@ Conventions
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +26,25 @@ ROOT = Path(__file__).resolve().parents[1]
 CLEAN = ROOT / "data" / "clean"
 RESULTS = ROOT / "results"
 RESULTS.mkdir(exist_ok=True)
+# Cboe index history files (<NAME>_History.csv): the one private copy the Cboe terms allow (DATA_LICENSES.md).
+CBOE_RAW = ROOT / "data" / "raw" / "cboe_indices"
+# Last date of the older copy that rounds 1-3 read. The files in CBOE_RAW repeat it row for row up to this date and
+# add later days, so readers cut there by default and round 1-3 results stay the same. Caveat: src/fetch_cboe_indices.py
+# overwrites these files in place, so a Cboe revision of an older row would change round 1-3 inputs; cboe_csv() checks
+# the first bytes of each file against the round 1-3 copy (CBOE_ROUND3_PREFIX) and warns if they differ.
+CBOE_ROUND3_END = "2026-12-29"
+# (size in bytes, sha256) of the round 1-3 copy of each file; the current file must start with exactly these bytes.
+CBOE_ROUND3_PREFIX = {
+    "VIX": (476440, "546e093d19ba124f2531d806e926b5dc917d4195ddb38563e404dcf601b0a963"),
+    "VIX3M": (221671, "e0dc4d0f742372c9b07287915f7f11886840190843812c8b64deaf7f763e35b1"),
+    "VIX9D": (204212, "332e46cf8d174840c4d803ab5bceb2c80b446497b333527c14e76e7e25b7a4d0"),
+    "VVIX": (110186, "354e2dafb188dd72eb375338a2d599b31d7a77b08be0fb989594a5e0c32d9cda"),
+    "SKEW": (204610, "c64ee92dea7904ec2c4a9280e68bd5fcdd449ebb9c5ae0d68b0095a0e7e56a84"),
+    "BXM": (140347, "1519887062409dd18bc197409938b5031ff1171677efa41874dbbf1b86c12b7d"),
+    "PUT": (114963, "86a93bfb2d679701d04a69f1514b9c4a629e261298907abd9ca1861269778a76"),
+    "BFLY": (224264, "304b96536d2eb4edbb549b7f8723fdf5fb0b083f07c78505f44fb5de12e58229"),
+    "CNDR": (224320, "e47240de52ad58fe3335848b1e92255e3db9d1dd09a769a5f3eca1d8110a8193"),
+}
 
 SUBPERIODS = [("1926-07-01", "1962-12-31"), ("1963-01-01", "1989-12-31"), ("1990-01-01", "2004-12-31"),
               ("2005-01-01", "2014-12-31"), ("2015-01-01", "2026-12-31")]
@@ -65,9 +86,36 @@ def compound(R: pd.DataFrame, rule: str) -> pd.DataFrame:
     return out.where(cnt > 0)
 
 
-def vix() -> pd.Series:
-    p = ROOT / "data" / "raw" / "other" / "VIX_History.csv"
-    v = pd.read_csv(p)
+def _check_round3_prefix(name: str, path: Path) -> None:
+    """Warn if the file no longer starts with the bytes of its round 1-3 copy (Cboe revised an older row)."""
+    rec = CBOE_ROUND3_PREFIX.get(name)
+    if rec is None or not path.exists():
+        return
+    n, sha = rec
+    with open(path, "rb") as fh:
+        head = fh.read(n)
+    if len(head) < n or hashlib.sha256(head).hexdigest() != sha:
+        warnings.warn(f"{path.name}: the first {n:,} bytes differ from the round 1-3 copy (an older row was revised "
+                      "or the file was replaced), so round 1-3 inputs read through cboe_csv() have changed.",
+                      stacklevel=3)
+
+
+def cboe_csv(name: str, end: str | None = CBOE_ROUND3_END) -> pd.DataFrame:
+    """CBOE_RAW/<name>_History.csv as pd.read_csv returns it, without the rows dated after `end`.
+    The default `end` keeps round 1-3 inputs unchanged as long as Cboe does not revise older rows (checked against
+    CBOE_ROUND3_PREFIX, with a warning); end=None returns the whole file."""
+    path = CBOE_RAW / f"{name}_History.csv"
+    if end is not None:
+        _check_round3_prefix(name, path)
+    df = pd.read_csv(path)
+    if end is not None:
+        df = df[pd.to_datetime(df["DATE"], format="%m/%d/%Y") <= pd.Timestamp(end)]
+    return df
+
+
+def vix(end: str | None = CBOE_ROUND3_END) -> pd.Series:
+    """Cboe VIX close from CBOE_RAW, up to `end` (see cboe_csv)."""
+    v = cboe_csv("VIX", end)
     v.index = pd.to_datetime(v["DATE"], format="%m/%d/%Y")
     return v["CLOSE"].rename("VIX")
 
