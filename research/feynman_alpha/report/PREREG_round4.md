@@ -126,4 +126,53 @@ weeks; the put/call test on French MKT from 1995.
 
 ## Changes after registration
 
-None yet.
+### 2027-01-02: clarifications, made before any round-4 test statistic was computed
+
+These fill in details that the tables above leave open. They were fixed from column definitions, fund names and the
+data reports only.
+
+1. Returns. `etf_nav_d` is already on the current split basis, so NAV returns need no split adjustment. The issuer
+   files carry no distributions, so strategy and benchmark returns are price returns. The last State Street NAV is
+   2026-12-30. The strategy's excess return on day t+1 is w_t (r_{t+1} - RF_{t+1}) minus costs and borrow, where w_t
+   is set at the close of t; leverage above 1 is financed at RF. Sharpe ratios use these net excess returns.
+2. Series. The M tests use the S&P 500 close in `gex_dix_d`. The T tests use the NAV of the fund traded, except T4
+   and T6, which use French MKT as stated above.
+3. M1 and T3 regressors. Realized variance windows end at the close of t (sums of squared daily returns); GEX and VIX
+   are dated t-1. Realized variances are floored at 1e-8 before taking logs. The percentile rank of GEX_{t-1} is taken
+   among all GEX values dated up to t-1, with at least 250 of them.
+4. T3. The regression is refitted at each month end on rows whose 21-day target window has ended. Predicted daily
+   variance = exp(fitted log RV) / 21. c_t = 1 / (mean of 1 / predicted variance over all days up to t). Weight =
+   min(2, c_t / predicted variance). The version with weights applied one day later is reported as a lower bound.
+5. M3. The monthly expiry is the third Friday of the month, or the session before it when that Friday is not an NYSE
+   session. The 5 sessions up to expiry include the expiry day. For the secondary split, GEX is taken from the session
+   before expiry.
+6. T1. The position is 0 when r_t or GEX_{t-1} is zero or missing. r_t is the SPY NAV return.
+7. T2. The threshold is the median of all earlier values of the daily 20-day mean of DIX (values dated up to t-1, at
+   least 252 of them).
+8. Newey-West lags not given above: T1 5 lags; T5 alpha 5 lags; T7 4 lags (weekly); the Clark-West statistics of T4
+   and T6 3 lags (monthly).
+9. T4 and T6 timing. The decision is at the last session of each month. Inputs are dated at the session before it
+   (VIX, COR3M, and the 21 French daily MKT returns that end there). The target is the French monthly MKT excess return
+   of the next calendar month (`factors_m`). The prevailing-mean benchmark of the out-of-sample R² uses the same
+   expanding window as the regression.
+10. T7 universe, fixed from fund names: the 11 Select Sector SPDRs (XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV,
+    XLY) and the 18 SPDR S&P industry funds (KBE, KCE, KIE, KRE, XAR, XBI, XES, XHB, XHE, XHS, XME, XOP, XPH, XRT,
+    XSD, XSW, XTL, XTN). Left out: the Premium Income versions, the Market Sector SPDRs launched in 2026-10, the Kensho
+    thematic funds, XNTK, XITK and XLSR. Costs: XL* funds 2 bp and 0.5% a year borrow, the others 5 bp and 1%. The list
+    holds only funds that exist today, so it has survivorship bias; this is reported as a limitation.
+11. T7 signal. The sum of the five rows of `etf_flow_known_d` ending at the rebalance row, divided by
+    `etf_aum_known_d` five rows earlier. All five flows must be present and the AUM positive. A fund is eligible once it
+    has 60 rows with a known flow. Each side holds floor(N/5) funds. The primary test masks no flags (some flags, such
+    as ROUND_TRIP, use later data). The rebalance day is the last session of each week.
+12. T8. z uses the reports of the 364 days up to and including the report date (at least 40 reports). The position
+    changes at each report, from the close of the first session after its `avail_close`; from 2026-12-14 reports come
+    twice a week. Returns for the alpha regression are compounded over each holding window.
+13. T9. The 10-day mean uses the last 10 available values; z uses the last 252 sessions (at least 200 values).
+14. Bootstrap p-values are one-sided and centred: the share of draws in which the resampled statistic minus the
+    full-sample statistic is at least the full-sample statistic. Seed 20270102. T3 also reports the Ledoit-Wolf (2008)
+    HAC test.
+15. Halves: the evaluation sample is split at its middle observation.
+
+Disclosure. After registration, while column definitions were being checked, one number bearing on T8 was read: the
+D3 data report (written on 2027-01-01, before this file) has a date-alignment check in which the weekly leveraged-fund
+net position and the next week's SPY return have a correlation of 0.005. T8 is unchanged.
